@@ -193,6 +193,7 @@ interface TarjetaSede {
           [ngModel]="filtroEstado()"
           (ngModelChange)="alCambiarEstado($event)"
           name="filtroEstado"
+          aria-label="Filtrar por estado"
           class="bg-zinc-950 border border-zinc-700/60 rounded-xl px-3 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-amber-500 transition-colors"
         >
           <option ngValue="TODOS">Todos los estados</option>
@@ -204,6 +205,7 @@ interface TarjetaSede {
           [ngModel]="filtroRol()"
           (ngModelChange)="alCambiarFiltroRol($event)"
           name="filtroRol"
+          aria-label="Filtrar por rol"
           class="bg-zinc-950 border border-zinc-700/60 rounded-xl px-3 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-amber-500 transition-colors"
         >
           <option ngValue="TODOS">Todos los roles</option>

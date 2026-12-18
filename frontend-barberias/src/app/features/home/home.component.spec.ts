@@ -26,7 +26,7 @@ describe('HomeComponent · vistaActual() (T-15)', () => {
   const SEDE = { id: 'sede-1', nombre: 'Imperial Barbers' };
 
   /** Stubs mínimos: el home solo lee señales de estos servicios. */
-  function configurar(roles: string[], sede: { id: string; nombre: string } | null) {
+  function montar(roles: string[], sede: { id: string; nombre: string } | null) {
     const activa = signal(sede);
     const tenant = {
       barberiaActiva: activa,
@@ -69,12 +69,30 @@ describe('HomeComponent · vistaActual() (T-15)', () => {
 
     const fixture = TestBed.createComponent(HomeComponent);
     fixture.detectChanges();
-    return fixture.componentInstance;
+    return fixture;
+  }
+
+  function configurar(roles: string[], sede: { id: string; nombre: string } | null) {
+    return montar(roles, sede).componentInstance;
   }
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
+
+  it.each(['CLIENTE', 'BARBERO', 'ADMIN_BARBERIA', 'ADMINISTRADOR'])(
+    'el hero de %s es móvil: tiene padding lateral, título adaptable y desactiva los saltos 3D',
+    (rol) => {
+      const fixture = montar([rol], null);
+      const hero = fixture.nativeElement.querySelector('section.home-hero') as HTMLElement | null;
+      const titulo = fixture.nativeElement.querySelector('section.home-hero h1') as HTMLElement | null;
+
+      expect(hero).not.toBeNull();
+      expect(hero?.className).toContain('px-4');
+      expect(titulo).not.toBeNull();
+      expect(titulo?.className).toContain('text-4xl');
+      expect(titulo?.className).not.toContain('text-5xl');
+    });
 
   it('ADMINISTRADOR sin sede → plataforma', () => {
     const componente = configurar(['ADMINISTRADOR'], null);

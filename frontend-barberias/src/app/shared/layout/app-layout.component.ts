@@ -39,7 +39,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
         <nav class="glass-panel rounded-2xl px-4 py-3 sm:px-6 flex items-center justify-between border border-amber-500/20 shadow-2xl backdrop-blur-xl">
           
           <!-- BRAND / LOGO -->
-          <a routerLink="/" class="flex items-center gap-3 group focus:outline-none">
+          <a routerLink="/" class="flex items-center gap-3 group rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform duration-300">
               <div class="w-full h-full bg-[#0d0d11] rounded-[10px] flex items-center justify-center">
                 <i class="pi pi-sparkles text-amber-400 text-lg group-hover:rotate-12 transition-transform duration-300"></i>
@@ -319,7 +319,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
             
             <!-- CAMPANA DE NOTIFICACIONES -->
             <div class="relative">
-              <button (click)="toggleNotifications()" aria-label="Ver notificaciones" [attr.aria-expanded]="notificationsDropdownOpen()" aria-haspopup="true" class="relative w-9 h-9 rounded-xl bg-zinc-900/80 border border-zinc-700/60 hover:border-amber-500/40 flex items-center justify-center text-zinc-300 hover:text-amber-400 transition-colors focus:outline-none">
+              <button (click)="toggleNotifications()" aria-label="Ver notificaciones" [attr.aria-expanded]="notificationsDropdownOpen()" aria-haspopup="true" class="relative w-9 h-9 rounded-xl bg-zinc-900/80 border border-zinc-700/60 hover:border-amber-500/40 flex items-center justify-center text-zinc-300 hover:text-amber-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
                 <i class="pi pi-bell text-sm"></i>
                 @if (notificationService.noLeidasCount() > 0) {
                   <span class="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 text-[#09090b] text-[10px] font-extrabold rounded-full flex items-center justify-center animate-pulse">
@@ -330,7 +330,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
 
               <!-- Dropdown Notificaciones -->
               @if (notificationsDropdownOpen()) {
-                <div class="absolute right-0 mt-3 w-80 sm:w-96 glass-panel rounded-2xl p-4 border border-amber-500/30 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div data-testid="notificaciones-panel" class="fixed right-4 top-20 z-[80] w-[min(20rem,calc(100vw-2rem))] sm:absolute sm:right-0 sm:top-auto sm:mt-3 sm:w-96 glass-panel rounded-2xl p-4 border border-amber-500/30 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
                   <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
                     <span class="font-display font-semibold text-sm text-zinc-200">Notificaciones</span>
                     <button (click)="marcarTodasComoLeidas()" class="text-[11px] text-amber-400 hover:text-amber-300 font-medium cursor-pointer">
@@ -365,7 +365,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
 
             <!-- PERFIL DE USUARIO / CERRAR SESIÓN -->
             <div class="relative">
-              <button (click)="toggleProfileMenu()" class="flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/80 border border-zinc-700/60 hover:border-amber-500/40 transition-all focus:outline-none">
+              <button (click)="toggleProfileMenu()" class="flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/80 border border-zinc-700/60 hover:border-amber-500/40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
                 <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-amber-600 to-amber-300 flex items-center justify-center text-zinc-950 font-bold text-xs shadow-md">
                   {{ userInitials() }}
                 </div>
@@ -412,7 +412,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
             </div>
 
             <!-- BOTÓN HAMBURGUESA MOBILE -->
-            <button (click)="toggleMobileMenu()" class="lg:hidden w-9 h-9 rounded-xl bg-zinc-900/80 border border-zinc-700/60 flex items-center justify-center text-zinc-300 hover:text-amber-400 focus:outline-none">
+            <button (click)="toggleMobileMenu()" aria-label="Abrir menú de navegación" [attr.aria-expanded]="mobileMenuOpen()" class="lg:hidden w-9 h-9 rounded-xl bg-zinc-900/80 border border-zinc-700/60 flex items-center justify-center text-zinc-300 hover:text-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
               <i [class]="mobileMenuOpen() ? 'pi pi-times' : 'pi pi-bars'" class="text-sm"></i>
             </button>
 

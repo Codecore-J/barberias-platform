@@ -41,7 +41,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
            [style.transform]="'rotateX(' + (mouseY() * -5) + 'deg) rotateY(' + (mouseX() * 5) + 'deg)'">
         
         <!-- HERO 3D SECTION SEGÚN ROL -->
-        <section class="relative text-center max-w-4xl mx-auto pt-16 pb-8 space-y-6 transform-style-3d"
+        <section class="home-hero relative text-center max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-8 space-y-6 transform-style-3d"
                  [style.transform]="'translateZ(' + (scrollY() * 0.2) + 'px)'">
           
           <!-- ROL: SIN_ROL · estado neutro, nunca disfrazado de CLIENTE. -->
@@ -77,7 +77,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               <span>Plataforma de Barberías Premium</span>
             </div>
 
-            <h1 class="text-5xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
+            <h1 class="text-4xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
               La Experiencia Suprema en
               <span class="block gold-gradient-text drop-shadow-[0_0_30px_rgba(212,175,55,0.3)]">Corte, Cuidado y Estilo</span>
             </h1>
@@ -114,7 +114,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               <span>Panel Profesional del Barbero</span>
             </div>
 
-            <h1 class="text-5xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
+            <h1 class="text-4xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
               Tu Estación de Trabajo &
               <span class="block gold-gradient-text drop-shadow-[0_0_30px_rgba(212,175,55,0.3)]">Agenda en Tiempo Real</span>
             </h1>
@@ -151,7 +151,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               <span>Centro de Gestión de Barbería</span>
             </div>
 
-            <h1 class="text-5xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
+            <h1 class="text-4xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
               Gestión Integral de tu
               <span class="block gold-gradient-text drop-shadow-[0_0_30px_rgba(212,175,55,0.3)]">Sede & Servicios</span>
             </h1>
@@ -182,7 +182,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               <span>Centro de Control Administrativo (Plataforma)</span>
             </div>
 
-            <h1 class="text-5xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
+            <h1 class="text-4xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
               Gestión Integral de
               <span class="block gold-gradient-text drop-shadow-[0_0_30px_rgba(212,175,55,0.3)]">Sedes, Servicios & Auditoría</span>
             </h1>

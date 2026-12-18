@@ -56,7 +56,7 @@ interface CamposEditables {
           @if (esSuperadmin()) {
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-semibold uppercase tracking-wider">
               <i class="pi pi-shield text-[10px]"></i>
-              <span>Acceso Global · Superadmin</span>
+              <span>Acceso global · Administrador de plataforma</span>
             </span>
           }
 
