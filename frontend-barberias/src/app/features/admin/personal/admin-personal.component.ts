@@ -15,6 +15,7 @@ import { TenantService } from '../../../core/services/tenant.service';
 import { PATRON_TELEFONO, sanearTelefono } from '../../../core/utils/telefono.util';
 
 import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.component';
+import { RolLabelPipe } from '../../../shared/pipes/rol-label.pipe';
 import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { AuthService } from '../../../auth/auth.service';
@@ -22,7 +23,7 @@ import { AuthService } from '../../../auth/auth.service';
 @Component({
   selector: 'app-admin-personal',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalShellComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalShellComponent, RolLabelPipe],
   template: `
     <div class="space-y-8 pb-12 animate-fade-in relative z-10">
       <div
@@ -78,7 +79,7 @@ import { AuthService } from '../../../auth/auth.service';
                       <span
                         class="text-[9px] uppercase tracking-wider font-bold px-2 py-1 rounded bg-zinc-800 text-zinc-300"
                       >
-                        {{ rol.replace('_', ' ') }}
+                        {{ rol | rolLabel }}
                       </span>
                     }
                   </div>

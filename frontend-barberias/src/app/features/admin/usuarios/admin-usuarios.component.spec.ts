@@ -262,7 +262,7 @@ describe('AdminUsuariosComponent · Fase 2', () => {
     const textos = [...chips]
       .map((chip: Element) => chip.textContent?.trim().toLowerCase() ?? '')
       .join(' | ');
-    expect(textos).toContain('admin. de barbería');
+    expect(textos).toContain('administrador de sede');
     expect(textos).toContain('barbero');
   });
 

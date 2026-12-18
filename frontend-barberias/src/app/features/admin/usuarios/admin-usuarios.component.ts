@@ -165,7 +165,7 @@ interface TarjetaSede {
           <div class="mt-2 space-y-1.5">
             @for (fila of distribucionRoles(); track fila.rol) {
               <div class="flex items-center justify-between text-xs">
-                <span class="text-zinc-400 truncate">{{ fila.rol }}</span>
+                <span class="text-zinc-400 truncate">{{ fila.rol | rolLabel }}</span>
                 <span class="font-bold text-zinc-100 ml-2">{{ fila.total }}</span>
               </div>
             }
@@ -960,8 +960,8 @@ interface TarjetaSede {
                           aria-label="Rol en la sede"
                           class="bg-zinc-950 border border-zinc-700/60 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 disabled:opacity-50"
                         >
-                          <option value="BARBERO">BARBERO</option>
-                          <option value="ADMIN_BARBERIA">ADMIN_BARBERIA</option>
+                          <option value="BARBERO">{{ 'BARBERO' | rolLabel }}</option>
+                          <option value="ADMIN_BARBERIA">{{ 'ADMIN_BARBERIA' | rolLabel }}</option>
                         </select>
                         @if (vinculo.estado === 'ACTIVO') {
                           <button
