@@ -603,8 +603,9 @@ describe('ReservaService', () => {
         expect.objectContaining({
           where: expect.objectContaining({
             barberoId: 'uuid-barbero',
+            barberiaId: 'uuid-barberia',
             activo: true,
-            categoria: { barberiaId: 'uuid-barberia', activa: true },
+            categoria: { activa: true },
           }),
         }),
       );
@@ -724,6 +725,20 @@ describe('ReservaService', () => {
         barberoId: 'uuid-barbero',
         precioTotalEsperado: 1,
       } as any);
+
+      // T-20 · la categoría es GLOBAL (`barberiaId: null`); la sede del servicio
+      // vive en `servicios_barbero.barberia_id`. El filtro no puede exigir una
+      // categoría de la sede o toda reserva del catálogo híbrido devuelve 400.
+      expect(mockPrismaService.servicioBarbero.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            barberoId: 'uuid-barbero',
+            barberiaId: 'uuid-barberia',
+            activo: true,
+            categoria: { activa: true },
+          }),
+        }),
+      );
 
       expect(cotizacion.horaFin).toBe('09:40');
       expect(cotizacion.bloqueTotal).toEqual({

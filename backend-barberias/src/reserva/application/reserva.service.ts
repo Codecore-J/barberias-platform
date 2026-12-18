@@ -420,12 +420,16 @@ export class ReservaService {
         );
       }
 
+      // T-20 · la categoría es GLOBAL (`barberiaId: null`); la sede vive en
+      // `servicios_barbero.barberia_id`. Filtrar la categoría por sede dejaba
+      // fuera todo el catálogo híbrido actual y rompía la cotización.
       const serviciosHibridos = await this.prisma.servicioBarbero.findMany({
         where: {
           id: { in: idsHibridos },
           barberoId: dto.barberoId,
+          barberiaId,
           activo: true,
-          categoria: { barberiaId, activa: true },
+          categoria: { activa: true },
         },
       });
 
@@ -884,18 +888,19 @@ export class ReservaService {
         );
       }
 
-      // V3 fase 4 · el catálogo del barbero se valida con TRES condiciones que el
-      // cliente no puede saltarse: el servicio es de ese barbero, está activo y
-      // su categoría pertenece a ESTA sede y está activa. Sin la condición de la
-      // categoría, un id de otra sede se colaría y el snapshot quedaría con un
-      // precio de un negocio ajeno.
+      // V3 fase 4 + T-20 · el catálogo del barbero se valida con TRES
+      // condiciones que el cliente no puede saltarse: el servicio es de ese
+      // barbero, es de ESTA sede (`servicios_barbero.barberia_id`) y está activo,
+      // con su categoría global activa. La categoría ya no guarda la sede
+      // (`barberiaId: null`); exigirla ahí rechazaba todo el catálogo híbrido.
       const serviciosHibridos = esHibrido
         ? await tx.servicioBarbero.findMany({
             where: {
               id: { in: idsHibridos },
               barberoId: dto.barberoId as string,
+              barberiaId,
               activo: true,
-              categoria: { barberiaId, activa: true },
+              categoria: { activa: true },
             },
           })
         : [];
