@@ -407,10 +407,12 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(dto.newPassword, this.BCRYPT_ROUNDS);
 
     await this.prisma.$transaction(async (tx) => {
-      // 1. Actualizar contraseña del usuario
+      // 1. Actualizar contraseña del usuario e invalidar los JWT ya emitidos.
+      //    `JwtStrategy` compara `tv` contra `token_version` en cada petición:
+      //    subir la versión en la misma transacción cierra las sesiones viejas.
       await tx.usuario.update({
         where: { id: tokenRecord.usuarioId },
-        data: { passwordHash },
+        data: { passwordHash, tokenVersion: { increment: 1 } },
       });
 
       // 2. Marcar token como consumido
@@ -427,6 +429,19 @@ export class AuthService {
           entidad: 'Usuario',
           entidadId: tokenRecord.usuarioId,
           contexto: {
+            tokenId: tokenRecord.id,
+            fecha: new Date().toISOString(),
+          },
+        },
+      });
+      await tx.auditoria.create({
+        data: {
+          usuarioId: tokenRecord.usuarioId,
+          accion: 'CONTRASENA_CAMBIADA',
+          entidad: 'Usuario',
+          entidadId: tokenRecord.usuarioId,
+          contexto: {
+            origen: 'RECUPERACION_PASSWORD',
             tokenId: tokenRecord.id,
             fecha: new Date().toISOString(),
           },

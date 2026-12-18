@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AuthService } from './auth.service.js';
+import { JwtStrategy } from '../infrastructure/jwt.strategy.js';
 import { ConflictException, NotFoundException, UnauthorizedException, UnprocessableEntityException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'node:crypto';
@@ -478,6 +479,50 @@ describe('AuthService', () => {
 
       // Contraseña, token y auditoría van en la MISMA transacción.
       expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
+    });
+
+    it('T-92 · el reset sube token_version y un JWT emitido antes recibe 401', async () => {
+      prepararReseteo(tokenVigente());
+
+      await service.resetPassword({ token: TOKEN, newPassword: 'NuevaClave123' });
+
+      // La subida de versión va en la MISMA transacción que el cambio de contraseña.
+      const escrito = mockPrisma.usuario.update.mock.calls[0][0];
+      expect(escrito.data.tokenVersion).toEqual({ increment: 1 });
+      expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
+
+      // Y queda auditado el cambio de contraseña.
+      expect(mockPrisma.auditoria.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          usuarioId: 'user-1',
+          accion: 'CONTRASENA_CAMBIADA',
+        }),
+      });
+
+      // El JWT emitido antes del reset lleva tv=0; en la base ya hay versión 1.
+      const prismaJwt = {
+        usuario: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 'user-1',
+            correo: 'juan@example.com',
+            estadoCuenta: 'ACTIVO',
+            tokenVersion: 1,
+            telefonoVerificado: true,
+            correoVerificado: true,
+            usuarioRoles: [],
+          }),
+        },
+      };
+      const strategy = new JwtStrategy(prismaJwt as any);
+
+      await expect(
+        strategy.validate({
+          sub: 'user-1',
+          correo: 'juan@example.com',
+          roles: ['CLIENTE'],
+          tv: 0,
+        }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
     });
 
     it('un token desconocido responde 400 y no escribe nada', async () => {
