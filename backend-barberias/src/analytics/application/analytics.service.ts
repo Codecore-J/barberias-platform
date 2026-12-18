@@ -10,6 +10,12 @@ import type { MetricasPlataformaHoyDto } from '../dto/metricas-plataforma-hoy.dt
 import { claveAnaliticasOverview, claveAnaliticasSede } from '../domain/cache-keys.js';
 import { construirCsvAnaliticas } from '../domain/analytics-csv.js';
 
+export interface AnalyticsCsvExport {
+  csv: string;
+  nombreSede: string;
+  fecha: string;
+}
+
 /**
  * Rango ya resuelto, en las dos formas que necesitan las columnas.
  *
@@ -207,9 +213,22 @@ export class AnalyticsService {
    * Paso 13 · mismo cálculo que `getShopAnalytics`, serializado a CSV. La
    * exportación no duplica métricas: si cambia el reporte, cambia el CSV.
    */
-  async getShopAnalyticsCsv(barberiaId: string, desde?: string, hasta?: string): Promise<string> {
+  async getShopAnalyticsCsv(
+    barberiaId: string,
+    desde?: string,
+    hasta?: string,
+  ): Promise<AnalyticsCsvExport> {
     const data = await this.getShopAnalytics(barberiaId, desde, hasta);
-    return construirCsvAnaliticas(barberiaId, data);
+    const barberia = await this.prisma.barberia.findUnique({
+      where: { id: barberiaId },
+      select: { nombre: true },
+    });
+    const nombreSede = barberia?.nombre?.trim() || barberiaId;
+    return {
+      csv: construirCsvAnaliticas(nombreSede, data),
+      nombreSede,
+      fecha: data.periodo.hasta,
+    };
   }
 
   /**

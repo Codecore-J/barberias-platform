@@ -10,7 +10,11 @@ describe('AnalyticsController', () => {
   beforeEach(() => {
     service = {
       getShopAnalytics: vi.fn().mockResolvedValue({ ok: true }),
-      getShopAnalyticsCsv: vi.fn().mockResolvedValue('Reporte de analíticas'),
+      getShopAnalyticsCsv: vi.fn().mockResolvedValue({
+        csv: 'Reporte de analíticas',
+        nombreSede: 'Sede Norte',
+        fecha: '2026-10-31',
+      }),
     };
     controller = new AnalyticsController(service);
   });
@@ -72,7 +76,7 @@ describe('AnalyticsController', () => {
       expect(response.setHeader).toHaveBeenCalledWith('Content-Type', 'text/csv; charset=utf-8');
       expect(response.setHeader).toHaveBeenCalledWith(
         'Content-Disposition',
-        'attachment; filename="reporte-barberia-shop-1.csv"',
+        'attachment; filename="analiticas-sede-norte-2026-10-31.csv"',
       );
     });
 

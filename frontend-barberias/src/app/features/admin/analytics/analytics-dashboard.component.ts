@@ -230,7 +230,14 @@ export class AnalyticsDashboardComponent implements OnInit {
           const url = window.URL.createObjectURL(blob);
           const enlace = document.createElement('a');
           enlace.href = url;
-          enlace.download = `reporte-barberia-${this.tenantService.barberiaActivaId() ?? 'sede'}.csv`;
+          const nombreSede = this.nombreSede || 'sede';
+          const base = nombreSede
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'sede';
+          enlace.download = `analiticas-${base}-${this.hasta || 'reporte'}.csv`;
           enlace.click();
           window.URL.revokeObjectURL(url);
         },

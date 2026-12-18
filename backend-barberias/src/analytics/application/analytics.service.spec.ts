@@ -594,3 +594,38 @@ describe('AnalyticsService · rangos exactos (F8 / T-84 · QA2-08)', () => {
     expect(datos.periodo.hasta).toBe('2026-11-27');
   });
 });
+
+/**
+ * F9 · T-93 · el CSV lleva el NOMBRE de la sede, no su UUID, y el nombre de
+ * archivo usa ese nombre y la fecha del reporte.
+ */
+describe('AnalyticsService · exportación CSV con nombre de sede (T-93)', () => {
+  it('construye el CSV con el nombre de la sede y devuelve los datos del archivo', async () => {
+    const prisma: any = {
+      reserva: { findMany: vi.fn(async () => []) },
+      listaEspera: { count: vi.fn(async () => 0) },
+      pago: { findMany: vi.fn(async () => []) },
+      barberia: { findUnique: vi.fn(async () => ({ nombre: 'Sede Norte' })) },
+    };
+    const service = new AnalyticsService(
+      prisma,
+      crearCacheMock() as any,
+      new TiempoService(() => new Date('2026-11-28T02:30:00.000Z')),
+    );
+
+    const resultado = await service.getShopAnalyticsCsv(
+      '22222222-2222-4222-8222-222222222222',
+      '2026-10-01',
+      '2026-10-31',
+    );
+
+    expect(prisma.barberia.findUnique).toHaveBeenCalledWith({
+      where: { id: '22222222-2222-4222-8222-222222222222' },
+      select: { nombre: true },
+    });
+    expect(resultado.csv).toContain('Barbería,Sede Norte');
+    expect(resultado.csv).not.toContain('22222222-2222-4222-8222-222222222222');
+    expect(resultado.nombreSede).toBe('Sede Norte');
+    expect(resultado.fecha).toBe('2026-10-31');
+  });
+});
