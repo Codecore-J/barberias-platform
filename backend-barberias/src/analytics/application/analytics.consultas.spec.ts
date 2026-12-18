@@ -86,11 +86,15 @@ describe('AnalyticsService · overview sin N+1 (F8 / T-82)', () => {
     expect(conTres.sedes).toBe(3);
     expect(conTreinta.sedes).toBe(30);
 
-    // La firma del N+1 es esta desigualdad: con la corrección de T-80 las dos
+    // La firma del N+1 es esta igualdad: con la corrección de T-80 las dos
     // medidas son idénticas.
     expect(conTreinta.consultas).toBe(conTres.consultas);
-    // Y el techo real: sedes + reservas agrupadas + pagos agrupados (global).
-    expect(conTreinta.consultas).toBeLessThanOrEqual(6);
+    // Y el número EXACTO, no un techo: alcance + datos de las sedes + reservas
+    // agrupadas + pagos agrupados. Una quinta consulta es una regresión, y
+    // también lo es una tercera si alguien «optimiza» de más y pierde el
+    // detalle de las sedes.
+    expect(conTres.consultas).toBe(4);
+    expect(conTreinta.consultas).toBe(4);
   });
 
   it('las reservas y los pagos se agrupan POR SEDE en la base, no en memoria', async () => {

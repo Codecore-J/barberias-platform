@@ -1,6 +1,10 @@
 import { Injectable, BadRequestException, ConflictException, ForbiddenException, HttpException, Logger, NotFoundException, Optional, UnprocessableEntityException } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { exigirSedeActiva } from '../../shared/domain/sede.js';
+import {
+  resolverPaginacion,
+  type Paginacion,
+} from '../../shared/paginacion/paginacion.js';
 import { errorDeConflicto, errorDePermiso, errorDeSolicitud, reglaDeNegocio } from '../../shared/errors/d40.errors.js';
 import {
   ACTORES,
@@ -1625,7 +1629,18 @@ export class ReservaService {
     });
   }
 
-  async obtenerMisReservas(clienteId: string) {
+  /**
+   * Historial del propio cliente.
+   *
+   * F8.1 · pagina en la base (`skip`/`take`): 25 por defecto, tope 100. Antes
+   * se traían TODAS las reservas del cliente con sus participantes y servicios,
+   * sin techo. El contrato de respuesta NO cambia —sigue siendo un array—, así
+   * que un cliente que no manda `page`/`pageSize` recibe lo mismo que antes,
+   * solo que como mucho 25 filas.
+   */
+  async obtenerMisReservas(clienteId: string, paginacion: Paginacion = {}) {
+    const { skip, take } = resolverPaginacion(paginacion);
+
     const reservas = await this.prisma.reserva.findMany({
       where: {
         clienteId,
@@ -1660,9 +1675,11 @@ export class ReservaService {
           },
         },
       },
-      orderBy: {
-        fechaCita: 'desc',
-      },
+      // `id` desempata: varias reservas comparten `fechaCita` (mismo día), y sin
+      // un segundo criterio la paginación puede repetir u omitir filas.
+      orderBy: [{ fechaCita: 'desc' }, { id: 'asc' }],
+      skip,
+      take,
     });
 
     return reservas.map((r) => {

@@ -9,6 +9,10 @@ import {
   fechaCalendarioISO,
   horaRelojHHMM,
 } from '../../shared/time/tiempo.service.js';
+import {
+  resolverPaginacion,
+  type Paginacion,
+} from '../../shared/paginacion/paginacion.js';
 
 export interface ProgramarRecordatorioPayload {
   usuarioId: string;
@@ -117,11 +121,25 @@ export class NotificacionService {
 
   /**
    * Consulta las notificaciones recibidas por un usuario.
+   *
+   * F8.1 · pagina en la base (`skip`/`take`): 25 por defecto, tope 100. El
+   * contrato de respuesta NO cambia —sigue siendo un array—, así que un
+   * cliente que no manda `page`/`pageSize` recibe lo mismo que antes, solo que
+   * como mucho 25 filas en vez de la lista entera.
    */
-  async listarNotificacionesUsuario(usuarioId: string) {
+  async listarNotificacionesUsuario(
+    usuarioId: string,
+    paginacion: Paginacion = {},
+  ) {
+    const { skip, take } = resolverPaginacion(paginacion);
+
     return this.prisma.notificacion.findMany({
       where: { usuarioId },
-      orderBy: { enviadoAt: 'desc' },
+      // `id` desempata: sin él, dos avisos con el mismo `enviadoAt` pueden
+      // intercambiarse entre páginas y una fila se ve dos veces o desaparece.
+      orderBy: [{ enviadoAt: 'desc' }, { id: 'asc' }],
+      skip,
+      take,
     });
   }
 }

@@ -113,6 +113,46 @@ describe('ReservaService', () => {
     expect(service).toBeDefined();
   });
 
+  /**
+   * F8.1 · «mis reservas» se pagina en la BASE.
+   *
+   * El historial del cliente se leía entero, con sus participantes y
+   * servicios, sin techo: crecía con cada cita. El contrato de respuesta NO
+   * cambia (sigue siendo un array); solo se aceptan `page`/`pageSize`
+   * opcionales, con 25 por defecto.
+   */
+  describe('F8.1 · mis reservas paginadas', () => {
+    it('sin parámetros aplica 25 por defecto y no salta ninguna fila', async () => {
+      mockPrismaService.reserva.findMany.mockResolvedValue([]);
+
+      await service.obtenerMisReservas('cliente-1');
+
+      expect(mockPrismaService.reserva.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 0, take: 25 }),
+      );
+    });
+
+    it('page=2&pageSize=10 salta 10 filas y devuelve 10', async () => {
+      mockPrismaService.reserva.findMany.mockResolvedValue([]);
+
+      await service.obtenerMisReservas('cliente-1', { page: 2, pageSize: 10 });
+
+      expect(mockPrismaService.reserva.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 10, take: 10 }),
+      );
+    });
+
+    it('un pageSize por encima del tope se acota a 100', async () => {
+      mockPrismaService.reserva.findMany.mockResolvedValue([]);
+
+      await service.obtenerMisReservas('cliente-1', { pageSize: 5000 });
+
+      expect(mockPrismaService.reserva.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 0, take: 100 }),
+      );
+    });
+  });
+
   describe('crearReserva y Snapshot Inmutable (T6.2)', () => {
     it('debe congelar precioHistorico, duracionHistorica y margenHistorico en el snapshot de ParticipanteServicio', async () => {
       mockPrismaService.clienteBarberia.findUnique.mockResolvedValue({ estaRestringido: false });

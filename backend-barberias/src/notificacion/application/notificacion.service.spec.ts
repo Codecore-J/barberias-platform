@@ -114,6 +114,50 @@ describe('NotificacionService & Processor (T8.1)', () => {
       );
       expect(job.id).toBe('job-recordatorio-1');
     });
+
+    /**
+     * F8.1 · la bandeja del propio usuario se pagina en la BASE.
+     *
+     * Antes `findMany` devolvía TODAS las notificaciones de la cuenta: el
+     * cuerpo crecía con cada cita y la pantalla pagaba el traslado completo.
+     * El contrato de respuesta NO cambia (sigue siendo un array); solo se
+     * aceptan `page`/`pageSize` opcionales, con 25 por defecto.
+     */
+    describe('F8.1 · listado paginado', () => {
+      it('sin parámetros aplica el límite por defecto de 25 y no salta ninguna fila', async () => {
+        mockPrismaService.notificacion.findMany.mockResolvedValue([]);
+
+        await service.listarNotificacionesUsuario(usuarioId);
+
+        expect(mockPrismaService.notificacion.findMany).toHaveBeenCalledWith({
+          where: { usuarioId },
+          // `id` desempata el orden: sin él la paginación no es estable.
+          orderBy: [{ enviadoAt: 'desc' }, { id: 'asc' }],
+          skip: 0,
+          take: 25,
+        });
+      });
+
+      it('page=3&pageSize=10 salta 20 filas y devuelve 10', async () => {
+        mockPrismaService.notificacion.findMany.mockResolvedValue([]);
+
+        await service.listarNotificacionesUsuario(usuarioId, { page: 3, pageSize: 10 });
+
+        expect(mockPrismaService.notificacion.findMany).toHaveBeenCalledWith(
+          expect.objectContaining({ skip: 20, take: 10 }),
+        );
+      });
+
+      it('un pageSize por encima del tope se acota a 100', async () => {
+        mockPrismaService.notificacion.findMany.mockResolvedValue([]);
+
+        await service.listarNotificacionesUsuario(usuarioId, { pageSize: 5000 });
+
+        expect(mockPrismaService.notificacion.findMany).toHaveBeenCalledWith(
+          expect.objectContaining({ skip: 0, take: 100 }),
+        );
+      });
+    });
   });
 
   describe('NotificacionProcessor', () => {

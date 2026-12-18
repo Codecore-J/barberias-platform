@@ -456,11 +456,14 @@ export class AnalyticsService {
     // global de inasistencias y cálculo global de cancelaciones— y sus pagos una
     // vez. Con 13 sedes eran 54 consultas en serie; con 50 pasaban de 200, y el
     // coste crecía con cada sede nueva. Ahora la base agrega y el servicio solo
-    // reparte:
-    //   1. las sedes del alcance (la consulta de arriba),
-    //   2. las reservas del periodo agrupadas por sede, estado y recordatorio,
-    //   3. los pagos no anulados agrupados por sede.
-    // El número de consultas es constante (3) sea cual sea el número de sedes.
+    // reparte, con CUATRO consultas fijas sea cual sea el número de sedes:
+    //   1. las sedes del alcance (global: todas; si no, los vínculos del usuario),
+    //   2. los datos de esas sedes (`barberia.findMany`),
+    //   3. las reservas del periodo agrupadas por sede, estado y recordatorio,
+    //   4. los pagos no anulados agrupados por sede.
+    // El paso 2 depende del 1; 3 y 4 son independientes entre sí y viajan en
+    // paralelo. `analytics.consultas.spec.ts` fija el número exacto: si alguien
+    // vuelve a meter una consulta dentro del bucle de sedes, el test falla.
     const idsDeSedes = barberias.map((b) => b.id);
 
     const [conteos, ingresosPorSede] = await Promise.all([
