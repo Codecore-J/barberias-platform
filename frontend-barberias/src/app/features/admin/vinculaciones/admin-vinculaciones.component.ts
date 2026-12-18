@@ -155,7 +155,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           @if (service.pendientes().length === 0) {
             <div class="text-center py-20">
               <i class="pi pi-check-circle text-5xl text-emerald-500/60 mb-4 block"></i>
-              <p class="text-zinc-300 font-medium">No hay vinculaciones esperando aprobación.</p>
+              <p class="text-zinc-300 font-medium">Todo al día · No hay vinculaciones pendientes</p>
               <p class="text-xs text-zinc-500 mt-1">
                 La 6.ª barbería de un cliente aparece aquí en cuanto introduce un código de acceso.
               </p>

@@ -101,7 +101,8 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
         </div>
       } @else if (solicitudes().length === 0) {
         <div class="glass-panel p-12 text-center rounded-3xl border border-white/5 relative z-10 space-y-2">
-          <h3 class="text-xl font-bold text-white">Todavía no hay solicitudes</h3>
+          <i class="pi pi-check-circle text-3xl text-emerald-500/70 mb-1 block"></i>
+          <h3 class="text-xl font-bold text-white">Todo al día · No hay antecedentes pendientes</h3>
           <p class="text-zinc-400 text-sm">Cuando pidas un antecedente, su estado aparecerá aquí.</p>
         </div>
       } @else {

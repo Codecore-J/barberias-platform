@@ -195,7 +195,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
               <td colspan="6">
                 <div class="py-14 text-center">
                   <i class="pi pi-check-circle text-3xl text-emerald-500/70 mb-3 block"></i>
-                  <p class="text-sm font-semibold text-zinc-300">No hay propuestas pendientes</p>
+                  <p class="text-sm font-semibold text-zinc-300">Todo al día · No hay propuestas pendientes</p>
                   <p class="text-xs text-zinc-500 mt-1">
                     Cuando un cliente proponga otro horario para su cita, aparecerá aquí.
                   </p>
