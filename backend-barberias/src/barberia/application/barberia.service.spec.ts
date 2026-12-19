@@ -748,14 +748,23 @@ describe('BarberiaService', () => {
       expect(prisma.barberia.create).not.toHaveBeenCalled();
     });
 
-    it('un ADMINISTRADOR global no necesita la fila de ADMIN_BARBERIA', async () => {
+    it('un ADMINISTRADOR global también recibe la fila de ADMIN_BARBERIA en la sede nueva', async () => {
       vi.mocked(prisma.usuarioRol.findFirst).mockResolvedValue({
         id: 'rol-global',
       } as any);
 
       await service.create(responsableId, dto);
 
-      expect(prisma.usuarioRol.createMany).not.toHaveBeenCalled();
+      expect(prisma.usuarioRol.createMany).toHaveBeenCalledWith({
+        data: [
+          {
+            usuarioId: responsableId,
+            rolId: 'rol-admin-barberia',
+            barberiaId: 'sede-nueva',
+          },
+        ],
+        skipDuplicates: true,
+      });
     });
 
     // I-04 · D04 es un límite de RESPONSABILIDAD, no de plataforma. El

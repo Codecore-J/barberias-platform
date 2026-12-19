@@ -455,6 +455,8 @@ export class UsuariosPlataformaService {
             OR: [
               { nombreCompleto: { contains: busqueda, mode: 'insensitive' } },
               { correo: { contains: busqueda, mode: 'insensitive' } },
+              // La cédula son dígitos: se busca por coincidencia exacta o parcial.
+              { cedula: { contains: busqueda, mode: 'insensitive' } },
               // El teléfono son dígitos: `insensitive` no aporta y sí impide usar
               // el índice de prefijo.
               { telefono: { contains: busqueda } },

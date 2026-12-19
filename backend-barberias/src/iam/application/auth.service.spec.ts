@@ -51,6 +51,35 @@ describe('AuthService', () => {
   });
 
   describe('register', () => {
+    it('guarda el correo normalizado (minúsculas y sin espacios)', async () => {
+      mockPrisma.rol.findUnique.mockResolvedValue({ id: 'rol-cliente-id', nombre: 'CLIENTE' });
+      mockPrisma.usuario.findUnique.mockResolvedValue(null);
+      mockPrisma.usuario.create.mockImplementation(async (args: any) => ({
+        id: 'new-user-id',
+        nombreCompleto: 'Juan Pérez',
+        correo: args.data.correo,
+        telefono: '+584141234567',
+        passwordHash: 'hashed_password',
+        estadoCuenta: 'ACTIVO',
+        creadoAt: new Date(),
+      }));
+      mockPrisma.usuarioRol.create.mockResolvedValue({ id: 'ur-1' });
+
+      await service.register({
+        nombreCompleto: 'Juan Pérez',
+        correo: '  Juan@Example.com ',
+        telefono: '+584141234567',
+        cedula: '12345678',
+        password: 'Password123',
+      } as any);
+
+      expect(mockPrisma.usuario.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ correo: 'juan@example.com' }),
+        }),
+      );
+    });
+
     it('debe registrar un usuario exitosamente y asignarle rol CLIENTE', async () => {
       mockPrisma.rol.findUnique.mockResolvedValue({ id: 'rol-cliente-id', nombre: 'CLIENTE' });
       mockPrisma.usuario.findUnique.mockResolvedValue(null);
@@ -174,6 +203,28 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
+    it('normaliza el correo (mayúsculas y espacios) antes de buscar al usuario', async () => {
+      const hash = await bcrypt.hash('Password123!', 10);
+      mockPrisma.usuario.findUnique.mockImplementation(async (args: any) => {
+        if (args?.where?.correo !== 'admin@demo.com') return null;
+        return {
+          id: 'user-3',
+          correo: 'admin@demo.com',
+          estadoCuenta: 'ACTIVO',
+          tokenVersion: 0,
+          passwordHash: hash,
+          usuarioRoles: [{ rol: { nombre: 'ADMINISTRADOR' } }],
+        };
+      });
+
+      const result = await service.login({
+        correo: '  Admin@Demo.com ',
+        password: 'Password123!',
+      });
+
+      expect(result.usuario.id).toBe('user-3');
+    });
+
     it('debe autenticar exitosamente y retornar token y datos de usuario', async () => {
       const passwordPlana = 'Password123';
       const hash = await bcrypt.hash(passwordPlana, 10);

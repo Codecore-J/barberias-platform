@@ -69,7 +69,7 @@ const SONDA_LIMITE_MS = 90_000;
               <label for="correo" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Correo Electrónico</label>
               <div class="relative group">
                 <i class="pi pi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-amber-500 transition-colors"></i>
-                <input id="correo" name="correo" type="email" autocomplete="email" formControlName="correo" placeholder="tu@correo.com"
+                <input id="correo" name="correo" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" formControlName="correo" placeholder="tu@correo.com"
                        class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3.5 pl-12 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
               </div>
             </div>
@@ -598,7 +598,16 @@ export class LoginComponent {
     }
 
     this.programarAvisoDeEspera();
-    this.authService.login(this.loginForm.value as any, this.returnUrl).subscribe({
+    // Normaliza el correo: el backend busca sin distinguir mayúsculas, y así
+    // el autocompletado del navegador con una mayúscula inicial no rompe el acceso.
+    const valor = this.loginForm.value;
+    this.authService.login(
+      {
+        correo: (valor.correo ?? '').trim().toLowerCase(),
+        password: valor.password ?? '',
+      },
+      this.returnUrl,
+    ).subscribe({
       next: () => this.limpiarAvisoDeEspera(),
       error: () => this.limpiarAvisoDeEspera(),
     });

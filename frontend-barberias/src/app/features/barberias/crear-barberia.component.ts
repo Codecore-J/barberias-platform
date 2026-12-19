@@ -284,6 +284,19 @@ export class CrearBarberiaComponent implements OnInit {
     const provincia = deducida.divisionNivel1 ?? '';
     const municipio = deducida.divisionNivel2 ?? '';
 
+    // Punto 1: «usar mi ubicación» rellena la dirección precisa (país,
+    // provincia, ciudad y el resto) desde la geocodificación inversa, no solo
+    // las coordenadas. La dirección completa es lo más preciso que devuelve el
+    // proveedor; si no vino, se compone con lo disponible.
+    const direccionPrecisa =
+      deducida.direccionCompleta?.trim() ||
+      [deducida.divisionNivel2, deducida.divisionNivel1, deducida.paisCodigo]
+        .filter(Boolean)
+        .join(', ');
+    if (direccionPrecisa) {
+      this.form.get('ubicacion')?.setValue(direccionPrecisa, { emitEvent: false });
+    }
+
     const enCatalogo = this.provincias().find((p) => p.nombre === provincia);
     this.provinciasExtra.set(provincia && !enCatalogo ? [provincia] : []);
 

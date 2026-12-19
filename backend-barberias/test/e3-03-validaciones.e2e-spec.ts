@@ -65,7 +65,7 @@ describe('E3-03 · parte 2 — reglas de creación de reserva', () => {
     // V2.1 · el fixture se da de alta con el teléfono VERIFICADO: sin esto
     // `VerificacionGuard` respondería 403 en la creación de reserva y este
     // test no mide la verificación OTP.
-    await prisma.usuario.update({ where: { correo }, data: { telefonoVerificado: true } });
+    await prisma.usuario.update({ where: { correo: correo.toLowerCase() }, data: { telefonoVerificado: true } });
     const l = await request(app.getHttpServer())
       .post(`${api}/auth/login`)
       .send({ correo, password: 'Password1!' });
@@ -131,7 +131,7 @@ describe('E3-03 · parte 2 — reglas de creación de reserva', () => {
     // puede que falle por FK (usuarioRol.clienteBarberia), y el correo no es un UUID, asique
     // hay que filtrar por los IDs de usuario en vez de pasarlo directamente en el where.
     const usuarioIds = await prisma.usuario.findMany({
-      where: { correo: { in: CORREOS } },
+      where: { correo: { in: CORREOS.map((c) => c.toLowerCase()) } },
       select: { id: true },
     });
     const usuarioIdSet = usuarioIds.map((u) => u.id);
@@ -218,7 +218,7 @@ describe('E3-03 · parte 2 — reglas de creación de reserva', () => {
       ['cH.e303@test.com', ['E']],
       ['cI.e303@test.com', ['F']],
     ] as [string, string[]][]) {
-      const usuarioIdVal = (await prisma.usuario.findUniqueOrThrow({ where: { correo: mail } })).id;
+      const usuarioIdVal = (await prisma.usuario.findUniqueOrThrow({ where: { correo: mail.toLowerCase() } })).id;
       for (const s of ['CLIENTE', 'ADMIN_BARBERIA', 'BARBERO'] as const) {
         const sedeDelVinculo = s === 'CLIENTE' || !sedes.includes(s) ? null : barberia[s];
         // F1 · un rol de ámbito BARBERIA sin sede es un vínculo corrupto: el
@@ -255,7 +255,7 @@ describe('E3-03 · parte 2 — reglas de creación de reserva', () => {
       ['cH.e303@test.com', 'E', false],
       ['cI.e303@test.com', 'F', false],
     ] as [string, string, boolean?][]) {
-      const u = await prisma.usuario.findUniqueOrThrow({ where: { correo: mail } });
+      const u = await prisma.usuario.findUniqueOrThrow({ where: { correo: mail.toLowerCase() } });
       if (sede) {
         await prisma.clienteBarberia.create({
           data: {

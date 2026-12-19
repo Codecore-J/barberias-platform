@@ -184,7 +184,7 @@ interface TarjetaSede {
             (ngModelChange)="alCambiarBusqueda($event)"
             name="busqueda"
             type="text"
-            placeholder="Buscar por nombre, correo o teléfono"
+            placeholder="Buscar por nombre, correo, teléfono o cédula"
             class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors"
           />
         </div>
@@ -465,6 +465,10 @@ interface TarjetaSede {
                     [(ngModel)]="formCorreo"
                     name="formCorreo"
                     type="email"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    autocorrect="off"
+                    spellcheck="false"
                     maxlength="150"
                     [disabled]="creando()"
                     class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
@@ -1637,7 +1641,9 @@ export class AdminUsuariosComponent implements OnDestroy {
 
   abrirCreacion(): void {
     this.formNombre.set('');
-    this.formCorreo.set('');
+    // El correo de la cuenta con sesión iniciada se prerellena para no tener
+    // que escribirlo cada vez; los demás campos de la cuenta nueva empiezan vacíos.
+    this.formCorreo.set(this.authService.authState().user?.correo ?? '');
     this.formTelefono.set('');
     this.formCedula.set('');
     this.formPassword.set('');

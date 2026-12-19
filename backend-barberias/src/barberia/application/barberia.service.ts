@@ -319,23 +319,19 @@ export class BarberiaService {
       //    comprueba antes de escribir y se falla con un error explícito.
       //    El ADMINISTRADOR global está exento: es transversal (D05).
 
-      let rolAdminBarberia: {
-        id: string;
-        nombre: string;
-        ambito: string;
-      } | null = null;
+      // El rol ADMIN_BARBERIA se exige en TODA sede, incluso las creadas por el
+      // ADMINISTRADOR global: una sede sin administrador operativo queda huérfana.
+      // El global sigue siendo transversal (D05), pero la sede también queda
+      // con su fila de ADMIN_BARBERIA (el creador) para que tenga operador.
+      const rolAdminBarberia = await tx.rol.findUnique({
+        where: { nombre: ROL_ADMIN_BARBERIA },
+        select: { id: true, nombre: true, ambito: true },
+      });
 
-      if (!esAdministradorDePlataforma) {
-        rolAdminBarberia = await tx.rol.findUnique({
-          where: { nombre: ROL_ADMIN_BARBERIA },
-          select: { id: true, nombre: true, ambito: true },
-        });
-
-        if (!rolAdminBarberia) {
-          throw new InternalServerErrorException(
-            'Configuración incompleta: el rol ADMIN_BARBERIA no existe. Ejecuta el seed antes de crear sedes.',
-          );
-        }
+      if (!rolAdminBarberia) {
+        throw new InternalServerErrorException(
+          'Configuración incompleta: el rol ADMIN_BARBERIA no existe. Ejecuta el seed antes de crear sedes.',
+        );
       }
 
       // I-08 · rechazar secuencias repetitivas al crear sede (0000000000, 1111111111, etc.)
@@ -376,7 +372,7 @@ export class BarberiaService {
       // 5. E0-07: el responsable recibe su rol EN ESTA sede. Un rol de ámbito
       //    BARBERIA siempre lleva `barberiaId` (E1-04). El ADMINISTRADOR global
       //    no necesita la fila: `RolesGuard` ya lo deja pasar (D05).
-      if (!esAdministradorDePlataforma && rolAdminBarberia) {
+      if (rolAdminBarberia) {
         validarAsignacionRol(rolAdminBarberia, barberia.id);
         // E0 · antes un `upsert` sobre `uk_usuario_rol_barberia`. Ese `@@unique`
         // ya no existe (no protegía los roles globales); la unicidad de la sede
