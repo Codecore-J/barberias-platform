@@ -1853,4 +1853,45 @@ export class BarberiaService {
       return activa;
     });
   }
+
+  async eliminar(id: string, authUserId: string): Promise<void> {
+    const barberia = await this.prisma.barberia.findUnique({ where: { id } });
+    if (!barberia) {
+      throw new NotFoundException(`Barbería ${id} no encontrada.`);
+    }
+
+    const [reservas, pagos, reportes, antecedentes] = await Promise.all([
+      this.prisma.reserva.count({ where: { barberiaId: id } }),
+      this.prisma.pago.count({ where: { barberiaId: id } }),
+      this.prisma.reporte.count({ where: { barberiaId: id } }),
+      this.prisma.antecedente.count({ where: { barberiaOrigenId: id } }),
+    ]);
+    if (reservas > 0 || pagos > 0 || reportes > 0 || antecedentes > 0) {
+      throw new ConflictException(
+        'No se puede eliminar definitivamente una sede con reservas, pagos, reportes o antecedentes asociados. Suspéndala en su lugar (PATCH status).',
+      );
+    }
+
+    try {
+      await this.prisma.barberia.delete({ where: { id } });
+    } catch (error: unknown) {
+      const code = (error as { code?: string } | null)?.code;
+      if (code === 'P2003') {
+        throw new ConflictException(
+          'No se puede eliminar la sede porque tiene registros asociados. Suspéndala en su lugar.',
+        );
+      }
+      throw error;
+    }
+
+    await this.auditoria.registrarEvento({
+      usuarioId: authUserId,
+      accion: 'BARBERIA_ELIMINADA',
+      entidad: 'barberias',
+      entidadId: id,
+      contexto: { nombre: barberia.nombre },
+    });
+
+    this.logger.log(`Barbería ${id} eliminada definitivamente por ${authUserId}`);
+  }
 }

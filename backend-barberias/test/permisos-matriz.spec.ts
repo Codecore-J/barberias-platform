@@ -120,6 +120,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // resuelve la sede del parámetro y la política es la lista plana: el
   // ADMINISTRADOR global (decisión 4).
   'PATCH /shops/:shopId/status': [ROL_ADMINISTRADOR],
+  'DELETE /shops/:shopId': [ROL_ADMINISTRADOR],
   // F6 / T-64 · el logo lo sube SOLO el ADMIN_BARBERIA de la sede. El
   // ADMINISTRADOR global no sube logos: crear y suspender sedes es suyo
   // (T-11), la marca de la sede es de su dueño.
@@ -814,8 +815,8 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
   // la sede (T-64) y la del catálogo de divisiones (T-66): 133 × 4 = 532.
   // F7 / T-72 suma el borrado real de una cuenta, T-73 la transferencia de
   // administración de una sede y T-74 su resumen previo: 137. F8 / T-81 suma el
-  // KPI de la bandeja en su propia ruta: 139 × 4 = 556.
-  expect(evaluaciones).toBe(556);
+    // KPI de la bandeja en su propia ruta: 140 × 4 = 560.
+    expect(evaluaciones).toBe(560);
 
     const resumen =
       desviaciones.length > 40
