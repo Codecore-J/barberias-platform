@@ -118,7 +118,7 @@ const CASOS: Caso[] = [
   { verbo: 'post', ruta: '/shops/{A}/appointments', permitidos: ['CLIENTE'], cuerpo: {} },
   { verbo: 'post', ruta: '/shops/{A}/appointments/walk-in', permitidos: ['BARBERO', 'ADMIN_BARBERIA'], cuerpo: {} },
   { verbo: 'get', ruta: '/shops/{A}/appointments/mine', permitidos: ['CLIENTE'] },
-  { verbo: 'get', ruta: '/shops/{A}/appointments/day?fecha=2026-10-05', permitidos: ['ADMIN_BARBERIA', 'BARBERO'] },
+  { verbo: 'get', ruta: '/shops/{A}/appointments/day?fecha=2026-10-05', permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'ADMINISTRADOR'] },
   { verbo: 'get', ruta: `/shops/{A}/appointments/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE'] },
   // E2-02 (2026-10-11): `PATCH /reservas/:id/estado` ya no existe (el caso se
   // quitó de la matriz; con él, cualquier rol recibía 404). El no presentado

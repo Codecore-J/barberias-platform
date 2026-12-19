@@ -32,7 +32,7 @@ export class ReservaController {
   ) {}
 
   @Get('day')
-  @Roles('ADMIN_BARBERIA', 'BARBERO')
+  @Roles('ADMIN_BARBERIA', 'BARBERO', 'ADMINISTRADOR')
   obtenerAgenda(
     @CurrentBarberiaId() barberiaId: string,
     @Query('fecha') fecha: string,

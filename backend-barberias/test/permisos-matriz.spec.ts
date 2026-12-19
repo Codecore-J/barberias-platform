@@ -392,7 +392,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // Decisión del dueño (23 nov 2026, opción a): el BARBERO sigue leyendo la
   // agenda con `agenda.propia.ver`; `obtenerAgendaDiaria` recorta la respuesta a
   // SU columna (T-18) y el ADMINISTRADOR global deja de entrar.
-  'GET /shops/:shopId/appointments/day': [ROL_ADMIN_BARBERIA, ROL_BARBERO],
+  'GET /shops/:shopId/appointments/day': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_ADMINISTRADOR],
   // D16 (Especificación §2/§3.1): el catálogo lo opera el personal de la sede.
   // Las escrituras son del BARBERO y del ADMIN_BARBERIA (en V1 suele ser el
   // único responsable/operador). El ADMINISTRADOR global queda FUERA de la
