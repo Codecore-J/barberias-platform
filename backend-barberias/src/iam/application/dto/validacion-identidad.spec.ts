@@ -217,6 +217,7 @@ describe('validación de teléfono y cédula', () => {
       nombre: 'Sede Centro',
       telefono: '8095550100',
       ubicacion: 'Av. Principal 1',
+      adminBarberiaId: '123e4567-e89b-42d3-a456-426614174000',
     };
 
     it('acepta el alta de sede con 10 dígitos', async () => {

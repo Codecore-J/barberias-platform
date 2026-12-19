@@ -9,6 +9,7 @@ import {
   IsNumber,
   Min,
   Max,
+  IsUUID,
 } from 'class-validator';
 
 export class CreateBarberiaDto {
@@ -61,4 +62,13 @@ export class CreateBarberiaDto {
   @Min(-180)
   @Max(180)
   longitud?: number;
+
+  /**
+   * ADMIN_BARBERIA que administrará la sede nueva. Obligatorio: cada sede
+   * nace con su operador. Debe ser un usuario con rol ADMIN_BARBERIA activo.
+   */
+  @IsString()
+  @IsNotEmpty()
+  @IsUUID('4', { message: 'adminBarberiaId debe ser un UUID válido.' })
+  adminBarberiaId: string;
 }

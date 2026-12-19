@@ -106,6 +106,18 @@ export class PlataformaUsuariosController {
   }
 
   /**
+   * GET /plataforma/usuarios/admins-barberia
+   * Lista los ADMIN_BARBERIA activos con su vinculación, para el alta de sede.
+   */
+  @Get('admins-barberia')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMINISTRADOR')
+  @HttpCode(HttpStatus.OK)
+  listarAdminsBarberia() {
+    return this.usuariosPlataformaService.listarAdminsBarberia();
+  }
+
+  /**
    * POST /plataforma/usuarios
    *
    * Alta administrativa de una cuenta con rol elegido por el ADMINISTRADOR.

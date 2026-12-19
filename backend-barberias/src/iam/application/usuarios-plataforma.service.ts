@@ -528,6 +528,57 @@ export class UsuariosPlataformaService {
    * es un rol revocado y no debe inflar las tarjetas. Un renglón por par
    * (rol, cuenta) evita necesitar `COUNT(DISTINCT ...)`.
    */
+  /**
+   * Lista los usuarios con rol ADMIN_BARBERIA activo, con su estado de
+   * vinculación y las sedes a las que administran. Sirve al alta de sede para
+   * elegir el administrador operativo.
+   */
+  async listarAdminsBarberia(): Promise<
+    {
+      id: string;
+      nombreCompleto: string;
+      correo: string;
+      estadoCuenta: string;
+      vinculado: boolean;
+      barberias: { id: string; nombre: string }[];
+    }[]
+  > {
+    const usuarios = await this.prisma.usuario.findMany({
+      where: {
+        usuarioRoles: {
+          some: { estado: 'ACTIVO', rol: { nombre: 'ADMIN_BARBERIA' } },
+        },
+      },
+      orderBy: [{ nombreCompleto: 'asc' }],
+      select: {
+        id: true,
+        nombreCompleto: true,
+        correo: true,
+        estadoCuenta: true,
+        usuarioRoles: {
+          where: { estado: 'ACTIVO', rol: { nombre: 'ADMIN_BARBERIA' } },
+          select: {
+            barberia: { select: { id: true, nombre: true } },
+          },
+        },
+      },
+    });
+
+    return usuarios.map((u) => {
+      const barberias = u.usuarioRoles
+        .map((ur) => ur.barberia)
+        .filter((b): b is { id: string; nombre: string } => !!b);
+      return {
+        id: u.id,
+        nombreCompleto: u.nombreCompleto,
+        correo: u.correo,
+        estadoCuenta: u.estadoCuenta,
+        vinculado: barberias.length > 0,
+        barberias,
+      };
+    });
+  }
+
   async obtenerResumenUsuarios(): Promise<ResumenUsuariosDto> {
     const [activos, suspendidos, vinculos, catalogo] = await this.prisma.$transaction([
       this.prisma.usuario.count({ where: { estadoCuenta: 'ACTIVO' } }),

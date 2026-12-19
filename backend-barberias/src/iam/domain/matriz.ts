@@ -89,6 +89,7 @@ export const RUTA_ACCION: Readonly<Record<string, readonly Accion[]>> = {
   // F8 / T-81 · KPI de la bandeja: leer los contadores es la misma capacidad
   // que gestionar cuentas, no una acción nueva de la matriz.
   'GET /plataforma/usuarios/resumen': ['plataforma.usuarios.gestionar'],
+  'GET /plataforma/usuarios/admins-barberia': ['plataforma.usuarios.gestionar'],
   'POST /plataforma/usuarios/': ['plataforma.usuarios.gestionar'],
   'GET /plataforma/usuarios/:id/auditoria': ['plataforma.auditoria.ver'],
   'GET /plataforma/usuarios/:id/roles': ['plataforma.usuarios.gestionar'],

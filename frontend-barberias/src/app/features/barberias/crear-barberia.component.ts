@@ -8,6 +8,8 @@ import type {
   UbicacionDeducida,
 } from '../../core/services/tenant.service';
 import { TenantService } from '../../core/services/tenant.service';
+import { UsuariosService } from '../../core/services/usuarios.service';
+import type { AdminBarberiaOpcion } from '../../core/services/usuarios.service';
 
 /** Estados posibles de la petición de ubicación al navegador. */
 type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
@@ -123,6 +125,26 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                 }
               </div>
 
+              <!-- Admin de barbería -->
+              <div class="space-y-2 col-span-1 sm:col-span-2">
+                <label class="text-xs font-bold text-zinc-400 uppercase tracking-wider pl-1">Administrador de la sede</label>
+                <select formControlName="adminBarberiaId" (change)="onAdminSelectChange($event)"
+                  class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                  <option value="">Selecciona un administrador</option>
+                  <option value="__vinculados__">Vinculados</option>
+                  @for (admin of adminsVisibles(); track admin.id) {
+                    <option [value]="admin.id">{{ etiquetaAdmin(admin) }}</option>
+                  }
+                </select>
+                <button type="button" (click)="mostrarTodosAdmins()"
+                  class="text-[11px] text-amber-400 hover:text-amber-300 pl-1">
+                  Mostrar vinculados
+                </button>
+                @if (form.get('adminBarberiaId')?.touched && form.get('adminBarberiaId')?.invalid) {
+                  <p class="text-[11px] text-red-400 pl-1">Elige el administrador de la sede.</p>
+                }
+              </div>
+
               <!-- Descripción -->
               <div class="space-y-2 col-span-1 sm:col-span-2">
                 <label class="text-xs font-bold text-zinc-400 uppercase tracking-wider pl-1">Descripción (Opcional)</label>
@@ -199,6 +221,23 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
             </div>
 
           </form>
+
+          @if (confirmacionVinculadoVisible()) {
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+              <div class="glass-panel rounded-2xl p-6 max-w-md w-full mx-4 border border-amber-500/30">
+                <h3 class="text-lg font-bold text-white mb-2">Administrador ya vinculado</h3>
+                <p class="text-sm text-zinc-300 mb-4">
+                  Este administrador ya está vinculado a otra sede. Si continúas, también administrará la nueva sede. ¿Confirmas?
+                </p>
+                <div class="flex gap-3 justify-end">
+                  <button type="button" (click)="cancelarConfirmacion()"
+                    class="px-4 py-2 rounded-xl text-sm text-zinc-300 hover:text-white">Cancelar</button>
+                  <button type="button" (click)="confirmarVinculado()"
+                    class="px-4 py-2 rounded-xl text-sm text-zinc-950 gold-gradient-bg font-bold">Confirmar</button>
+                </div>
+              </div>
+            </div>
+          }
         </div>
       </div>
     </div>
@@ -207,9 +246,18 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
 export class CrearBarberiaComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   protected readonly tenantService = inject(TenantService);
+  private readonly usuariosService = inject(UsuariosService);
   private readonly router = inject(Router);
 
   isSubmitting = signal(false);
+
+  /** Admins de barbería disponibles para asignar a la sede nueva. */
+  readonly adminsBarberia = signal<AdminBarberiaOpcion[]>([]);
+  /** Muestra también los admins ya vinculados a otra sede. */
+  readonly mostrarVinculados = signal(false);
+  /** Modal de confirmación al elegir un admin ya vinculado. */
+  readonly confirmacionVinculadoVisible = signal(false);
+  private adminPendienteConfirmacion: string | null = null;
 
   /** Estado de la petición de ubicación; la plantilla cambia con él. */
   readonly estadoUbicacion = signal<EstadoUbicacion>('inactiva');
@@ -233,6 +281,7 @@ export class CrearBarberiaComponent implements OnInit {
     // Mismo contrato que `CreateBarberiaDto`: 10 dígitos exactos, sin formato.
     telefono: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
     ubicacion: ['', [Validators.required]],
+    adminBarberiaId: ['', [Validators.required]],
     descripcion: [''],
     // F6 / T-66 · confirmación de lo que deduce el backend. Editables, pero NO
     // se envían: el alta guarda lo que devolvió Nominatim para las coordenadas.
@@ -250,6 +299,10 @@ export class CrearBarberiaComponent implements OnInit {
   ngOnInit(): void {
     this.tenantService.cargarDivisiones('DO').subscribe((catalogo) => {
       this.provincias.set(catalogo.provincias);
+    });
+    this.usuariosService.listarAdminsBarberia().subscribe({
+      next: (admins) => this.adminsBarberia.set(admins ?? []),
+      error: () => this.adminsBarberia.set([]),
     });
   }
 
@@ -325,6 +378,36 @@ export class CrearBarberiaComponent implements OnInit {
     }
   }
 
+  /** Admins visibles según el toggle de vinculados. */
+  adminsVisibles(): AdminBarberiaOpcion[] {
+    const todos = this.adminsBarberia();
+    if (this.mostrarVinculados()) return todos;
+    return todos.filter((a) => !a.vinculado);
+  }
+
+  /** Etiqueta del admin para el desplegable, con sede si está vinculado. */
+  etiquetaAdmin(admin: AdminBarberiaOpcion): string {
+    if (admin.vinculado && admin.barberias.length) {
+      const sedes = admin.barberias.map((b) => b.nombre).join(', ');
+      return `${admin.nombreCompleto} (vinculado a ${sedes})`;
+    }
+    return admin.nombreCompleto;
+  }
+
+  /** Activa el listado completo (incluye vinculados). */
+  mostrarTodosAdmins(): void {
+    this.mostrarVinculados.set(true);
+  }
+
+  /** Toggle al elegir la opción "Vinculados" del desplegable. */
+  onAdminSelectChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value === '__vinculados__') {
+      this.mostrarVinculados.set(true);
+      this.form.get('adminBarberiaId')?.setValue('', { emitEvent: false });
+    }
+  }
+
   /**
    * Pide la posición al navegador. Se redondea a 7 decimales, la precisión de
    * `DECIMAL(10,7)` en la base: así lo que se muestra es lo que se guarda.
@@ -365,12 +448,31 @@ export class CrearBarberiaComponent implements OnInit {
       return;
     }
 
+    // Si el admin elegido ya está vinculado a otra sede, pedir confirmación.
+    const adminId = this.form.get('adminBarberiaId')?.value as string;
+    const admin = this.adminsBarberia().find((a) => a.id === adminId);
+    if (admin && admin.vinculado && !this.confirmacionVinculadoVisible()) {
+      this.adminPendienteConfirmacion = adminId;
+      this.confirmacionVinculadoVisible.set(true);
+      return;
+    }
+
+    this.ejecutarCreacion();
+  }
+
+  private ejecutarCreacion(): void {
+    const coords = this.coordenadas();
+    if (this.form.invalid || !coords) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
     // El `ValidationPipe` del backend usa `forbidNonWhitelisted`: se envía solo
     // lo que `CreateBarberiaDto` declara. Provincia y municipio son una
     // CONFIRMACIÓN editable y NO viajan: si se enviaran, el backend los
     // rechazaría (400) y, aunque los aceptara, no son fuente de verdad —la sede
     // guarda lo que devolvió Nominatim, o NULL si no devolvió ese nivel—.
-    const { nombre, telefono, ubicacion, descripcion } = this.form.value;
+    const { nombre, telefono, ubicacion, descripcion, adminBarberiaId } = this.form.value;
 
     this.isSubmitting.set(true);
     this.tenantService
@@ -379,6 +481,7 @@ export class CrearBarberiaComponent implements OnInit {
         telefono,
         ubicacion,
         descripcion,
+        adminBarberiaId,
         latitud: coords.latitud,
         longitud: coords.longitud,
       })
@@ -391,5 +494,17 @@ export class CrearBarberiaComponent implements OnInit {
           this.isSubmitting.set(false);
         },
       });
+  }
+
+  /** Confirma el uso de un admin ya vinculado a otra sede. */
+  confirmarVinculado(): void {
+    this.confirmacionVinculadoVisible.set(false);
+    this.ejecutarCreacion();
+  }
+
+  /** Cancela la confirmación: no se crea la sede. */
+  cancelarConfirmacion(): void {
+    this.confirmacionVinculadoVisible.set(false);
+    this.adminPendienteConfirmacion = null;
   }
 }

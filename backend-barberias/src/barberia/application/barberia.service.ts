@@ -277,6 +277,43 @@ export class BarberiaService {
         throw new NotFoundException(`Usuario ${responsableId} no encontrado.`);
       }
 
+      // El ADMIN_BARBERIA que administrará la sede nueva es obligatorio y debe
+      // ser un usuario con rol ADMIN_BARBERIA activo (no suspendido).
+      const adminBarberiaId = dto.adminBarberiaId;
+      if (!adminBarberiaId) {
+        throw reglaDeNegocio(
+          'ADMIN_BARBERIA_REQUERIDO',
+          'Elige el administrador de barbería que administrará la sede.',
+        );
+      }
+      const adminBarberia = await tx.usuario.findUnique({
+        where: { id: adminBarberiaId },
+        select: { id: true, estadoCuenta: true },
+      });
+      if (!adminBarberia) {
+        throw new NotFoundException(`Usuario ${adminBarberiaId} no encontrado.`);
+      }
+      if (adminBarberia.estadoCuenta !== 'ACTIVO') {
+        throw reglaDeNegocio(
+          'ADMIN_BARBERIA_INACTIVO',
+          'El administrador de barbería elegido no está activo.',
+        );
+      }
+      const vinculoAdmin = await tx.usuarioRol.findFirst({
+        where: {
+          usuarioId: adminBarberiaId,
+          estado: 'ACTIVO',
+          rol: { nombre: ROL_ADMIN_BARBERIA },
+        },
+        select: { id: true },
+      });
+      if (!vinculoAdmin) {
+        throw reglaDeNegocio(
+          'USUARIO_NO_ES_ADMIN_BARBERIA',
+          'El usuario elegido no tiene el rol ADMIN_BARBERIA.',
+        );
+      }
+
       // 2. D05 · el ADMINISTRADOR global es transversal: opera la plataforma
       //    entera, no un cupo personal. Se resuelve ANTES del conteo porque su
       //    respuesta decide si el límite siquiera aplica.
@@ -382,7 +419,7 @@ export class BarberiaService {
         await tx.usuarioRol.createMany({
           data: [
             {
-              usuarioId: responsableId,
+              usuarioId: adminBarberiaId,
               rolId: rolAdminBarberia.id,
               barberiaId: barberia.id,
             },

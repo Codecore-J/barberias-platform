@@ -94,6 +94,7 @@ describe('CrearBarberiaComponent · geolocalización obligatoria (T-63)', () => 
       nombre: 'Barbería Nueva',
       telefono: '8095550000',
       ubicacion: 'Calle 1',
+      adminBarberiaId: 'admin-1',
     });
     componente.form.updateValueAndValidity();
   }
