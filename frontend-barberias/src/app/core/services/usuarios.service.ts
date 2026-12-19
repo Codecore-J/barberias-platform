@@ -142,6 +142,16 @@ export interface BarberiaOpcion {
   nombre: string;
 }
 
+/** Admin de barbería disponible para asignar a una sede nueva. */
+export interface AdminBarberiaOpcion {
+  id: string;
+  nombreCompleto: string;
+  correo: string;
+  estadoCuenta: string;
+  vinculado: boolean;
+  barberias: { id: string; nombre: string }[];
+}
+
 /**
  * F8 / T-81 · KPI de la bandeja, calculados en la BASE sobre TODA la plataforma.
  *
@@ -431,5 +441,12 @@ export class UsuariosService {
     return this.http
       .get<BarberiaOpcion[]>(`${API_URL}/shops/all`)
       .pipe(map((barberias) => barberias ?? []));
+  }
+
+  /** GET /plataforma/usuarios/admins-barberia · admins disponibles para una sede. */
+  listarAdminsBarberia(): Observable<AdminBarberiaOpcion[]> {
+    return this.http
+      .get<AdminBarberiaOpcion[]>(`${this.apiUrl}/admins-barberia`)
+      .pipe(map((admins) => admins ?? []));
   }
 }

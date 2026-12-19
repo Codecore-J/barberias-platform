@@ -81,6 +81,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
               
               <div class="flex items-center gap-2 px-2">
                 <input type="date" [ngModel]="fechaFiltro()" (ngModelChange)="irAFecha($event)"
+                       aria-label="Fecha de la agenda"
                        class="bg-transparent text-white font-medium text-xs outline-none border-none cursor-pointer">
               </div>
             </div>

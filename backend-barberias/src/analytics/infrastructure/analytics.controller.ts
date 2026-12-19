@@ -19,6 +19,7 @@ import { JwtAuthGuard } from '../../iam/infrastructure/jwt-auth.guard.js';
 import { VinculoBarberiaGuard } from '../../iam/infrastructure/vinculo-barberia.guard.js';
 import type { UsuarioAutenticado } from '../../iam/domain/jwt.interface.js';
 import { ROL_ADMIN_BARBERIA } from '../../iam/domain/roles.js';
+import { nombreArchivoCsv } from '../domain/analytics-csv.js';
 
 @Controller('shops/:shopId/analytics')
 @UseGuards(JwtAuthGuard, RolesGuard, VinculoBarberiaGuard)
@@ -54,7 +55,7 @@ export class AnalyticsController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<string> {
     this.verificarAcceso(user, shopId);
-    const csv = await this.analyticsService.getShopAnalyticsCsv(
+    const { csv, nombreSede, fecha } = await this.analyticsService.getShopAnalyticsCsv(
       shopId,
       query.desde,
       query.hasta,
@@ -63,7 +64,7 @@ export class AnalyticsController {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename="reporte-barberia-${shopId}.csv"`,
+      `attachment; filename="${nombreArchivoCsv(nombreSede, fecha)}"`,
     );
     return csv;
   }

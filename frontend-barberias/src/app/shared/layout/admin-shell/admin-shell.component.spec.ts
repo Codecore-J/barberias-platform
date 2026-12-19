@@ -114,7 +114,7 @@ describe('AdminShellComponent · navegación por rol (T-14)', () => {
   it('cuenta dual ADMIN_BARBERIA + BARBERO: dos insignias, sin duplicar texto', () => {
     const componente = montar(['ADMIN_BARBERIA', 'BARBERO']);
 
-    expect(componente.chipsRol()).toEqual(['Admin. de barbería', 'Barbero']);
+    expect(componente.chipsRol()).toEqual(['Administrador de sede', 'Barbero']);
     // Rol efectivo = el de mayor precedencia, igual que en los guards.
     expect(componente.rol()).toBe('ADMIN_BARBERIA');
   });

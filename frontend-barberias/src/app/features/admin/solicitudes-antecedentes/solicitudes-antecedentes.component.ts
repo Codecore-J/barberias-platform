@@ -43,7 +43,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-4xl text-emerald-400">
             <i class="pi pi-check-circle"></i>
           </div>
-          <h3 class="text-xl font-bold text-white">Sin solicitudes pendientes</h3>
+          <h3 class="text-xl font-bold text-white">Todo al día · No hay antecedentes pendientes</h3>
           <p class="text-zinc-400 text-sm">Ninguna sede ha pedido un antecedente por revisar.</p>
         </div>
       } @else {

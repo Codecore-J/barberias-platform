@@ -94,6 +94,7 @@ describe('CrearBarberiaComponent · geolocalización obligatoria (T-63)', () => 
       nombre: 'Barbería Nueva',
       telefono: '8095550000',
       ubicacion: 'Calle 1',
+      adminBarberiaId: 'admin-1',
     });
     componente.form.updateValueAndValidity();
   }
@@ -202,7 +203,8 @@ describe('CrearBarberiaComponent · geolocalización obligatoria (T-63)', () => 
       expect.objectContaining({
         nombre: 'Barbería Nueva',
         telefono: '8095550000',
-        ubicacion: 'Calle 1',
+        // Punto 1: la ubicación se rellena desde la geocodificación inversa.
+        ubicacion: UBICACION_DEDUCIDA.direccionCompleta,
         latitud: COORDS.latitude,
         longitud: COORDS.longitude,
       }),

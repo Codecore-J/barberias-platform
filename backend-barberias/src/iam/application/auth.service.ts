@@ -47,6 +47,9 @@ export class AuthService {
    * estado inconsistente (flujo roto, auditoría contract-alignment).
    */
   async register(dto: RegisterDto): Promise<{ accessToken: string; usuario: UsuarioResponseDto }> {
+    // El correo se guarda normalizado, igual que lo busca el login: si no,
+    // registrar «Juan@Example.com» y entrar con «juan@example.com» daba 401.
+    const correoNormalizado = dto.correo.trim().toLowerCase();
     if (dto.cedula) {
       const cedulaExistente = await this.prisma.usuario.findUnique({
         where: { cedula: dto.cedula },
@@ -78,7 +81,7 @@ export class AuthService {
         const nuevoUsuario = await tx.usuario.create({
           data: {
             nombreCompleto: dto.nombreCompleto,
-            correo: dto.correo,
+            correo: correoNormalizado,
             telefono: dto.telefono,
             cedula: dto.cedula ?? null,
             passwordHash,
@@ -165,8 +168,12 @@ export class AuthService {
     // (`usuario_roles.estado = 'INACTIVO'`) no revocaba nada, porque el login
     // volvía a firmar el rol y `RolesGuard` lee el claim, no la fila. El
     // resultado era un «Cambiar Estado» decorativo en Mi Personal.
+    // El correo se normaliza (sin espacios y en minúsculas), igual que en
+    // registro y recuperación. Antes se buscaba tal cual: «Admin@demo.com»
+    // (mayúscula del teclado o autocompletado) devolvía 401 «Credenciales
+    // inválidas» aunque la cuenta existiera.
     const usuario = await this.prisma.usuario.findUnique({
-      where: { correo: dto.correo },
+      where: { correo: dto.correo.trim().toLowerCase() },
       include: {
         usuarioRoles: {
           where: { estado: 'ACTIVO' },
@@ -407,10 +414,12 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(dto.newPassword, this.BCRYPT_ROUNDS);
 
     await this.prisma.$transaction(async (tx) => {
-      // 1. Actualizar contraseña del usuario
+      // 1. Actualizar contraseña del usuario e invalidar los JWT ya emitidos.
+      //    `JwtStrategy` compara `tv` contra `token_version` en cada petición:
+      //    subir la versión en la misma transacción cierra las sesiones viejas.
       await tx.usuario.update({
         where: { id: tokenRecord.usuarioId },
-        data: { passwordHash },
+        data: { passwordHash, tokenVersion: { increment: 1 } },
       });
 
       // 2. Marcar token como consumido
@@ -427,6 +436,19 @@ export class AuthService {
           entidad: 'Usuario',
           entidadId: tokenRecord.usuarioId,
           contexto: {
+            tokenId: tokenRecord.id,
+            fecha: new Date().toISOString(),
+          },
+        },
+      });
+      await tx.auditoria.create({
+        data: {
+          usuarioId: tokenRecord.usuarioId,
+          accion: 'CONTRASENA_CAMBIADA',
+          entidad: 'Usuario',
+          entidadId: tokenRecord.usuarioId,
+          contexto: {
+            origen: 'RECUPERACION_PASSWORD',
             tokenId: tokenRecord.id,
             fecha: new Date().toISOString(),
           },

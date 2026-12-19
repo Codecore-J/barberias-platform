@@ -5,18 +5,11 @@ import { AuthService } from '../../../auth/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TenantService } from '../../../core/services/tenant.service';
 import { ETIQUETA_ROL, RolSesion, rolEfectivo } from '../../../core/utils/rol.js';
-
-/** Una entrada del menú lateral. `ruta` es la MISMA que declara `app.routes.ts`. */
-interface ItemNav {
-  ruta: string;
-  etiqueta: string;
-  icono: string;
-}
-
-interface GrupoNav {
-  titulo: string;
-  items: ItemNav[];
-}
+import {
+  gruposVisiblesPara,
+  type GrupoNav,
+  type ItemNav,
+} from '../menu-navegacion.js';
 
 /**
  * T-14 · shell del panel de administración: sidebar lateral colapsable.
@@ -406,95 +399,11 @@ export class AdminShellComponent {
   });
 
   /**
-   * Operación diaria. Cada ruta es la de `app.routes.ts`, con su guard intacto;
-   * aquí solo se decide qué se pinta para el rol efectivo.
+   * T-91 · menú generado desde `DEFINICIONES_MENU` y filtrado por el rol
+   * efectivo. Cada ruta apunta a la que ya existe con su guard intacto; aquí
+   * solo se decide qué se pinta.
    */
-  readonly grupos = computed<GrupoNav[]>(() => {
-    const rol = this.rol();
-
-    if (rol === 'ADMINISTRADOR') {
-      return [
-        {
-          titulo: 'Plataforma',
-          items: [
-            { ruta: '/barberias', etiqueta: 'Barberías', icono: 'pi pi-building' },
-            { ruta: '/admin/usuarios', etiqueta: 'Usuarios', icono: 'pi pi-id-card' },
-            { ruta: '/admin/vinculaciones', etiqueta: 'Vinculaciones', icono: 'pi pi-user-plus' },
-            {
-              ruta: '/admin/antecedentes/solicitudes',
-              etiqueta: 'Solicitudes de antecedentes',
-              icono: 'pi pi-shield',
-            },
-          ],
-        },
-        {
-          titulo: 'Operación de sede',
-          items: [
-            { ruta: '/admin/agenda', etiqueta: 'Agenda de sede', icono: 'pi pi-calendar' },
-            { ruta: '/admin/servicios', etiqueta: 'Servicios', icono: 'pi pi-list' },
-            {
-              ruta: '/admin/categorias',
-              etiqueta: 'Categorías',
-              icono: 'pi pi-tags',
-            },
-            { ruta: '/admin/analiticas', etiqueta: 'Analíticas', icono: 'pi pi-chart-bar' },
-          ],
-        },
-        {
-          titulo: 'Gobernanza de sede',
-          items: [
-            { ruta: '/admin/propuestas-horario', etiqueta: 'Propuestas de horario', icono: 'pi pi-inbox' },
-            { ruta: '/admin/tickets', etiqueta: 'Pagos', icono: 'pi pi-receipt' },
-            { ruta: '/admin/solicitudes-cambio', etiqueta: 'Solicitudes de cambio', icono: 'pi pi-send' },
-            { ruta: '/admin/clientes-restringidos', etiqueta: 'Clientes restringidos', icono: 'pi pi-shield' },
-            { ruta: '/admin/antecedentes', etiqueta: 'Antecedentes', icono: 'pi pi-flag' },
-          ],
-        },
-      ];
-    }
-
-    if (rol === 'ADMIN_BARBERIA') {
-      return [
-        {
-          titulo: 'Operación diaria',
-          items: [
-            { ruta: '/admin/agenda', etiqueta: 'Agenda', icono: 'pi pi-calendar' },
-            { ruta: '/admin/servicios', etiqueta: 'Servicios', icono: 'pi pi-list' },
-            { ruta: '/admin/categorias', etiqueta: 'Categorías', icono: 'pi pi-tags' },
-            { ruta: '/admin/personal', etiqueta: 'Equipo', icono: 'pi pi-users' },
-            { ruta: '/admin/analiticas', etiqueta: 'Analíticas', icono: 'pi pi-chart-bar' },
-          ],
-        },
-        {
-          titulo: 'Gobernanza de sede',
-          items: [
-            { ruta: '/admin/propuestas-horario', etiqueta: 'Propuestas de horario', icono: 'pi pi-inbox' },
-            { ruta: '/admin/tickets', etiqueta: 'Pagos', icono: 'pi pi-receipt' },
-            { ruta: '/admin/solicitudes-cambio', etiqueta: 'Solicitudes de cambio', icono: 'pi pi-send' },
-            { ruta: '/admin/clientes-restringidos', etiqueta: 'Clientes restringidos', icono: 'pi pi-shield' },
-            { ruta: '/admin/antecedentes', etiqueta: 'Antecedentes', icono: 'pi pi-flag' },
-          ],
-        },
-      ];
-    }
-
-    if (rol === 'BARBERO') {
-      return [
-        {
-          titulo: 'Mi operación',
-          items: [
-            { ruta: '/admin/agenda', etiqueta: 'Mi agenda', icono: 'pi pi-calendar' },
-            { ruta: '/barbero/servicios', etiqueta: 'Mis servicios', icono: 'pi pi-briefcase' },
-            { ruta: '/admin/servicios', etiqueta: 'Catálogo de sede', icono: 'pi pi-list' },
-            { ruta: '/catalogo', etiqueta: 'Catálogo', icono: 'pi pi-shop' },
-            { ruta: '/barbero/antecedentes', etiqueta: 'Antecedentes', icono: 'pi pi-flag' },
-          ],
-        },
-      ];
-    }
-
-    return [];
-  });
+  readonly grupos = computed<GrupoNav[]>(() => gruposVisiblesPara(this.rol()));
 
   /**
    * T-14 · el ancla de gobernanza del pie.

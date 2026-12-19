@@ -165,7 +165,7 @@ interface TarjetaSede {
           <div class="mt-2 space-y-1.5">
             @for (fila of distribucionRoles(); track fila.rol) {
               <div class="flex items-center justify-between text-xs">
-                <span class="text-zinc-400 truncate">{{ fila.rol }}</span>
+                <span class="text-zinc-400 truncate">{{ fila.rol | rolLabel }}</span>
                 <span class="font-bold text-zinc-100 ml-2">{{ fila.total }}</span>
               </div>
             }
@@ -184,7 +184,7 @@ interface TarjetaSede {
             (ngModelChange)="alCambiarBusqueda($event)"
             name="busqueda"
             type="text"
-            placeholder="Buscar por nombre, correo o teléfono"
+            placeholder="Buscar por nombre, correo, teléfono o cédula"
             class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors"
           />
         </div>
@@ -193,6 +193,7 @@ interface TarjetaSede {
           [ngModel]="filtroEstado()"
           (ngModelChange)="alCambiarEstado($event)"
           name="filtroEstado"
+          aria-label="Filtrar por estado"
           class="bg-zinc-950 border border-zinc-700/60 rounded-xl px-3 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-amber-500 transition-colors"
         >
           <option ngValue="TODOS">Todos los estados</option>
@@ -204,6 +205,7 @@ interface TarjetaSede {
           [ngModel]="filtroRol()"
           (ngModelChange)="alCambiarFiltroRol($event)"
           name="filtroRol"
+          aria-label="Filtrar por rol"
           class="bg-zinc-950 border border-zinc-700/60 rounded-xl px-3 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-amber-500 transition-colors"
         >
           <option ngValue="TODOS">Todos los roles</option>
@@ -463,6 +465,10 @@ interface TarjetaSede {
                     [(ngModel)]="formCorreo"
                     name="formCorreo"
                     type="email"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    autocorrect="off"
+                    spellcheck="false"
                     maxlength="150"
                     [disabled]="creando()"
                     class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
@@ -960,8 +966,8 @@ interface TarjetaSede {
                           aria-label="Rol en la sede"
                           class="bg-zinc-950 border border-zinc-700/60 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 disabled:opacity-50"
                         >
-                          <option value="BARBERO">BARBERO</option>
-                          <option value="ADMIN_BARBERIA">ADMIN_BARBERIA</option>
+                          <option value="BARBERO">{{ 'BARBERO' | rolLabel }}</option>
+                          <option value="ADMIN_BARBERIA">{{ 'ADMIN_BARBERIA' | rolLabel }}</option>
                         </select>
                         @if (vinculo.estado === 'ACTIVO') {
                           <button
@@ -1635,7 +1641,9 @@ export class AdminUsuariosComponent implements OnDestroy {
 
   abrirCreacion(): void {
     this.formNombre.set('');
-    this.formCorreo.set('');
+    // El correo de la cuenta con sesión iniciada se prerellena para no tener
+    // que escribirlo cada vez; los demás campos de la cuenta nueva empiezan vacíos.
+    this.formCorreo.set(this.authService.authState().user?.correo ?? '');
     this.formTelefono.set('');
     this.formCedula.set('');
     this.formPassword.set('');

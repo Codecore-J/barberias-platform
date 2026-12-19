@@ -642,6 +642,7 @@ describe('BarberiaService', () => {
       // F6 / T-62 · el alta exige coordenadas (422 sin ellas).
       latitud: 18.4861,
       longitud: -69.9312,
+      adminBarberiaId: responsableId,
     } as any;
 
     const barberiaCreada = {
@@ -660,9 +661,15 @@ describe('BarberiaService', () => {
     beforeEach(() => {
       vi.mocked(prisma.usuario.findUnique).mockResolvedValue({
         id: responsableId,
+        estadoCuenta: 'ACTIVO',
       } as any);
       vi.mocked(prisma.barberia.count).mockResolvedValue(0);
-      vi.mocked(prisma.usuarioRol.findFirst).mockResolvedValue(null);
+      vi.mocked(prisma.usuarioRol.findFirst).mockImplementation(async (args: any) => {
+        const rolNombre = args?.where?.rol?.nombre;
+        if (rolNombre === 'ADMINISTRADOR') return null as any;
+        if (rolNombre === 'ADMIN_BARBERIA') return { id: 'vinculo-admin' } as any;
+        return null as any;
+      });
       vi.mocked(prisma.rol.findUnique).mockResolvedValue({
         id: 'rol-admin-barberia',
         nombre: 'ADMIN_BARBERIA',
@@ -748,14 +755,23 @@ describe('BarberiaService', () => {
       expect(prisma.barberia.create).not.toHaveBeenCalled();
     });
 
-    it('un ADMINISTRADOR global no necesita la fila de ADMIN_BARBERIA', async () => {
+    it('un ADMINISTRADOR global también recibe la fila de ADMIN_BARBERIA en la sede nueva', async () => {
       vi.mocked(prisma.usuarioRol.findFirst).mockResolvedValue({
         id: 'rol-global',
       } as any);
 
       await service.create(responsableId, dto);
 
-      expect(prisma.usuarioRol.createMany).not.toHaveBeenCalled();
+      expect(prisma.usuarioRol.createMany).toHaveBeenCalledWith({
+        data: [
+          {
+            usuarioId: responsableId,
+            rolId: 'rol-admin-barberia',
+            barberiaId: 'sede-nueva',
+          },
+        ],
+        skipDuplicates: true,
+      });
     });
 
     // I-04 · D04 es un límite de RESPONSABILIDAD, no de plataforma. El
@@ -773,7 +789,12 @@ describe('BarberiaService', () => {
     });
 
     it('I-04 · al ADMIN_BARBERIA sí se le sigue cobrando el cupo de dos sedes', async () => {
-      vi.mocked(prisma.usuarioRol.findFirst).mockResolvedValue(null);
+      vi.mocked(prisma.usuarioRol.findFirst).mockImplementation(async (args: any) => {
+        const rolNombre = args?.where?.rol?.nombre;
+        if (rolNombre === 'ADMINISTRADOR') return null as any;
+        if (rolNombre === 'ADMIN_BARBERIA') return { id: 'vinculo-admin' } as any;
+        return null as any;
+      });
       vi.mocked(prisma.barberia.count).mockResolvedValue(2);
 
       const error = await capturarError(service.create(responsableId, dto));

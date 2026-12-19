@@ -271,6 +271,7 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
             OR: [
               { nombreCompleto: { contains: 'Ana', mode: 'insensitive' } },
               { correo: { contains: 'Ana', mode: 'insensitive' } },
+              { cedula: { contains: 'Ana', mode: 'insensitive' } },
               { telefono: { contains: 'Ana' } },
             ],
           },

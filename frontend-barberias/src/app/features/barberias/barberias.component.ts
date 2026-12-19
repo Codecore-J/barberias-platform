@@ -56,7 +56,7 @@ interface CamposEditables {
           @if (esSuperadmin()) {
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-semibold uppercase tracking-wider">
               <i class="pi pi-shield text-[10px]"></i>
-              <span>Acceso Global · Superadmin</span>
+              <span>Acceso global · Administrador de plataforma</span>
             </span>
           }
 
@@ -248,6 +248,14 @@ interface CamposEditables {
                 </button>
               }
 
+              @if (esSuperadmin()) {
+                <button (click)="abrirEliminacion(barberia)"
+                        class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-colors flex items-center justify-center gap-2">
+                  <i class="pi pi-trash"></i>
+                  <span>Eliminar definitivamente</span>
+                </button>
+              }
+
               @if (puedeDesvincularse(barberia.id)) {
                 <button (click)="abrirDesvinculacion(barberia)"
                         class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-colors flex items-center justify-center gap-2">
@@ -295,6 +303,11 @@ interface CamposEditables {
                           class="px-4 py-2 rounded-xl text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 transition-colors flex items-center gap-2">
                     <i class="pi pi-lock-open"></i>
                     <span>Reactivar sede</span>
+                  </button>
+                  <button (click)="abrirEliminacion(sede)"
+                          class="px-4 py-2 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-colors flex items-center gap-2">
+                    <i class="pi pi-trash"></i>
+                    <span>Eliminar</span>
                   </button>
                 </li>
               }
@@ -365,6 +378,58 @@ interface CamposEditables {
             Limpiar búsqueda
           </button>
         </div>
+      }
+
+      <!-- Modal de eliminación definitiva -->
+      @if (barberiaAEliminar(); as objetivo) {
+        <app-modal-shell
+          [visible]="true"
+          titulo="Eliminar sede definitivamente"
+          [subtitulo]="objetivo.nombre"
+          icono="pi pi-trash"
+          tono="peligro"
+          [cerrarBloqueado]="eliminandoSede()"
+          (cerrar)="cerrarEliminacion()">
+          <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 space-y-2">
+            <p>
+              Vas a eliminar definitivamente
+              <span class="font-semibold">{{ objetivo.nombre }}</span>.
+              Esta acción es irreversible: se borran sus servicios, categorías,
+              horarios, bloqueos y configuración, y se desvinculan sus usuarios.
+            </p>
+            <p class="text-rose-200/80">
+              Escribe el nombre de la sede para confirmar.
+            </p>
+          </div>
+
+          <input
+            type="text"
+            [value]="nombreConfirmacionEliminacion()"
+            (input)="nombreConfirmacionEliminacion.set($any($event.target).value)"
+            placeholder="Nombre de la sede"
+            class="w-full bg-zinc-900/60 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors"
+          />
+
+          @if (errorEliminacion()) {
+            <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-start gap-2">
+              <i class="pi pi-exclamation-triangle mt-0.5"></i>
+              <span>{{ errorEliminacion() }}</span>
+            </div>
+          }
+
+          <div modal-footer class="flex gap-3 pt-2 border-t border-zinc-800">
+            <button (click)="cerrarEliminacion()"
+                    class="flex-1 py-2.5 px-4 rounded-xl text-xs font-medium text-zinc-400 bg-white/5 hover:bg-white/10 transition-colors">
+              Cancelar
+            </button>
+            <button (click)="confirmarEliminacion()"
+                    [disabled]="eliminandoSede() || nombreConfirmacionEliminacion() !== objetivo.nombre"
+                    class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 disabled:opacity-40 transition-all flex items-center justify-center gap-2">
+              <i class="pi" [class]="eliminandoSede() ? 'pi-spin pi-spinner' : 'pi-trash'"></i>
+              {{ eliminandoSede() ? 'Eliminando…' : 'Eliminar definitivamente' }}
+            </button>
+          </div>
+        </app-modal-shell>
       }
 
       <!-- Modal de Vinculación -->
@@ -633,6 +698,12 @@ export class BarberiasComponent implements OnInit {
   /** Sede pendiente de confirmar su salida; `null` cuando no hay modal. */
   readonly barberiaADesvincular = signal<BarberiaResumen | null>(null);
   readonly mensajeExito = signal('');
+
+  /** Sede pendiente de eliminación definitiva. */
+  readonly barberiaAEliminar = signal<BarberiaResumen | null>(null);
+  readonly nombreConfirmacionEliminacion = signal('');
+  readonly eliminandoSede = signal(false);
+  readonly errorEliminacion = signal<string | null>(null);
 
   /**
    * T-13 · sedes suspendidas de la plataforma.
@@ -1024,6 +1095,49 @@ export class BarberiasComponent implements OnInit {
           mensajeDeError(err, 'No se pudo cambiar el estado de la sede.'),
           'Operación rechazada',
         ),
+    });
+  }
+
+  abrirEliminacion(barberia: BarberiaResumen): void {
+    this.errorEliminacion.set(null);
+    this.nombreConfirmacionEliminacion.set('');
+    this.barberiaAEliminar.set(barberia);
+  }
+
+  cerrarEliminacion(): void {
+    if (this.eliminandoSede()) return;
+    this.barberiaAEliminar.set(null);
+    this.nombreConfirmacionEliminacion.set('');
+    this.errorEliminacion.set(null);
+  }
+
+  confirmarEliminacion(): void {
+    const objetivo = this.barberiaAEliminar();
+    if (!objetivo) return;
+    if (this.nombreConfirmacionEliminacion() !== objetivo.nombre) return;
+
+    this.eliminandoSede.set(true);
+    this.errorEliminacion.set(null);
+    this.tenantService.eliminarSede(objetivo.id).subscribe({
+      next: () => {
+        this.eliminandoSede.set(false);
+        this.barberiaAEliminar.set(null);
+        this.nombreConfirmacionEliminacion.set('');
+        this.tenantService.purgarBarberia(objetivo.id);
+        this.avisar(`Sede «${objetivo.nombre}» eliminada definitivamente.`);
+        this.tenantService
+          .cargarBarberias({ autoSeleccionar: !this.esSuperadmin(), forzarRecarga: true })
+          .subscribe(() => {
+            this.cargarSedesSuspendidas();
+            if (this.tenantService.barberiasVinculadas().length === 0) {
+              this.tenantService.setBarberiaActiva(null);
+            }
+          });
+      },
+      error: (err) => {
+        this.eliminandoSede.set(false);
+        this.errorEliminacion.set(mensajeDeError(err, 'No se pudo eliminar la sede.'));
+      },
     });
   }
 }

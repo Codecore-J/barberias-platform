@@ -262,7 +262,7 @@ describe('AdminUsuariosComponent · Fase 2', () => {
     const textos = [...chips]
       .map((chip: Element) => chip.textContent?.trim().toLowerCase() ?? '')
       .join(' | ');
-    expect(textos).toContain('admin. de barbería');
+    expect(textos).toContain('administrador de sede');
     expect(textos).toContain('barbero');
   });
 
@@ -431,6 +431,19 @@ describe('AdminUsuariosComponent · Fase 2', () => {
     expect(component.usuariosPagina()).toHaveLength(30);
     expect(component.totalPaginas()).toBe(3);
     expect(component.paginasVisibles()).toEqual([1, 2, 3]);
+  });
+
+  it('los filtros de estado y rol tienen nombre accesible', () => {
+    fixture.detectChanges();
+    const estado = fixture.nativeElement.querySelector(
+      'select[name="filtroEstado"]',
+    ) as HTMLSelectElement | null;
+    const rol = fixture.nativeElement.querySelector(
+      'select[name="filtroRol"]',
+    ) as HTMLSelectElement | null;
+
+    expect(estado?.getAttribute('aria-label')).toBe('Filtrar por estado');
+    expect(rol?.getAttribute('aria-label')).toBe('Filtrar por rol');
   });
 
   it('un filtro vuelve a la página 1 y queda escrito en la URL', async () => {

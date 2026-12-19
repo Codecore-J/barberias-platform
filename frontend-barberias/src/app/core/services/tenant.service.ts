@@ -568,6 +568,7 @@ export class TenantService {
     ubicacion: string;
     telefono: string;
     descripcion?: string;
+    adminBarberiaId: string;
     /**
      * F6 / T-62: obligatorias; sin ellas el backend responde 422.
      * T-66: la provincia y el municipio NO se envían —los deduce Nominatim y, si
@@ -670,6 +671,20 @@ export class TenantService {
    * suspendida desaparecía de la pantalla y ya no había forma de reactivarla.
    * Un 403 (no es ADMINISTRADOR) se traduce a lista vacía: la sección no se pinta.
    */
+  /**
+   * Eliminación definitiva de una sede (DELETE /shops/:shopId). Solo admin
+   * global. Responde 204 sin cuerpo.
+   */
+  eliminarSede(barberiaId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${barberiaId}`).pipe(
+      tap(() => {
+        this.invalidarSedes();
+        this.purgarBarberia(barberiaId);
+      }),
+      map(() => undefined),
+    );
+  }
+
   listarSedesPlataforma(): Observable<BarberiaResumen[]> {
     return this.http.get<any>(this.apiUrlTodasLasSedes).pipe(
       map((res) => this.normalizar(res)),

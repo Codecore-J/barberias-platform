@@ -113,6 +113,46 @@ describe('ReservaService', () => {
     expect(service).toBeDefined();
   });
 
+  /**
+   * F8.1 · «mis reservas» se pagina en la BASE.
+   *
+   * El historial del cliente se leía entero, con sus participantes y
+   * servicios, sin techo: crecía con cada cita. El contrato de respuesta NO
+   * cambia (sigue siendo un array); solo se aceptan `page`/`pageSize`
+   * opcionales, con 25 por defecto.
+   */
+  describe('F8.1 · mis reservas paginadas', () => {
+    it('sin parámetros aplica 25 por defecto y no salta ninguna fila', async () => {
+      mockPrismaService.reserva.findMany.mockResolvedValue([]);
+
+      await service.obtenerMisReservas('cliente-1');
+
+      expect(mockPrismaService.reserva.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 0, take: 25 }),
+      );
+    });
+
+    it('page=2&pageSize=10 salta 10 filas y devuelve 10', async () => {
+      mockPrismaService.reserva.findMany.mockResolvedValue([]);
+
+      await service.obtenerMisReservas('cliente-1', { page: 2, pageSize: 10 });
+
+      expect(mockPrismaService.reserva.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 10, take: 10 }),
+      );
+    });
+
+    it('un pageSize por encima del tope se acota a 100', async () => {
+      mockPrismaService.reserva.findMany.mockResolvedValue([]);
+
+      await service.obtenerMisReservas('cliente-1', { pageSize: 5000 });
+
+      expect(mockPrismaService.reserva.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 0, take: 100 }),
+      );
+    });
+  });
+
   describe('crearReserva y Snapshot Inmutable (T6.2)', () => {
     it('debe congelar precioHistorico, duracionHistorica y margenHistorico en el snapshot de ParticipanteServicio', async () => {
       mockPrismaService.clienteBarberia.findUnique.mockResolvedValue({ estaRestringido: false });
@@ -563,8 +603,9 @@ describe('ReservaService', () => {
         expect.objectContaining({
           where: expect.objectContaining({
             barberoId: 'uuid-barbero',
+            barberiaId: 'uuid-barberia',
             activo: true,
-            categoria: { barberiaId: 'uuid-barberia', activa: true },
+            categoria: { activa: true },
           }),
         }),
       );
@@ -684,6 +725,20 @@ describe('ReservaService', () => {
         barberoId: 'uuid-barbero',
         precioTotalEsperado: 1,
       } as any);
+
+      // T-20 · la categoría es GLOBAL (`barberiaId: null`); la sede del servicio
+      // vive en `servicios_barbero.barberia_id`. El filtro no puede exigir una
+      // categoría de la sede o toda reserva del catálogo híbrido devuelve 400.
+      expect(mockPrismaService.servicioBarbero.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            barberoId: 'uuid-barbero',
+            barberiaId: 'uuid-barberia',
+            activo: true,
+            categoria: { activa: true },
+          }),
+        }),
+      );
 
       expect(cotizacion.horaFin).toBe('09:40');
       expect(cotizacion.bloqueTotal).toEqual({

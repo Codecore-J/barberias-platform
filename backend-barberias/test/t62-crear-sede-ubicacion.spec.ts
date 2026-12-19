@@ -41,6 +41,7 @@ const DTO_BASE = {
   descripcion: 'Una sede de prueba',
   telefono: '8095550000',
   ubicacion: 'Calle 1',
+  adminBarberiaId: RESPONSABLE,
 };
 
 const UBICACION: UbicacionGeocodificada = {
@@ -89,9 +90,9 @@ describe('T-62 · alta de sede con geolocalización obligatoria', () => {
 
     prisma = {
       $transaction: vi.fn().mockImplementation(async (cb: any) => cb(prisma)),
-      usuario: { findUnique: vi.fn().mockResolvedValue({ id: RESPONSABLE }) },
+      usuario: { findUnique: vi.fn().mockResolvedValue({ id: RESPONSABLE, estadoCuenta: 'ACTIVO' }) },
       usuarioRol: {
-        findFirst: vi.fn().mockResolvedValue(null),
+        findFirst: vi.fn().mockResolvedValue({ id: 'vinculo-admin' }),
         createMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
       rol: {

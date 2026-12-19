@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { construirCsvAnaliticas, escaparCelda, type AnalyticsCsvData } from './analytics-csv.js';
+import { construirCsvAnaliticas, escaparCelda, nombreArchivoCsv, type AnalyticsCsvData } from './analytics-csv.js';
 
 const DATOS: AnalyticsCsvData = {
   periodo: { desde: '2026-10-01', hasta: '2026-10-31' },
@@ -88,5 +88,14 @@ describe('construirCsvAnaliticas', () => {
       rendimientoPorBarbero: [{ ...DATOS.rendimientoPorBarbero[0], nombre: 'Pérez, Juan' }],
     });
     expect(conComa).toContain('"Pérez, Juan",4,1,1200.00');
+  });
+});
+
+describe('nombreArchivoCsv (T-93)', () => {
+  it('normaliza el nombre de la sede y añade la fecha', () => {
+    expect(nombreArchivoCsv('Sede Norte', '2026-10-31')).toBe('analiticas-sede-norte-2026-10-31.csv');
+    expect(nombreArchivoCsv('Barbería Ñandú, Centro', '2026-10-31')).toBe(
+      'analiticas-barberia-nandu-centro-2026-10-31.csv',
+    );
   });
 });

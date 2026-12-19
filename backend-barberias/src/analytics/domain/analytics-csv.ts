@@ -48,8 +48,25 @@ export function escaparCelda(valor: string | number | null | undefined): string 
   return texto;
 }
 
+/**
+ * F9 · T-93 · nombre de archivo seguro para la descarga del CSV.
+ *
+ * Quita acentos, baja a minúsculas y convierte cualquier separador en guion:
+ * `analiticas-<nombre-sede>-<fecha>.csv`.
+ */
+export function nombreArchivoCsv(nombreSede: string, fecha: string): string {
+  const base =
+    nombreSede
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'sede';
+  return `analiticas-${base}-${fecha}.csv`;
+}
+
 /** Construye el CSV completo del reporte de una sede. */
-export function construirCsvAnaliticas(barberiaId: string, data: AnalyticsCsvData): string {
+export function construirCsvAnaliticas(nombreBarberia: string, data: AnalyticsCsvData): string {
   const inasistencias =
     (data.resumenCitas.porEstado['INASISTENCIA'] ?? 0) +
     (data.resumenCitas.porEstado['NO_PRESENTADO'] ?? 0);
@@ -57,7 +74,7 @@ export function construirCsvAnaliticas(barberiaId: string, data: AnalyticsCsvDat
 
   const filas: (string | number | null | undefined)[][] = [
     ['Reporte de analíticas', ''],
-    ['Barbería', barberiaId],
+    ['Barbería', nombreBarberia],
     ['Desde', data.periodo.desde],
     ['Hasta', data.periodo.hasta],
     [],

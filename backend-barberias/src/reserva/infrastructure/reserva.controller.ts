@@ -22,6 +22,7 @@ import { Roles } from '../../iam/infrastructure/roles.decorator.js';
 import { RequireVerification } from '../../iam/infrastructure/require-verification.decorator.js';
 import { VerificacionGuard } from '../../iam/infrastructure/verificacion.guard.js';
 import type { UsuarioAutenticado } from '../../iam/domain/jwt.interface.js';
+import { PaginacionDto } from '../../shared/paginacion/paginacion.js';
 
 @Controller('shops/:shopId/appointments')
 export class ReservaController {
@@ -31,7 +32,7 @@ export class ReservaController {
   ) {}
 
   @Get('day')
-  @Roles('ADMIN_BARBERIA', 'BARBERO')
+  @Roles('ADMIN_BARBERIA', 'BARBERO', 'ADMINISTRADOR')
   obtenerAgenda(
     @CurrentBarberiaId() barberiaId: string,
     @Query('fecha') fecha: string,
@@ -43,13 +44,20 @@ export class ReservaController {
   }
 
   /**
-   * GET /shops/:shopId/appointments/mine
+   * GET /shops/:shopId/appointments/mine?page=1&pageSize=25
    * Las reservas del propio cliente: el `clienteId` sale del token.
+   *
+   * F8.1 · `page`/`pageSize` son OPCIONALES (25 por defecto, tope 100). La
+   * respuesta sigue siendo el mismo array: quien no manda los parámetros no ve
+   * cambiar el contrato, solo el tamaño máximo.
    */
   @Roles('CLIENTE')
   @Get('mine')
-  obtenerMisReservas(@CurrentUser() user: UsuarioAutenticado) {
-    return this.reservaService.obtenerMisReservas(user.id);
+  obtenerMisReservas(
+    @CurrentUser() user: UsuarioAutenticado,
+    @Query() paginacion: PaginacionDto,
+  ) {
+    return this.reservaService.obtenerMisReservas(user.id, paginacion);
   }
 
   // E2-02: aquí vivía `PATCH /reservas/:id/estado`, un «pon el estado que

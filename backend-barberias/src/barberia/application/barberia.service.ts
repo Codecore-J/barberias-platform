@@ -277,6 +277,43 @@ export class BarberiaService {
         throw new NotFoundException(`Usuario ${responsableId} no encontrado.`);
       }
 
+      // El ADMIN_BARBERIA que administrará la sede nueva es obligatorio y debe
+      // ser un usuario con rol ADMIN_BARBERIA activo (no suspendido).
+      const adminBarberiaId = dto.adminBarberiaId;
+      if (!adminBarberiaId) {
+        throw reglaDeNegocio(
+          'ADMIN_BARBERIA_REQUERIDO',
+          'Elige el administrador de barbería que administrará la sede.',
+        );
+      }
+      const adminBarberia = await tx.usuario.findUnique({
+        where: { id: adminBarberiaId },
+        select: { id: true, estadoCuenta: true },
+      });
+      if (!adminBarberia) {
+        throw new NotFoundException(`Usuario ${adminBarberiaId} no encontrado.`);
+      }
+      if (adminBarberia.estadoCuenta !== 'ACTIVO') {
+        throw reglaDeNegocio(
+          'ADMIN_BARBERIA_INACTIVO',
+          'El administrador de barbería elegido no está activo.',
+        );
+      }
+      const vinculoAdmin = await tx.usuarioRol.findFirst({
+        where: {
+          usuarioId: adminBarberiaId,
+          estado: 'ACTIVO',
+          rol: { nombre: ROL_ADMIN_BARBERIA },
+        },
+        select: { id: true },
+      });
+      if (!vinculoAdmin) {
+        throw reglaDeNegocio(
+          'USUARIO_NO_ES_ADMIN_BARBERIA',
+          'El usuario elegido no tiene el rol ADMIN_BARBERIA.',
+        );
+      }
+
       // 2. D05 · el ADMINISTRADOR global es transversal: opera la plataforma
       //    entera, no un cupo personal. Se resuelve ANTES del conteo porque su
       //    respuesta decide si el límite siquiera aplica.
@@ -319,23 +356,19 @@ export class BarberiaService {
       //    comprueba antes de escribir y se falla con un error explícito.
       //    El ADMINISTRADOR global está exento: es transversal (D05).
 
-      let rolAdminBarberia: {
-        id: string;
-        nombre: string;
-        ambito: string;
-      } | null = null;
+      // El rol ADMIN_BARBERIA se exige en TODA sede, incluso las creadas por el
+      // ADMINISTRADOR global: una sede sin administrador operativo queda huérfana.
+      // El global sigue siendo transversal (D05), pero la sede también queda
+      // con su fila de ADMIN_BARBERIA (el creador) para que tenga operador.
+      const rolAdminBarberia = await tx.rol.findUnique({
+        where: { nombre: ROL_ADMIN_BARBERIA },
+        select: { id: true, nombre: true, ambito: true },
+      });
 
-      if (!esAdministradorDePlataforma) {
-        rolAdminBarberia = await tx.rol.findUnique({
-          where: { nombre: ROL_ADMIN_BARBERIA },
-          select: { id: true, nombre: true, ambito: true },
-        });
-
-        if (!rolAdminBarberia) {
-          throw new InternalServerErrorException(
-            'Configuración incompleta: el rol ADMIN_BARBERIA no existe. Ejecuta el seed antes de crear sedes.',
-          );
-        }
+      if (!rolAdminBarberia) {
+        throw new InternalServerErrorException(
+          'Configuración incompleta: el rol ADMIN_BARBERIA no existe. Ejecuta el seed antes de crear sedes.',
+        );
       }
 
       // I-08 · rechazar secuencias repetitivas al crear sede (0000000000, 1111111111, etc.)
@@ -376,7 +409,7 @@ export class BarberiaService {
       // 5. E0-07: el responsable recibe su rol EN ESTA sede. Un rol de ámbito
       //    BARBERIA siempre lleva `barberiaId` (E1-04). El ADMINISTRADOR global
       //    no necesita la fila: `RolesGuard` ya lo deja pasar (D05).
-      if (!esAdministradorDePlataforma && rolAdminBarberia) {
+      if (rolAdminBarberia) {
         validarAsignacionRol(rolAdminBarberia, barberia.id);
         // E0 · antes un `upsert` sobre `uk_usuario_rol_barberia`. Ese `@@unique`
         // ya no existe (no protegía los roles globales); la unicidad de la sede
@@ -386,7 +419,7 @@ export class BarberiaService {
         await tx.usuarioRol.createMany({
           data: [
             {
-              usuarioId: responsableId,
+              usuarioId: adminBarberiaId,
               rolId: rolAdminBarberia.id,
               barberiaId: barberia.id,
             },
@@ -1819,5 +1852,46 @@ export class BarberiaService {
       this.logger.log(`Usuario ${usuarioId} activó la barbería ${barberiaId}`);
       return activa;
     });
+  }
+
+  async eliminar(id: string, authUserId: string): Promise<void> {
+    const barberia = await this.prisma.barberia.findUnique({ where: { id } });
+    if (!barberia) {
+      throw new NotFoundException(`Barbería ${id} no encontrada.`);
+    }
+
+    const [reservas, pagos, reportes, antecedentes] = await Promise.all([
+      this.prisma.reserva.count({ where: { barberiaId: id } }),
+      this.prisma.pago.count({ where: { barberiaId: id } }),
+      this.prisma.reporte.count({ where: { barberiaId: id } }),
+      this.prisma.antecedente.count({ where: { barberiaOrigenId: id } }),
+    ]);
+    if (reservas > 0 || pagos > 0 || reportes > 0 || antecedentes > 0) {
+      throw new ConflictException(
+        'No se puede eliminar definitivamente una sede con reservas, pagos, reportes o antecedentes asociados. Suspéndala en su lugar (PATCH status).',
+      );
+    }
+
+    try {
+      await this.prisma.barberia.delete({ where: { id } });
+    } catch (error: unknown) {
+      const code = (error as { code?: string } | null)?.code;
+      if (code === 'P2003') {
+        throw new ConflictException(
+          'No se puede eliminar la sede porque tiene registros asociados. Suspéndala en su lugar.',
+        );
+      }
+      throw error;
+    }
+
+    await this.auditoria.registrarEvento({
+      usuarioId: authUserId,
+      accion: 'BARBERIA_ELIMINADA',
+      entidad: 'barberias',
+      entidadId: id,
+      contexto: { nombre: barberia.nombre },
+    });
+
+    this.logger.log(`Barbería ${id} eliminada definitivamente por ${authUserId}`);
   }
 }

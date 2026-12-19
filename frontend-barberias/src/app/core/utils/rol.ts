@@ -25,8 +25,8 @@ const PRIORIDAD: readonly Exclude<RolSesion, 'SIN_ROL'>[] = [
 
 /** Etiqueta legible de cada rol; `SIN_ROL` es el estado neutro de la cabecera. */
 export const ETIQUETA_ROL: Readonly<Record<RolSesion, string>> = {
-  ADMINISTRADOR: 'Administrador',
-  ADMIN_BARBERIA: 'Admin. de barbería',
+  ADMINISTRADOR: 'Administrador de plataforma',
+  ADMIN_BARBERIA: 'Administrador de sede',
   BARBERO: 'Barbero',
   CLIENTE: 'Cliente',
   SIN_ROL: 'Sin rol asignado',

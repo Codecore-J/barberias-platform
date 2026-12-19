@@ -163,96 +163,6 @@
     </div>
   }
 
-  <!-- Resumen multisede / consolidado -->
-  @if (overview; as ov) {
-    @if (mostrarOverview) {
-      <section class="space-y-4">
-        <div>
-          <h2 class="text-xl font-display font-bold text-white">
-            {{ alcance() === 'consolidado' ? 'Resumen consolidado' : 'Resumen Multisede' }}
-          </h2>
-          <p class="text-xs text-zinc-500">
-            @if (alcance() === 'consolidado') {
-              Consolidado de todas las sedes de la plataforma: {{ ov.sedes.length }} en total.
-            } @else {
-              Comparativa de las sedes que administras. Los datos de cada fila son de esa sede.
-            }
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="glass-panel rounded-2xl border border-white/5 p-5">
-            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Ingresos consolidados</p>
-            <p class="text-2xl font-bold text-emerald-400 mt-1">${{ ov.totalesGlobales.ingresosConsolidados | number:'1.2-2' }}</p>
-          </div>
-          <div class="glass-panel rounded-2xl border border-white/5 p-5">
-            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Total de citas</p>
-            <p class="text-2xl font-bold text-white mt-1">{{ ov.totalesGlobales.totalCitas }}</p>
-          </div>
-          <div class="glass-panel rounded-2xl border border-white/5 p-5">
-            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Inasistencia global</p>
-            <p class="text-2xl font-bold text-amber-400 mt-1">{{ ov.totalesGlobales.tasaGlobalInasistencia }}%</p>
-          </div>
-          <div class="glass-panel rounded-2xl border border-white/5 p-5">
-            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Cancelación global</p>
-            <p class="text-2xl font-bold text-rose-400 mt-1">{{ ov.totalesGlobales.tasaGlobalCancelacion }}%</p>
-          </div>
-        </div>
-
-        <div class="glass-panel rounded-3xl border border-white/5 p-5">
-          <h3 class="text-sm font-semibold text-white mb-4">Comparativa por sucursal</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-max text-left text-xs">
-              <thead>
-                <tr class="border-b border-zinc-800 text-amber-400 uppercase tracking-widest">
-                  <th class="py-3 px-4 font-bold whitespace-nowrap">Sede</th>
-                  <th class="py-3 px-4 font-bold whitespace-nowrap">Activa</th>
-                  <th class="py-3 px-4 font-bold whitespace-nowrap">Ingresos</th>
-                  <th class="py-3 px-4 font-bold whitespace-nowrap">Total citas</th>
-                  <th class="py-3 px-4 font-bold whitespace-nowrap">Completadas</th>
-                  <th class="py-3 px-4 font-bold whitespace-nowrap">Inasistencia</th>
-                  <th class="py-3 px-4 font-bold whitespace-nowrap">Recordatorios</th>
-                  <th class="py-3 px-4 font-bold text-right whitespace-nowrap">Acción</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-white/5 text-zinc-300">
-                @for (s of ov.sedes; track s.barberiaId) {
-                  <tr class="hover:bg-white/5 transition-colors">
-                    <td class="py-3.5 px-4 font-semibold text-white">{{ s.nombre }}</td>
-                    <td class="py-3.5 px-4">
-                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border"
-                            [ngClass]="s.activa
-                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                              : 'bg-zinc-800 text-zinc-400 border-zinc-700'">
-                        {{ s.activa ? 'Sí' : 'No' }}
-                      </span>
-                    </td>
-                    <td class="py-3.5 px-4">${{ s.ingresos | number:'1.2-2' }}</td>
-                    <td class="py-3.5 px-4">{{ s.totalCitas }}</td>
-                    <td class="py-3.5 px-4">{{ s.citasCompletadas }}</td>
-                    <td class="py-3.5 px-4">{{ s.tasaInasistencia }}%</td>
-                    <td class="py-3.5 px-4">{{ s.recordatoriosEnviados }}</td>
-                    <td class="py-3.5 px-4 text-right">
-                      <button type="button" (click)="irASede(s.barberiaId)"
-                              class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors whitespace-nowrap">
-                        Ir a esta sede
-                      </button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    }
-  }
-
-  @if (errorOverview) {
-    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs flex items-center gap-2">
-      <i class="pi pi-info-circle"></i> {{ errorOverview }}
-    </div>
-  }
 
   <!-- Métricas de la sede activa -->
   @if (!loading) {
@@ -375,5 +285,96 @@
       }
     </div>
     }
+  }
+
+  <!-- Resumen multisede / consolidado -->
+  @if (overview; as ov) {
+    @if (mostrarOverview) {
+      <section class="space-y-4">
+        <div>
+          <h2 class="text-xl font-display font-bold text-white">
+            {{ alcance() === 'consolidado' ? 'Resumen consolidado' : 'Red completa' }}
+          </h2>
+          <p class="text-xs text-zinc-500">
+            @if (alcance() === 'consolidado') {
+              Consolidado de todas las sedes de la plataforma: {{ ov.sedes.length }} en total.
+            } @else {
+              Comparativa de las sedes que administras. Los datos de cada fila son de esa sede.
+            }
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="glass-panel rounded-2xl border border-white/5 p-5">
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Ingresos consolidados</p>
+            <p class="text-2xl font-bold text-emerald-400 mt-1">${{ ov.totalesGlobales.ingresosConsolidados | number:'1.2-2' }}</p>
+          </div>
+          <div class="glass-panel rounded-2xl border border-white/5 p-5">
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Total de citas</p>
+            <p class="text-2xl font-bold text-white mt-1">{{ ov.totalesGlobales.totalCitas }}</p>
+          </div>
+          <div class="glass-panel rounded-2xl border border-white/5 p-5">
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Inasistencia global</p>
+            <p class="text-2xl font-bold text-amber-400 mt-1">{{ ov.totalesGlobales.tasaGlobalInasistencia }}%</p>
+          </div>
+          <div class="glass-panel rounded-2xl border border-white/5 p-5">
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Cancelación global</p>
+            <p class="text-2xl font-bold text-rose-400 mt-1">{{ ov.totalesGlobales.tasaGlobalCancelacion }}%</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl border border-white/5 p-5">
+          <h3 class="text-sm font-semibold text-white mb-4">Comparativa por sucursal</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-max text-left text-xs">
+              <thead>
+                <tr class="border-b border-zinc-800 text-amber-400 uppercase tracking-widest">
+                  <th class="py-3 px-4 font-bold whitespace-nowrap">Sede</th>
+                  <th class="py-3 px-4 font-bold whitespace-nowrap">Activa</th>
+                  <th class="py-3 px-4 font-bold whitespace-nowrap">Ingresos</th>
+                  <th class="py-3 px-4 font-bold whitespace-nowrap">Total citas</th>
+                  <th class="py-3 px-4 font-bold whitespace-nowrap">Completadas</th>
+                  <th class="py-3 px-4 font-bold whitespace-nowrap">Inasistencia</th>
+                  <th class="py-3 px-4 font-bold whitespace-nowrap">Recordatorios</th>
+                  <th class="py-3 px-4 font-bold text-right whitespace-nowrap">Acción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5 text-zinc-300">
+                @for (s of ov.sedes; track s.barberiaId) {
+                  <tr class="hover:bg-white/5 transition-colors">
+                    <td class="py-3.5 px-4 font-semibold text-white">{{ s.nombre }}</td>
+                    <td class="py-3.5 px-4">
+                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border"
+                            [ngClass]="s.activa
+                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                              : 'bg-zinc-800 text-zinc-400 border-zinc-700'">
+                        {{ s.activa ? 'Sí' : 'No' }}
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-4">${{ s.ingresos | number:'1.2-2' }}</td>
+                    <td class="py-3.5 px-4">{{ s.totalCitas }}</td>
+                    <td class="py-3.5 px-4">{{ s.citasCompletadas }}</td>
+                    <td class="py-3.5 px-4">{{ s.tasaInasistencia }}%</td>
+                    <td class="py-3.5 px-4">{{ s.recordatoriosEnviados }}</td>
+                    <td class="py-3.5 px-4 text-right">
+                      <button type="button" (click)="irASede(s.barberiaId)"
+                              class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors whitespace-nowrap">
+                        Ir a esta sede
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    }
+  }
+
+  @if (errorOverview) {
+    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs flex items-center gap-2">
+      <i class="pi pi-info-circle"></i> {{ errorOverview }}
+    </div>
   }
 </div>

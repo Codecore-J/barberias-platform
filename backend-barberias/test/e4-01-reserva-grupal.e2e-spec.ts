@@ -59,7 +59,7 @@ describe('E4-01 · reserva grupal', () => {
     // V2.1 · el fixture se da de alta con el teléfono VERIFICADO: sin esto
     // `VerificacionGuard` respondería 403 en la creación de reserva y este
     // test no mide la verificación OTP.
-    await prisma.usuario.update({ where: { correo }, data: { telefonoVerificado: true } });
+    await prisma.usuario.update({ where: { correo: correo.toLowerCase() }, data: { telefonoVerificado: true } });
 
     const l = await request(app.getHttpServer())
       .post(`${api}/auth/login`)
@@ -116,7 +116,7 @@ describe('E4-01 · reserva grupal', () => {
       await prisma.barberia.deleteMany({ where: { id: { in: idsSede } } });
     }
 
-    const usuarioIds = (await prisma.usuario.findMany({ where: { correo: { in: CORREOS } }, select: { id: true } })).map((u) => u.id);
+    const usuarioIds = (await prisma.usuario.findMany({ where: { correo: { in: CORREOS.map((c) => c.toLowerCase()) } }, select: { id: true } })).map((u) => u.id);
     if (usuarioIds.length > 0) {
       await prisma.usuario.deleteMany({ where: { id: { in: usuarioIds } } });
       await prisma.usuarioRol.deleteMany({ where: { usuarioId: { in: usuarioIds } } });
@@ -186,7 +186,7 @@ describe('E4-01 · reserva grupal', () => {
       ['gC.e401@test.com', 'C'],
       ['gD.e401@test.com', 'D'],
     ] as [string, string | null][]) {
-      const usuario = await prisma.usuario.findUniqueOrThrow({ where: { correo }, select: { id: true } });
+      const usuario = await prisma.usuario.findUniqueOrThrow({ where: { correo: correo.toLowerCase() }, select: { id: true } });
       for (const nombreRol of ['CLIENTE', 'ADMIN_BARBERIA', 'BARBERO'] as const) {
         const sedeDelVinculo = nombreRol === 'CLIENTE' || !sede ? null : barberia[sede];
         if (nombreRol !== 'CLIENTE' && sedeDelVinculo === null) continue;

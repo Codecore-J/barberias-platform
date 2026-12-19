@@ -126,7 +126,7 @@ describe('AnalyticsDashboardComponent', () => {
 
   it('muestra resumen multisede cuando hay más de una sede', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Resumen Multisede');
+    expect(compiled.textContent).toContain('Red completa');
     expect(compiled.textContent).toContain('Sede Norte');
     expect(compiled.textContent).toContain('Sede Sur');
     expect(compiled.textContent).toContain('Ir a esta sede');
@@ -242,6 +242,15 @@ describe('AnalyticsDashboardComponent — alcance visual (T-16)', () => {
     expect(texto()).toContain('Resumen consolidado');
     expect(texto()).not.toContain('No hay una sede activa seleccionada');
     expect(texto()).not.toContain('Rendimiento de esta sede');
+  });
+
+  it('T-94 · los KPIs de la sede activa van antes del resumen «Red completa»', () => {
+    const { texto } = montar(['ADMIN_BARBERIA'], 's1');
+    const kpis = texto().indexOf('Métricas de Sede Norte');
+    const redCompleta = texto().indexOf('Red completa');
+
+    expect(kpis).toBeGreaterThanOrEqual(0);
+    expect(redCompleta).toBeGreaterThan(kpis);
   });
 
   it('nunca dice «Rendimiento de la sede» cuando los datos son multisede', () => {

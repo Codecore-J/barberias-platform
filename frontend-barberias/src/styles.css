@@ -99,6 +99,36 @@ html.modal-abierto body {
   font-family: 'Outfit', sans-serif;
 }
 
+/* Foco visible para teclado en todos los controles interactivos. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
+/*
+ * Revisión visual Fase 9 · en móvil el hero no usa los saltos 3D: el
+ * translateZ de cada bloque escalaba la perspectiva y el título/badge se
+ * solapaban o se recortaban en 390px. En escritorio el efecto se conserva.
+ */
+@media (max-width: 1023px) {
+  .home-hero {
+    transform: none !important;
+    translate: none !important;
+  }
+
+  .home-hero .translate-z-8,
+  .home-hero .translate-z-12,
+  .home-hero .translate-z-24 {
+    transform: none !important;
+    translate: none !important;
+  }
+}
+
 .gold-gradient-text {
   background: linear-gradient(135deg, #fffbeb 0%, #fef08a 25%, #d4af37 60%, #b45309 100%);
   -webkit-background-clip: text;

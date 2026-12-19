@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AuthService } from './auth.service.js';
+import { JwtStrategy } from '../infrastructure/jwt.strategy.js';
 import { ConflictException, NotFoundException, UnauthorizedException, UnprocessableEntityException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'node:crypto';
@@ -50,6 +51,35 @@ describe('AuthService', () => {
   });
 
   describe('register', () => {
+    it('guarda el correo normalizado (minúsculas y sin espacios)', async () => {
+      mockPrisma.rol.findUnique.mockResolvedValue({ id: 'rol-cliente-id', nombre: 'CLIENTE' });
+      mockPrisma.usuario.findUnique.mockResolvedValue(null);
+      mockPrisma.usuario.create.mockImplementation(async (args: any) => ({
+        id: 'new-user-id',
+        nombreCompleto: 'Juan Pérez',
+        correo: args.data.correo,
+        telefono: '+584141234567',
+        passwordHash: 'hashed_password',
+        estadoCuenta: 'ACTIVO',
+        creadoAt: new Date(),
+      }));
+      mockPrisma.usuarioRol.create.mockResolvedValue({ id: 'ur-1' });
+
+      await service.register({
+        nombreCompleto: 'Juan Pérez',
+        correo: '  Juan@Example.com ',
+        telefono: '+584141234567',
+        cedula: '12345678',
+        password: 'Password123',
+      } as any);
+
+      expect(mockPrisma.usuario.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ correo: 'juan@example.com' }),
+        }),
+      );
+    });
+
     it('debe registrar un usuario exitosamente y asignarle rol CLIENTE', async () => {
       mockPrisma.rol.findUnique.mockResolvedValue({ id: 'rol-cliente-id', nombre: 'CLIENTE' });
       mockPrisma.usuario.findUnique.mockResolvedValue(null);
@@ -173,6 +203,28 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
+    it('normaliza el correo (mayúsculas y espacios) antes de buscar al usuario', async () => {
+      const hash = await bcrypt.hash('Password123!', 10);
+      mockPrisma.usuario.findUnique.mockImplementation(async (args: any) => {
+        if (args?.where?.correo !== 'admin@demo.com') return null;
+        return {
+          id: 'user-3',
+          correo: 'admin@demo.com',
+          estadoCuenta: 'ACTIVO',
+          tokenVersion: 0,
+          passwordHash: hash,
+          usuarioRoles: [{ rol: { nombre: 'ADMINISTRADOR' } }],
+        };
+      });
+
+      const result = await service.login({
+        correo: '  Admin@Demo.com ',
+        password: 'Password123!',
+      });
+
+      expect(result.usuario.id).toBe('user-3');
+    });
+
     it('debe autenticar exitosamente y retornar token y datos de usuario', async () => {
       const passwordPlana = 'Password123';
       const hash = await bcrypt.hash(passwordPlana, 10);
@@ -478,6 +530,50 @@ describe('AuthService', () => {
 
       // Contraseña, token y auditoría van en la MISMA transacción.
       expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
+    });
+
+    it('T-92 · el reset sube token_version y un JWT emitido antes recibe 401', async () => {
+      prepararReseteo(tokenVigente());
+
+      await service.resetPassword({ token: TOKEN, newPassword: 'NuevaClave123' });
+
+      // La subida de versión va en la MISMA transacción que el cambio de contraseña.
+      const escrito = mockPrisma.usuario.update.mock.calls[0][0];
+      expect(escrito.data.tokenVersion).toEqual({ increment: 1 });
+      expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
+
+      // Y queda auditado el cambio de contraseña.
+      expect(mockPrisma.auditoria.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          usuarioId: 'user-1',
+          accion: 'CONTRASENA_CAMBIADA',
+        }),
+      });
+
+      // El JWT emitido antes del reset lleva tv=0; en la base ya hay versión 1.
+      const prismaJwt = {
+        usuario: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 'user-1',
+            correo: 'juan@example.com',
+            estadoCuenta: 'ACTIVO',
+            tokenVersion: 1,
+            telefonoVerificado: true,
+            correoVerificado: true,
+            usuarioRoles: [],
+          }),
+        },
+      };
+      const strategy = new JwtStrategy(prismaJwt as any);
+
+      await expect(
+        strategy.validate({
+          sub: 'user-1',
+          correo: 'juan@example.com',
+          roles: ['CLIENTE'],
+          tv: 0,
+        }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
     });
 
     it('un token desconocido responde 400 y no escribe nada', async () => {

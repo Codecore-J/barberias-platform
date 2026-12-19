@@ -104,6 +104,26 @@ describe('LoginComponent · un solo formulario activo', () => {
     });
   });
 
+  it('envía el correo normalizado (sin espacios y en minúsculas)', () => {
+    const espia = vi.spyOn(auth, 'login').mockReturnValue(EMPTY);
+
+    fixture.componentInstance.loginForm.setValue({
+      correo: 'Cliente@Demo.com',
+      password: 'Password123!',
+    });
+    fixture.detectChanges();
+
+    document
+      .querySelector('#login-form')
+      ?.dispatchEvent(new Event('submit', { cancelable: true }));
+
+    expect(espia).toHaveBeenCalledTimes(1);
+    expect(espia.mock.calls[0][0]).toMatchObject({
+      correo: 'cliente@demo.com',
+      password: 'Password123!',
+    });
+  });
+
   it('abrir la recuperación limpia el error del intento de login anterior', () => {
     const limpiar = vi.spyOn(auth, 'limpiarError');
 

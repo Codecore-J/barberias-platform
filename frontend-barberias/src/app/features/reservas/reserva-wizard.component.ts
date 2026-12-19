@@ -277,6 +277,7 @@ interface GrupoDeBarbero {
               <div class="space-y-4">
                 <label class="text-xs font-bold text-amber-400 uppercase tracking-widest">Día de la cita</label>
                 <input type="date" [(ngModel)]="fechaSeleccionada" (change)="buscarDisponibilidad()"
+                       aria-label="Día de la cita"
                        class="w-full bg-zinc-900/80 border border-amber-500/30 rounded-xl p-4 text-white font-bold outline-none focus:border-amber-500 focus:shadow-[0_0_15px_rgba(212,175,55,0.3)] transition-all">
                 @if (modoHibrido() && grupoSeleccionado(); as grupo) {
                   <p class="text-xs text-zinc-500">

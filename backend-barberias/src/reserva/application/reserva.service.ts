@@ -1,6 +1,10 @@
 import { Injectable, BadRequestException, ConflictException, ForbiddenException, HttpException, Logger, NotFoundException, Optional, UnprocessableEntityException } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { exigirSedeActiva } from '../../shared/domain/sede.js';
+import {
+  resolverPaginacion,
+  type Paginacion,
+} from '../../shared/paginacion/paginacion.js';
 import { errorDeConflicto, errorDePermiso, errorDeSolicitud, reglaDeNegocio } from '../../shared/errors/d40.errors.js';
 import {
   ACTORES,
@@ -416,12 +420,16 @@ export class ReservaService {
         );
       }
 
+      // T-20 · la categoría es GLOBAL (`barberiaId: null`); la sede vive en
+      // `servicios_barbero.barberia_id`. Filtrar la categoría por sede dejaba
+      // fuera todo el catálogo híbrido actual y rompía la cotización.
       const serviciosHibridos = await this.prisma.servicioBarbero.findMany({
         where: {
           id: { in: idsHibridos },
           barberoId: dto.barberoId,
+          barberiaId,
           activo: true,
-          categoria: { barberiaId, activa: true },
+          categoria: { activa: true },
         },
       });
 
@@ -880,18 +888,19 @@ export class ReservaService {
         );
       }
 
-      // V3 fase 4 · el catálogo del barbero se valida con TRES condiciones que el
-      // cliente no puede saltarse: el servicio es de ese barbero, está activo y
-      // su categoría pertenece a ESTA sede y está activa. Sin la condición de la
-      // categoría, un id de otra sede se colaría y el snapshot quedaría con un
-      // precio de un negocio ajeno.
+      // V3 fase 4 + T-20 · el catálogo del barbero se valida con TRES
+      // condiciones que el cliente no puede saltarse: el servicio es de ese
+      // barbero, es de ESTA sede (`servicios_barbero.barberia_id`) y está activo,
+      // con su categoría global activa. La categoría ya no guarda la sede
+      // (`barberiaId: null`); exigirla ahí rechazaba todo el catálogo híbrido.
       const serviciosHibridos = esHibrido
         ? await tx.servicioBarbero.findMany({
             where: {
               id: { in: idsHibridos },
               barberoId: dto.barberoId as string,
+              barberiaId,
               activo: true,
-              categoria: { barberiaId, activa: true },
+              categoria: { activa: true },
             },
           })
         : [];
@@ -1625,7 +1634,18 @@ export class ReservaService {
     });
   }
 
-  async obtenerMisReservas(clienteId: string) {
+  /**
+   * Historial del propio cliente.
+   *
+   * F8.1 · pagina en la base (`skip`/`take`): 25 por defecto, tope 100. Antes
+   * se traían TODAS las reservas del cliente con sus participantes y servicios,
+   * sin techo. El contrato de respuesta NO cambia —sigue siendo un array—, así
+   * que un cliente que no manda `page`/`pageSize` recibe lo mismo que antes,
+   * solo que como mucho 25 filas.
+   */
+  async obtenerMisReservas(clienteId: string, paginacion: Paginacion = {}) {
+    const { skip, take } = resolverPaginacion(paginacion);
+
     const reservas = await this.prisma.reserva.findMany({
       where: {
         clienteId,
@@ -1660,9 +1680,11 @@ export class ReservaService {
           },
         },
       },
-      orderBy: {
-        fechaCita: 'desc',
-      },
+      // `id` desempata: varias reservas comparten `fechaCita` (mismo día), y sin
+      // un segundo criterio la paginación puede repetir u omitir filas.
+      orderBy: [{ fechaCita: 'desc' }, { id: 'asc' }],
+      skip,
+      take,
     });
 
     return reservas.map((r) => {

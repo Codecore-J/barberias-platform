@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Post,
   Patch,
+  Delete,
   Query,
   UploadedFile,
   UseFilters,
@@ -369,5 +370,26 @@ export class BarberiaController {
       dto.estado,
       esAdministradorGlobal(user),
     );
+  }
+
+  /**
+   * DELETE /shops/:shopId · eliminación definitiva de una sede.
+   *
+   * Solo el ADMINISTRADOR global. Borra la sede y, por cascada del esquema,
+   * sus vínculos de rol, clientes, servicios, categorías, horarios, bloqueos y
+   * configuración. Si la sede tiene reservas, pagos, reportes o antecedentes
+   * asociados, la base rechaza el borrado y el servicio responde 409: en ese
+   * caso la operación segura es suspender la sede (PATCH status), no borrarla.
+   * Las cuentas de usuario (admin/barbero/cliente) NO se borran: solo pierden
+   * su fila de rol en la sede, así el admin queda disponible como no vinculado.
+   */
+  @Roles('ADMINISTRADOR')
+  @Delete(':shopId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async eliminar(
+    @Param('shopId', ParseUUIDPipe) id: string,
+    @CurrentUser() user: UsuarioAutenticado,
+  ) {
+    await this.barberiaService.eliminar(id, user.id);
   }
 }

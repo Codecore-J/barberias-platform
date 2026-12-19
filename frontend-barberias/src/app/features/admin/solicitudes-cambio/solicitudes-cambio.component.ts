@@ -258,7 +258,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
             <div class="text-center py-20">
               <i class="pi pi-inbox text-5xl text-zinc-600 mb-4 block"></i>
               <p class="text-zinc-300 font-medium">
-                {{ filtro() === 'TODAS' ? 'No hay solicitudes de cambio' : 'No hay solicitudes en este estado' }}
+                {{ filtro() === 'TODAS' ? 'Todo al día · No hay solicitudes pendientes' : 'No hay solicitudes en este estado' }}
               </p>
               <p class="text-xs text-zinc-500 mt-1">
                 @if (esGlobal()) {

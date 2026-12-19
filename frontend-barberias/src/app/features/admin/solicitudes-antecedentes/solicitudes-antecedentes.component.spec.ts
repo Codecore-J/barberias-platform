@@ -89,3 +89,47 @@ describe('AdminSolicitudesAntecedentesComponent (T-55)', () => {
     expect(antecedentes.resolverSolicitud).toHaveBeenCalledWith('s1', 'APROBAR');
   });
 });
+
+/** F9 · T-96 · estado vacío de la bandeja global de antecedentes. */
+describe('AdminSolicitudesAntecedentesComponent · estado vacío (T-96)', () => {
+  it('sin solicitudes muestra «Todo al día» y desaparece al llegar datos', () => {
+    const antecedentes = {
+      listarSolicitudesPendientesGlobal: vi.fn(() => of([])),
+      resolverSolicitud: vi.fn(),
+    };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [AdminSolicitudesAntecedentesComponent],
+      providers: [
+        { provide: AntecedentesService, useValue: antecedentes },
+        { provide: ConfirmDialogService, useValue: { confirm: vi.fn(), solicitarTexto: vi.fn() } },
+        { provide: ToastService, useValue: { success: vi.fn(), warning: vi.fn() } },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(AdminSolicitudesAntecedentesComponent);
+    fixture.detectChanges();
+    const texto = () => (fixture.nativeElement as HTMLElement).textContent || '';
+
+    expect(texto()).toContain('Todo al día · No hay antecedentes pendientes');
+
+    fixture.componentInstance.solicitudes.set([
+      {
+        id: 's1',
+        barberiaId: 'b1',
+        solicitanteId: 'u1',
+        clienteId: 'c1',
+        motivo: 'Motivo',
+        evidenciaTexto: null,
+        estado: 'PENDIENTE',
+        resueltoPor: null,
+        resueltoAt: null,
+        motivoDenegacion: null,
+        creadoAt: '2026-12-18T10:00:00.000Z',
+      },
+    ]);
+    fixture.detectChanges();
+
+    expect(texto()).not.toContain('Todo al día · No hay antecedentes pendientes');
+  });
+});
