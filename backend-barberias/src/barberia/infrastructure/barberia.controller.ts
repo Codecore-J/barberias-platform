@@ -27,6 +27,7 @@ import {
   InvitarPersonalDto,
 } from '../application/dto/gestionar-personal.dto.js';
 import { CambiarEstadoBarberiaDto } from '../application/dto/cambiar-estado-barberia.dto.js';
+import { EliminarSedeDto } from '../application/dto/eliminar-sede.dto.js';
 import { VincularBarberiaDto } from '../application/dto/vincular-barberia.dto.js';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../../iam/infrastructure/current-user.decorator.js';
@@ -389,7 +390,8 @@ export class BarberiaController {
   async eliminar(
     @Param('shopId', ParseUUIDPipe) id: string,
     @CurrentUser() user: UsuarioAutenticado,
+    @Body() dto: EliminarSedeDto,
   ) {
-    await this.barberiaService.eliminar(id, user.id);
+    await this.barberiaService.eliminar(id, user.id, dto?.password, dto?.confirmacion);
   }
 }

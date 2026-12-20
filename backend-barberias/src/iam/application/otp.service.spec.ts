@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { TipoOtp } from '@prisma/client';
 import { BadRequestException, ConflictException, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
 import { OtpService } from './otp.service.js';
@@ -25,6 +25,7 @@ describe('OtpService', () => {
   };
   let prisma: { usuario: { findUnique: ReturnType<typeof vi.fn> }; $transaction: ReturnType<typeof vi.fn> };
   let whatsapp: { enviar: ReturnType<typeof vi.fn> };
+  let sms: { enviar: ReturnType<typeof vi.fn> };
   let email: { enviar: ReturnType<typeof vi.fn> };
   let service: OtpService;
 
@@ -59,21 +60,29 @@ describe('OtpService', () => {
     };
 
     whatsapp = { enviar: vi.fn().mockResolvedValue(undefined) };
+    sms = { enviar: vi.fn().mockResolvedValue(undefined) };
     email = { enviar: vi.fn().mockResolvedValue(undefined) };
+    delete process.env.OTP_CHANNEL;
 
     service = new OtpService(
       prisma as never,
       email as never,
       whatsapp as never,
+      sms as never,
     );
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   describe('enviar', () => {
-    it('genera un código de 6 dígitos, invalida los anteriores y entrega por WhatsApp', async () => {
+    it('genera un código de 6 dígitos, invalida los anteriores y entrega por SMS (canal por defecto)', async () => {
       const resultado = await service.enviar(USUARIO_ID, TipoOtp.TELEFONO);
 
-      expect(whatsapp.enviar).toHaveBeenCalledTimes(1);
-      const mensaje = whatsapp.enviar.mock.calls[0][0];
+      expect(sms.enviar).toHaveBeenCalledTimes(1);
+      expect(whatsapp.enviar).not.toHaveBeenCalled();
+      const mensaje = sms.enviar.mock.calls[0][0];
       expect(mensaje.telefono).toBe(TELEFONO);
       expect(mensaje.texto).toMatch(
         /^Tu código de verificación para Imperial Barbers es: \d{6}\. Expira en 10 minutos\.$/,
@@ -96,9 +105,19 @@ describe('OtpService', () => {
       expect(Date.parse(resultado.expiraEn)).toBeGreaterThan(Date.now());
     });
 
-    it('con tipo CORREO sale por el proveedor de correo y no por WhatsApp', async () => {
+    it('con OTP_CHANNEL=whatsapp entrega el código por WhatsApp y no por SMS', async () => {
+      vi.stubEnv('OTP_CHANNEL', 'whatsapp');
+
+      await service.enviar(USUARIO_ID, TipoOtp.TELEFONO);
+
+      expect(whatsapp.enviar).toHaveBeenCalledTimes(1);
+      expect(sms.enviar).not.toHaveBeenCalled();
+    });
+
+    it('con tipo CORREO sale por el proveedor de correo y no por SMS ni WhatsApp', async () => {
       await service.enviar(USUARIO_ID, TipoOtp.CORREO);
 
+      expect(sms.enviar).not.toHaveBeenCalled();
       expect(whatsapp.enviar).not.toHaveBeenCalled();
       expect(email.enviar).toHaveBeenCalledTimes(1);
       expect(email.enviar.mock.calls[0][0]).toMatchObject({
@@ -112,12 +131,13 @@ describe('OtpService', () => {
 
       await service.enviar(USUARIO_ID, TipoOtp.TELEFONO);
 
+      expect(sms.enviar).not.toHaveBeenCalled();
       expect(whatsapp.enviar).not.toHaveBeenCalled();
       expect(tx.otpConfirmacion.create).not.toHaveBeenCalled();
     });
 
-    it('si el proveedor falla responde 503 con el contrato D40, no un 500', async () => {
-      whatsapp.enviar.mockRejectedValue(new Error('twilio 502'));
+    it('si el proveedor SMS falla responde 503 con el contrato D40, no un 500', async () => {
+      sms.enviar.mockRejectedValue(new Error('twilio 502'));
 
       await expect(service.enviar(USUARIO_ID, TipoOtp.TELEFONO)).rejects.toSatisfy(
         (error: unknown) =>

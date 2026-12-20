@@ -19,6 +19,10 @@ import {
   WHATSAPP_PROVIDER,
   type IWhatsAppProvider,
 } from '../../notificaciones/domain/port/whatsapp.provider.js';
+import {
+  SMS_PROVIDER,
+  type ISmsProvider,
+} from '../../notificaciones/domain/port/sms.provider.js';
 
 /** Resultado de corregir el contacto de una cuenta pendiente de verificar. */
 export interface ContactoActualizado {
@@ -35,7 +39,8 @@ export interface ContactoActualizado {
  *
  *  - `enviar`: invalida los códigos anteriores NO usados del mismo canal,
  *    crea uno nuevo con 10 minutos de vida y lo entrega por el proveedor del
- *    canal (WhatsApp para `TELEFONO`, correo para `CORREO`).
+ *    canal (SMS para `TELEFONO` por defecto, WhatsApp si `OTP_CHANNEL=whatsapp`,
+ *    y correo para `CORREO`).
  *  - `verificar`: busca el código vivo del canal, lo consume en una sola
  *    pasada y levanta la bandera del usuario.
  *  - `actualizarContacto` (T-21): corrige el teléfono o el correo de una cuenta
@@ -61,6 +66,7 @@ export class OtpService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(EMAIL_PROVIDER) private readonly email: IEmailProvider,
     @Inject(WHATSAPP_PROVIDER) private readonly whatsapp: IWhatsAppProvider,
+    @Inject(SMS_PROVIDER) private readonly sms: ISmsProvider,
   ) {}
 
   /**
@@ -330,7 +336,12 @@ export class OtpService {
 
     try {
       if (tipo === TipoOtp.TELEFONO) {
-        await this.whatsapp.enviar({ telefono: usuario.telefono, texto });
+        const canal = (process.env.OTP_CHANNEL ?? 'sms').trim().toLowerCase();
+        if (canal === 'whatsapp') {
+          await this.whatsapp.enviar({ telefono: usuario.telefono, texto });
+        } else {
+          await this.sms.enviar({ telefono: usuario.telefono, texto });
+        }
         return;
       }
 

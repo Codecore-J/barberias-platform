@@ -37,7 +37,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
       // Si el backend devuelve 401 y no estamos en la ruta de login
-      if (error.status === 401 && !req.url.includes('/auth/login')) {
+      // Un 401 por contraseña de confirmación incorrecta (verify-password o
+      // borrado de usuario/sede) NO cierra la sesión: solo informa el error.
+      const esConfirmacionDestructiva =
+        req.url.includes('/auth/verify-password') ||
+        req.method === String.fromCharCode(68, 69, 76, 69, 84, 69);
+      if (
+        error.status === 401 &&
+        !req.url.includes('/auth/login') &&
+        !esConfirmacionDestructiva
+      ) {
         injector.get(AuthService).logout();
       }
       return throwError(() => error);

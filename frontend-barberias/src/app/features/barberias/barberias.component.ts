@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { FormBuilder, ReactiveFormsModule, Validators, type FormGroup } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TenantService } from '../../core/services/tenant.service';
@@ -36,6 +37,7 @@ interface CamposEditables {
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     RouterLink,
     ReactiveFormsModule,
     VincularModalComponent,
@@ -94,7 +96,35 @@ interface CamposEditables {
         el universo ya llegó del backend, así que teclear no dispara peticiones.
       -->
       @if (esSuperadmin() || tenantService.barberiasVinculadas().length > 3) {
-        <section class="max-w-6xl mx-auto px-4">
+        <section class="max-w-6xl mx-auto px-4 space-y-3">
+          @if (esSuperadmin()) {
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar sedes por estado">
+              <button type="button" (click)="filtroEstadoSedes.set('activas')"
+                      [class]="filtroEstadoSedes() === 'activas'
+                        ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-amber-500/20 border border-amber-500/50 text-amber-300'
+                        : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-zinc-400 hover:text-amber-300'">
+                Activas
+              </button>
+              <button type="button" (click)="filtroEstadoSedes.set('suspendidas')"
+                      [class]="filtroEstadoSedes() === 'suspendidas'
+                        ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-rose-500/20 border border-rose-500/50 text-rose-300'
+                        : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-zinc-400 hover:text-rose-300'">
+                Suspendidas
+              </button>
+              <button type="button" (click)="filtroEstadoSedes.set('todas')"
+                      [class]="filtroEstadoSedes() === 'todas'
+                        ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-zinc-700/60 border border-zinc-500/50 text-white'
+                        : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-zinc-400 hover:text-white'">
+                Todas
+              </button>
+              @if (filtroEstadoSedes() !== 'activas' || filtro()) {
+                <button type="button" (click)="limpiarFiltroSedes()"
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-zinc-400 hover:text-amber-400 transition-colors flex items-center gap-1">
+                  <i class="pi pi-times text-[10px]"></i> Limpiar
+                </button>
+              }
+            </div>
+          }
           <div class="relative">
             <i class="pi pi-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
             <input
@@ -115,7 +145,7 @@ interface CamposEditables {
             }
           </div>
           <p class="mt-2 text-[11px] text-zinc-500" aria-live="polite">
-            {{ barberiasVisibles().length }} de {{ tenantService.barberiasVinculadas().length }} sedes
+            {{ barberiasVisibles().length }} de {{ sedesBaseFiltro().length }} sedes
           </p>
         </section>
       }
@@ -273,7 +303,7 @@ interface CamposEditables {
         devuelve ACTIVAS: sin esta sección, suspender una sede la hacía
         desaparecer y no había manera de reactivarla desde la interfaz.
       -->
-      @if (esSuperadmin() && sedesSuspendidas().length > 0) {
+      @if (esSuperadmin() && filtroEstadoSedes() === 'activas' && sedesSuspendidas().length > 0) {
         <section class="max-w-6xl mx-auto px-4 pb-16" aria-label="Sedes suspendidas">
           <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-5 space-y-4">
             <div class="flex items-start gap-3">
@@ -315,7 +345,12 @@ interface CamposEditables {
           </div>
         </section>
       }
-      @if (!tenantService.isLoading() && tenantService.barberiasVinculadas().length === 0) {
+      @if (
+        !tenantService.isLoading() &&
+        tenantService.barberiasVinculadas().length === 0 &&
+        filtro().trim().length === 0 &&
+        (!esSuperadmin() || filtroEstadoSedes() !== 'suspendidas')
+      ) {
         <div class="max-w-xl mx-auto px-4 text-center space-y-6 transform translate-z-12">
           <div class="w-24 h-24 mx-auto rounded-full bg-zinc-800/50 border border-zinc-700/50 flex items-center justify-center text-4xl text-zinc-500">
             <i class="pi pi-inbox"></i>
@@ -368,7 +403,7 @@ interface CamposEditables {
       <!-- Búsqueda sin coincidencias: la lista NO está vacía, el filtro sí -->
       @if (
         !tenantService.isLoading() &&
-        tenantService.barberiasVinculadas().length > 0 &&
+        filtro().trim().length > 0 &&
         barberiasVisibles().length === 0
       ) {
         <div class="max-w-xl mx-auto px-4 text-center space-y-3">
@@ -377,6 +412,19 @@ interface CamposEditables {
           <button (click)="filtro.set('')" class="text-xs font-semibold text-amber-400 hover:text-amber-300">
             Limpiar búsqueda
           </button>
+        </div>
+      }
+
+      <!-- Sin sedes suspendidas -->
+      @if (
+        !tenantService.isLoading() &&
+        esSuperadmin() &&
+        filtroEstadoSedes() === 'suspendidas' &&
+        sedesSuspendidas().length === 0
+      ) {
+        <div class="max-w-xl mx-auto px-4 text-center space-y-3">
+          <i class="pi pi-check-circle text-2xl text-emerald-500"></i>
+          <p class="text-sm text-zinc-300">No hay sedes suspendidas.</p>
         </div>
       }
 
@@ -397,18 +445,29 @@ interface CamposEditables {
               Esta acción es irreversible: se borran sus servicios, categorías,
               horarios, bloqueos y configuración, y se desvinculan sus usuarios.
             </p>
+            @if (objetivo.estado !== 'ACTIVO') {
+              <p class="text-rose-200/80">
+                Al estar suspendida, también se eliminan sus reservas, pagos y reportes asociados.
+              </p>
+            }
             <p class="text-rose-200/80">
-              Escribe el nombre de la sede para confirmar.
+              Escribe tu contraseña para confirmar.
             </p>
           </div>
 
-          <input
-            type="text"
-            [value]="nombreConfirmacionEliminacion()"
-            (input)="nombreConfirmacionEliminacion.set($any($event.target).value)"
-            placeholder="Nombre de la sede"
-            class="w-full bg-zinc-900/60 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors"
-          />
+          <div class="relative">
+            <input
+              [type]="mostrarPasswordEliminacionSede() ? 'text' : 'password'"
+              [ngModel]="password()"
+              (ngModelChange)="onPasswordEliminacionChange($event)"
+              placeholder="Tu contraseña"
+              autocomplete="current-password"
+              class="w-full bg-zinc-900/60 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors"
+            />
+            <button type="button" (click)="mostrarPasswordEliminacionSede.set(!mostrarPasswordEliminacionSede())" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300">
+              <i class="pi" [ngClass]="mostrarPasswordEliminacionSede() ? 'pi-eye-slash' : 'pi-eye'"></i>
+            </button>
+          </div>
 
           @if (errorEliminacion()) {
             <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-start gap-2">
@@ -423,7 +482,7 @@ interface CamposEditables {
               Cancelar
             </button>
             <button (click)="confirmarEliminacion()"
-                    [disabled]="eliminandoSede() || nombreConfirmacionEliminacion() !== objetivo.nombre"
+                    [disabled]="eliminandoSede() || !passwordValida() || verificandoPasswordEliminacion()"
                     class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 disabled:opacity-40 transition-all flex items-center justify-center gap-2">
               <i class="pi" [class]="eliminandoSede() ? 'pi-spin pi-spinner' : 'pi-trash'"></i>
               {{ eliminandoSede() ? 'Eliminando…' : 'Eliminar definitivamente' }}
@@ -661,6 +720,7 @@ export class BarberiasComponent implements OnInit {
 
   /** Término del buscador de sedes (D05). Local: no dispara peticiones. */
   readonly filtro = signal('');
+  readonly filtroEstadoSedes = signal<'activas' | 'suspendidas' | 'todas'>('activas');
 
   /** D05 · el rol global se identifica para el distintivo y los textos. */
   readonly esSuperadmin = computed(() => this.userRole() === 'ADMINISTRADOR');
@@ -672,9 +732,20 @@ export class BarberiasComponent implements OnInit {
    * acceso: son los tres datos con los que el superadmin identifica una sede
    * cuando tiene decenas en el listado.
    */
+  readonly sedesBaseFiltro = computed(() => {
+    switch (this.filtroEstadoSedes()) {
+      case 'suspendidas':
+        return this.sedesSuspendidas();
+      case 'todas':
+        return [...this.tenantService.barberiasVinculadas(), ...this.sedesSuspendidas()];
+      default:
+        return this.tenantService.barberiasVinculadas();
+    }
+  });
+
   readonly barberiasVisibles = computed(() => {
     const termino = this.normalizar(this.filtro());
-    const sedes = this.tenantService.barberiasVinculadas();
+    const sedes = this.sedesBaseFiltro();
 
     if (!termino) {
       return sedes;
@@ -686,6 +757,11 @@ export class BarberiasComponent implements OnInit {
         .some((campo) => this.normalizar(String(campo)).includes(termino)),
     );
   });
+
+  limpiarFiltroSedes(): void {
+    this.filtroEstadoSedes.set('activas');
+    this.filtro.set('');
+  }
 
   private normalizar(texto: string): string {
     return texto
@@ -701,7 +777,13 @@ export class BarberiasComponent implements OnInit {
 
   /** Sede pendiente de eliminación definitiva. */
   readonly barberiaAEliminar = signal<BarberiaResumen | null>(null);
-  readonly nombreConfirmacionEliminacion = signal('');
+  readonly password = signal('');
+  readonly passwordValida = signal(false);
+  readonly verificandoPasswordEliminacion = signal(false);
+  private passwordVerifyTimerEliminacion: ReturnType<typeof setTimeout> | null = null;
+  private passwordVerifySeqEliminacion = 0;
+  readonly nombreConfirmacionEliminacion = this.password;
+  readonly mostrarPasswordEliminacionSede = signal(false);
   readonly eliminandoSede = signal(false);
   readonly errorEliminacion = signal<string | null>(null);
 
@@ -716,12 +798,14 @@ export class BarberiasComponent implements OnInit {
   readonly sedesSuspendidas = signal<BarberiaResumen[]>([]);
 
   ngOnInit() {
+    // El inventario completo no depende del listado de activas: se pide a la
+    // vez para no encadenar dos esperas al abrir las sedes.
+    this.cargarSedesSuspendidas();
     // D05 · el superadmin no hereda sede: entra al hub a elegir cuál audita.
     this.tenantService
       .cargarBarberias({ autoSeleccionar: !this.esSuperadmin() })
       .subscribe(() => {
         this.cargarEstados();
-        this.cargarSedesSuspendidas();
       });
   }
 
@@ -1099,30 +1183,77 @@ export class BarberiasComponent implements OnInit {
   }
 
   abrirEliminacion(barberia: BarberiaResumen): void {
+    this.passwordVerifySeqEliminacion += 1;
     this.errorEliminacion.set(null);
-    this.nombreConfirmacionEliminacion.set('');
+    this.password.set('');
+    this.passwordValida.set(false);
+    this.verificandoPasswordEliminacion.set(false);
+    if (this.passwordVerifyTimerEliminacion) {
+      clearTimeout(this.passwordVerifyTimerEliminacion);
+      this.passwordVerifyTimerEliminacion = null;
+    }
     this.barberiaAEliminar.set(barberia);
   }
 
   cerrarEliminacion(): void {
     if (this.eliminandoSede()) return;
+    this.passwordVerifySeqEliminacion += 1;
     this.barberiaAEliminar.set(null);
-    this.nombreConfirmacionEliminacion.set('');
+    this.password.set('');
+    this.passwordValida.set(false);
+    this.verificandoPasswordEliminacion.set(false);
+    if (this.passwordVerifyTimerEliminacion) {
+      clearTimeout(this.passwordVerifyTimerEliminacion);
+      this.passwordVerifyTimerEliminacion = null;
+    }
     this.errorEliminacion.set(null);
+  }
+
+  onPasswordEliminacionChange(valor: string): void {
+    const seq = ++this.passwordVerifySeqEliminacion;
+    this.password.set(valor);
+    this.passwordValida.set(false);
+    this.errorEliminacion.set(null);
+    if (this.passwordVerifyTimerEliminacion) {
+      clearTimeout(this.passwordVerifyTimerEliminacion);
+      this.passwordVerifyTimerEliminacion = null;
+    }
+    const recortado = valor.trim();
+    if (recortado.length === 0) {
+      this.verificandoPasswordEliminacion.set(false);
+      return;
+    }
+    this.verificandoPasswordEliminacion.set(true);
+    this.passwordVerifyTimerEliminacion = setTimeout(() => {
+      this.authService.verifyPassword(recortado).subscribe({
+        next: () => {
+          // Una respuesta vieja no puede validar la contraseña nueva.
+          if (seq !== this.passwordVerifySeqEliminacion) return;
+          this.passwordValida.set(true);
+          this.verificandoPasswordEliminacion.set(false);
+        },
+        error: () => {
+          if (seq !== this.passwordVerifySeqEliminacion) return;
+          this.passwordValida.set(false);
+          this.verificandoPasswordEliminacion.set(false);
+          this.errorEliminacion.set('Contraseña incorrecta.');
+        },
+      });
+    }, 400);
   }
 
   confirmarEliminacion(): void {
     const objetivo = this.barberiaAEliminar();
     if (!objetivo) return;
-    if (this.nombreConfirmacionEliminacion() !== objetivo.nombre) return;
+    if (!this.passwordValida()) return;
 
     this.eliminandoSede.set(true);
     this.errorEliminacion.set(null);
-    this.tenantService.eliminarSede(objetivo.id).subscribe({
+    this.tenantService.eliminarSede(objetivo.id, this.password().trim()).subscribe({
       next: () => {
         this.eliminandoSede.set(false);
         this.barberiaAEliminar.set(null);
-        this.nombreConfirmacionEliminacion.set('');
+        this.password.set('');
         this.tenantService.purgarBarberia(objetivo.id);
         this.avisar(`Sede «${objetivo.nombre}» eliminada definitivamente.`);
         this.tenantService

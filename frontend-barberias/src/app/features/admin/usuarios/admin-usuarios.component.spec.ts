@@ -124,6 +124,7 @@ describe('AdminUsuariosComponent · Fase 2', () => {
               user: { id: 'admin-plataforma', roles: ['ADMINISTRADOR'] },
               isAuthenticated: true,
             }),
+            verifyPassword: vi.fn(() => of(void 0)),
           },
         },
         {
@@ -309,11 +310,12 @@ describe('AdminUsuariosComponent · Fase 2', () => {
     expect(component.puedeConfirmarEliminacion()).toBe(false);
     expect(botonEliminar()?.disabled).toBe(true);
 
-    component.confirmacionCorreo.set('ana@');
+    component.password.set('');
     fixture.detectChanges();
     expect(botonEliminar()?.disabled).toBe(true);
 
-    component.confirmacionCorreo.set(ana.correo);
+    component.password.set('secret');
+    component.passwordValida.set(true);
     fixture.detectChanges();
     expect(component.puedeConfirmarEliminacion()).toBe(true);
     expect(botonEliminar()?.disabled).toBe(false);
@@ -366,7 +368,8 @@ describe('AdminUsuariosComponent · Fase 2', () => {
     fixture.detectChanges();
 
     component.abrirEliminacion(ana);
-    component.confirmacionCorreo.set(ana.correo);
+    component.password.set(ana.correo);
+    component.passwordValida.set(true);
     component.confirmarEliminacion();
     fixture.detectChanges();
 
@@ -444,6 +447,119 @@ describe('AdminUsuariosComponent · Fase 2', () => {
 
     expect(estado?.getAttribute('aria-label')).toBe('Filtrar por estado');
     expect(rol?.getAttribute('aria-label')).toBe('Filtrar por rol');
+  });
+
+  it('descarta el autofill del buscador y no filtra la lista', async () => {
+    const router = TestBed.inject(Router);
+    const input = fixture.nativeElement.querySelector(
+      '#buscar-usuarios-plataforma',
+    ) as HTMLInputElement;
+
+    // El navegador rellena el campo y dispara input, sin teclado del usuario.
+    input.value = 'admin.cremaq.production@test.com';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    await new Promise((resolver) => setTimeout(resolver, 350));
+    fixture.detectChanges();
+
+    expect(component.busqueda()).toBe('');
+    expect(input.value).toBe('');
+    expect(router.url).not.toContain('busqueda');
+    expect(obtenerUsuarios).not.toHaveBeenLastCalledWith(
+      expect.objectContaining({ busqueda: 'admin.cremaq.production@test.com' }),
+    );
+  });
+
+  it('aplica la búsqueda cuando el usuario escribe con el teclado', async () => {
+    const router = TestBed.inject(Router);
+    const input = fixture.nativeElement.querySelector(
+      '#buscar-usuarios-plataforma',
+    ) as HTMLInputElement;
+
+    input.dispatchEvent(new Event('beforeinput', { bubbles: true }));
+    input.value = 'ana';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    await new Promise((resolver) => setTimeout(resolver, 550));
+    await fixture.whenStable();
+
+    expect(component.busqueda()).toBe('ana');
+    expect(obtenerUsuarios).toHaveBeenLastCalledWith(
+      expect.objectContaining({ busqueda: 'ana' }),
+    );
+    expect(router.url).toContain('busqueda=ana');
+  });
+
+  it('sigue descartando el autofill aunque el usuario ya haya escrito antes', async () => {
+    const router = TestBed.inject(Router);
+    const input = fixture.nativeElement.querySelector(
+      '#buscar-usuarios-plataforma',
+    ) as HTMLInputElement;
+
+    input.dispatchEvent(new Event('beforeinput', { bubbles: true }));
+    input.value = 'ana';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    await new Promise((resolver) => setTimeout(resolver, 550));
+    await fixture.whenStable();
+    expect(component.busqueda()).toBe('ana');
+
+    // Autofill posterior, sin beforeinput: no debe reemplazar la búsqueda.
+    input.value = 'admin.cremaq.production@test.com';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    await new Promise((resolver) => setTimeout(resolver, 350));
+    fixture.detectChanges();
+
+    expect(component.busqueda()).toBe('ana');
+    expect(input.value).toBe('ana');
+    expect(router.url).not.toContain('admin.cremaq');
+  });
+
+  it('tras eliminar una cuenta deja el buscador vacío y la lista completa sin filtros', async () => {
+    const router = TestBed.inject(Router);
+    usuarios.set([ana]);
+    previsualizarEliminacion.mockReturnValue(of(preview));
+    eliminarUsuario.mockReturnValue(
+      of({
+        id: ana.id,
+        correo: ana.correo,
+        correoLiberado: true,
+        respaldoId: 'respaldo-1',
+        reservasCanceladas: 2,
+        pagosDesvinculados: 1,
+        cajasDesvinculadas: 0,
+      }),
+    );
+    fixture.detectChanges();
+    await router.navigate([], {
+      queryParams: { busqueda: 'ana', estado: 'ACTIVO', page: 2 },
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector(
+      '#buscar-usuarios-plataforma',
+    ) as HTMLInputElement;
+    expect(component.busqueda()).toBe('ana');
+
+    component.abrirEliminacion(ana);
+    component.password.set('secret');
+    component.passwordValida.set(true);
+    component.confirmarEliminacion();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolver) => setTimeout(resolver, 0));
+    fixture.detectChanges();
+
+    expect(component.busqueda()).toBe('');
+    expect(component.filtroEstado()).toBe('TODOS');
+    expect(component.pagina()).toBe(1);
+    expect(input.value).toBe('');
+    expect(router.url).not.toContain('busqueda');
+    expect(router.url).not.toContain('estado=');
+    expect(obtenerUsuarios).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, busqueda: '', estado: 'TODOS' }),
+    );
   });
 
   it('un filtro vuelve a la página 1 y queda escrito en la URL', async () => {

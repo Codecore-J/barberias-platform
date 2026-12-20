@@ -24,6 +24,10 @@ const ESCRITORES_AUTORIZADOS: Record<string, string> = {
     'alta de la cuenta: el registro nace ACTIVO (nunca otro estado)',
   'iam/application/usuarios-plataforma.service.ts':
     'suspensión/reactivación manual del ADMINISTRADOR (D09/D24), auditada',
+  'iam/infrastructure/jwt.strategy.ts':
+    'no escribe en la base: copia el estado leído a req.user para el perfil',
+  'iam/infrastructure/auth.controller.ts':
+    'no escribe en la base: arma el DTO de respuesta de /auth/me',
 };
 
 /** Todas las rutas de archivos `.ts` de `src/`, sin los specs. */

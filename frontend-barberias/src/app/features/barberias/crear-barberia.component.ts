@@ -105,7 +105,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                   </div>
                   <div class="space-y-1">
                     <label for="sede-municipio" class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider pl-1">Municipio</label>
-                    <select id="sede-municipio" formControlName="municipio" [disabled]="municipios().length === 0"
+                    <select id="sede-municipio" formControlName="municipio"
                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-2 px-3 text-white disabled:opacity-50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all">
                       <option value="">Sin confirmar</option>
                       @for (municipio of municipios(); track municipio.nombre) {
@@ -286,7 +286,9 @@ export class CrearBarberiaComponent implements OnInit {
     // F6 / T-66 · confirmación de lo que deduce el backend. Editables, pero NO
     // se envían: el alta guarda lo que devolvió Nominatim para las coordenadas.
     provincia: [''],
-    municipio: [''],
+    // Deshabilitado por Reactive Forms (no con [disabled] en el template):
+    // mezclar el atributo con formControlName lanza NG0100 en consola.
+    municipio: [{ value: '', disabled: true }],
   });
 
   /** Catálogo público (`GET /divisiones/DO`), ordenado por el backend. */
@@ -314,7 +316,19 @@ export class CrearBarberiaComponent implements OnInit {
     const nombre = this.form.get('provincia')?.value as string | undefined;
     const provincia = this.provincias().find((p) => p.nombre === nombre);
     this.municipios.set(provincia?.municipios ?? []);
+    this.actualizarEstadoMunicipio();
     this.form.get('municipio')?.setValue('', { emitEvent: false });
+  }
+
+  /** Habilita el municipio solo cuando la provincia trae opciones. */
+  private actualizarEstadoMunicipio(): void {
+    const municipio = this.form.get('municipio');
+    if (!municipio) return;
+    if (this.municipios().length > 0) {
+      municipio.enable({ emitEvent: false });
+    } else {
+      municipio.disable({ emitEvent: false });
+    }
   }
 
   /**
@@ -358,6 +372,7 @@ export class CrearBarberiaComponent implements OnInit {
       municipios.unshift({ id: `deducido:${municipio}`, nombre: municipio });
     }
     this.municipios.set(municipios);
+    this.actualizarEstadoMunicipio();
 
     this.form.patchValue({ provincia, municipio }, { emitEvent: false });
   }

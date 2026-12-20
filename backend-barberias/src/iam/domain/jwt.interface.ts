@@ -29,7 +29,12 @@ export interface JwtPayload {
  */
 export interface UsuarioAutenticado {
   id: string;
+  nombreCompleto?: string;
   correo: string;
+  telefono?: string;
+  cedula?: string | null;
+  estadoCuenta?: string;
+  creadoAt?: Date | null;
   roles: string[];
   rolesDetallados?: RolAsignado[];
   /**

@@ -161,10 +161,13 @@ export class AuthService {
           // es el panel transversal de la plataforma, no /barberias (que requiere
           // barbería individual). Cargar barberias solo para disponer del listado,
           // sin autoasignar sede.
+          // El listado de sedes se carga en segundo plano: la bandeja de
+          // usuarios no lo necesita para pintar y esperar su respuesta retrasaba
+          // la entrada al panel. Si falla, la pantalla que lo use lo reintenta.
           this.tenantService.cargarBarberias({ autoSeleccionar: false }).subscribe({
-            next: () => this.router.navigate(['/admin/usuarios']),
-            error: () => this.router.navigate(['/admin/usuarios'])
+            error: () => undefined,
           });
+          this.router.navigate(['/admin/usuarios']);
           return;
         }
 
@@ -316,6 +319,10 @@ export class AuthService {
    * consulta de guard seguiría leyendo el `telefonoVerificado: false` de
    * antes y devolvería al usuario a la pantalla de verificación.
    */
+  verifyPassword(password: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/verify-password`, { password });
+  }
+
   verifyOtp(codigo: string, tipo: TipoOtp): Observable<VerifyOtpResponseDto> {
     return this.http
       .post<VerifyOtpResponseDto>(`${this.apiUrl}/verify-otp`, { codigo, tipo })

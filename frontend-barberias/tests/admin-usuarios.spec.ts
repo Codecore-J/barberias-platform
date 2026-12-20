@@ -106,7 +106,8 @@ test.describe('/admin/usuarios · gestión de cuentas de la plataforma', () => {
       const filaCreada = page.locator('tbody tr').filter({ hasText: correo });
       await expect(filaCreada).toBeVisible();
       await expect(filaCreada.getByText('Cliente', { exact: true })).toBeVisible();
-      await expect(filaCreada.getByText('ACTIVO', { exact: true })).toBeVisible();
+      // Una cuenta nueva sin teléfono verificado se muestra como pendiente.
+      await expect(filaCreada.getByText('Pendiente de verificación', { exact: true })).toBeVisible();
     });
 
     await test.step('4 · Suspensión de la cuenta con motivo y auditoría', async () => {

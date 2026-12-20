@@ -92,7 +92,15 @@ const BORRADOS_AUTORIZADOS: Record<string, string> = {
   'iam/application/usuarios-plataforma.service.ts:usuario.delete':
     'F7 / T-72 · es el borrado REAL de la cuenta que el dueño pidió, con la fila de `usuarios` completa respaldada antes en la misma transacción. No sustituye a la suspensión: el estado se cambia con PATCH y este camino solo se abre para una cuenta que ya no debe existir. Todo lo que cuelga de ella (reservas, pagos, cajas, auditoría) se degrada o desvincula, nunca se destruye en cascada.',
   'barberia/application/barberia.service.ts:barberia.delete':
-    'Eliminación definitiva de una sede pedida por el dueño: solo procede si no tiene reservas, pagos, reportes ni antecedentes; los vínculos de rol, clientes, servicios, categorías, horarios y configuración caen por CASCADE del esquema, pero las cuentas de usuario no se borran. No sustituye a la suspensión (PATCH status), que sigue siendo el camino normal; este DELETE solo retira una sede vacía de la plataforma.',
+    'Eliminación definitiva de una sede pedida por el dueño: si está activa solo procede sin reservas, pagos, reportes ni antecedentes; si está suspendida limpia en cascada esos datos dependientes antes de borrar. Las cuentas de usuario no se borran. No sustituye a la suspensión (PATCH status), que sigue siendo el camino normal.',
+  'barberia/application/barberia.service.ts:pago.deleteMany':
+    'Limpieza en cascada al borrar definitivamente una SEDE SUSPENDIDA: los cobros de esa sede se eliminan junto con ella, porque una sede suspendida que se retira de la plataforma ya no conserva su caja. Solo ocurre dentro del DELETE autorizado y bajo contraseña del admin; no es un cambio de estado encubierto.',
+  'barberia/application/barberia.service.ts:reporte.deleteMany':
+    'Limpieza en cascada al borrar definitivamente una SEDE SUSPENDIDA: los reportes de esa sede se eliminan junto con ella, dentro del DELETE autorizado y bajo contraseña del admin; no es un cambio de estado encubierto.',
+  'barberia/application/barberia.service.ts:antecedente.deleteMany':
+    'Limpieza en cascada al borrar definitivamente una SEDE SUSPENDIDA: los antecedentes cuyo origen es esa sede se eliminan junto con ella, dentro del DELETE autorizado y bajo contraseña del admin; no es un cambio de estado encubierto.',
+  'barberia/application/barberia.service.ts:reserva.deleteMany':
+    'Limpieza en cascada al borrar definitivamente una SEDE SUSPENDIDA: las reservas de esa sede se eliminan junto con ella, dentro del DELETE autorizado y bajo contraseña del admin; no es un cambio de estado encubierto.',
 };
 
 /**

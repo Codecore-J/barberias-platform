@@ -1,10 +1,14 @@
 import { Logger, Module } from '@nestjs/common';
 import { EMAIL_PROVIDER } from '../domain/port/email.provider.js';
 import { WHATSAPP_PROVIDER } from '../domain/port/whatsapp.provider.js';
+import { SMS_PROVIDER } from '../domain/port/sms.provider.js';
 import { MockEmailProvider } from './mock-email.provider.js';
 import { MockWhatsAppProvider } from './mock-whatsapp.provider.js';
 import { HttpWhatsAppProvider } from './http-whatsapp.provider.js';
 import { ResendEmailProvider } from './resend-email.provider.js';
+import { MockSmsProvider } from './mock-sms.provider.js';
+import { TwilioSmsProvider } from './twilio-sms.provider.js';
+import { HttpSmsProvider } from './http-sms.provider.js';
 
 const logger = new Logger('NotificacionesAdaptadoresModule');
 
@@ -26,6 +30,10 @@ const logger = new Logger('NotificacionesAdaptadoresModule');
  *    registra en log (arranque sin credenciales, pruebas, entorno local).
  *  - `WHATSAPP_API_URL` + `WHATSAPP_API_TOKEN` → WhatsApp REAL por HTTP; si
  *    falta alguno de los dos, Mock.
+ *  - `SMS_PROVIDER=twilio` (por defecto) + `TWILIO_ACCOUNT_SID`,
+ *    `TWILIO_AUTH_TOKEN` y `TWILIO_FROM` → SMS REAL con Twilio. Con
+ *    `SMS_PROVIDER=http` + `SMS_API_URL` + `SMS_API_TOKEN` (+ `SMS_FROM`
+ *    opcional) → gateway HTTP genérico. Sin credenciales → MockSmsProvider.
  */
 @Module({
   providers: [
@@ -66,7 +74,47 @@ const logger = new Logger('NotificacionesAdaptadoresModule');
         return new MockWhatsAppProvider();
       },
     },
+    {
+      provide: SMS_PROVIDER,
+      useFactory: () => {
+        const proveedor = (process.env.SMS_PROVIDER ?? 'twilio').trim().toLowerCase();
+
+        if (proveedor === 'http' || proveedor === 'generic') {
+          const apiUrl = process.env.SMS_API_URL;
+          const token = process.env.SMS_API_TOKEN;
+
+          if (apiUrl && token) {
+            return new HttpSmsProvider({ apiUrl, token, from: process.env.SMS_FROM });
+          }
+
+          logger.log(
+            'SMS_PROVIDER=http sin SMS_API_URL/SMS_API_TOKEN: SMS sale por MockSmsProvider (solo log).',
+          );
+          return new MockSmsProvider();
+        }
+
+        if (proveedor !== 'twilio') {
+          logger.warn(
+            `SMS_PROVIDER desconocido (${proveedor}): SMS sale por MockSmsProvider (solo log).`,
+          );
+          return new MockSmsProvider();
+        }
+
+        const accountSid = process.env.TWILIO_ACCOUNT_SID;
+        const authToken = process.env.TWILIO_AUTH_TOKEN;
+        const from = process.env.TWILIO_FROM;
+
+        if (accountSid && authToken && from) {
+          return new TwilioSmsProvider({ accountSid, authToken, from });
+        }
+
+        logger.log(
+          'TWILIO_ACCOUNT_SID/TWILIO_AUTH_TOKEN/TWILIO_FROM no definidos: SMS sale por MockSmsProvider (solo log).',
+        );
+        return new MockSmsProvider();
+      },
+    },
   ],
-  exports: [EMAIL_PROVIDER, WHATSAPP_PROVIDER],
+  exports: [EMAIL_PROVIDER, WHATSAPP_PROVIDER, SMS_PROVIDER],
 })
 export class NotificacionesAdaptadoresModule {}

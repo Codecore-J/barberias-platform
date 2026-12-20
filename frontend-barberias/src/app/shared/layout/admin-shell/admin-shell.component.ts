@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, computed, inject, model, output, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../auth/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TenantService } from '../../../core/services/tenant.service';
@@ -140,23 +140,53 @@ import {
             <i class="pi pi-shop text-xs"></i>
           </a>
         } @else {
-          <div class="rounded-xl border border-amber-500/25 bg-zinc-900/70 px-2.5 py-2">
-            <div class="flex items-center gap-1.5">
-              <span class="relative flex h-2 w-2">
-                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-              </span>
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sede activa</span>
+          <div class="rounded-xl border border-amber-500/20 bg-gradient-to-br from-zinc-900/80 to-zinc-900/40 px-3 py-2.5 shadow-sm">
+            <!-- Cabecera: indicador de estado + etiqueta -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="relative flex h-2 w-2 shrink-0">
+                  <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+                </span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sede activa</span>
+              </div>
+              @if (haySedeActiva()) {
+                <span class="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-400">En línea</span>
+              } @else {
+                <span class="shrink-0 rounded-full bg-zinc-700/50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-zinc-400">Sin sede</span>
+              }
             </div>
-            <p class="mt-0.5 truncate text-xs font-semibold text-zinc-100">{{ nombreSede() }}</p>
-            <a
-              routerLink="/barberias"
-              (click)="cerrarDrawer()"
-              class="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-amber-400 transition-colors hover:text-amber-300"
-            >
-              <i class="pi pi-arrow-right-arrow-left text-[9px]"></i>
-              {{ haySedeActiva() ? 'Cambiar sede' : 'Elegir sede' }}
-            </a>
+
+            <!-- Nombre de la sede -->
+            <div class="mt-2 flex items-center gap-2">
+              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-500/10 text-amber-400 ring-1 ring-amber-500/20">
+                <i class="pi pi-shop text-sm"></i>
+              </span>
+              <p class="min-w-0 flex-1 truncate text-sm font-semibold leading-tight text-zinc-100" [title]="nombreSede()">{{ nombreSede() }}</p>
+            </div>
+
+            <!-- Acciones -->
+            <div class="mt-2.5 flex items-center gap-2">
+              <a
+                routerLink="/barberias"
+                (click)="cerrarDrawer()"
+                class="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-amber-400 transition-colors hover:border-amber-500/50 hover:bg-amber-500/20 hover:text-amber-300 focus:outline-none"
+              >
+                <i class="pi pi-arrow-right-arrow-left text-[10px]"></i>
+                {{ haySedeActiva() ? 'Cambiar' : 'Elegir sede' }}
+              </a>
+              @if (esAdministrador() && haySedeActiva()) {
+                <button
+                  type="button"
+                  (click)="salirDeSede()"
+                  class="flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-400 transition-colors hover:border-rose-500/50 hover:bg-rose-500/20 hover:text-rose-300 focus:outline-none"
+                  title="Salir de la sede y volver a la vista global"
+                >
+                  <i class="pi pi-sign-out text-[10px]"></i>
+                  Salir de la sede
+                </button>
+              }
+            </div>
           </div>
         }
       </div>
@@ -360,6 +390,7 @@ import {
 export class AdminShellComponent {
   protected readonly authService = inject(AuthService);
   protected readonly tenantService = inject(TenantService);
+  private readonly router = inject(Router);
   protected readonly notificacionService = inject(NotificationService);
 
   /** Colapso compartido con `app-layout`, que ajusta el margen del contenido. */
@@ -463,6 +494,17 @@ export class AdminShellComponent {
 
   salir(): void {
     this.cerrarSesion.emit();
+  }
+
+  /**
+   * El ADMINISTRADOR global sale del contexto de sede y vuelve a la vista
+   * global (sin sede activa). Limpia la sede activa en memoria y en
+   * `localStorage`, purga los datos de sede pegados y navega al inicio.
+   */
+  salirDeSede(): void {
+    this.tenantService.setBarberiaActiva(null);
+    this.cerrarDrawer();
+    this.router.navigate(['/']);
   }
 
   @HostListener('document:keydown.escape')

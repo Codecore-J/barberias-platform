@@ -15,6 +15,7 @@ import { ForgotPasswordDto } from '../application/dto/forgot-password.dto.js';
 import { ResetPasswordDto } from '../application/dto/reset-password.dto.js';
 import { SendOtpDto } from '../application/dto/send-otp.dto.js';
 import { VerifyOtpDto } from '../application/dto/verify-otp.dto.js';
+import { VerifyPasswordDto } from '../application/dto/verify-password.dto.js';
 import { OtpService } from '../application/otp.service.js';
 import type { ContactoActualizado } from '../application/otp.service.js';
 import { UpdateContactDto } from '../application/dto/update-contact.dto.js';
@@ -23,6 +24,7 @@ import { Public } from './public.decorator.js';
 import { CurrentUser } from './current-user.decorator.js';
 import type { UsuarioAutenticado } from '../domain/jwt.interface.js';
 import { Throttle } from '@nestjs/throttler';
+import { plainToInstance } from 'class-transformer';
 import { Autenticado } from './autenticado.decorator.js';
 
 @Controller('auth')
@@ -99,7 +101,21 @@ export class AuthController {
   async getProfile(
     @CurrentUser() user: UsuarioAutenticado,
   ): Promise<UsuarioResponseDto> {
-    return this.authService.getProfile(user.id);
+    // `JwtStrategy` ya leyó esta fila de la base en esta misma petición (con sus
+    // roles ACTIVOS); volver a consultarla duplicaba la espera sin aportar dato
+    // nuevo. Se arma el DTO con lo ya verificado.
+    return plainToInstance(UsuarioResponseDto, {
+      id: user.id,
+      nombreCompleto: user.nombreCompleto ?? '',
+      correo: user.correo,
+      telefono: user.telefono ?? '',
+      cedula: user.cedula ?? null,
+      estadoCuenta: user.estadoCuenta ?? 'ACTIVO',
+      telefonoVerificado: user.telefonoVerificado ?? false,
+      correoVerificado: user.correoVerificado ?? false,
+      creadoAt: user.creadoAt ?? null,
+      roles: user.roles,
+    });
   }
 
   /**
@@ -224,6 +240,21 @@ export class AuthController {
     @Body() dto: ResetPasswordDto,
   ): Promise<{ message: string }> {
     return this.authService.resetPassword(dto);
+  }
+
+  /**
+   * Verifica la contraseña del usuario autenticado (confirmación de borrados).
+   */
+  @Autenticado()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('verify-password')
+  @HttpCode(HttpStatus.OK)
+  async verifyPassword(
+    @CurrentUser() user: UsuarioAutenticado,
+    @Body() dto: VerifyPasswordDto,
+  ): Promise<{ valido: boolean }> {
+    await this.authService.verifyPassword(user.id, dto.password);
+    return { valido: true };
   }
 }
 
