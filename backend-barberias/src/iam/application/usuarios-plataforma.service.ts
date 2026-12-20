@@ -3,6 +3,7 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
@@ -53,6 +54,40 @@ const PAGINA_MAXIMA = 100;
 
 /** Roles del catálogo, para que `porRol` traiga siempre las cuatro claves. */
 const ROLES_KPI: RolPlataforma[] = ['ADMINISTRADOR', 'ADMIN_BARBERIA', 'BARBERO', 'CLIENTE'];
+
+/** Roles que no pasan por la verificación OTP del teléfono. */
+const ROLES_PERSONAL = ['ADMINISTRADOR', 'ADMIN_BARBERIA', 'BARBERO'];
+
+/** Estado visible de una cuenta registrada que aún no confirma su teléfono. */
+const ESTADO_PENDIENTE_VERIFICACION = 'PENDIENTE_VERIFICACION';
+
+/** Cuenta ACTIVA y válida: ya verificó el teléfono o es personal de plataforma/sede. */
+const WHERE_CUENTA_VALIDA: Prisma.UsuarioWhereInput = {
+  estadoCuenta: 'ACTIVO',
+  OR: [
+    { telefonoVerificado: true },
+    {
+      usuarioRoles: {
+        some: {
+          estado: 'ACTIVO',
+          rol: { nombre: { in: ROLES_PERSONAL } },
+        },
+      },
+    },
+  ],
+};
+
+/** Cuenta ACTIVA que sigue pendiente del código de 6 dígitos. */
+const WHERE_CUENTA_PENDIENTE: Prisma.UsuarioWhereInput = {
+  estadoCuenta: 'ACTIVO',
+  telefonoVerificado: false,
+  usuarioRoles: {
+    none: {
+      estado: 'ACTIVO',
+      rol: { nombre: { in: ROLES_PERSONAL } },
+    },
+  },
+};
 
 /** Extrae `contexto.motivo` sin asumir la forma del JSON. */
 function motivoDelContexto(contexto: unknown): string | null {
@@ -425,8 +460,8 @@ export class UsuariosPlataformaService {
    * El `select` es explícito a propósito: `password_hash`, `token_version` y
    * `cedula` no se leen, así que no hay forma de que se cuelen en la respuesta.
    *
-   * Todo va en un solo `$transaction` de array: la página y su total son una
-   * foto consistente y se paga un único viaje a la base en vez de dos.
+   * La página y su total salen en paralelo (`Promise.all`): con la base remota
+   * cada viaje cuenta y el `$transaction` de array los encadenaba en serie.
    */
   async obtenerTodosLosUsuarios(
     filtros: ListarUsuariosDto = {},
@@ -442,30 +477,36 @@ export class UsuariosPlataformaService {
 
     // El `where` se compone en la base: el buscador y los filtros NO viajan al
     // navegador, así que `total` y las páginas cuentan lo mismo que se ve.
-    const where: Prisma.UsuarioWhereInput = {
-      ...(estado === 'TODOS' ? {} : { estadoCuenta: estado }),
-      // Solo vínculos VIGENTES: `usuario_roles.estado = 'INACTIVO'` significa rol
-      // revocado (el JWT y el menú también lo excluyen), así que filtrar por rol
-      // no puede devolver cuentas que ya no lo tienen.
-      ...(rol
-        ? { usuarioRoles: { some: { estado: 'ACTIVO', rol: { nombre: rol } } } }
-        : {}),
-      ...(busqueda
-        ? {
-            OR: [
-              { nombreCompleto: { contains: busqueda, mode: 'insensitive' } },
-              { correo: { contains: busqueda, mode: 'insensitive' } },
-              // La cédula son dígitos: se busca por coincidencia exacta o parcial.
-              { cedula: { contains: busqueda, mode: 'insensitive' } },
-              // El teléfono son dígitos: `insensitive` no aporta y sí impide usar
-              // el índice de prefijo.
-              { telefono: { contains: busqueda } },
-            ],
-          }
-        : {}),
-    };
+    const condiciones: Prisma.UsuarioWhereInput[] = [];
+    if (estado === 'ACTIVO') condiciones.push(WHERE_CUENTA_VALIDA);
+    else if (estado === ESTADO_PENDIENTE_VERIFICACION) condiciones.push(WHERE_CUENTA_PENDIENTE);
+    else if (estado !== 'TODOS') condiciones.push({ estadoCuenta: estado });
 
-    const [total, usuarios] = await this.prisma.$transaction([
+    // Solo vínculos VIGENTES: `usuario_roles.estado = 'INACTIVO'` significa rol
+    // revocado (el JWT y el menú también lo excluyen), así que filtrar por rol
+    // no puede devolver cuentas que ya no lo tienen.
+    if (rol) {
+      condiciones.push({ usuarioRoles: { some: { estado: 'ACTIVO', rol: { nombre: rol } } } });
+    }
+
+    if (busqueda) {
+      condiciones.push({
+        OR: [
+          { nombreCompleto: { contains: busqueda, mode: 'insensitive' } },
+          { correo: { contains: busqueda, mode: 'insensitive' } },
+          // La cédula son dígitos: se busca por coincidencia exacta o parcial.
+          { cedula: { contains: busqueda, mode: 'insensitive' } },
+          // El teléfono son dígitos: `insensitive` no aporta y sí impide usar
+          // el índice de prefijo.
+          { telefono: { contains: busqueda } },
+        ],
+      });
+    }
+
+    const where: Prisma.UsuarioWhereInput =
+      condiciones.length === 1 ? condiciones[0] : condiciones.length > 0 ? { AND: condiciones } : {};
+
+    const [total, usuarios] = await Promise.all([
       this.prisma.usuario.count({ where }),
       this.prisma.usuario.findMany({
         where,
@@ -478,6 +519,7 @@ export class UsuariosPlataformaService {
           correo: true,
           telefono: true,
           estadoCuenta: true,
+          telefonoVerificado: true,
           creadoAt: true,
           // La columna ROLES enseña los roles que la cuenta EJERCE hoy; el
           // modal de roles (`GET /:id/roles`) sí lista cada vínculo con su
@@ -495,15 +537,23 @@ export class UsuariosPlataformaService {
     ]);
 
     return {
-      datos: usuarios.map((usuario) => ({
-        id: usuario.id,
-        nombreCompleto: usuario.nombreCompleto,
-        correo: usuario.correo,
-        telefono: usuario.telefono,
-        estadoCuenta: usuario.estadoCuenta,
-        fechaRegistro: usuario.creadoAt,
-        roles: [...new Set(usuario.usuarioRoles.map(({ rol }) => rol.nombre))],
-      })),
+      datos: usuarios.map((usuario) => {
+        const roles = [...new Set(usuario.usuarioRoles.map(({ rol }) => rol.nombre))];
+        const esPersonal = roles.some((nombre) => ROLES_PERSONAL.includes(nombre));
+        // Un registro público sigue PENDIENTE mientras no confirme el código;
+        // solo entonces pasa a mostrarse como una cuenta ACTIVA válida.
+        const pendiente =
+          usuario.estadoCuenta === 'ACTIVO' && !usuario.telefonoVerificado && !esPersonal;
+        return {
+          id: usuario.id,
+          nombreCompleto: usuario.nombreCompleto,
+          correo: usuario.correo,
+          telefono: usuario.telefono,
+          estadoCuenta: pendiente ? ESTADO_PENDIENTE_VERIFICACION : usuario.estadoCuenta,
+          fechaRegistro: usuario.creadoAt,
+          roles,
+        };
+      }),
       total,
       pagina,
       porPagina,
@@ -580,12 +630,30 @@ export class UsuariosPlataformaService {
   }
 
   async obtenerResumenUsuarios(): Promise<ResumenUsuariosDto> {
-    const [activos, suspendidos, vinculos, catalogo] = await this.prisma.$transaction([
-      this.prisma.usuario.count({ where: { estadoCuenta: 'ACTIVO' } }),
+    // Las cuatro lecturas son independientes: en paralelo cuestan el viaje de
+    // una sola, en vez de la cadena completa de un `$transaction` de array.
+    const [activos, suspendidos, vinculos, catalogo] = await Promise.all([
+      this.prisma.usuario.count({ where: WHERE_CUENTA_VALIDA }),
       this.prisma.usuario.count({ where: { estadoCuenta: 'SUSPENDIDO' } }),
       this.prisma.usuarioRol.groupBy({
         by: ['rolId', 'usuarioId'],
-        where: { estado: 'ACTIVO' },
+        // Los roles de una cuenta pendiente de verificación no cuentan como válidos.
+        where: {
+          estado: 'ACTIVO',
+          usuario: {
+            OR: [
+              { telefonoVerificado: true },
+              {
+                usuarioRoles: {
+                  some: {
+                    estado: 'ACTIVO',
+                    rol: { nombre: { in: ROLES_PERSONAL } },
+                  },
+                },
+              },
+            ],
+          },
+        },
         _count: { _all: true },
       }),
       this.prisma.rol.findMany({ select: { id: true, nombre: true } }),
@@ -864,7 +932,24 @@ export class UsuariosPlataformaService {
       );
     }
 
+    const password = (dto?.password ?? '').trim();
     const confirmacion = (dto?.confirmacion ?? '').trim();
+
+    if (!password && !confirmacion) {
+      throw reglaDeNegocio(
+        'CONFIRMACION_REQUERIDA',
+        'La contraseña del administrador es obligatoria para eliminar.',
+      );
+    }
+
+    let solicitanteHash: string | null = null;
+    if (password) {
+      const sol = await this.prisma.usuario.findUnique({
+        where: { id: solicitante.id },
+        select: { passwordHash: true },
+      });
+      solicitanteHash = sol?.passwordHash ?? null;
+    }
 
     return withSerializableTransaction(this.prisma, async (tx) => {
       const usuario = await tx.usuario.findUnique({
@@ -886,7 +971,15 @@ export class UsuariosPlataformaService {
         throw new NotFoundException('Usuario no encontrado.');
       }
 
-      if (confirmacion !== usuario.correo) {
+      if (password) {
+        if (!solicitanteHash) {
+          throw new NotFoundException('Administrador no encontrado.');
+        }
+        const ok = await bcrypt.compare(password, solicitanteHash);
+        if (!ok) {
+          throw new UnauthorizedException('Contraseña incorrecta.');
+        }
+      } else if (confirmacion !== usuario.correo) {
         throw reglaDeNegocio(
           'CONFIRMACION_INCORRECTA',
           'La confirmación no coincide con el correo exacto de la cuenta: no se elimina nada.',

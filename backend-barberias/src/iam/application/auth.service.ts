@@ -465,5 +465,29 @@ export class AuthService {
         'Tu contraseña ha sido restablecida exitosamente. Ya puedes iniciar sesión con tu nueva credencial.',
     };
   }
+
+  /**
+   * Verifica la contraseña del usuario autenticado (confirmación de acciones
+   * destructivas). Devuelve void si es correcta; lanza 401 si no.
+   */
+  async verifyPassword(userId: string, password: string): Promise<void> {
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id: userId },
+      select: { passwordHash: true, estadoCuenta: true },
+    });
+
+    if (!usuario) {
+      throw new UnauthorizedException('Credenciales inválidas.');
+    }
+
+    const valido = await bcrypt.compare(password, usuario.passwordHash);
+    if (!valido) {
+      throw new UnauthorizedException('Credenciales inválidas.');
+    }
+
+    if (usuario.estadoCuenta !== 'ACTIVO') {
+      throw new UnauthorizedException('Su cuenta no se encuentra activa.');
+    }
+  }
 }
 

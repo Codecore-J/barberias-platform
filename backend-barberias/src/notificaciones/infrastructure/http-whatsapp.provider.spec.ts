@@ -59,6 +59,19 @@ describe('HttpWhatsAppProvider (Fase 7)', () => {
     expect(body.text.preview_url).toBe(false);
   });
 
+  it('completa con +1 el teléfono local de 10 dígitos guardado en la base', async () => {
+    fetchMock.mockResolvedValue(respuesta(true));
+
+    await new HttpWhatsAppProvider(CONFIG).enviar({
+      telefono: '8095550000',
+      texto: 'Tu código es 123456',
+    });
+
+    const [, init] = fetchMock.mock.calls[0] as [string, { body: string }];
+    const body = JSON.parse(init.body) as { to: string };
+    expect(body.to).toBe('+18095550000');
+  });
+
   it('convierte un rechazo del proveedor en un error con el estado', async () => {
     fetchMock.mockResolvedValue(respuesta(false, 403, 'token vencido'));
 

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -6,6 +7,7 @@ import {
   Logger,
   NotFoundException,
   Optional,
+  UnauthorizedException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
@@ -1854,26 +1856,72 @@ export class BarberiaService {
     });
   }
 
-  async eliminar(id: string, authUserId: string): Promise<void> {
+  async eliminar(
+    id: string,
+    authUserId: string,
+    password?: string,
+    confirmacion?: string,
+  ): Promise<void> {
     const barberia = await this.prisma.barberia.findUnique({ where: { id } });
     if (!barberia) {
       throw new NotFoundException(`Barbería ${id} no encontrada.`);
     }
 
-    const [reservas, pagos, reportes, antecedentes] = await Promise.all([
-      this.prisma.reserva.count({ where: { barberiaId: id } }),
-      this.prisma.pago.count({ where: { barberiaId: id } }),
-      this.prisma.reporte.count({ where: { barberiaId: id } }),
-      this.prisma.antecedente.count({ where: { barberiaOrigenId: id } }),
-    ]);
-    if (reservas > 0 || pagos > 0 || reportes > 0 || antecedentes > 0) {
-      throw new ConflictException(
-        'No se puede eliminar definitivamente una sede con reservas, pagos, reportes o antecedentes asociados. Suspéndala en su lugar (PATCH status).',
+    const pass = (password ?? '').trim();
+    const conf = (confirmacion ?? '').trim();
+
+    if (!pass && !conf) {
+      throw new BadRequestException(
+        'La contraseña del administrador es obligatoria para eliminar.',
       );
     }
 
+    if (pass) {
+      const sol = await this.prisma.usuario.findUnique({
+        where: { id: authUserId },
+        select: { passwordHash: true },
+      });
+      if (!sol) {
+        throw new NotFoundException('Administrador no encontrado.');
+      }
+      const ok = await bcrypt.compare(pass, sol.passwordHash);
+      if (!ok) {
+        throw new UnauthorizedException('Contraseña incorrecta.');
+      }
+    } else if (conf !== barberia.nombre) {
+      throw new ConflictException(
+        'La confirmación no coincide con el nombre exacto de la sede: no se elimina nada.',
+      );
+    }
+
+    const suspendida = barberia.estado !== 'ACTIVO';
+
+    if (!suspendida) {
+      const [reservas, pagos, reportes, antecedentes] = await Promise.all([
+        this.prisma.reserva.count({ where: { barberiaId: id } }),
+        this.prisma.pago.count({ where: { barberiaId: id } }),
+        this.prisma.reporte.count({ where: { barberiaId: id } }),
+        this.prisma.antecedente.count({ where: { barberiaOrigenId: id } }),
+      ]);
+      if (reservas > 0 || pagos > 0 || reportes > 0 || antecedentes > 0) {
+        throw new ConflictException(
+          'No se puede eliminar definitivamente una sede con reservas, pagos, reportes o antecedentes asociados. Suspéndala en su lugar (PATCH status).',
+        );
+      }
+    }
+
     try {
-      await this.prisma.barberia.delete({ where: { id } });
+      if (suspendida) {
+        await this.prisma.$transaction([
+          this.prisma.pago.deleteMany({ where: { barberiaId: id } }),
+          this.prisma.reporte.deleteMany({ where: { barberiaId: id } }),
+          this.prisma.antecedente.deleteMany({ where: { barberiaOrigenId: id } }),
+          this.prisma.reserva.deleteMany({ where: { barberiaId: id } }),
+          this.prisma.barberia.delete({ where: { id } }),
+        ]);
+      } else {
+        await this.prisma.barberia.delete({ where: { id } });
+      }
     } catch (error: unknown) {
       const code = (error as { code?: string } | null)?.code;
       if (code === 'P2003') {

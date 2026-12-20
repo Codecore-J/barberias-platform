@@ -25,6 +25,16 @@ export interface WhatsappConfig {
 /** Timeout de envío: igual que Resend, un proveedor colgado no retiene nada. */
 export const TIMEOUT_WHATSAPP_MS = 5000;
 
+/**
+ * La base guarda el teléfono dominicano en 10 dígitos locales (`8095550000`),
+ * pero Meta Cloud API exige el número con código de país. Los 10 dígitos se
+ * completan con `+1`; un número que ya trae código de país viaja tal cual.
+ */
+export function destinoWhatsApp(telefono: string): string {
+  const digitos = (telefono ?? '').replace(/\D/g, '');
+  return digitos.length === 10 ? `+1${digitos}` : telefono;
+}
+
 @Injectable()
 export class HttpWhatsAppProvider implements IWhatsAppProvider {
   private readonly logger = new Logger(HttpWhatsAppProvider.name);
@@ -46,7 +56,7 @@ export class HttpWhatsAppProvider implements IWhatsAppProvider {
       },
       body: JSON.stringify({
         messaging_product: 'whatsapp',
-        to: telefono,
+        to: destinoWhatsApp(telefono),
         type: 'text',
         text: { preview_url: false, body: texto },
       }),

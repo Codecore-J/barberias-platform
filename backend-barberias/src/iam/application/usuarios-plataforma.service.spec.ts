@@ -240,6 +240,7 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
           correo: true,
           telefono: true,
           estadoCuenta: true,
+          telefonoVerificado: true,
           creadoAt: true,
           // Solo vínculos vigentes: `estado='INACTIVO'` es un rol revocado y
           // listarlo como si siguiera activo contradiría al JWT.
@@ -263,16 +264,22 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
       expect(mockPrisma.usuario.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
-            estadoCuenta: 'SUSPENDIDO',
-            // Filtrar por rol solo puede encontrar vínculos VIGENTES.
-            usuarioRoles: {
-              some: { estado: 'ACTIVO', rol: { nombre: 'ADMIN_BARBERIA' } },
-            },
-            OR: [
-              { nombreCompleto: { contains: 'Ana', mode: 'insensitive' } },
-              { correo: { contains: 'Ana', mode: 'insensitive' } },
-              { cedula: { contains: 'Ana', mode: 'insensitive' } },
-              { telefono: { contains: 'Ana' } },
+            AND: [
+              { estadoCuenta: 'SUSPENDIDO' },
+              // Filtrar por rol solo puede encontrar vínculos VIGENTES.
+              {
+                usuarioRoles: {
+                  some: { estado: 'ACTIVO', rol: { nombre: 'ADMIN_BARBERIA' } },
+                },
+              },
+              {
+                OR: [
+                  { nombreCompleto: { contains: 'Ana', mode: 'insensitive' } },
+                  { correo: { contains: 'Ana', mode: 'insensitive' } },
+                  { cedula: { contains: 'Ana', mode: 'insensitive' } },
+                  { telefono: { contains: 'Ana' } },
+                ],
+              },
             ],
           },
         }),
@@ -289,6 +296,61 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
       // El contrato es exactamente el del prompt: los KPI tienen su propia ruta.
       expect(Object.keys(resultado).sort()).toEqual(
         ['datos', 'pagina', 'porPagina', 'total'].sort(),
+      );
+    });
+
+    it('VERDE: un cliente sin teléfono verificado se muestra como pendiente, no como activo', async () => {
+      prepararListado({
+        filas: [
+          fila({
+            telefonoVerificado: false,
+            usuarioRoles: [{ rol: { nombre: 'CLIENTE' } }],
+          }),
+        ],
+      });
+
+      const [usuario] = (await service.obtenerTodosLosUsuarios()).datos;
+
+      expect(usuario.estadoCuenta).toBe('PENDIENTE_VERIFICACION');
+    });
+
+    it('VERDE: al verificar el teléfono o ser personal, la cuenta aparece activa', async () => {
+      prepararListado({
+        filas: [
+          fila({
+            telefonoVerificado: true,
+            usuarioRoles: [{ rol: { nombre: 'CLIENTE' } }],
+          }),
+        ],
+      });
+      const [verificado] = (await service.obtenerTodosLosUsuarios()).datos;
+      expect(verificado.estadoCuenta).toBe('ACTIVO');
+
+      prepararListado({
+        filas: [
+          fila({
+            telefonoVerificado: false,
+            usuarioRoles: [{ rol: { nombre: 'ADMIN_BARBERIA' } }],
+          }),
+        ],
+      });
+      const [personal] = (await service.obtenerTodosLosUsuarios()).datos;
+      expect(personal.estadoCuenta).toBe('ACTIVO');
+    });
+
+    it('VERDE: el filtro PENDIENTE_VERIFICACION busca solo cuentas sin verificar', async () => {
+      prepararListado();
+
+      await service.obtenerTodosLosUsuarios({ estado: 'PENDIENTE_VERIFICACION' });
+
+      expect(mockPrisma.usuario.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            estadoCuenta: 'ACTIVO',
+            telefonoVerificado: false,
+            usuarioRoles: expect.objectContaining({ none: expect.any(Object) }),
+          },
+        }),
       );
     });
 
@@ -379,7 +441,10 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
       await service.obtenerResumenUsuarios();
 
       expect(mockPrisma.usuario.count).toHaveBeenNthCalledWith(1, {
-        where: { estadoCuenta: 'ACTIVO' },
+        where: expect.objectContaining({
+          estadoCuenta: 'ACTIVO',
+          OR: expect.any(Array),
+        }),
       });
       expect(mockPrisma.usuario.count).toHaveBeenNthCalledWith(2, {
         where: { estadoCuenta: 'SUSPENDIDO' },
@@ -392,7 +457,12 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
       await service.obtenerResumenUsuarios();
 
       expect(mockPrisma.usuarioRol.groupBy).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { estado: 'ACTIVO' } }),
+        expect.objectContaining({
+          where: expect.objectContaining({
+            estado: 'ACTIVO',
+            usuario: expect.any(Object),
+          }),
+        }),
       );
     });
 

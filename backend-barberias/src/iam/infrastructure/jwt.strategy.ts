@@ -26,8 +26,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       where: { id: payload.sub },
       select: {
         id: true,
+        nombreCompleto: true,
         correo: true,
+        telefono: true,
+        cedula: true,
         estadoCuenta: true,
+        creadoAt: true,
         // D24/E4-03-5: la versión del token se compara en cada petición.
         tokenVersion: true,
         // V2.1: las banderas de verificación OTP se leen aquí, en cada
@@ -86,7 +90,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     // ejercer, y las rutas con `@Roles` fallan cerradas.
     return {
       id: usuario.id,
+      nombreCompleto: usuario.nombreCompleto,
       correo: usuario.correo,
+      telefono: usuario.telefono,
+      cedula: usuario.cedula,
+      estadoCuenta: usuario.estadoCuenta,
+      creadoAt: usuario.creadoAt,
       roles: rolesUnicos,
       rolesDetallados,
       telefonoVerificado: usuario.telefonoVerificado,

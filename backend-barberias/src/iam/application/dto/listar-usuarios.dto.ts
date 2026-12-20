@@ -17,7 +17,12 @@ import { ROLES_PLATAFORMA } from './crear-usuario-plataforma.dto.js';
  * - `busqueda` es libre (nombre, correo o teléfono) y no distingue mayúsculas.
  * - `estado` y `rol` acotan por el estado de la cuenta y por nombre de rol.
  */
-export const ESTADOS_FILTRO_USUARIO = ['TODOS', 'ACTIVO', 'SUSPENDIDO'] as const;
+export const ESTADOS_FILTRO_USUARIO = [
+  'TODOS',
+  'ACTIVO',
+  'SUSPENDIDO',
+  'PENDIENTE_VERIFICACION',
+] as const;
 export type EstadoFiltroUsuario = (typeof ESTADOS_FILTRO_USUARIO)[number];
 
 export class ListarUsuariosDto {

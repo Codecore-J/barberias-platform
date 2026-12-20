@@ -96,19 +96,29 @@ describe('AuthController', () => {
   });
 
   describe('getProfile (/me)', () => {
-    it('debe invocar a authService.getProfile con el id del usuario autenticado', async () => {
+    it('arma el perfil con el usuario ya verificado por el guard, sin otra consulta', async () => {
       const mockUser = {
         id: 'user-uuid-1',
+        nombreCompleto: 'Carlos Barbero',
         correo: 'carlos@example.com',
+        telefono: '+584121234567',
+        cedula: '12345678',
+        estadoCuenta: 'ACTIVO',
+        telefonoVerificado: false,
+        correoVerificado: false,
+        creadoAt: new Date(),
         roles: ['CLIENTE'],
       };
 
-      vi.spyOn(authService, 'getProfile').mockResolvedValue(mockUsuarioResponse);
-
       const result = await controller.getProfile(mockUser);
 
-      expect(authService.getProfile).toHaveBeenCalledWith('user-uuid-1');
-      expect(result).toEqual(mockUsuarioResponse);
+      expect(authService.getProfile).not.toHaveBeenCalled();
+      expect(result).toMatchObject({
+        id: 'user-uuid-1',
+        nombreCompleto: 'Carlos Barbero',
+        correo: 'carlos@example.com',
+        roles: ['CLIENTE'],
+      });
     });
   });
 
