@@ -14,6 +14,7 @@ import {
 import { API_URL } from '../constants/api.constants.js';
 import type { PuertaDeEntrada } from '../utils/invitacion.util.js';
 import { mensajeDeError } from '../utils/error-message.js';
+import { rolEfectivo } from '../utils/rol.js';
 
 /**
  * E3-12/2 · la invitación de una sede (regla 1.10): lo que el staff comparte.
@@ -335,14 +336,41 @@ export class TenantService {
     this.invitacionesEnVuelo.clear();
   }
 
-  /** Las dos rutas de H72 (`/shops` y, si viene vacía, `/mi-estado/barberias`). */
+  /**
+   * Las dos rutas de H72 (`/shops` y, si viene vacía, `/mi-estado/barberias`).
+   *
+   * El fallback por vínculo es solo para CLIENTE: el backend responde 403 en
+   * `/mi-estado/barberias` al staff, y pedirlo con la lista vacía dejaba un
+   * error de consola y una petición fallida en cada carga del hub.
+   */
   private solicitarSedes(): Observable<BarberiaResumen[]> {
     return this.http.get<any>(this.apiUrl).pipe(
       map((res) => this.normalizar(res)),
       switchMap((sedesPorResponsabilidad) =>
-        sedesPorResponsabilidad.length > 0 ? of(sedesPorResponsabilidad) : this.cargarSedesVinculadas(),
+        sedesPorResponsabilidad.length > 0 || !this.esClienteSegunToken()
+          ? of(sedesPorResponsabilidad)
+          : this.cargarSedesVinculadas(),
       ),
     );
+  }
+
+  /**
+   * Lee el rol del JWT sin depender de `AuthService` (que ya importa este
+   * servicio y crearía un ciclo). Si no hay token o no se puede leer, conserva
+   * el fallback anterior para no romper pruebas ni flujos sin sesión.
+   */
+  private esClienteSegunToken(): boolean {
+    try {
+      const token = localStorage.getItem('access_token');
+      if (!token) return true;
+      const payload = JSON.parse(
+        atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')),
+      ) as { roles?: string[] };
+      if (!Array.isArray(payload?.roles)) return true;
+      return rolEfectivo(payload.roles) === 'CLIENTE';
+    } catch {
+      return true;
+    }
   }
 
   /**
@@ -675,8 +703,10 @@ export class TenantService {
    * Eliminación definitiva de una sede (DELETE /shops/:shopId). Solo admin
    * global. Responde 204 sin cuerpo.
    */
-  eliminarSede(barberiaId: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${barberiaId}`).pipe(
+  eliminarSede(barberiaId: string, password?: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${barberiaId}`, {
+      body: password ? { password } : {},
+    }).pipe(
       tap(() => {
         this.invalidarSedes();
         this.purgarBarberia(barberiaId);

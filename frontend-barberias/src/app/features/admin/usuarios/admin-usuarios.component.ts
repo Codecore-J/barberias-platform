@@ -1,4 +1,14 @@
-import { Component, DestroyRef, OnDestroy, computed, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -10,6 +20,7 @@ import {
   type AdminActualSede,
 } from '../../../core/utils/errores';
 import { FormsModule } from '@angular/forms';
+import type { Subscription } from 'rxjs';
 import {
   BarberiaOpcion,
   CrearUsuarioRequest,
@@ -36,9 +47,9 @@ const PASSWORD_MINIMO = 8;
  * F8 / T-81 · espera del buscador antes de escribir la URL y pedir la página.
  * Sin ella, cada tecla sería una navegación y una consulta a la base.
  */
-const DEBOUNCE_BUSQUEDA_MS = 300;
+const DEBOUNCE_BUSQUEDA_MS = 500;
 
-type FiltroEstado = 'TODOS' | 'ACTIVO' | 'SUSPENDIDO';
+type FiltroEstado = 'TODOS' | 'ACTIVO' | 'SUSPENDIDO' | 'PENDIENTE_VERIFICACION';
 type FiltroRol = 'TODOS' | RolPlataforma;
 
 /** Fase 2 · una sede con TODOS los roles que la cuenta tiene en ella. */
@@ -65,7 +76,7 @@ interface TarjetaSede {
   standalone: true,
   imports: [CommonModule, DatePipe, FormsModule, ModalShellComponent, RolLabelPipe],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-6xl mx-auto space-y-6 bg-ambient-mesh">
+    <div class="min-h-screen py-10 px-4 w-full space-y-6 bg-ambient-mesh">
       <!-- Header -->
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -180,12 +191,28 @@ interface TarjetaSede {
         <div class="relative flex-1">
           <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
           <input
+            #buscarUsuarios
             [ngModel]="busqueda()"
             (ngModelChange)="alCambiarBusqueda($event)"
-            name="busqueda"
-            type="text"
-            placeholder="Buscar por nombre, correo, teléfono o cédula"
-            class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors"
+            (focus)="programarDescarteAutofill()"
+            (click)="programarDescarteAutofill()"
+            (beforeinput)="marcarEscrituraBusqueda()"
+            (paste)="marcarEscrituraBusqueda()"
+            (cut)="marcarEscrituraBusqueda()"
+            (compositionstart)="marcarEscrituraBusqueda()"
+            id="buscar-usuarios-plataforma"
+            name="q-buscar-usuarios"
+            type="search"
+            inputmode="search"
+            autocomplete="one-time-code"
+            aria-label="Buscar usuarios"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            placeholder="Buscar usuario…"
+            class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors [&::-webkit-search-cancel-button]:hidden"
           />
         </div>
 
@@ -198,6 +225,7 @@ interface TarjetaSede {
         >
           <option ngValue="TODOS">Todos los estados</option>
           <option ngValue="ACTIVO">Activos</option>
+          <option ngValue="PENDIENTE_VERIFICACION">Pendientes de verificación</option>
           <option ngValue="SUSPENDIDO">Suspendidos</option>
         </select>
 
@@ -243,35 +271,28 @@ interface TarjetaSede {
             </p>
           </div>
 
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto pb-2">
             <!--
-              El ancho mínimo es lo que hace funcionar al overflow-x-auto de
-              arriba: con w-full a secas y siete columnas whitespace-nowrap, el
-              navegador comprime las celdas en vez de desplazar y los datos se
-              cortan. Con ancho mínimo, el contenedor desplaza.
+              La tabla conserva un ancho mínimo para que las columnas no se
+              compriman; si no cabe, el contenedor desplaza horizontalmente
+              sin desbordar la página ni cortar el texto.
             -->
-            <table class="w-full min-w-[1080px] text-left border-collapse text-xs">
+            <table class="w-full min-w-[720px] text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-white/5 bg-zinc-900/60">
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">
+                  <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[220px]">
                     Nombre
                   </th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">
-                    Correo
-                  </th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">
-                    Teléfono
-                  </th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">
+                  <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[110px]">
                     Estado
                   </th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">
+                  <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[120px]">
                     Fecha de Registro
                   </th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">
+                  <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[160px]">
                     Roles
                   </th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap">
+                  <th class="p-3 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap w-[260px] sticky right-0 bg-zinc-900/90 backdrop-blur z-10 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.6)]">
                     Acciones
                   </th>
                 </tr>
@@ -279,30 +300,32 @@ interface TarjetaSede {
               <tbody class="divide-y divide-white/5">
                 @for (usuario of usuariosPagina(); track usuario.id) {
                   <tr class="hover:bg-white/5 transition-colors group">
-                    <td class="p-4">
-                      <div class="font-bold text-white">{{ usuario.nombreCompleto }}</div>
-                    </td>
-                    <td class="p-4 text-zinc-300">
-                      <span class="block max-w-[220px] truncate" [title]="usuario.correo">
+                    <td class="p-3 align-top">
+                      <div class="font-bold text-white truncate" [title]="usuario.nombreCompleto">
+                        {{ usuario.nombreCompleto }}
+                      </div>
+                      <div class="text-[11px] text-zinc-300 truncate" [title]="usuario.correo">
                         {{ usuario.correo }}
-                      </span>
+                      </div>
+                      @if (usuario.telefono) {
+                        <div class="text-[11px] text-zinc-500 font-mono truncate">
+                          {{ usuario.telefono }}
+                        </div>
+                      }
                     </td>
-                    <td class="p-4 text-zinc-400 font-mono">
-                      {{ usuario.telefono || '—' }}
-                    </td>
-                    <td class="p-4">
+                    <td class="p-3 align-top">
                       <span
                         class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5"
                         [ngClass]="claseEstado(usuario.estadoCuenta)"
                       >
                         <i class="pi" [ngClass]="iconoEstado(usuario.estadoCuenta)"></i>
-                        {{ usuario.estadoCuenta }}
+                        {{ etiquetaEstado(usuario.estadoCuenta) }}
                       </span>
                     </td>
-                    <td class="p-4 text-zinc-400 whitespace-nowrap">
+                    <td class="p-3 text-zinc-400 whitespace-nowrap">
                       {{ usuario.fechaRegistro ? (usuario.fechaRegistro | date: 'dd MMM yyyy') : '—' }}
                     </td>
-                    <td class="p-4">
+                    <td class="p-3">
                       @if (usuario.roles.length > 0) {
                         <div class="flex flex-wrap gap-1.5">
                           @for (rol of usuario.roles; track rol) {
@@ -318,13 +341,13 @@ interface TarjetaSede {
                         <span class="text-zinc-500">—</span>
                       }
                     </td>
-                    <td class="p-4">
+                    <td class="p-3 sticky right-0 bg-zinc-950/90 backdrop-blur z-10 group-hover:bg-zinc-900/60 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.6)]">
                       <div class="flex items-center justify-end gap-2">
                         <button
                           (click)="abrirHistorial(usuario)"
-                          class="px-3 py-2 rounded-xl font-semibold text-xs text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1.5 whitespace-nowrap"
+                          class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1 whitespace-nowrap"
                         >
-                          <i class="pi pi-history"></i> Historial
+                          <i class="pi pi-history"></i><span class="hidden sm:inline ml-1">Historial</span>
                         </button>
                         <!--
                           I-05 · gestión de roles. Abre el detalle por sede: los
@@ -334,22 +357,22 @@ interface TarjetaSede {
                         -->
                         <button
                           (click)="abrirRoles(usuario)"
-                          class="px-3 py-2 rounded-xl font-semibold text-xs text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1.5 whitespace-nowrap"
+                          class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1 whitespace-nowrap"
                         >
-                          <i class="pi pi-shield"></i> Roles
+                          <i class="pi pi-shield"></i><span class="hidden sm:inline ml-1">Roles</span>
                         </button>
                         <button
                           (click)="abrirModal(usuario)"
-                          class="px-3 py-2 rounded-xl font-semibold text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-1.5 whitespace-nowrap"
+                          class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-1 whitespace-nowrap"
                         >
-                          <i class="pi pi-sync"></i> Cambiar Estado
+                          <i class="pi pi-sync"></i><span class="hidden sm:inline ml-1">Cambiar Estado</span>
                         </button>
                         @if (puedeEliminarUsuario(usuario)) {
                           <button
                             (click)="abrirEliminacion(usuario)"
-                            class="px-3 py-2 rounded-xl font-semibold text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all flex items-center gap-1.5 whitespace-nowrap"
+                            class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all flex items-center gap-1 whitespace-nowrap"
                           >
-                            <i class="pi pi-trash"></i> Eliminar
+                            <i class="pi pi-trash"></i><span class="hidden sm:inline ml-1">Eliminar</span>
                           </button>
                         }
                       </div>
@@ -433,8 +456,9 @@ interface TarjetaSede {
       }
 
       <!-- Modal: alta de usuario -->
+      @if (creacionAbierta()) {
       <app-modal-shell
-        [visible]="creacionAbierta()"
+        [visible]="true"
         titulo="Nuevo usuario"
         subtitulo="Alta administrativa · la cuenta nace ACTIVA y queda auditada"
         icono="pi pi-user-plus"
@@ -536,6 +560,7 @@ interface TarjetaSede {
                     [(ngModel)]="formPassword"
                     name="formPassword"
                     type="password"
+                    autocomplete="new-password"
                     maxlength="72"
                     [disabled]="creando()"
                     class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
@@ -636,6 +661,7 @@ interface TarjetaSede {
               </button>
             </div>
       </app-modal-shell>
+      }
 
       <!-- Modal: cambiar el estado de la cuenta (D09/D24) -->
       @if (isModalOpen() && usuarioSeleccionado(); as usuario) {
@@ -661,9 +687,9 @@ interface TarjetaSede {
                 ></i>
                 <span>
                   La cuenta pasará de
-                  <span class="font-bold">{{ usuario.estadoCuenta }}</span>
+                  <span class="font-bold">{{ etiquetaEstado(usuario.estadoCuenta) }}</span>
                   a
-                  <span class="font-bold">{{ estadoDestino() }}</span>.
+                  <span class="font-bold">{{ etiquetaEstado(estadoDestino()) }}</span>.
                   @if (estadoDestino() === 'SUSPENDIDO') {
                     Se cerrarán todas sus sesiones (los tokens ya emitidos dejan de valer).
                   } @else {
@@ -1068,20 +1094,29 @@ interface TarjetaSede {
 
           <div>
             <label for="eliminar-confirmacion" class="block text-xs font-semibold text-zinc-400 mb-1.5">
-              Escribe el correo exacto para confirmar
+              Contraseña del administrador
             </label>
-            <input
-              id="eliminar-confirmacion"
-              [ngModel]="confirmacionCorreo()"
-              (ngModelChange)="confirmacionCorreo.set($event)"
-              name="eliminarConfirmacion"
-              type="text"
-              autocomplete="off"
-              [disabled]="eliminando()"
-              class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-rose-500 disabled:opacity-60 transition-colors"
-              [placeholder]="usuario.correo"
-            />
-            <p class="text-[11px] text-zinc-500 mt-1.5">Debe coincidir con {{ usuario.correo }}</p>
+            <div class="relative">
+              <input
+                id="eliminar-confirmacion"
+                [ngModel]="password()"
+                (ngModelChange)="onPasswordEliminacionChange($event)"
+                name="eliminarConfirmacion"
+                [type]="mostrarPasswordEliminacion() ? 'text' : 'password'"
+                autocomplete="current-password"
+                [disabled]="eliminando()"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-rose-500 disabled:opacity-60 transition-colors"
+                placeholder="Tu contraseña"
+              />
+              <button
+                type="button"
+                (click)="mostrarPasswordEliminacion.set(!mostrarPasswordEliminacion())"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+              >
+                <i class="pi" [ngClass]="mostrarPasswordEliminacion() ? 'pi-eye-slash' : 'pi-eye'"></i>
+              </button>
+            </div>
+            <p class="text-[11px] text-zinc-500 mt-1.5">Solo se elimina si la contraseña es correcta.</p>
           </div>
 
           @if (errorEliminacion()) {
@@ -1114,7 +1149,7 @@ interface TarjetaSede {
     </div>
   `,
 })
-export class AdminUsuariosComponent implements OnDestroy {
+export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
   protected readonly service = inject(UsuariosService);
   private readonly authService = inject(AuthService);
   private readonly toast = inject(ToastService);
@@ -1191,10 +1226,29 @@ export class AdminUsuariosComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private busquedaProgramada?: ReturnType<typeof setTimeout>;
+  /** Petición de la lista en vuelo: se cancela si llega otra búsqueda. */
+  private cargaSub?: Subscription;
+
+  /**
+   * El navegador (Chrome/Edge) puede rellenar el buscador con el usuario guardado
+   * de la sesión al cargar la pantalla. Ese valor no viene del teclado: se limpia
+   * y no se filtra. Solo se aplica la búsqueda cuando el usuario escribe.
+   */
+  @ViewChild('buscarUsuarios') private buscarInput?: ElementRef<HTMLInputElement>;
+  /**
+   * Intención de escritura del usuario para el próximo evento `input`. Se marca
+   * con `beforeinput`/pegar/cortar y se consume en `alCambiarBusqueda`. Un
+   * autofill del navegador no pasa por esas señales, así que se descarta aunque
+   * el usuario ya haya escrito antes en el buscador.
+   */
+  private intencionEscrituraBusqueda = false;
+  private intencionEscrituraTimer?: ReturnType<typeof setTimeout>;
+  private temporizadoresAutofill: ReturnType<typeof setTimeout>[] = [];
 
   constructor() {
     this.destroyRef.onDestroy(() => {
       if (this.busquedaProgramada) clearTimeout(this.busquedaProgramada);
+      this.cancelarTemporizadoresAutofill();
     });
 
     // Puerto único de entrada de la vista: cambiar la URL (botones, Atrás o una
@@ -1214,8 +1268,68 @@ export class AdminUsuariosComponent implements OnDestroy {
     this.navegar({ page: Math.min(Math.max(1, pagina), this.totalPaginas()) });
   }
 
+  ngAfterViewInit(): void {
+    // Varios intentos tras pintar: el autofill puede llegar un poco después.
+    for (const retraso of [0, 250, 600, 1200]) {
+      this.temporizadoresAutofill.push(
+        setTimeout(() => this.descartarAutofillBusqueda(), retraso),
+      );
+    }
+  }
+
+  /** Marca que el texto del buscador viene del usuario, no del navegador. */
+  marcarEscrituraBusqueda(): void {
+    this.intencionEscrituraBusqueda = true;
+    if (this.intencionEscrituraTimer) clearTimeout(this.intencionEscrituraTimer);
+    // Si la tecla no llega a producir un `input`, la intención no queda viva.
+    this.intencionEscrituraTimer = setTimeout(() => {
+      this.intencionEscrituraBusqueda = false;
+      this.intencionEscrituraTimer = undefined;
+    }, 250);
+  }
+
+  /**
+   * Al enfocar o pulsar el campo, el navegador puede volver a aplicar autofill
+   * un instante después. Si el usuario escribe, `marcarEscrituraBusqueda` anula
+   * este descarte.
+   */
+  programarDescarteAutofill(): void {
+    for (const retraso of [50, 300]) {
+      this.temporizadoresAutofill.push(
+        setTimeout(() => this.descartarAutofillBusqueda(), retraso),
+      );
+    }
+  }
+
+  /** Si el campo tiene un valor que el usuario no escribió, lo devuelve a su estado real. */
+  private descartarAutofillBusqueda(): void {
+    if (this.intencionEscrituraBusqueda) return;
+    const input = this.buscarInput?.nativeElement;
+    if (input && input.value !== this.busqueda()) {
+      input.value = this.busqueda();
+    }
+  }
+
+  private cancelarTemporizadoresAutofill(): void {
+    for (const temporizador of this.temporizadoresAutofill) clearTimeout(temporizador);
+    this.temporizadoresAutofill = [];
+  }
+
   /** El buscador espera a que se deje de teclear antes de pedir la página. */
   alCambiarBusqueda(valor: string): void {
+    const vieneDelUsuario = this.intencionEscrituraBusqueda;
+    this.intencionEscrituraBusqueda = false;
+    if (this.intencionEscrituraTimer) {
+      clearTimeout(this.intencionEscrituraTimer);
+      this.intencionEscrituraTimer = undefined;
+    }
+
+    if (!vieneDelUsuario) {
+      // Cambio sin escritura del usuario: es autofill del navegador. No se filtra.
+      this.descartarAutofillBusqueda();
+      return;
+    }
+
     this.busqueda.set(valor);
     if (this.busquedaProgramada) clearTimeout(this.busquedaProgramada);
 
@@ -1266,7 +1380,9 @@ export class AdminUsuariosComponent implements OnDestroy {
   }
 
   private leerEstado(valor: string | null): FiltroEstado {
-    return valor === 'ACTIVO' || valor === 'SUSPENDIDO' ? valor : 'TODOS';
+    return valor === 'ACTIVO' || valor === 'SUSPENDIDO' || valor === 'PENDIENTE_VERIFICACION'
+      ? valor
+      : 'TODOS';
   }
 
   private leerRol(valor: string | null): FiltroRol {
@@ -1293,7 +1409,13 @@ export class AdminUsuariosComponent implements OnDestroy {
   readonly previewEliminacion = signal<EliminacionPreview | null>(null);
   readonly cargandoPreviewEliminacion = signal(false);
   readonly errorEliminacion = signal<string | null>(null);
-  readonly confirmacionCorreo = signal('');
+  readonly password = signal('');
+  readonly passwordValida = signal(false);
+  readonly verificandoPasswordEliminacion = signal(false);
+  private passwordVerifyTimerEliminacion: ReturnType<typeof setTimeout> | null = null;
+  readonly confirmacionCorreo = this.password;
+  readonly confirmacionPassword = this.password;
+  readonly mostrarPasswordEliminacion = signal(false);
   readonly eliminando = signal(false);
   readonly sedesConflictoEliminacion = signal<SedeAfectada[]>([]);
 
@@ -1332,16 +1454,22 @@ export class AdminUsuariosComponent implements OnDestroy {
 
     return (
       !!usuario &&
-      !!preview?.puedeEliminar &&
+      !!preview &&
       !this.eliminando() &&
-      this.confirmacionCorreo().trim() === usuario.correo
+      this.passwordValida()
     );
   });
 
   abrirEliminacion(usuario: UsuarioListResponse): void {
     this.usuarioEliminar.set(usuario);
     this.previewEliminacion.set(null);
-    this.confirmacionCorreo.set('');
+    this.password.set('');
+    this.passwordValida.set(false);
+    this.verificandoPasswordEliminacion.set(false);
+    if (this.passwordVerifyTimerEliminacion) {
+      clearTimeout(this.passwordVerifyTimerEliminacion);
+      this.passwordVerifyTimerEliminacion = null;
+    }
     this.errorEliminacion.set(null);
     this.sedesConflictoEliminacion.set([]);
     this.eliminacionAbierta.set(true);
@@ -1366,9 +1494,44 @@ export class AdminUsuariosComponent implements OnDestroy {
     this.eliminacionAbierta.set(false);
     this.usuarioEliminar.set(null);
     this.previewEliminacion.set(null);
-    this.confirmacionCorreo.set('');
+    this.password.set('');
+    this.passwordValida.set(false);
+    this.verificandoPasswordEliminacion.set(false);
+    if (this.passwordVerifyTimerEliminacion) {
+      clearTimeout(this.passwordVerifyTimerEliminacion);
+      this.passwordVerifyTimerEliminacion = null;
+    }
     this.errorEliminacion.set(null);
     this.sedesConflictoEliminacion.set([]);
+  }
+
+  onPasswordEliminacionChange(valor: string): void {
+    this.password.set(valor);
+    this.passwordValida.set(false);
+    this.errorEliminacion.set(null);
+    if (this.passwordVerifyTimerEliminacion) {
+      clearTimeout(this.passwordVerifyTimerEliminacion);
+      this.passwordVerifyTimerEliminacion = null;
+    }
+    const recortado = valor.trim();
+    if (recortado.length === 0) {
+      this.verificandoPasswordEliminacion.set(false);
+      return;
+    }
+    this.verificandoPasswordEliminacion.set(true);
+    this.passwordVerifyTimerEliminacion = setTimeout(() => {
+      this.authService.verifyPassword(recortado).subscribe({
+        next: () => {
+          this.passwordValida.set(true);
+          this.verificandoPasswordEliminacion.set(false);
+        },
+        error: () => {
+          this.passwordValida.set(false);
+          this.verificandoPasswordEliminacion.set(false);
+          this.errorEliminacion.set('Contraseña incorrecta.');
+        },
+      });
+    }, 400);
   }
 
   confirmarEliminacion(): void {
@@ -1380,18 +1543,18 @@ export class AdminUsuariosComponent implements OnDestroy {
     this.errorEliminacion.set(null);
     this.sedesConflictoEliminacion.set([]);
 
-    this.service.eliminarUsuario(usuario.id, this.confirmacionCorreo().trim()).subscribe({
+    this.service.eliminarUsuario(usuario.id, this.password().trim()).subscribe({
       next: (resultado) => {
         this.eliminando.set(false);
         this.eliminacionAbierta.set(false);
         this.usuarioEliminar.set(null);
         this.previewEliminacion.set(null);
-        this.confirmacionCorreo.set('');
+        this.password.set('');
         this.toast.success(
           `Cuenta eliminada: ${usuario.correo}. ${resultado.reservasCanceladas} reservas canceladas y ${resultado.pagosDesvinculados} pagos desvinculados.`,
           'Usuarios',
         );
-        this.cargar();
+        this.refrescarListaCompleta();
       },
       error: (err) => {
         this.eliminando.set(false);
@@ -1404,6 +1567,41 @@ export class AdminUsuariosComponent implements OnDestroy {
         }
       },
     });
+  }
+
+  /**
+   * Tras eliminar una cuenta, la bandeja vuelve limpia: buscador vacío, filtros
+   * por defecto y página 1, sin recargar la página ni dejar el filtro aplicado.
+   */
+  private refrescarListaCompleta(): void {
+    this.busqueda.set('');
+    this.filtroEstado.set('TODOS');
+    this.filtroRol.set('TODOS');
+    this.pagina.set(1);
+    this.intencionEscrituraBusqueda = false;
+    if (this.intencionEscrituraTimer) {
+      clearTimeout(this.intencionEscrituraTimer);
+      this.intencionEscrituraTimer = undefined;
+    }
+    if (this.busquedaProgramada) {
+      clearTimeout(this.busquedaProgramada);
+      this.busquedaProgramada = undefined;
+    }
+    const input = this.buscarInput?.nativeElement;
+    if (input) input.value = '';
+    this.service.invalidarResumen();
+
+    const tieneQuery = Object.keys(this.route.snapshot.queryParams).length > 0;
+    if (tieneQuery) {
+      // La suscripción a la URL vuelve a pedir la página sin filtros.
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        replaceUrl: true,
+        queryParams: {},
+      });
+    } else {
+      this.cargar();
+    }
   }
 
   nombresDeSedes(sedes: SedeAfectada[]): string {
@@ -1548,6 +1746,11 @@ export class AdminUsuariosComponent implements OnDestroy {
     // usuario a una pantalla que ya abandonó.
     if (this.busquedaProgramada) clearTimeout(this.busquedaProgramada);
     this.busquedaProgramada = undefined;
+    if (this.intencionEscrituraTimer) clearTimeout(this.intencionEscrituraTimer);
+    this.intencionEscrituraTimer = undefined;
+    this.cargaSub?.unsubscribe();
+    this.cargaSub = undefined;
+    this.cancelarTemporizadoresAutofill();
     this.busqueda.set('');
     this.filtroEstado.set('TODOS');
     this.filtroRol.set('TODOS');
@@ -1560,7 +1763,10 @@ export class AdminUsuariosComponent implements OnDestroy {
     // aquí no cuesta un viaje por cada tecla del buscador.
     this.service.cargarResumen();
 
-    this.service
+    // Una sola petición viva: si el usuario cambia de filtro o teclea otra vez,
+    // la anterior se cancela en vez de competir por la respuesta.
+    this.cargaSub?.unsubscribe();
+    this.cargaSub = this.service
       .obtenerUsuarios({
         page: this.pagina(),
         busqueda: this.busqueda(),
@@ -1955,13 +2161,26 @@ export class AdminUsuariosComponent implements OnDestroy {
   // ── Etiquetas y colores ────────────────────────────────────────────────────
 
   claseEstado(estadoCuenta: string): string {
-    return estadoCuenta === 'SUSPENDIDO'
-      ? 'bg-rose-500/10 text-rose-400 border-rose-500/25'
-      : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25';
+    if (estadoCuenta === 'SUSPENDIDO') {
+      return 'bg-rose-500/10 text-rose-400 border-rose-500/25';
+    }
+    if (estadoCuenta === 'PENDIENTE_VERIFICACION') {
+      return 'bg-amber-500/10 text-amber-300 border-amber-500/30';
+    }
+    return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25';
   }
 
   iconoEstado(estadoCuenta: string): string {
-    return estadoCuenta === 'SUSPENDIDO' ? 'pi-ban' : 'pi-check-circle';
+    if (estadoCuenta === 'SUSPENDIDO') return 'pi-ban';
+    if (estadoCuenta === 'PENDIENTE_VERIFICACION') return 'pi-clock';
+    return 'pi-check-circle';
+  }
+
+  /** Texto legible del estado; el valor interno se mantiene en la URL y el API. */
+  etiquetaEstado(estadoCuenta: string): string {
+    return estadoCuenta === 'PENDIENTE_VERIFICACION'
+      ? 'Pendiente de verificación'
+      : estadoCuenta;
   }
 
   /** El rol global se destaca; los de sede son contexto y van en zinc. */

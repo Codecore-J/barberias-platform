@@ -12,10 +12,10 @@ import { normalizarTelefonoRD, telefonoDominicano } from '../../shared/validator
 /**
  * V2.1 · Pantalla de verificación del teléfono (`/auth/verify`).
  *
- * Una sola cosa hace: pedir un código de 6 dígitos por WhatsApp, comprobarlo y
+ * Una sola cosa hace: pedir un código de 6 dígitos por SMS, comprobarlo y
  * dejar pasar. El envío es automático al entrar (`ngOnInit`), así que quien
  * llega del registro solo tiene que teclear; el botón de reenvío lleva un
- * temporizador de 60 s porque cada envío es un mensaje de WhatsApp real que
+ * temporizador de 60 s porque cada envío es un mensaje SMS real que
  * alguien paga y que además consume el presupuesto de rate limit del backend
  * (3 por minuto por IP).
  *
@@ -55,7 +55,7 @@ import { normalizarTelefonoRD, telefonoDominicano } from '../../shared/validator
             </div>
             <h1 class="text-3xl font-display font-extrabold text-white tracking-wide">VERIFICA TU <span class="gold-gradient-text">TELÉFONO</span></h1>
             <p class="text-zinc-400 text-sm">
-              Ingresa el código de 6 dígitos que enviamos a tu WhatsApp
+              Ingresa el código de 6 dígitos que enviamos por SMS a tu teléfono
             </p>
           </div>
 
@@ -218,7 +218,7 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
     }
 
     // Al cargar se comprueba el estado REAL de la cuenta: si el teléfono ya
-    // estaba verificado no se pide código (evita un envío inútil de WhatsApp) y
+    // estaba verificado no se pide código (evita un envío inútil de SMS) y
     // se sale directo. La hidratación es la misma `GET /me` compartida que ya
     // disparó el AuthService, así que un F5 no duplica la petición.
     this.authService.cargarSesion().subscribe((usuario) => {

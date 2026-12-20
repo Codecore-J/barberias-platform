@@ -13,7 +13,7 @@ export interface UsuarioResponseDto {
   correoVerificado?: boolean;
 }
 
-/** V2.1 · canal de un código OTP: decide si sale por WhatsApp o por correo. */
+/** V2.1 · canal de un código OTP: decide si sale por SMS o por correo. */
 export type TipoOtp = 'TELEFONO' | 'CORREO';
 
 export interface SendOtpResponseDto {

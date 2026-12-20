@@ -185,7 +185,7 @@ export interface FiltrosUsuarios {
   page?: number;
   pageSize?: number;
   busqueda?: string;
-  estado?: 'TODOS' | 'ACTIVO' | 'SUSPENDIDO';
+  estado?: 'TODOS' | 'ACTIVO' | 'SUSPENDIDO' | 'PENDIENTE_VERIFICACION';
   rol?: string;
 }
 
@@ -362,12 +362,13 @@ export class UsuariosService {
   /**
    * `DELETE /plataforma/usuarios/:id` · borrado REAL.
    *
-   * El correo viaja en el CUERPO (`{ confirmacion }`): un DELETE con cuerpo es
-   * válido y es la forma de exigir la confirmación exacta sin meterla en la URL.
+   * La contraseña del administrador viaja en el CUERPO (`{ password }`): un
+   * DELETE con cuerpo es válido y es la forma de exigir la verificación sin
+   * meterla en la URL.
    */
-  eliminarUsuario(id: string, confirmacion: string): Observable<EliminarUsuarioResponse> {
+  eliminarUsuario(id: string, password?: string): Observable<EliminarUsuarioResponse> {
     return this.http.delete<EliminarUsuarioResponse>(`${this.apiUrl}/${id}`, {
-      body: { confirmacion },
+      body: password ? { password } : {},
     });
   }
 
