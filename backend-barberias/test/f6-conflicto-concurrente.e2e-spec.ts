@@ -161,7 +161,9 @@ describe('F6 · carrera por el administrador único (E2E)', () => {
         });
 
     const respuestas = await Promise.all([
-      alta(correos.primero, `849${digitos.slice(0, 6)}1`),
+      // Prefijo 829 distinto del admin global (849) para que dos altas
+      // simultáneas nunca choquen por TELEFONO_YA_REGISTRADO.
+      alta(correos.primero, `829${digitos.slice(0, 6)}1`),
       alta(correos.segundo, `829${digitos.slice(0, 6)}2`),
     ]);
 
