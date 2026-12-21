@@ -38,7 +38,7 @@ describe('VerificacionGuard', () => {
     ]);
   });
 
-  it('bloquea con 403 cuando la ruta exige verificación y el teléfono no está confirmado', () => {
+  it('bloquea con 403 cuando la ruta exige verificación y el correo no está confirmado', () => {
     marcada(true);
 
     const llamada = () =>
@@ -50,22 +50,38 @@ describe('VerificacionGuard', () => {
     } catch (error) {
       expect((error as ForbiddenException).getResponse()).toMatchObject({
         statusCode: 403,
-        codigo: 'VERIFICACION_TELEFONO_REQUERIDA',
+        codigo: 'VERIFICACION_CORREO_REQUERIDA',
       });
     }
   });
 
-  it('también bloquea si la bandera viene como false explícito', () => {
+  it('también bloquea si las banderas vienen como false explícito', () => {
     marcada(true);
 
     expect(() =>
       guard.canActivate(
-        contexto({ id: 'u1', correo: 'a@b.c', roles: ['CLIENTE'], telefonoVerificado: false }),
+        contexto({
+          id: 'u1',
+          correo: 'a@b.c',
+          roles: ['CLIENTE'],
+          correoVerificado: false,
+          telefonoVerificado: false,
+        }),
       ),
     ).toThrow(ForbiddenException);
   });
 
-  it('deja pasar con el teléfono verificado', () => {
+  it('deja pasar con el correo verificado', () => {
+    marcada(true);
+
+    expect(
+      guard.canActivate(
+        contexto({ id: 'u1', correo: 'a@b.c', roles: ['CLIENTE'], correoVerificado: true }),
+      ),
+    ).toBe(true);
+  });
+
+  it('deja pasar con el teléfono verificado (cuentas antiguas)', () => {
     marcada(true);
 
     expect(

@@ -606,7 +606,7 @@ export class BarberiaService {
     id: string;
     nombreCompleto: string;
     correo: string;
-    telefono: string;
+    telefono: string | null;
     estado: string;
     estadoSede: string;
     roles: string[];
@@ -625,7 +625,7 @@ export class BarberiaService {
     id: string;
     nombreCompleto: string;
     correo: string;
-    telefono: string;
+    telefono: string | null;
     estado: string;
     estadoSede: string;
     roles: string[];

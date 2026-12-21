@@ -3359,7 +3359,7 @@ export class ReservaService {
         clienteId: reserva.clienteId,
         nombreCliente: reserva.cliente.nombreCompleto,
         correoCliente: reserva.cliente.correo,
-        telefonoCliente: reserva.cliente.telefono,
+        telefonoCliente: reserva.cliente.telefono ?? '',
         nombreBarberia: reserva.barberia.nombre,
         telefonoBarberia: reserva.barberia.telefono,
         // Etiquetas locales de la sede (E2-04), nunca instantes reinterpretados

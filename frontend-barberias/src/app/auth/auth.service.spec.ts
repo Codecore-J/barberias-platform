@@ -194,14 +194,14 @@ describe('AuthService · H75 (el destino pedido sobrevive al login)', () => {
   it('el registro manda a la verificación y conserva el destino pedido', () => {
     servicio
       .register(
-        { correo: 'nuevo@demo.com', password: 'x', nombreCompleto: 'Nuevo', telefono: '300' },
+        { correo: 'nuevo@demo.com', password: 'x', nombreCompleto: 'Nuevo' },
         '/unirse/imperial-ab12',
       )
       .subscribe();
 
     http.expectOne(`${API_URL}/auth/register`).flush(respuesta(['CLIENTE']));
 
-    // V2.1 · la cuenta nueva entra primero por /auth/verify: sin teléfono
+    // V2.1 · la cuenta nueva entra primero por /auth/verify: sin correo
     // confirmado el backend devuelve 403 en la creación de reservas.
     expect(router.navigate).toHaveBeenCalledWith(['/auth/verify'], {
       queryParams: { [PARAM_RETURN_URL]: '/unirse/imperial-ab12' },
@@ -215,7 +215,6 @@ describe('AuthService · H75 (el destino pedido sobrevive al login)', () => {
         correo: 'nuevo@demo.com',
         password: 'x',
         nombreCompleto: 'Nuevo',
-        telefono: '300',
       })
       .subscribe();
 

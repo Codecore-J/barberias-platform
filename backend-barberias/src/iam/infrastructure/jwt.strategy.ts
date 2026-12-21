@@ -92,7 +92,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       id: usuario.id,
       nombreCompleto: usuario.nombreCompleto,
       correo: usuario.correo,
-      telefono: usuario.telefono,
+      telefono: usuario.telefono ?? undefined,
       cedula: usuario.cedula,
       estadoCuenta: usuario.estadoCuenta,
       creadoAt: usuario.creadoAt,

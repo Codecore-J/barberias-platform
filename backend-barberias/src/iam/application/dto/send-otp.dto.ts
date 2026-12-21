@@ -1,4 +1,4 @@
-import { IsEnum } from 'class-validator';
+import { IsEnum, IsOptional } from 'class-validator';
 import { TipoOtp } from '@prisma/client';
 
 /**
@@ -10,6 +10,8 @@ import { TipoOtp } from '@prisma/client';
  * mensaje (WhatsApp para TELEFONO, correo para CORREO).
  */
 export class SendOtpDto {
+  /** Canal del código. Si no llega, el controlador usa CORREO (canal por defecto). */
+  @IsOptional()
   @IsEnum(TipoOtp, { message: 'tipo debe ser TELEFONO o CORREO.' })
-  tipo: TipoOtp;
+  tipo?: TipoOtp;
 }

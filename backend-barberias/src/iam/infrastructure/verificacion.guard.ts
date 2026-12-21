@@ -6,7 +6,9 @@ import { errorDePermiso } from '../../shared/errors/d40.errors.js';
 
 /**
  * V2.1 · Bloquea la creación de reservas y el alta en la lista de espera a
- * quien no ha confirmado su teléfono con un código OTP.
+ * quien no ha confirmado su canal con un código OTP. Desde el 20 dic 2026 la
+ * verificación por defecto es la del CORREO; las cuentas antiguas verificadas
+ * por teléfono siguen valiendo.
  *
  * La bandera sale del USUARIO, no del token: `JwtStrategy.validate` la lee de
  * la base en cada petición, de modo que el valor es el vigente y no el que
@@ -31,10 +33,10 @@ export class VerificacionGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<{ user?: UsuarioAutenticado }>();
     const usuario = request.user;
 
-    if (!usuario?.telefonoVerificado) {
+    if (!usuario?.correoVerificado && !usuario?.telefonoVerificado) {
       throw errorDePermiso(
-        'VERIFICACION_TELEFONO_REQUERIDA',
-        'Verifica tu teléfono con el código de 6 dígitos para poder reservar.',
+        'VERIFICACION_CORREO_REQUERIDA',
+        'Verifica tu correo con el código de 6 dígitos para poder reservar.',
       );
     }
 

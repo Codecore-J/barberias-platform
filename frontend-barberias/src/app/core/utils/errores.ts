@@ -285,9 +285,9 @@ export const MENSAJES_POR_CODIGO: Readonly<Record<string, MensajeParaUsuario | u
     titulo: 'Acción no permitida',
     mensaje: 'No puedes quitar el último administrador de la sede.',
   },
-  VERIFICACION_TELEFONO_REQUERIDA: {
-    titulo: 'Verifica tu teléfono',
-    mensaje: 'Verifica tu teléfono antes de continuar.',
+  VERIFICACION_CORREO_REQUERIDA: {
+    titulo: 'Verifica tu correo',
+    mensaje: 'Verifica tu correo antes de continuar.',
   },
   WEBHOOK_NO_CONFIGURADO: {
     titulo: 'Pagos no configurados',

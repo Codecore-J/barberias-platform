@@ -7,28 +7,24 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
 import { PARAM_RETURN_URL, returnUrlSeguro } from '../../core/utils/return-url.util';
 import { mensajeDeError } from '../../core/utils/error-message';
-import { normalizarTelefonoRD, telefonoDominicano } from '../../shared/validators/identidad.validators';
 
 /**
- * V2.1 · Pantalla de verificación del teléfono (`/auth/verify`).
+ * Verificación de la cuenta (`/auth/verify`).
  *
- * Una sola cosa hace: pedir un código de 6 dígitos por SMS, comprobarlo y
- * dejar pasar. El envío es automático al entrar (`ngOnInit`), así que quien
- * llega del registro solo tiene que teclear; el botón de reenvío lleva un
- * temporizador de 60 s porque cada envío es un mensaje SMS real que
- * alguien paga y que además consume el presupuesto de rate limit del backend
- * (3 por minuto por IP).
+ * Una sola cosa hace: pedir un código de 6 dígitos por CORREO al email del
+ * usuario, comprobarlo y dejar pasar. El envío es automático al entrar
+ * (`ngOnInit`), así que quien llega del registro solo tiene que teclear; el
+ * botón de reenvío lleva un temporizador de 60 s porque cada envío consume el
+ * presupuesto de rate limit del backend (3 por minuto por IP).
  *
- * T-21 · la pantalla también es la salida de la «cuenta zombie»: si el número
- * se tecleó mal, ningún código llegará nunca y reenviar solo gastaría mensajes
+ * T-21 · la pantalla también es la salida de la «cuenta zombie»: si el correo
+ * se tecleó mal, ningún código llegará nunca y reenviar solo gastaría envíos
  * hacia un destino ajeno. Por eso hay un formulario en línea que corrige el
- * teléfono (`PATCH /auth/otp/update-contact`) y, al guardarlo, pide de
- * inmediato un código nuevo al número corregido, sin esperar al temporizador
- * (el backend invalidó el anterior en la misma operación).
+ * correo (`PATCH /auth/otp/update-contact`) y, al guardarlo, pide de inmediato
+ * un código nuevo al correo corregido, sin esperar al temporizador.
  *
- * Si la sesión no existe se manda al login, y si el teléfono ya estaba
- * verificado se sale sin esperar: la pantalla es una barrera de paso, no un
- * destino.
+ * Si la sesión no existe se manda al login, y si el correo ya estaba verificado
+ * se sale sin esperar: la pantalla es una barrera de paso, no un destino.
  */
 @Component({
   selector: 'app-verify-otp',
@@ -50,12 +46,15 @@ import { normalizarTelefonoRD, telefonoDominicano } from '../../shared/validator
           <div class="text-center space-y-2 mb-8">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-4">
               <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center">
-                <i class="pi pi-mobile text-amber-400 text-2xl"></i>
+                <i class="pi pi-envelope text-amber-400 text-2xl"></i>
               </div>
             </div>
-            <h1 class="text-3xl font-display font-extrabold text-white tracking-wide">VERIFICA TU <span class="gold-gradient-text">TELÉFONO</span></h1>
+            <h1 class="text-3xl font-display font-extrabold text-white tracking-wide">VERIFICA TU <span class="gold-gradient-text">CORREO</span></h1>
             <p class="text-zinc-400 text-sm">
-              Ingresa el código de 6 dígitos que enviamos por SMS a tu teléfono
+              Ingresa el código de 6 dígitos que enviamos por correo a tu email
+              @if (authService.authState().user?.correo; as correo) {
+                <span class="block text-amber-300 font-semibold mt-1 break-all">{{ correo }}</span>
+              }
             </p>
           </div>
 
@@ -109,26 +108,25 @@ import { normalizarTelefonoRD, telefonoDominicano } from '../../shared/validator
 
           </form>
 
-          <!-- T-21 · corrección del número: sale de la cuenta zombie sin salir de la pantalla -->
+          <!-- T-21 · corrección del correo: sale de la cuenta zombie sin salir de la pantalla -->
           <div class="mt-5 border-t border-zinc-800/80 pt-4">
             @if (!mostrandoCambio()) {
               <button type="button" (click)="abrirCambio()"
                       class="w-full text-xs text-zinc-400 hover:text-amber-300 transition-colors underline-offset-4 hover:underline">
-                ¿Te equivocaste de número?
-                <span class="font-bold text-amber-400">Cambiar número de teléfono</span>
+                ¿Te equivocaste de correo?
+                <span class="font-bold text-amber-400">Cambiar correo electrónico</span>
               </button>
             } @else {
               <form id="cambio-contacto-form" [formGroup]="contactoForm" (ngSubmit)="guardarContacto()" class="space-y-3">
                 <div class="space-y-2">
-                  <label for="nuevoTelefono" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">
-                    Nuevo número de teléfono
+                  <label for="nuevoCorreo" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">
+                    Nuevo correo electrónico
                   </label>
-                  <input id="nuevoTelefono" name="nuevoTelefono" inputmode="numeric" autocomplete="tel-national"
-                         maxlength="11" formControlName="telefono" placeholder="8095550100"
-                         (input)="soloDigitosTelefono($event)"
-                         class="w-full text-center tracking-[0.3em] text-lg font-bold bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
-                  @if (contactoForm.get('telefono')?.invalid && contactoForm.get('telefono')?.touched) {
-                    <p class="text-[11px] text-red-400 pl-1">Escribe un número dominicano de 10 dígitos: 809, 829 o 849.</p>
+                  <input id="nuevoCorreo" name="nuevoCorreo" type="email" autocomplete="email"
+                         formControlName="correo" placeholder="tu@correo.com"
+                         class="w-full text-center text-lg font-bold bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                  @if (contactoForm.get('correo')?.invalid && contactoForm.get('correo')?.touched) {
+                    <p class="text-[11px] text-red-400 pl-1">Escribe un correo electrónico válido.</p>
                   }
                 </div>
 
@@ -151,7 +149,7 @@ import { normalizarTelefonoRD, telefonoDominicano } from '../../shared/validator
           </div>
 
           <p class="mt-6 text-center text-[11px] text-zinc-600">
-            No recibes el mensaje? Revisa que el número de tu perfil esté bien escrito o vuelve a intentarlo en unos segundos.
+            ¿No recibes el correo? Revisa la carpeta de spam o vuelve a intentarlo en unos segundos.
           </p>
 
         </div>
@@ -190,7 +188,7 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
   readonly segundosRestantes = signal(0);
-  /** T-21 · el formulario de corrección del número está desplegado. */
+  /** T-21 · el formulario de corrección del correo está desplegado. */
   readonly mostrandoCambio = signal(false);
   readonly cambiando = signal(false);
 
@@ -206,9 +204,9 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
     codigo: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
 
-  /** T-21 · mismo formato dominicano que el alta (809/829/849 de 10 dígitos). */
+  /** T-21 · mismo formato que el alta: correo electrónico válido. */
   contactoForm = this.fb.group({
-    telefono: ['', [Validators.required, telefonoDominicano()]],
+    correo: ['', [Validators.required, Validators.email]],
   });
 
   ngOnInit(): void {
@@ -217,16 +215,16 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Al cargar se comprueba el estado REAL de la cuenta: si el teléfono ya
-    // estaba verificado no se pide código (evita un envío inútil de SMS) y
-    // se sale directo. La hidratación es la misma `GET /me` compartida que ya
-    // disparó el AuthService, así que un F5 no duplica la petición.
+    // Al cargar se comprueba el estado REAL de la cuenta: si el correo ya
+    // estaba verificado no se pide código (evita un envío inútil) y se sale
+    // directo. La hidratación es la misma `GET /me` compartida que ya disparó
+    // el AuthService, así que un F5 no duplica la petición.
     this.authService.cargarSesion().subscribe((usuario) => {
-      if (usuario?.telefonoVerificado) {
+      if (usuario?.correoVerificado) {
         this.entrar();
         return;
       }
-      this.solicitarCodigo(() => this.authService.sendOtp('TELEFONO'));
+      this.solicitarCodigo(() => this.authService.sendOtp('CORREO'));
     });
   }
 
@@ -253,7 +251,7 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.solicitarCodigo(() => this.authService.resendOtp('TELEFONO'));
+    this.solicitarCodigo(() => this.authService.resendOtp('CORREO'));
   }
 
   /**
@@ -263,7 +261,7 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
    */
   private solicitarCodigo(
     peticion: () => Observable<SendOtpResponseDto>,
-    /** Prefijo opcional: el cambio de número tiene que seguir a la vista. */
+    /** Prefijo opcional: el cambio de correo tiene que seguir a la vista. */
     prefijo?: string,
   ): void {
     this.enviando.set(true);
@@ -282,10 +280,10 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** T-21 · abre el formulario con el número actual ya cargado, para editarlo. */
+  /** T-21 · abre el formulario con el correo actual ya cargado, para editarlo. */
   abrirCambio(): void {
-    const actual = this.authService.authState().user?.telefono ?? '';
-    this.contactoForm.reset({ telefono: /^\d{10}$/.test(actual) ? actual : '' });
+    const actual = this.authService.authState().user?.correo ?? '';
+    this.contactoForm.reset({ correo: actual });
     this.error.set(null);
     this.mostrandoCambio.set(true);
   }
@@ -295,26 +293,12 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
       return;
     }
     this.mostrandoCambio.set(false);
-    this.contactoForm.reset({ telefono: '' });
+    this.contactoForm.reset({ correo: '' });
     this.error.set(null);
   }
 
   /**
-   * El input acepta solo dígitos, tolera pegar `+1 809…` y guarda la forma
-   * local de 10 dígitos, igual que el DTO del alta.
-   */
-  soloDigitosTelefono(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const digitos = input.value.replace(/\D/g, '').slice(0, 11);
-    const limpio = normalizarTelefonoRD(digitos);
-    if (input.value !== limpio) {
-      input.value = limpio;
-    }
-    this.contactoForm.get('telefono')?.setValue(limpio, { emitEvent: false });
-  }
-
-  /**
-   * T-21 · guarda el número corregido y pide el código al nuevo destino en la
+   * T-21 · guarda el correo corregido y pide el código al nuevo destino en la
    * misma acción.
    *
    * El estado de la cuenta NO cambia con esto: sigue pendiente hasta que el
@@ -329,27 +313,27 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const telefono = this.contactoForm.get('telefono')?.value ?? '';
+    const correo = (this.contactoForm.get('correo')?.value ?? '').trim();
     this.cambiando.set(true);
     this.error.set(null);
     this.aviso.set(null);
 
-    this.authService.updateContact({ telefono }).subscribe({
+    this.authService.updateContact({ correo }).subscribe({
       next: (respuesta) => {
         this.cambiando.set(false);
         this.mostrandoCambio.set(false);
-        this.contactoForm.reset({ telefono: '' });
+        this.contactoForm.reset({ correo: '' });
         // El código que había escrito era para el destino anterior: se limpia.
         this.codigoForm.reset({ codigo: '' });
         this.solicitarCodigo(
-          () => this.authService.resendOtp('TELEFONO'),
-          `Número actualizado a ${respuesta.telefono}.`,
+          () => this.authService.resendOtp('CORREO'),
+          `Correo actualizado a ${respuesta.correo}.`,
         );
       },
       error: (e) => {
         this.cambiando.set(false);
         this.error.set(
-          mensajeDeError(e, 'No se pudo actualizar el número. Inténtalo de nuevo.'),
+          mensajeDeError(e, 'No se pudo actualizar el correo. Inténtalo de nuevo.'),
         );
       },
     });
@@ -367,10 +351,10 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
 
     const codigo = this.codigoForm.get('codigo')?.value ?? '';
 
-    this.authService.verifyOtp(codigo, 'TELEFONO').subscribe({
+    this.authService.verifyOtp(codigo, 'CORREO').subscribe({
       next: () => {
         this.verificando.set(false);
-        this.aviso.set('¡Teléfono verificado! Ya puedes reservar.');
+        this.aviso.set('¡Correo verificado! Ya puedes reservar.');
         // Breve pausa para que la persona vea la confirmación antes de salir.
         setTimeout(() => this.entrar(), 700);
       },

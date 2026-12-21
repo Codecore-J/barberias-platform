@@ -27,7 +27,7 @@ import {
 /** Resultado de corregir el contacto de una cuenta pendiente de verificar. */
 export interface ContactoActualizado {
   mensaje: string;
-  telefono: string;
+  telefono: string | null;
   correo: string;
   canalesInvalidados: TipoOtp[];
 }
@@ -328,7 +328,7 @@ export class OtpService {
    * código que quedó sin entregar.
    */
   private async entregar(
-    usuario: { correo: string; telefono: string },
+    usuario: { correo: string; telefono: string | null },
     codigo: string,
     tipo: TipoOtp,
   ): Promise<void> {
@@ -336,6 +336,13 @@ export class OtpService {
 
     try {
       if (tipo === TipoOtp.TELEFONO) {
+        if (!usuario.telefono) {
+          throw new ServiceUnavailableException({
+            statusCode: 503,
+            codigo: 'OTP_ENVIO_FALLIDO',
+            mensaje: 'No se pudo enviar el código en este momento. Inténtalo de nuevo.',
+          });
+        }
         const canal = (process.env.OTP_CHANNEL ?? 'sms').trim().toLowerCase();
         if (canal === 'whatsapp') {
           await this.whatsapp.enviar({ telefono: usuario.telefono, texto });

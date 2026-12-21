@@ -655,7 +655,7 @@ export class AdminAgendaComponent {
           id: user.id,
           nombreCompleto: user.nombreCompleto,
           correo: user.correo,
-          telefono: user.telefono,
+          telefono: user.telefono ?? null,
           estado: 'ACTIVO',
           estadoSede: 'ACTIVO',
           roles: user.roles,
