@@ -150,7 +150,7 @@ export class RecordatoriosCronService {
             clienteId: reserva.clienteId,
             nombreCliente: reserva.cliente.nombreCompleto,
             correoCliente: reserva.cliente.correo,
-            telefonoCliente: reserva.cliente.telefono,
+            telefonoCliente: reserva.cliente.telefono ?? '',
             nombreBarberia: reserva.barberia.nombre,
             telefonoBarberia: reserva.barberia.telefono,
             fechaCita: fechaCalendarioISO(reserva.fechaCita),

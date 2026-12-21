@@ -159,7 +159,8 @@ async function bootstrap() {
     new ClassSerializerInterceptor(app.get(Reflector)),
   );
 
-  await app.listen(process.env.PORT ?? 3000);
+  const puerto = Number(process.env.PORT) || 3000;
+  await app.listen(puerto);
 }
 
 await bootstrap();

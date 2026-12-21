@@ -26,18 +26,21 @@ export class RegisterDto {
   correo: string;
 
   /**
-   * Formato local: exactamente 10 dígitos numéricos, sin guiones, espacios ni
-   * prefijo internacional. `usuarios.telefono` es UNIQUE, así que una cadena
-   * con formato libre acababa siendo la clave de identidad de la cuenta.
+   * 20 dic 2026 · el registro ya no pide teléfono: el código de verificación
+   * viaja por correo. Si un cliente antiguo lo sigue enviando, se acepta y se
+   * valida con el mismo formato dominicano; si viene vacío, queda NULL.
    */
+  @IsOptional()
   @IsString()
-  @IsNotEmpty({ message: 'El teléfono es obligatorio.' })
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? normalizarTelefonoRD(value) : value,
-  )
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const limpio = value.trim();
+    if (limpio === '') return undefined;
+    return normalizarTelefonoRD(limpio);
+  })
   @PhoneNotRepetitive()
   @TelefonoDominicano()
-  telefono: string;
+  telefono?: string;
 
   /**
    * La cédula es OPCIONAL (esquema: `usuarios.cedula` NULLABLE con índice único

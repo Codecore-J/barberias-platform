@@ -11,11 +11,10 @@ model Usuario {
   id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   nombreCompleto     String    @map("nombre_completo") @db.VarChar(150)
   correo             String    @unique @db.VarChar(150)
-  // H-02 · el formato (exactamente 10 dígitos) lo impone además PostgreSQL con
-  // el CHECK `chk_usuario_telefono_10_digitos` de la migración
-  // `add_telefono_check_constraint`. Prisma no sabe expresar CHECKs, así que
-  // aquí solo queda la validación del DTO; la garantía real vive en la base.
-  telefono           String    @unique @db.VarChar(30)
+  // 20 dic 2026 · el registro público ya no pide teléfono: la verificación va
+  // por correo. La columna es opcional; si se envía, el CHECK
+  // `chk_usuario_telefono_10_digitos` sigue exigiendo 10 dígitos.
+  telefono           String?   @unique @db.VarChar(30)
   cedula             String?   @unique @db.VarChar(30)
   passwordHash       String    @map("password_hash") @db.VarChar(255)
   estadoCuenta       String    @default("ACTIVO") @map("estado_cuenta") @db.VarChar(20)

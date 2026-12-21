@@ -82,7 +82,7 @@ export class AuthService {
           data: {
             nombreCompleto: dto.nombreCompleto,
             correo: correoNormalizado,
-            telefono: dto.telefono,
+            telefono: dto.telefono ?? null,
             cedula: dto.cedula ?? null,
             passwordHash,
             estadoCuenta: 'ACTIVO',

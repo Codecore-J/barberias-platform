@@ -240,6 +240,7 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
           correo: true,
           telefono: true,
           estadoCuenta: true,
+          correoVerificado: true,
           telefonoVerificado: true,
           creadoAt: true,
           // Solo vínculos vigentes: `estado='INACTIVO'` es un rol revocado y
@@ -299,10 +300,11 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
       );
     });
 
-    it('VERDE: un cliente sin teléfono verificado se muestra como pendiente, no como activo', async () => {
+    it('VERDE: un cliente sin correo ni teléfono verificado se muestra como pendiente, no como activo', async () => {
       prepararListado({
         filas: [
           fila({
+            correoVerificado: false,
             telefonoVerificado: false,
             usuarioRoles: [{ rol: { nombre: 'CLIENTE' } }],
           }),
@@ -314,17 +316,30 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
       expect(usuario.estadoCuenta).toBe('PENDIENTE_VERIFICACION');
     });
 
-    it('VERDE: al verificar el teléfono o ser personal, la cuenta aparece activa', async () => {
+    it('VERDE: al verificar el correo o el teléfono, o ser personal, la cuenta aparece activa', async () => {
       prepararListado({
         filas: [
           fila({
-            telefonoVerificado: true,
+            correoVerificado: true,
+            telefonoVerificado: false,
             usuarioRoles: [{ rol: { nombre: 'CLIENTE' } }],
           }),
         ],
       });
       const [verificado] = (await service.obtenerTodosLosUsuarios()).datos;
       expect(verificado.estadoCuenta).toBe('ACTIVO');
+
+      prepararListado({
+        filas: [
+          fila({
+            correoVerificado: false,
+            telefonoVerificado: true,
+            usuarioRoles: [{ rol: { nombre: 'CLIENTE' } }],
+          }),
+        ],
+      });
+      const [verificadoPorTelefono] = (await service.obtenerTodosLosUsuarios()).datos;
+      expect(verificadoPorTelefono.estadoCuenta).toBe('ACTIVO');
 
       prepararListado({
         filas: [
@@ -347,6 +362,7 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
         expect.objectContaining({
           where: {
             estadoCuenta: 'ACTIVO',
+            correoVerificado: false,
             telefonoVerificado: false,
             usuarioRoles: expect.objectContaining({ none: expect.any(Object) }),
           },

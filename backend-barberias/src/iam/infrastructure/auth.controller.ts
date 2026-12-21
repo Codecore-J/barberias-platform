@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { TipoOtp } from '@prisma/client';
 import { AuthService } from '../application/auth.service.js';
 import { RegisterDto } from '../application/dto/register.dto.js';
 import { LoginDto } from '../application/dto/login.dto.js';
@@ -136,7 +137,7 @@ export class AuthController {
     @CurrentUser() user: UsuarioAutenticado,
     @Body() dto: SendOtpDto,
   ): Promise<{ mensaje: string; expiraEn: string }> {
-    return this.otpService.enviar(user.id, dto.tipo);
+    return this.otpService.enviar(user.id, dto.tipo ?? TipoOtp.CORREO);
   }
 
   /**
@@ -180,7 +181,7 @@ export class AuthController {
     @CurrentUser() user: UsuarioAutenticado,
     @Body() dto: SendOtpDto,
   ): Promise<{ mensaje: string; expiraEn: string }> {
-    return this.otpService.enviar(user.id, dto.tipo);
+    return this.otpService.enviar(user.id, dto.tipo ?? TipoOtp.CORREO);
   }
 
   /**

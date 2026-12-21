@@ -11,7 +11,7 @@
  * El umbral de 8 dígitos evita que coincidan números demasiado cortos por
  * casualidad (un `1234567` contra un `41234567` no es el mismo teléfono).
  */
-export function telefonosCoinciden(esperado: string, recibido: string): boolean {
+export function telefonosCoinciden(esperado: string | null, recibido: string | null): boolean {
   const a = (esperado ?? '').replace(/\D/g, '');
   const b = (recibido ?? '').replace(/\D/g, '');
 

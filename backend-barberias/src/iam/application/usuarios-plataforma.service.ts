@@ -55,16 +55,20 @@ const PAGINA_MAXIMA = 100;
 /** Roles del catálogo, para que `porRol` traiga siempre las cuatro claves. */
 const ROLES_KPI: RolPlataforma[] = ['ADMINISTRADOR', 'ADMIN_BARBERIA', 'BARBERO', 'CLIENTE'];
 
-/** Roles que no pasan por la verificación OTP del teléfono. */
+/** Roles que no pasan por la verificación OTP. */
 const ROLES_PERSONAL = ['ADMINISTRADOR', 'ADMIN_BARBERIA', 'BARBERO'];
 
-/** Estado visible de una cuenta registrada que aún no confirma su teléfono. */
+/** Estado visible de una cuenta registrada que aún no confirma su canal. */
 const ESTADO_PENDIENTE_VERIFICACION = 'PENDIENTE_VERIFICACION';
 
-/** Cuenta ACTIVA y válida: ya verificó el teléfono o es personal de plataforma/sede. */
+/**
+ * Cuenta ACTIVA y válida: ya verificó su correo (canal por defecto desde el
+ * 20 dic 2026), o su teléfono (cuentas antiguas), o es personal.
+ */
 const WHERE_CUENTA_VALIDA: Prisma.UsuarioWhereInput = {
   estadoCuenta: 'ACTIVO',
   OR: [
+    { correoVerificado: true },
     { telefonoVerificado: true },
     {
       usuarioRoles: {
@@ -80,6 +84,7 @@ const WHERE_CUENTA_VALIDA: Prisma.UsuarioWhereInput = {
 /** Cuenta ACTIVA que sigue pendiente del código de 6 dígitos. */
 const WHERE_CUENTA_PENDIENTE: Prisma.UsuarioWhereInput = {
   estadoCuenta: 'ACTIVO',
+  correoVerificado: false,
   telefonoVerificado: false,
   usuarioRoles: {
     none: {
@@ -519,6 +524,7 @@ export class UsuariosPlataformaService {
           correo: true,
           telefono: true,
           estadoCuenta: true,
+          correoVerificado: true,
           telefonoVerificado: true,
           creadoAt: true,
           // La columna ROLES enseña los roles que la cuenta EJERCE hoy; el
@@ -543,7 +549,10 @@ export class UsuariosPlataformaService {
         // Un registro público sigue PENDIENTE mientras no confirme el código;
         // solo entonces pasa a mostrarse como una cuenta ACTIVA válida.
         const pendiente =
-          usuario.estadoCuenta === 'ACTIVO' && !usuario.telefonoVerificado && !esPersonal;
+          usuario.estadoCuenta === 'ACTIVO' &&
+          !usuario.correoVerificado &&
+          !usuario.telefonoVerificado &&
+          !esPersonal;
         return {
           id: usuario.id,
           nombreCompleto: usuario.nombreCompleto,
@@ -642,6 +651,7 @@ export class UsuariosPlataformaService {
           estado: 'ACTIVO',
           usuario: {
             OR: [
+              { correoVerificado: true },
               { telefonoVerificado: true },
               {
                 usuarioRoles: {

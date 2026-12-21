@@ -16,7 +16,7 @@ export class UsuarioResponseDto {
   correo: string;
 
   @Expose()
-  telefono: string;
+  telefono: string | null;
 
   @Expose()
   cedula?: string | null;
