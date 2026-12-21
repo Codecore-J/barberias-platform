@@ -3,7 +3,7 @@ import { Job } from 'bullmq';
 import { Logger } from '@nestjs/common';
 import { AuditoriaService } from './auditoria.service.js';
 
-@Processor('auditoria-purga')
+@Processor('auditoria-purga', { drainDelay: 60000 })
 export class AuditoriaProcessor extends WorkerHost {
   private readonly logger = new Logger(AuditoriaProcessor.name);
 

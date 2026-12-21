@@ -18,7 +18,7 @@ import { ListaEsperaMatcherService } from './lista-espera.matcher.service.js';
  * El processor no decide NADA: valida el payload y delega en el matcher, que es
  * el único sitio que conoce la regla del FIFO y del margen.
  */
-@Processor(QUEUES.LISTA_ESPERA)
+@Processor(QUEUES.LISTA_ESPERA, { drainDelay: 60000 })
 export class ListaEsperaProcessor extends WorkerHost {
   private readonly logger = new Logger(ListaEsperaProcessor.name);
 

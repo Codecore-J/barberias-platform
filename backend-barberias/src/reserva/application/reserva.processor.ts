@@ -19,7 +19,7 @@ import {
  * El processor no decide nada: delega en `ExpiracionReservaService`, que sí es
  * idempotente y comprueba estado y `expira_at` bajo la misma transacción.
  */
-@Processor(QUEUES.RESERVAS)
+@Processor(QUEUES.RESERVAS, { drainDelay: 60000 })
 export class ReservaProcessor extends WorkerHost {
   private readonly logger = new Logger(ReservaProcessor.name);
 

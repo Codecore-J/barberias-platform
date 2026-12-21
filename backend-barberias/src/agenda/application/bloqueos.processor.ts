@@ -3,7 +3,7 @@ import { Job } from 'bullmq';
 import { Logger } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 
-@Processor('agenda-bloqueos')
+@Processor('agenda-bloqueos', { drainDelay: 60000 })
 export class BloqueosProcessor extends WorkerHost {
   private readonly logger = new Logger(BloqueosProcessor.name);
 
