@@ -4,7 +4,7 @@ import { Logger } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { ESTADOS } from '../../shared/domain/estados.js';
 
-@Processor('notificaciones')
+@Processor('notificaciones', { drainDelay: 60000 })
 export class NotificacionProcessor extends WorkerHost {
   private readonly logger = new Logger(NotificacionProcessor.name);
 
