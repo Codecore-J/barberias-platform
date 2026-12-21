@@ -7,6 +7,7 @@ import { MockWhatsAppProvider } from './mock-whatsapp.provider.js';
 import { HttpWhatsAppProvider } from './http-whatsapp.provider.js';
 import { ResendEmailProvider } from './resend-email.provider.js';
 import { SmtpEmailProvider } from './smtp-email.provider.js';
+import { BrevoEmailProvider } from './brevo-email.provider.js';
 import { MockSmsProvider } from './mock-sms.provider.js';
 import { TwilioSmsProvider } from './twilio-sms.provider.js';
 import { HttpSmsProvider } from './http-sms.provider.js';
@@ -16,19 +17,15 @@ const logger = new Logger('NotificacionesAdaptadoresModule');
 /**
  * V2.1 · Los dos adaptadores de entrega, aislados del resto del grafo.
  *
- * Los proveedores se elegían dentro de `NotificacionesModule`, pero `OtpService`
- * (en `IamModule`) necesita exactamente los mismos dos y `IamModule` DEBE
- * conservar un grafo mínimo: `test/cliente-ficha-roles.e2e-spec.ts` lo monta
- * aislado y allí no existen ni `EventEmitterModule.forRoot()` (lo necesita
- * `RecordatoriosCronService`) ni `BullModule.forRoot`. Extraerlos a este módulo
- * —sin dependencias, sin controladores, sin listeners— reparte la misma
- * selección por entorno sin arrastrar a nadie.
- *
  * La selección es consciente: si falta la API key se avisa en el arranque para
  * que nadie crea que está enviando de verdad.
  *
- *  - `RESEND_API_KEY` → correo REAL vía Resend; sin ella, el Mock que solo
- *    registra en log (arranque sin credenciales, pruebas, entorno local).
+ *  - `BREVO_API_KEY` → correo REAL vía Brevo (HTTPS 443, funciona en Render);
+ *    tiene prioridad sobre SMTP/Resend.
+ *  - `SMTP_HOST` + `SMTP_PASS` → correo REAL vía SMTP (nodemailer); queda como
+ *    alternativa si Brevo no está definido.
+ *  - `RESEND_API_KEY` → correo REAL vía Resend; si no hay ni Brevo ni SMTP.
+ *  - Sin ninguna credencial → MockEmailProvider (solo log).
  *  - `WHATSAPP_API_URL` + `WHATSAPP_API_TOKEN` → WhatsApp REAL por HTTP; si
  *    falta alguno de los dos, Mock.
  *  - `SMS_PROVIDER=twilio` (por defecto) + `TWILIO_ACCOUNT_SID`,
@@ -41,11 +38,17 @@ const logger = new Logger('NotificacionesAdaptadoresModule');
     {
       provide: EMAIL_PROVIDER,
       useFactory: () => {
+        const from = process.env.EMAIL_FROM;
+        const brevoApiKey = process.env.BREVO_API_KEY;
+
+        if (brevoApiKey) {
+          return new BrevoEmailProvider({ apiKey: brevoApiKey, from });
+        }
+
         const smtpHost = process.env.SMTP_HOST;
         const smtpPass = process.env.SMTP_PASS;
         const smtpUser = process.env.SMTP_USER;
         const smtpPort = process.env.SMTP_PORT;
-        const from = process.env.EMAIL_FROM;
 
         if (smtpHost && smtpPass) {
           if (!smtpUser) {
@@ -62,19 +65,19 @@ const logger = new Logger('NotificacionesAdaptadoresModule');
           });
         }
 
-        const apiKey = process.env.RESEND_API_KEY;
+        const resendApiKey = process.env.RESEND_API_KEY;
 
-        if (apiKey) {
+        if (resendApiKey) {
           if (!from) {
             logger.warn(
               'RESEND_API_KEY presente sin EMAIL_FROM: se usará el remitente por defecto de Resend.',
             );
           }
-          return new ResendEmailProvider({ apiKey, from });
+          return new ResendEmailProvider({ apiKey: resendApiKey, from });
         }
 
         logger.log(
-          'SMTP_HOST/SMTP_PASS y RESEND_API_KEY no definidos: el correo sale por MockEmailProvider (solo log).',
+          'BREVO_API_KEY, SMTP_HOST/SMTP_PASS y RESEND_API_KEY no definidos: el correo sale por MockEmailProvider (solo log).',
         );
         return new MockEmailProvider();
       },
