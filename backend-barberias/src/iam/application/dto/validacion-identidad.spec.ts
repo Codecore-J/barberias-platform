@@ -112,10 +112,11 @@ describe('validación de teléfono y cédula', () => {
       expect(dto.cedula).toBe('00100000009');
     });
 
-    it('rechaza el teléfono vacío aunque se mande como cadena', async () => {
+    it('acepta el teléfono vacío y lo normaliza a undefined (registro sin teléfono)', async () => {
       const errores = await erroresDe(RegisterDto, { ...baseRegistro, telefono: '' });
-      const fallos = erroresEn(errores, 'telefono');
-      expect(fallos.matches ?? fallos.isNotEmpty).toBeDefined();
+      expect(errores).toHaveLength(0);
+      const dto = plainToInstance(RegisterDto, { ...baseRegistro, telefono: '' });
+      expect(dto.telefono).toBeUndefined();
     });
 
     /**
