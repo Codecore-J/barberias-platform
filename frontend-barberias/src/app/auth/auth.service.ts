@@ -102,8 +102,8 @@ export class AuthService {
           error: null
         });
         // Una cuenta recién creada también puede venir de un enlace (el QR de
-        // una sede): V2.1 la manda PRIMERO a la verificación del teléfono y no
-        // al panel, porque sin teléfono confirmado no podrá reservar (el backend
+        // una sede): la manda PRIMERO a la verificación de su correo y no al
+        // panel, porque sin canal confirmado no podrá reservar (el backend
         // devuelve 403 en POST /shops/:id/appointments). El destino que traía
         // viaja como query para retomarlo al acabar la verificación.
         this.router.navigate(['/auth/verify'], {
@@ -316,7 +316,7 @@ export class AuthService {
   /**
    * V2.1 · valida el código. Al acertar se refresca el usuario en memoria y se
    * invalida la sesión cacheada (`sesionCargada$`), porque sin eso la siguiente
-   * consulta de guard seguiría leyendo el `telefonoVerificado: false` de
+   * consulta de guard seguiría leyendo el `correoVerificado: false` de
    * antes y devolvería al usuario a la pantalla de verificación.
    */
   verifyPassword(password: string): Observable<void> {
@@ -329,8 +329,7 @@ export class AuthService {
       .pipe(
         tap(() => {
           const usuario = this.authState().user;
-          // Solo se levanta la bandera del CANAL que se verificó: comprobar
-          // el correo no debe hacer pasar por teléfono verificado.
+          // Solo se levanta la bandera del CANAL que se verificó.
           const bandera =
             tipo === 'TELEFONO' ? { telefonoVerificado: true } : { correoVerificado: true };
           this.updateState({

@@ -15,7 +15,7 @@ export const routes: Routes = [
   },
   {
     //
-    // V2.1 · verificación OTP del teléfono (6 dígitos por SMS).
+    // V2.1 · verificación OTP por correo (6 dígitos enviados por email).
     //
     // Va FUERA del `authGuard` a propósito: es el guard quien manda aquí a
     // quien tiene sesión sin teléfono verificado, y proteger la propia pantalla

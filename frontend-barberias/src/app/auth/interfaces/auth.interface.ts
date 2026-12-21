@@ -2,7 +2,7 @@ export interface UsuarioResponseDto {
   id: string;
   correo: string;
   nombreCompleto: string;
-  telefono: string;
+  telefono?: string | null;
   cedula?: string | null;
   estadoCuenta: string;
   creadoAt?: string | Date | null;
@@ -13,7 +13,7 @@ export interface UsuarioResponseDto {
   correoVerificado?: boolean;
 }
 
-/** V2.1 · canal de un código OTP: decide si sale por SMS o por correo. */
+/** V2.1 · canal de un código OTP: por defecto CORREO; TELEFONO sigue disponible. */
 export type TipoOtp = 'TELEFONO' | 'CORREO';
 
 export interface SendOtpResponseDto {
@@ -28,8 +28,7 @@ export interface VerifyOtpResponseDto {
 
 /**
  * T-21 · corrección del contacto de una cuenta que aún no verificó ese canal.
- * Un campo o los dos: el teléfono mal tecleado es el caso real, el correo mal
- * tecleado el otro.
+ * El correo mal tecleado es el caso real desde que la verificación va por correo.
  */
 export interface UpdateContactDto {
   telefono?: string;
@@ -38,7 +37,7 @@ export interface UpdateContactDto {
 
 export interface UpdateContactResponseDto {
   mensaje: string;
-  telefono: string;
+  telefono: string | null;
   correo: string;
   /** Canales cuyo código anterior quedó anulado: son los que hay que reenviar. */
   canalesInvalidados: TipoOtp[];
@@ -51,7 +50,6 @@ export interface RegisterDto {
   correo: string;
   password: string;
   nombreCompleto: string;
-  telefono: string;
   cedula?: string | null;
 }
 

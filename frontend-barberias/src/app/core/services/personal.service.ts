@@ -10,7 +10,7 @@ export interface Personal {
   id: string;
   nombreCompleto: string;
   correo: string;
-  telefono: string;
+  telefono: string | null;
   estado: 'ACTIVO' | 'SUSPENDIDO' | 'ELIMINADO';
   estadoSede: 'ACTIVO' | 'INACTIVO';
   roles: string[];

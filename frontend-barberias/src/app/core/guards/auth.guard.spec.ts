@@ -52,18 +52,18 @@ describe('authGuard · H75 (la ruta pedida sobrevive al login)', () => {
     });
   });
 
-  /** Usuario hidratado con el teléfono en el estado indicado. */
-  const usuarioCon = (telefonoVerificado: boolean | undefined): UsuarioResponseDto => ({
+  /** Usuario hidratado con el correo en el estado indicado (teléfono sin verificar). */
+  const usuarioCon = (correoVerificado: boolean | undefined): UsuarioResponseDto => ({
     id: 'u1',
     correo: 'cliente@demo.com',
     nombreCompleto: 'Cliente Demo',
-    telefono: '8095550199',
     estadoCuenta: 'ACTIVO',
     roles: ['CLIENTE'],
-    telefonoVerificado,
+    correoVerificado,
+    telefonoVerificado: false,
   });
 
-  it('V2.1 · manda a /auth/verify a quien tiene sesión sin teléfono verificado', () => {
+  it('V2.1 · manda a /auth/verify a quien tiene sesión sin correo verificado', () => {
     sesion.autenticado = true;
     sesion.token = 'token-en-local-storage';
     sesion.usuario = usuarioCon(false);
@@ -79,7 +79,7 @@ describe('authGuard · H75 (la ruta pedida sobrevive al login)', () => {
     expect(arbol.queryParams[PARAM_RETURN_URL]).toBe('/unirse/imperial-ab12');
   });
 
-  it('V2.1 · deja pasar a quien ya tiene el teléfono verificado', () => {
+  it('V2.1 · deja pasar a quien ya tiene el correo verificado', () => {
     sesion.autenticado = true;
     sesion.token = 'token-en-local-storage';
     sesion.usuario = usuarioCon(true);
@@ -87,8 +87,8 @@ describe('authGuard · H75 (la ruta pedida sobrevive al login)', () => {
     expect(interceptar('/unirse/imperial-ab12')).toBe(true);
   });
 
-  it('V2.1 · el personal de la sede sin teléfono verificado NO va a /auth/verify', () => {
-    // Su cuenta la crea la plataforma o `npm run admin:create`, sin teléfono
+  it('V2.1 · el personal de la sede sin correo verificado NO va a /auth/verify', () => {
+    // Su cuenta la crea la plataforma o `npm run admin:create`, sin correo
     // confirmado: mandarla a verificar le cerraría su propio panel.
     sesion.autenticado = true;
     sesion.token = 'token-en-local-storage';
@@ -122,7 +122,7 @@ describe('authGuard · H75 (la ruta pedida sobrevive al login)', () => {
 
     // V2.1 · ya no devuelve `true` al instante: con token pero sin usuario
     // cargado, el guard ESPERA la hidratación compartida para poder mirar
-    // `telefonoVerificado`. Lo que no puede hacer es mandar a login —ese era
+    // `correoVerificado`. Lo que no puede hacer es mandar a login —ese era
     // el fallo H75 que cubría esta prueba— así que el resultado no es un UrlTree.
     expect(resultado instanceof UrlTree).toBe(false);
     expect(await firstValueFrom(resultado as Observable<boolean | UrlTree>)).toBe(true);

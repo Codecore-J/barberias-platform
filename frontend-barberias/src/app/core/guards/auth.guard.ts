@@ -11,10 +11,10 @@ import { PARAM_RETURN_URL } from '../utils/return-url.util';
  * Hace dos cosas, en este orden:
  *
  *  1. Sin token se va al login, con la ruta pedida en la query (H75).
- *  2. V2.1 · con sesión pero `telefonoVerificado === false`, se manda a
+ *  2. V2.1 · con sesión pero sin correo ni teléfono verificado, se manda a
  *     `/auth/verify` antes de entrar en el panel. El backend ya no deja
- *     reservar a un teléfono sin confirmar (`VerificacionGuard` responde 403
- *     `VERIFICACION_TELEFONO_REQUERIDA`); el guard es la parte visible: llegar
+ *     reservar sin canal confirmado (`VerificacionGuard` responde 403
+ *     `VERIFICACION_CORREO_REQUERIDA`); el guard es la parte visible: llegar
  *     al formulario de reserva para recibir un 403 sería peor experiencia que
  *     resolverlo al entrar.
  *
@@ -67,7 +67,12 @@ export const authGuard: CanActivateFn = (_route, state) => {
     });
 
   const decidir = (usuario: UsuarioResponseDto | null): boolean | ReturnType<typeof aVerificacion> => {
-    if (usuario && !usuario.telefonoVerificado && !esPersonal(usuario)) {
+    if (
+      usuario &&
+      !usuario.correoVerificado &&
+      !usuario.telefonoVerificado &&
+      !esPersonal(usuario)
+    ) {
       return aVerificacion();
     }
     return true;
