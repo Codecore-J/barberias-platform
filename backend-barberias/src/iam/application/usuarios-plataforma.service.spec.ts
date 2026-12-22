@@ -659,6 +659,26 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
       expect(evento.contexto).toMatchObject({ rol: 'CLIENTE', barberiaId: null });
     });
 
+    it('VERDE: ADMIN_BARBERIA sin barberiaId se crea con barberia_id null y no comprueba sede', async () => {
+      mockPrisma.usuario.findFirst.mockResolvedValue(null);
+      mockPrisma.rol.findUnique.mockResolvedValue(adminSede);
+      mockPrisma.usuario.create.mockResolvedValue(usuarioCreado);
+      mockPrisma.usuarioRol.create.mockResolvedValue({ id: 'uuid-usuario-rol' });
+
+      const resultado = await service.crearUsuario(
+        { ...dtoBase, rolNombre: 'ADMIN_BARBERIA' },
+        global,
+      );
+
+      // Sin sede no aplica la regla de un solo admin por sede.
+      expect(mockPrisma.usuarioRol.findFirst).not.toHaveBeenCalled();
+      expect(mockPrisma.barberia.findUnique).not.toHaveBeenCalled();
+      expect(mockPrisma.usuarioRol.create).toHaveBeenCalledWith({
+        data: { usuarioId: 'uuid-nuevo', rolId: 'rol-admin-sede', barberiaId: null },
+      });
+      expect(resultado.roles).toEqual(['ADMIN_BARBERIA']);
+    });
+
     it('ROJO: la carrera con otro alta (P2002) también sale como 409', async () => {
       mockPrisma.usuario.findFirst.mockResolvedValue(null);
       mockPrisma.rol.findUnique.mockResolvedValue(rolCliente);
