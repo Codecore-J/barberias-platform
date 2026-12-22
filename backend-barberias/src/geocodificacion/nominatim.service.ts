@@ -32,6 +32,25 @@ export const AGENTE_USUARIO = 'BarberiasPlatform/1.0 contacto:alexjime386@gmail.
 export const TIEMPO_LIMITE_MS = 5000;
 
 /**
+ * Decimales a los que se redondean las coordenadas para la clave de caché:
+ * ~11 m de precisión, suficiente para reutilizar una geocodificación sin
+ * pedir dos veces al proveedor por variaciones de GPS menores.
+ */
+export const DECIMALES_REDONDEO = 4;
+
+/** Intervalo mínimo entre dos peticiones reales al proveedor (1 req/s). */
+export const INTERVALO_MINIMO_MS = 1000;
+
+/** Tiempo de vida de una entrada de caché (5 minutos). */
+export const TTL_CACHE_MS = 5 * 60 * 1000;
+
+/** Redondea una coordenada al número de decimales configurado. */
+export function redondearCoordenada(valor: number): number {
+  const factor = 10 ** DECIMALES_REDONDEO;
+  return Math.round(valor * factor) / factor;
+}
+
+/**
  * Países con divisiones soportadas. Se amplía añadiendo su código ISO 3166-1
  * alpha-2 aquí y sus divisiones en el catálogo (T-65): el servicio es el único
  * punto que decide si un país entra.
@@ -96,6 +115,17 @@ function texto(valor: unknown): string | null {
 export class NominatimService {
   private readonly logger = new Logger(NominatimService.name);
 
+  /** Caché en memoria por coordenada redondeada. */
+  private readonly cache = new Map<string, { valor: UbicacionGeocodificada; expira: number }>();
+  /** Instante de la última petición real al proveedor. */
+  private ultimaPeticionMs = 0;
+
+  /** Limpia la caché (útil en pruebas). */
+  limpiarCache(): void {
+    this.cache.clear();
+    this.ultimaPeticionMs = 0;
+  }
+
   /**
    * Geocodificación inversa de unas coordenadas.
    *
@@ -104,6 +134,22 @@ export class NominatimService {
    *         tarda más de 5 s o la respuesta no permite decidir el país.
    */
   async ubicacionDe(latitud: number, longitud: number): Promise<UbicacionGeocodificada> {
+    const clave = `${redondearCoordenada(latitud)},${redondearCoordenada(longitud)}`;
+
+    const cacheado = this.cache.get(clave);
+    if (cacheado && cacheado.expira > Date.now()) {
+      this.logger.debug(`Geocodificación desde caché: ${clave}`);
+      return cacheado.valor;
+    }
+
+    // Rate limit: no más de una petición por segundo al proveedor.
+    const ahora = Date.now();
+    const espera = this.ultimaPeticionMs + INTERVALO_MINIMO_MS - ahora;
+    if (espera > 0) {
+      await new Promise((resolve) => setTimeout(resolve, espera));
+    }
+    this.ultimaPeticionMs = Date.now();
+
     const url = new URL(URL_REVERSE);
     url.searchParams.set('format', 'json');
     url.searchParams.set('lat', String(latitud));
@@ -153,7 +199,7 @@ export class NominatimService {
       throw new PaisNoSoportadoException(pais);
     }
 
-    return {
+    const resultado: UbicacionGeocodificada = {
       paisCodigo: pais,
       divisionNivel1: texto(direccion?.state),
       // República Dominicana: `city` es el municipio. `town` y `county` son los
@@ -165,5 +211,8 @@ export class NominatimService {
         300,
       ) ?? null,
     };
+
+    this.cache.set(clave, { valor: resultado, expira: Date.now() + TTL_CACHE_MS });
+    return resultado;
   }
 }
