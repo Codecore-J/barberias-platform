@@ -127,7 +127,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
 
               <!-- Admin de barbería -->
               <div class="space-y-2 col-span-1 sm:col-span-2">
-                <label class="text-xs font-bold text-zinc-400 uppercase tracking-wider pl-1">Administrador de la sede</label>
+                <label class="text-xs font-bold text-zinc-400 uppercase tracking-wider pl-1">Administrador de la sede (opcional)</label>
                 <select formControlName="adminBarberiaId" (change)="onAdminSelectChange($event)"
                   class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
                   <option value="">Selecciona un administrador</option>
@@ -281,7 +281,8 @@ export class CrearBarberiaComponent implements OnInit {
     // Mismo contrato que `CreateBarberiaDto`: 10 dígitos exactos, sin formato.
     telefono: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
     ubicacion: ['', [Validators.required]],
-    adminBarberiaId: ['', [Validators.required]],
+    // El administrador de la sede es OPCIONAL al crear: se puede asignar después.
+    adminBarberiaId: [''],
     descripcion: [''],
     // F6 / T-66 · confirmación de lo que deduce el backend. Editables, pero NO
     // se envían: el alta guarda lo que devolvió Nominatim para las coordenadas.
@@ -496,7 +497,8 @@ export class CrearBarberiaComponent implements OnInit {
         telefono,
         ubicacion,
         descripcion,
-        adminBarberiaId,
+        // Solo se envía si se eligió uno: la sede puede crearse sin administrador.
+        adminBarberiaId: adminBarberiaId || undefined,
         latitud: coords.latitud,
         longitud: coords.longitud,
       })

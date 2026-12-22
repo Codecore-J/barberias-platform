@@ -279,41 +279,38 @@ export class BarberiaService {
         throw new NotFoundException(`Usuario ${responsableId} no encontrado.`);
       }
 
-      // El ADMIN_BARBERIA que administrará la sede nueva es obligatorio y debe
+      // El ADMIN_BARBERIA que administrará la sede nueva es OPCIONAL: la sede
+      // puede crearse sin administrador y asignarlo después. Si se envía, debe
       // ser un usuario con rol ADMIN_BARBERIA activo (no suspendido).
-      const adminBarberiaId = dto.adminBarberiaId;
-      if (!adminBarberiaId) {
-        throw reglaDeNegocio(
-          'ADMIN_BARBERIA_REQUERIDO',
-          'Elige el administrador de barbería que administrará la sede.',
-        );
-      }
-      const adminBarberia = await tx.usuario.findUnique({
-        where: { id: adminBarberiaId },
-        select: { id: true, estadoCuenta: true },
-      });
-      if (!adminBarberia) {
-        throw new NotFoundException(`Usuario ${adminBarberiaId} no encontrado.`);
-      }
-      if (adminBarberia.estadoCuenta !== 'ACTIVO') {
-        throw reglaDeNegocio(
-          'ADMIN_BARBERIA_INACTIVO',
-          'El administrador de barbería elegido no está activo.',
-        );
-      }
-      const vinculoAdmin = await tx.usuarioRol.findFirst({
-        where: {
-          usuarioId: adminBarberiaId,
-          estado: 'ACTIVO',
-          rol: { nombre: ROL_ADMIN_BARBERIA },
-        },
-        select: { id: true },
-      });
-      if (!vinculoAdmin) {
-        throw reglaDeNegocio(
-          'USUARIO_NO_ES_ADMIN_BARBERIA',
-          'El usuario elegido no tiene el rol ADMIN_BARBERIA.',
-        );
+      const adminBarberiaId = dto.adminBarberiaId?.trim() || undefined;
+      if (adminBarberiaId) {
+        const adminBarberia = await tx.usuario.findUnique({
+          where: { id: adminBarberiaId },
+          select: { id: true, estadoCuenta: true },
+        });
+        if (!adminBarberia) {
+          throw new NotFoundException(`Usuario ${adminBarberiaId} no encontrado.`);
+        }
+        if (adminBarberia.estadoCuenta !== 'ACTIVO') {
+          throw reglaDeNegocio(
+            'ADMIN_BARBERIA_INACTIVO',
+            'El administrador de barbería elegido no está activo.',
+          );
+        }
+        const vinculoAdmin = await tx.usuarioRol.findFirst({
+          where: {
+            usuarioId: adminBarberiaId,
+            estado: 'ACTIVO',
+            rol: { nombre: ROL_ADMIN_BARBERIA },
+          },
+          select: { id: true },
+        });
+        if (!vinculoAdmin) {
+          throw reglaDeNegocio(
+            'USUARIO_NO_ES_ADMIN_BARBERIA',
+            'El usuario elegido no tiene el rol ADMIN_BARBERIA.',
+          );
+        }
       }
 
       // 2. D05 · el ADMINISTRADOR global es transversal: opera la plataforma
@@ -408,10 +405,10 @@ export class BarberiaService {
         },
       });
 
-      // 5. E0-07: el responsable recibe su rol EN ESTA sede. Un rol de ámbito
-      //    BARBERIA siempre lleva `barberiaId` (E1-04). El ADMINISTRADOR global
-      //    no necesita la fila: `RolesGuard` ya lo deja pasar (D05).
-      if (rolAdminBarberia) {
+      // 5. E0-07: si se eligió un administrador para la sede, se le asigna el
+      //    rol ADMIN_BARBERIA en ella. Si no se eligió (opcional), la sede queda
+      //    sin administrador operativo hasta que se asigne uno después.
+      if (rolAdminBarberia && adminBarberiaId) {
         validarAsignacionRol(rolAdminBarberia, barberia.id);
         // E0 · antes un `upsert` sobre `uk_usuario_rol_barberia`. Ese `@@unique`
         // ya no existe (no protegía los roles globales); la unicidad de la sede

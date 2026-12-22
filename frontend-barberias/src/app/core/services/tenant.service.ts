@@ -596,7 +596,8 @@ export class TenantService {
     ubicacion: string;
     telefono: string;
     descripcion?: string;
-    adminBarberiaId: string;
+    // Opcional: la sede puede crearse sin administrador asignado.
+    adminBarberiaId?: string;
     /**
      * F6 / T-62: obligatorias; sin ellas el backend responde 422.
      * T-66: la provincia y el municipio NO se envían —los deduce Nominatim y, si
