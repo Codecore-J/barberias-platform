@@ -1928,8 +1928,18 @@ export class BarberiaService {
     }
 
     try {
+      // Antes de borrar la sede, el vínculo ADMIN_BARBERIA del responsable se
+      // conserva como rol global (barberia_id = NULL, estado ACTIVO) para que el
+      // admin pueda volver a entrar y crear otra sede (primer acceso). El resto
+      // de los vínculos de ámbito sede (BARBERO, etc.) siguen la cascada del
+      // esquema y se borran con la sede.
+      const conservarAdmin = this.prisma.usuarioRol.updateMany({
+        where: { barberiaId: id, rol: { nombre: ROL_ADMIN_BARBERIA } },
+        data: { barberiaId: null, estado: 'ACTIVO' },
+      });
       if (suspendida) {
         await this.prisma.$transaction([
+          conservarAdmin,
           this.prisma.pago.deleteMany({ where: { barberiaId: id } }),
           this.prisma.reporte.deleteMany({ where: { barberiaId: id } }),
           this.prisma.antecedente.deleteMany({ where: { barberiaOrigenId: id } }),
@@ -1937,7 +1947,10 @@ export class BarberiaService {
           this.prisma.barberia.delete({ where: { id } }),
         ]);
       } else {
-        await this.prisma.barberia.delete({ where: { id } });
+        await this.prisma.$transaction([
+          conservarAdmin,
+          this.prisma.barberia.delete({ where: { id } }),
+        ]);
       }
     } catch (error: unknown) {
       const code = (error as { code?: string } | null)?.code;
