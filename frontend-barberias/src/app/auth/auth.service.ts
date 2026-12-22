@@ -177,10 +177,10 @@ export class AuthService {
               if (barberias.length > 0) {
                 this.router.navigate(['/admin/agenda']); // Admin va directo a la agenda
               } else {
-                this.router.navigate(['/barberias']); // Sin barberías, elegir/crear una
+                this.router.navigate(['/barberias/nueva']); // Sin sede: crear la suya
               }
             },
-            error: () => this.router.navigate(['/barberias'])
+            error: () => this.router.navigate(['/barberias/nueva'])
           });
         } else if (isBarbero) {
           this.tenantService.cargarBarberias().subscribe({

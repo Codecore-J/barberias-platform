@@ -427,6 +427,26 @@ export class BarberiaService {
         });
       }
 
+      // Nuevo flujo: si quien crea la sede es un ADMIN_BARBERIA sin sede propia,
+      // se vincula a esta sede como administrador operativo (su rol existente sin
+      // barberia_id se actualiza; si no tenia, se crea).
+      if (!esAdministradorDePlataforma && rolAdminBarberia) {
+        const rolSinSede = await tx.usuarioRol.findFirst({
+          where: { usuarioId: responsableId, rolId: rolAdminBarberia.id, barberiaId: null },
+          select: { id: true },
+        });
+        if (rolSinSede) {
+          await tx.usuarioRol.update({
+            where: { id: rolSinSede.id },
+            data: { barberiaId: barberia.id },
+          });
+        } else if (responsableId !== adminBarberiaId) {
+          await tx.usuarioRol.createMany({
+            data: [{ usuarioId: responsableId, rolId: rolAdminBarberia.id, barberiaId: barberia.id }],
+            skipDuplicates: true,
+          });
+        }
+      }
       // 6. Configuración por defecto.
       await tx.configuracionBarberia.create({
         data: { barberiaId: barberia.id },

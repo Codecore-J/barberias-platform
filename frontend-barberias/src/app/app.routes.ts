@@ -62,7 +62,7 @@ export const routes: Routes = [
         // exacto: un admin de sede no entra ni por URL directa.
         //
         path: 'barberias/nueva',
-        canActivate: [authGuard, roleGuard(['ADMINISTRADOR'])],
+        canActivate: [authGuard, roleGuard(['ADMINISTRADOR', 'ADMIN_BARBERIA'])],
         loadComponent: () =>
           import('./features/barberias/crear-barberia.component').then((m) => m.CrearBarberiaComponent),
       },

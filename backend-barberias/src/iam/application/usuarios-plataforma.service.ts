@@ -747,7 +747,9 @@ export class UsuariosPlataformaService {
     const barberiaId = dto.barberiaId ?? null;
     const esDeSede = rol.ambito === AMBITO_BARBERIA;
 
-    if (esDeSede && !barberiaId) {
+    // Nuevo flujo: ADMIN_BARBERIA puede crearse sin sede (creara la suya al entrar).
+    // Solo BARBERO exige sede desde el alta.
+    if (esDeSede && rol.nombre === "BARBERO" && !barberiaId) {
       throw reglaDeNegocio(
         'BARBERIA_REQUERIDA',
         `El rol ${rol.nombre} es de ámbito BARBERIA y exige barbería.`,
