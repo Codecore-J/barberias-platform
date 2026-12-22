@@ -781,8 +781,8 @@ export class UsuariosPlataformaService {
         // Fase 1 · regla de cardinalidad. Va primero: si la sede ya tiene dueño
         // no tiene sentido hashear la contraseña ni abrir el alta, y así la
         // cuenta no llega a existir cuando se rechaza (nada de huérfanos).
-        if (rol.nombre === ROL_ADMIN_BARBERIA) {
-          await asegurarSedeSinAdmin(tx, barberiaId as string);
+        if (rol.nombre === ROL_ADMIN_BARBERIA && barberiaId) {
+          await asegurarSedeSinAdmin(tx, barberiaId);
         }
 
         const usuario = await tx.usuario.create({
