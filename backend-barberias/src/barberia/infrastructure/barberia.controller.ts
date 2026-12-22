@@ -136,7 +136,7 @@ export class BarberiaController {
    * administra y el ADMINISTRADOR ve el consolidado global.
    */
   @Get('overview')
-  @Roles('ADMIN_BARBERIA')
+  @Roles('ADMIN_BARBERIA', 'ADMINISTRADOR')
   obtenerOverview(
     @Query() query: AnalyticsQueryDto,
     @CurrentUser() user: UsuarioAutenticado,

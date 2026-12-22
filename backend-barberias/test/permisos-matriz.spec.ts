@@ -157,7 +157,11 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // Paso 12: resumen consolidado multisede / franquicia. E4-04: la ruta vive en
   // `BarberiaController` (antes que `:shopId`), así que ya no lleva la barra
   // final que arrastraba el controlador propio con `@Controller('shops/overview')`.
-  'GET /shops/overview': [ROL_ADMIN_BARBERIA],
+  // QA prod 22 dic 2026: el consolidado lo consume también el ADMINISTRADOR
+  // global sin sede (`/admin/analiticas`); el alcance lo decide el servicio
+  // (`esAdministradorGlobal`). Sin el rol global la ruta respondía 403 a la
+  // pantalla de analíticas consolidada.
+  'GET /shops/overview': [ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
 
   // E3-13 (2026-10-11): el nombre y el responsable solo cambian por solicitud
   // aprobada. La ruta usa `:id` (no `:barberiaId`), así que el guard NO resuelve

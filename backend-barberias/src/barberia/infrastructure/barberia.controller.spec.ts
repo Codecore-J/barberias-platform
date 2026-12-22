@@ -6,6 +6,7 @@ import { BarberiaService } from '../application/barberia.service.js';
 import { SolicitudCambioService } from '../application/solicitud-cambio.service.js';
 import { AnalyticsService } from '../../analytics/application/analytics.service.js';
 import { UsuarioAutenticado } from '../../iam/domain/jwt.interface.js';
+import { ROLES_KEY } from '../../iam/infrastructure/roles.decorator.js';
 
 describe('BarberiaController', () => {
   let controller: BarberiaController;
@@ -262,6 +263,13 @@ describe('BarberiaController', () => {
       await controller.obtenerOverview({} as any, user);
 
       expect(analytics.getShopsOverview).toHaveBeenCalledWith(user, undefined, undefined, true);
+    });
+
+    it('declara ADMIN_BARBERIA y ADMINISTRADOR: el global consume el consolidado', () => {
+      expect(Reflect.getMetadata(ROLES_KEY, BarberiaController.prototype.obtenerOverview)).toEqual([
+        'ADMIN_BARBERIA',
+        'ADMINISTRADOR',
+      ]);
     });
   });
 });
