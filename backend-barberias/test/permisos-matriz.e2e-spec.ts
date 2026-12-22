@@ -47,7 +47,7 @@ const CASOS: Caso[] = [
   { verbo: 'patch', ruta: '/shops/{A}', permitidos: ['ADMINISTRADOR'], cuerpo: { descripcion: 'Matriz permisos' } },
   // T-11: el alta de sedes es de plataforma; el cuerpo vacio NO crea nada (el
   // ADMINISTRADOR recibe 400 de validacion, que cuenta como ruta permitida).
-  { verbo: 'post', ruta: '/shops', permitidos: ['ADMINISTRADOR'], cuerpo: {} },
+  { verbo: 'post', ruta: '/shops', permitidos: ['ADMINISTRADOR', 'ADMIN_BARBERIA'], cuerpo: {} },
   { verbo: 'post', ruta: '/shops/{A}/change-requests', permitidos: ['ADMIN_BARBERIA'], cuerpo: { tipo: 'NOMBRE', valorNuevo: 'Matriz permisos E3-13' } },
   { verbo: 'get', ruta: '/plataforma/solicitudes-cambio', permitidos: ['ADMINISTRADOR'] },
   // H54 (E4-03/2): el estado propio lo consulta el CLIENTE. El ADMINISTRADOR no

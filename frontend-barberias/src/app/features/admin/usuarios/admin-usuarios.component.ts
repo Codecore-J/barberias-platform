@@ -584,7 +584,7 @@ interface TarjetaSede {
                   </select>
                 </div>
 
-                @if (rolRequiereSede()) {
+                @if (rolPermiteSede()) {
                   <div>
                     <label for="usuario-barberia" class="block text-xs font-semibold text-zinc-400 mb-1.5">
                       Barbería <span class="text-rose-400">*</span>
@@ -1698,9 +1698,13 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
     return `Esta sede ya cuenta con el administrador ${admin.correo} (${admin.nombreCompleto}). No se puede asignar un segundo dueño.`;
   });
 
-  /** ADMIN_BARBERIA y BARBERO son de ámbito BARBERIA: exigen sede (D05). */
-  readonly rolRequiereSede = computed(
+  /** BARBERO exige sede (D05). ADMIN_BARBERIA puede crearse sin sede y crear la suya. */
+  readonly rolPermiteSede = computed(
     () => this.formRol() === 'ADMIN_BARBERIA' || this.formRol() === 'BARBERO',
+  );
+
+  readonly rolRequiereSede = computed(
+    () => this.formRol() === 'BARBERO',
   );
 
   /** Espejo de la validación del backend, para no enviar un 400 evitable. */

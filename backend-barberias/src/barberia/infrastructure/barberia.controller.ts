@@ -66,7 +66,7 @@ export class BarberiaController {
    * El servicio aplica además el límite de sedes y asigna ADMIN_BARBERIA al
    * creador en la sede nueva (E0-07).
    */
-  @Roles('ADMINISTRADOR')
+  @Roles('ADMINISTRADOR', 'ADMIN_BARBERIA')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post()
   @HttpCode(HttpStatus.CREATED)

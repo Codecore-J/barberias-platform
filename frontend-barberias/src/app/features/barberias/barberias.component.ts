@@ -80,12 +80,12 @@ interface CamposEditables {
           </p>
         </div>
 
-        <!-- D04 (23 nov 2026) · solo el ADMINISTRADOR global crea sedes. -->
-        @if (userRole() === 'ADMINISTRADOR') {
+        <!-- Nuevo flujo: el admin global ya no crea sedes; el admin de barberia crea la suya si no tiene. -->
+        @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
           <button routerLink="/barberias/nueva"
                   class="px-5 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 hover:scale-105 transition-all flex items-center justify-center gap-2 shrink-0">
             <i class="pi pi-plus"></i>
-            <span>Crear Nueva Barbería</span>
+            <span>Crear mi Barbería</span>
           </button>
         }
       </section>
@@ -377,10 +377,10 @@ interface CamposEditables {
                 <i class="pi pi-link mr-2"></i>Vincular con Código
               </button>
             }
-            <!-- D04 (23 nov 2026) · el admin de sede ya no ve el alta de sedes. -->
-            @if (userRole() === 'ADMINISTRADOR') {
+            <!-- Nuevo flujo: el admin de barberia crea su sede si no tiene. -->
+            @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
               <button routerLink="/barberias/nueva" class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-200 glass-card hover:text-amber-400 transition-colors flex items-center">
-                <i class="pi pi-plus mr-2"></i>Crear Barbería
+                <i class="pi pi-plus mr-2"></i>Crear mi Barbería
               </button>
             }
           </div>
