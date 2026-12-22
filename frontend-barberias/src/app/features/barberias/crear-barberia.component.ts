@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,6 +10,7 @@ import type {
 import { TenantService } from '../../core/services/tenant.service';
 import { UsuariosService } from '../../core/services/usuarios.service';
 import type { AdminBarberiaOpcion } from '../../core/services/usuarios.service';
+import { AuthService } from '../../auth/auth.service';
 
 /** Estados posibles de la petición de ubicación al navegador. */
 type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
@@ -125,25 +126,29 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                 }
               </div>
 
-              <!-- Admin de barbería -->
-              <div class="space-y-2 col-span-1 sm:col-span-2">
-                <label class="text-xs font-bold text-zinc-400 uppercase tracking-wider pl-1">Administrador de la sede (opcional)</label>
-                <select formControlName="adminBarberiaId" (change)="onAdminSelectChange($event)"
-                  class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
-                  <option value="">Selecciona un administrador</option>
-                  <option value="__vinculados__">Vinculados</option>
-                  @for (admin of adminsVisibles(); track admin.id) {
-                    <option [value]="admin.id">{{ etiquetaAdmin(admin) }}</option>
+              <!-- Admin de barbería: solo el ADMINISTRADOR global puede listar y
+                   asignar otro administrador. El ADMIN_BARBERIA que crea su propia
+                   sede queda vinculado automáticamente. -->
+              @if (esAdminPlataforma()) {
+                <div class="space-y-2 col-span-1 sm:col-span-2">
+                  <label class="text-xs font-bold text-zinc-400 uppercase tracking-wider pl-1">Administrador de la sede (opcional)</label>
+                  <select formControlName="adminBarberiaId" (change)="onAdminSelectChange($event)"
+                    class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                    <option value="">Selecciona un administrador</option>
+                    <option value="__vinculados__">Vinculados</option>
+                    @for (admin of adminsVisibles(); track admin.id) {
+                      <option [value]="admin.id">{{ etiquetaAdmin(admin) }}</option>
+                    }
+                  </select>
+                  <button type="button" (click)="mostrarTodosAdmins()"
+                    class="text-[11px] text-amber-400 hover:text-amber-300 pl-1">
+                    Mostrar vinculados
+                  </button>
+                  @if (form.get('adminBarberiaId')?.touched && form.get('adminBarberiaId')?.invalid) {
+                    <p class="text-[11px] text-red-400 pl-1">Elige el administrador de la sede.</p>
                   }
-                </select>
-                <button type="button" (click)="mostrarTodosAdmins()"
-                  class="text-[11px] text-amber-400 hover:text-amber-300 pl-1">
-                  Mostrar vinculados
-                </button>
-                @if (form.get('adminBarberiaId')?.touched && form.get('adminBarberiaId')?.invalid) {
-                  <p class="text-[11px] text-red-400 pl-1">Elige el administrador de la sede.</p>
-                }
-              </div>
+                </div>
+              }
 
               <!-- Descripción -->
               <div class="space-y-2 col-span-1 sm:col-span-2">
@@ -247,7 +252,13 @@ export class CrearBarberiaComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   protected readonly tenantService = inject(TenantService);
   private readonly usuariosService = inject(UsuariosService);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+
+  /** Solo el ADMINISTRADOR global puede elegir otro administrador para la sede. */
+  protected readonly esAdminPlataforma = computed(() =>
+    (this.authService.authState().user?.roles ?? []).includes('ADMINISTRADOR'),
+  );
 
   isSubmitting = signal(false);
 
@@ -303,10 +314,15 @@ export class CrearBarberiaComponent implements OnInit {
     this.tenantService.cargarDivisiones('DO').subscribe((catalogo) => {
       this.provincias.set(catalogo.provincias);
     });
-    this.usuariosService.listarAdminsBarberia().subscribe({
-      next: (admins) => this.adminsBarberia.set(admins ?? []),
-      error: () => this.adminsBarberia.set([]),
-    });
+    // `GET /plataforma/usuarios/admins-barberia` es solo de plataforma: pedirlo
+    // siendo ADMIN_BARBERIA devolvía 403 en consola. El selector solo existe
+    // para el ADMINISTRADOR global.
+    if (this.esAdminPlataforma()) {
+      this.usuariosService.listarAdminsBarberia().subscribe({
+        next: (admins) => this.adminsBarberia.set(admins ?? []),
+        error: () => this.adminsBarberia.set([]),
+      });
+    }
   }
 
   /**

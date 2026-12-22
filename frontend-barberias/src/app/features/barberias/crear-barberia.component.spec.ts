@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { of, throwError } from 'rxjs';
 import { CrearBarberiaComponent } from './crear-barberia.component';
 import { TenantService } from '../../core/services/tenant.service';
+import { UsuariosService } from '../../core/services/usuarios.service';
+import { AuthService } from '../../auth/auth.service';
 
 /**
  * F6 / T-63 · el formulario de alta no crea una sede sin ubicación.
@@ -66,9 +68,11 @@ describe('CrearBarberiaComponent · geolocalización obligatoria (T-63)', () => 
     resolverUbicacion: ReturnType<typeof vi.fn>;
     error: () => null;
   };
+  let usuarios: { listarAdminsBarberia: ReturnType<typeof vi.fn> };
 
-  function montar() {
+  function montar(roles: string[] = ['ADMIN_BARBERIA']) {
     TestBed.resetTestingModule();
+    usuarios = { listarAdminsBarberia: vi.fn(() => of([])) };
     TestBed.configureTestingModule({
       imports: [CrearBarberiaComponent],
       providers: [
@@ -76,6 +80,8 @@ describe('CrearBarberiaComponent · geolocalización obligatoria (T-63)', () => 
         // para que `router.navigate` no deje una promesa rechazada.
         provideRouter([{ path: 'barberias', children: [] }]),
         { provide: TenantService, useValue: tenant },
+        { provide: UsuariosService, useValue: usuarios },
+        { provide: AuthService, useValue: { authState: () => ({ user: { roles } }) } },
       ],
     });
 
@@ -288,5 +294,21 @@ describe('CrearBarberiaComponent · geolocalización obligatoria (T-63)', () => 
 
     expect(componente.form.contains('logo')).toBe(false);
     expect(componente.form.contains('logoUrl')).toBe(false);
+  });
+
+  it('ADMIN_BARBERIA no pide la lista de administradores ni muestra el selector', () => {
+    const { fixture } = montar(['ADMIN_BARBERIA']);
+
+    expect(usuarios.listarAdminsBarberia).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('select[formControlName="adminBarberiaId"]')).toBeNull();
+  });
+
+  it('ADMINISTRADOR sí carga los administradores y muestra el selector', () => {
+    const { fixture } = montar(['ADMINISTRADOR']);
+
+    expect(usuarios.listarAdminsBarberia).toHaveBeenCalledTimes(1);
+    expect(
+      fixture.nativeElement.querySelector('select[formControlName="adminBarberiaId"]'),
+    ).not.toBeNull();
   });
 });
