@@ -105,12 +105,12 @@ describe('T-61 · NominatimService', () => {
     fetchFalso.mockResolvedValueOnce(
       respuesta({ country_code: 'do', state: 'La Vega', town: 'Jarabacoa', county: 'La Vega' }),
     );
-    expect((await servicio.ubicacionDe(LATITUD, LONGITUD)).divisionNivel2).toBe('Jarabacoa');
+    expect((await servicio.ubicacionDe(LATITUD + 1, LONGITUD)).divisionNivel2).toBe('Jarabacoa');
 
     fetchFalso.mockResolvedValueOnce(
       respuesta({ country_code: 'do', state: 'La Vega', county: 'La Vega' }),
     );
-    expect((await servicio.ubicacionDe(LATITUD, LONGITUD)).divisionNivel2).toBe('La Vega');
+    expect((await servicio.ubicacionDe(LATITUD + 2, LONGITUD)).divisionNivel2).toBe('La Vega');
   });
 
   it('sin divisiones devuelve null en vez de inventar nombres', async () => {

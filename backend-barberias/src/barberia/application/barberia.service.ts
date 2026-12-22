@@ -52,7 +52,11 @@ import {
 import { NotificacionService } from '../../notificacion/application/notificacion.service.js';
 // F6 / T-62 · el país, la provincia y el municipio los deduce el proveedor a
 // partir de las coordenadas; el cliente no los envía.
-import { NominatimService } from '../../geocodificacion/nominatim.service.js';
+import {
+  NominatimService,
+  PaisNoSoportadoException,
+  type UbicacionGeocodificada,
+} from '../../geocodificacion/nominatim.service.js';
 // F6 / T-64 · logo por archivo: mismo servicio de Cloudinary que la foto de
 // servicio de T-24.
 import {
@@ -108,6 +112,13 @@ const CATEGORIAS_OFICIALES_SEDE = [
 
 const MAX_INTENTOS_INVITAR_PERSONAL = 3;
 const ESPERA_BASE_COLISION_MS = 25;
+
+/**
+ * F6 / T-62 · geocodificación del alta: un intento inicial y un reintento con
+ * espera creciente (300 ms) antes de usar el respaldo del formulario.
+ */
+const INTENTOS_GEOCODIFICACION = 2;
+const ESPERA_BASE_REINTENTO_GEO_MS = 300;
 
 type CampoUnicoPersonal = 'correo' | 'asignacion' | 'telefono' | 'otro';
 
@@ -264,10 +275,47 @@ export class BarberiaService {
     }
 
     // 2. Geocodificación ANTES de abrir la transacción SERIALIZABLE: no se
-    //    retiene ningún bloqueo de fila esperando a un proveedor externo, y si
-    //    Nominatim falla (503) o el país no está soportado (422) no se escribe
-    //    nada. La sede nunca queda creada a medias.
-    const ubicacion = await this.nominatim.ubicacionDe(latitud, longitud);
+    //    retiene ningún bloqueo de fila esperando a un proveedor externo. Si el
+    //    país no está soportado (422) se aborta: es una validación real del
+    //    punto. Si el proveedor falla se reintenta UNA vez con espera creciente
+    //    (300 ms); si vuelve a fallar NO se aborta: se usa el respaldo del
+    //    formulario (si lo trae) o null, se guarda la sede con lat/lon y se
+    //    marca la ubicación como no verificada (log).
+    let ubicacion: UbicacionGeocodificada | null = null;
+    let ultimoErrorGeo: unknown = null;
+    for (let intento = 1; intento <= INTENTOS_GEOCODIFICACION; intento++) {
+      try {
+        ubicacion = await this.nominatim.ubicacionDe(latitud, longitud);
+        ultimoErrorGeo = null;
+        break;
+      } catch (error) {
+        // PaisNoSoportadoException sigue siendo un 422 real: el punto está en
+        // un país que la plataforma no soporta todavía. No se reintenta.
+        if (error instanceof PaisNoSoportadoException) {
+          throw error;
+        }
+        ultimoErrorGeo = error;
+        if (intento < INTENTOS_GEOCODIFICACION) {
+          const esperaMs =
+            ESPERA_BASE_REINTENTO_GEO_MS * 2 ** (intento - 1);
+          this.logger.warn(
+            `Geocodificación falló (intento ${intento}/${INTENTOS_GEOCODIFICACION}): ${
+              error instanceof Error ? error.message : String(error)
+            }. Reintentando en ${esperaMs} ms.`,
+          );
+          await new Promise((resolve) => setTimeout(resolve, esperaMs));
+        }
+      }
+    }
+    if (!ubicacion) {
+      this.logger.warn(
+        `Geocodificación no disponible tras ${INTENTOS_GEOCODIFICACION} intentos; se crea la sede sin verificación (fallback con provincia/municipio del formulario o null). Motivo: ${
+          ultimoErrorGeo instanceof Error
+            ? ultimoErrorGeo.message
+            : String(ultimoErrorGeo)
+        }`,
+      );
+    }
 
     return withSerializableTransaction(this.prisma, async (tx) => {
       // 1. El responsable tiene que existir antes de contar o escribir nada.
@@ -391,13 +439,18 @@ export class BarberiaService {
           ubicacion: dto.ubicacion,
           latitud,
           longitud,
-          paisCodigo: ubicacion.paisCodigo,
-          // F6 / T-66 · las divisiones son SOLO lo que devolvió Nominatim. Si el
-          // proveedor no trae ese nivel se guarda NULL: el nombre que pudiera
-          // mandar el cliente no es una fuente de verdad y no se usa de respaldo.
-          divisionNivel1: ubicacion.divisionNivel1 ?? null,
-          divisionNivel2: ubicacion.divisionNivel2 ?? null,
-          direccionCompleta: ubicacion.direccionCompleta,
+          // F6 / T-66 · las divisiones son SOLO lo que devolvió Nominatim cuando
+          // el proveedor respondió. Si no respondió (fallback), se usa el
+          // respaldo del formulario (si lo trae) y se marca como no verificado
+          // en el log de arriba; si no lo trae, NULL.
+          paisCodigo: ubicacion ? ubicacion.paisCodigo : null,
+          divisionNivel1: ubicacion
+            ? (ubicacion.divisionNivel1 ?? null)
+            : (dto.divisionNivel1?.trim() || null),
+          divisionNivel2: ubicacion
+            ? (ubicacion.divisionNivel2 ?? null)
+            : (dto.divisionNivel2?.trim() || null),
+          direccionCompleta: ubicacion ? ubicacion.direccionCompleta : null,
           codigoAcceso,
           enlaceUnico,
           responsableId,
@@ -490,10 +543,15 @@ export class BarberiaService {
       return Object.assign(this.toResponse(barberia), {
         latitud,
         longitud,
-        paisCodigo: ubicacion.paisCodigo,
-        divisionNivel1: ubicacion.divisionNivel1 ?? null,
-        divisionNivel2: ubicacion.divisionNivel2 ?? null,
-        direccionCompleta: ubicacion.direccionCompleta,
+        paisCodigo: ubicacion ? ubicacion.paisCodigo : null,
+        divisionNivel1: ubicacion
+          ? (ubicacion.divisionNivel1 ?? null)
+          : (dto.divisionNivel1?.trim() || null),
+        divisionNivel2: ubicacion
+          ? (ubicacion.divisionNivel2 ?? null)
+          : (dto.divisionNivel2?.trim() || null),
+        direccionCompleta: ubicacion ? ubicacion.direccionCompleta : null,
+        ubicacionVerificada: ubicacion !== null,
       });
     });
   }

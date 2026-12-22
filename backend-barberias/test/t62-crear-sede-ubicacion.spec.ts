@@ -146,18 +146,57 @@ describe('T-62 · alta de sede con geolocalización obligatoria', () => {
     expect(nominatim.ubicacionDe).not.toHaveBeenCalled();
   });
 
-  it('si Nominatim no está disponible responde 503 y NO crea la sede', async () => {
+  it('si Nominatim no está disponible la sede se crea igual (201) con fallback tras un reintento', async () => {
     nominatim.ubicacionDe.mockRejectedValue(
       new GeocodificacionNoDisponibleException('HTTP 500'),
     );
 
-    const error = await capturarError(
-      servicio.create(RESPONSABLE, { ...DTO_BASE, latitud: 18.4861, longitud: -69.9312 } as any),
-    );
+    const resultado = await servicio.create(RESPONSABLE, {
+      ...DTO_BASE,
+      latitud: 18.4861,
+      longitud: -69.9312,
+      divisionNivel1: 'Santiago',
+      divisionNivel2: 'Tamboril',
+    } as any);
 
-    expect(error.status).toBe(503);
-    expect(error.codigo).toBe('GEOCODIFICACION_NO_DISPONIBLE');
-    expect(prisma.barberia.create).not.toHaveBeenCalled();
+    // Un intento inicial y un reintento con espera creciente antes del respaldo.
+    expect(nominatim.ubicacionDe).toHaveBeenCalledTimes(2);
+    expect(prisma.barberia.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        latitud: 18.4861,
+        longitud: -69.9312,
+        paisCodigo: null,
+        divisionNivel1: 'Santiago',
+        divisionNivel2: 'Tamboril',
+        direccionCompleta: null,
+      }),
+    });
+    expect(resultado).toMatchObject({
+      paisCodigo: null,
+      divisionNivel1: 'Santiago',
+      divisionNivel2: 'Tamboril',
+      ubicacionVerificada: false,
+    });
+  });
+
+  it('si el primer intento falla y el reintento responde, la sede se crea verificada', async () => {
+    nominatim.ubicacionDe
+      .mockRejectedValueOnce(new GeocodificacionNoDisponibleException('HTTP 500'))
+      .mockResolvedValueOnce(UBICACION);
+
+    const resultado = await servicio.create(RESPONSABLE, {
+      ...DTO_BASE,
+      latitud: 18.4861,
+      longitud: -69.9312,
+    } as any);
+
+    expect(nominatim.ubicacionDe).toHaveBeenCalledTimes(2);
+    expect(resultado).toMatchObject({
+      paisCodigo: 'DO',
+      divisionNivel1: 'Distrito Nacional',
+      divisionNivel2: 'Santo Domingo',
+      ubicacionVerificada: true,
+    });
   });
 
   it('un país no soportado responde 422 PAIS_NO_SOPORTADO y NO crea la sede', async () => {
@@ -170,6 +209,8 @@ describe('T-62 · alta de sede con geolocalización obligatoria', () => {
     expect(error.status).toBe(422);
     expect(error.codigo).toBe('PAIS_NO_SOPORTADO');
     expect(prisma.barberia.create).not.toHaveBeenCalled();
+    // Un país no soportado es una validación real: no se reintenta.
+    expect(nominatim.ubicacionDe).toHaveBeenCalledTimes(1);
   });
 
   it('persiste coordenadas, país, divisiones y dirección completa', async () => {
@@ -190,6 +231,8 @@ describe('T-62 · alta de sede con geolocalización obligatoria', () => {
         direccionCompleta: UBICACION.direccionCompleta,
       }),
     });
+    // El geocoder respondió: no hubo reintento.
+    expect(nominatim.ubicacionDe).toHaveBeenCalledTimes(1);
   });
 
   it('si Nominatim no devuelve las divisiones guarda NULL aunque el cuerpo traiga nombres', async () => {

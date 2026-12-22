@@ -65,6 +65,22 @@ export class CreateBarberiaDto {
   longitud?: number;
 
   /**
+   * Respaldo usado SOLO si la geocodificación no está disponible: la provincia
+   * que el formulario ya confirmó (T-66). Cuando Nominatim responde, el
+   * backend ignora estos valores y usa los del proveedor.
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  divisionNivel1?: string;
+
+  /** Respaldo de municipio cuando la geocodificación no está disponible. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  divisionNivel2?: string;
+
+  /**
    * ADMIN_BARBERIA que administrará la sede nueva. OPCIONAL: la sede puede
    * crearse sin administrador asignado y asignarlo después. Si se envía, debe
    * ser un usuario con rol ADMIN_BARBERIA activo.
