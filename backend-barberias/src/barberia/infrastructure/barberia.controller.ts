@@ -381,8 +381,9 @@ export class BarberiaController {
    * configuración. Si la sede tiene reservas, pagos, reportes o antecedentes
    * asociados, la base rechaza el borrado y el servicio responde 409: en ese
    * caso la operación segura es suspender la sede (PATCH status), no borrarla.
-   * Las cuentas de usuario (admin/barbero/cliente) NO se borran: solo pierden
-   * su fila de rol en la sede, así el admin queda disponible como no vinculado.
+   * Las cuentas de usuario (barbero/cliente) NO se borran: pierden su fila de rol
+   * en la sede. El ADMIN_BARBERIA conserva su rol como global (sin sede), para
+   * que pueda volver a entrar y crear otra sede (primer acceso).
    */
   @Roles('ADMINISTRADOR')
   @Delete(':shopId')
