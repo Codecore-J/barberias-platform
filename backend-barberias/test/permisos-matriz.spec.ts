@@ -108,7 +108,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   'POST /auditoria/purgar': [ROL_ADMINISTRADOR],
 
   'GET /shops/': TODOS,
-  'POST /shops/': [ROL_ADMINISTRADOR],
+  'POST /shops/': [ROL_ADMINISTRADOR, ROL_ADMIN_BARBERIA],
   'GET /shops/all': [ROL_ADMINISTRADOR],
   'GET /shops/:shopId/staff': [ROL_ADMIN_BARBERIA],
   'POST /shops/:shopId/staff': [ROL_ADMIN_BARBERIA],
