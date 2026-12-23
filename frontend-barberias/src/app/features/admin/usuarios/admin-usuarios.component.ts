@@ -631,7 +631,7 @@ interface TarjetaSede {
 
               <div class="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800 text-[11px] text-zinc-400">
                 <i class="pi pi-info-circle text-amber-400/80 mr-1"></i>
-                {{ rolRequiereSede() ? 'Los roles de sede exigen barbería.' : 'Los roles GLOBAL no se asignan a una sede.' }}
+                {{ rolRequiereSede() ? 'Los roles de sede exigen barbería.' : 'Los roles globales (y el administrador de barbería) no se asignan a una sede al alta.' }}
                 El correo, el teléfono y la cédula son únicos; la contraseña se guarda con bcrypt.
               </div>
 
@@ -1698,10 +1698,11 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
     return `Esta sede ya cuenta con el administrador ${admin.correo} (${admin.nombreCompleto}). No se puede asignar un segundo dueño.`;
   });
 
-  /** BARBERO exige sede (D05). ADMIN_BARBERIA puede crearse sin sede y crear la suya. */
-  readonly rolPermiteSede = computed(
-    () => this.formRol() === 'ADMIN_BARBERIA' || this.formRol() === 'BARBERO',
-  );
+  /**
+   * 24 dic 2026 · solo BARBERO exige sede al alta. Un ADMIN_BARBERIA crea la
+   * suya en su primer acceso, así que no se pide ni se valida sede para él.
+   */
+  readonly rolPermiteSede = computed(() => this.formRol() === 'BARBERO');
 
   readonly rolRequiereSede = computed(
     () => this.formRol() === 'BARBERO',
@@ -1851,9 +1852,9 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
 
   abrirCreacion(): void {
     this.formNombre.set('');
-    // El correo de la cuenta con sesión iniciada se prerellena para no tener
-    // que escribirlo cada vez; los demás campos de la cuenta nueva empiezan vacíos.
-    this.formCorreo.set(this.authService.authState().user?.correo ?? '');
+    // El correo de la cuenta nueva empieza vacío: nunca se hereda el de la
+    // sesión, ni al abrir, ni al cancelar ni al borrar el campo.
+    this.formCorreo.set('');
     this.formTelefono.set('');
     this.formCedula.set('');
     this.formPassword.set('');

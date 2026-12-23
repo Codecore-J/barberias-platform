@@ -26,12 +26,6 @@ describe('AdminUsuariosComponent · Fase 2', () => {
   let fixture: ComponentFixture<AdminUsuariosComponent>;
   let component: AdminUsuariosComponent;
 
-  const adminActual = {
-    id: 'admin-1',
-    correo: 'dueno.actual@test.com',
-    nombreCompleto: 'Dueño Actual',
-  };
-
   const usuarios = signal<UsuarioListResponse[]>([]);
   const total = signal(0);
   const pagina = signal(1);
@@ -145,7 +139,6 @@ describe('AdminUsuariosComponent · Fase 2', () => {
     fixture.detectChanges();
 
     component.alCambiarRol('ADMIN_BARBERIA');
-    component.alCambiarSede('sede-1');
     component.formNombre.set('Segundo Dueño');
     component.formCorreo.set('segundo@test.com');
     component.formTelefono.set('8095550202');
@@ -153,71 +146,20 @@ describe('AdminUsuariosComponent · Fase 2', () => {
     fixture.detectChanges();
   }
 
-  const conflictoHttp = () => ({
-    status: 409,
-    error: {
-      statusCode: 409,
-      codigo: 'SEDE_YA_TIENE_ADMIN',
-      mensaje: 'La sede ya tiene un administrador activo.',
-      adminActual,
-    },
-  });
-
-  it('ROJO: el 409 SEDE_YA_TIENE_ADMIN identifica al dueño y bloquea el submit', () => {
+  it('ADMIN_BARBERIA se crea sin sede: no exige barbería ni envía barberiaId', () => {
     prepararAltaAdmin();
-    crearUsuario.mockReturnValue(throwError(() => conflictoHttp()));
-
-    component.confirmarCreacion();
     fixture.detectChanges();
 
-    expect(component.conflictoAdminSede()).toEqual(adminActual);
-    expect(component.mensajeConflictoSede()).toContain('dueno.actual@test.com');
-    expect(component.mensajeConflictoSede()).toContain('Dueño Actual');
+    expect(component.rolPermiteSede()).toBe(false);
+    expect(component.formularioValido()).toBe(true);
 
-    // El contenido del modal vive en el overlay portado a `<body>` (H-01).
-    const alerta = document.body.querySelector('#usuario-sede-conflicto') as HTMLElement;
-    expect(alerta).not.toBeNull();
-    expect(alerta.textContent).toContain('Esta sede ya cuenta con el administrador');
-    expect(alerta.textContent).toContain('Dueño Actual');
-
-    const crear = [...document.body.querySelectorAll('button')].find((boton) =>
-      (boton as HTMLElement).textContent?.includes('Crear usuario'),
-    ) as HTMLButtonElement;
-    expect(crear.disabled).toBe(true);
-  });
-
-  it('con el conflicto activo el botón no vuelve a llamar al backend', () => {
-    prepararAltaAdmin();
-    crearUsuario.mockReturnValue(throwError(() => conflictoHttp()));
-    component.confirmarCreacion();
-    crearUsuario.mockClear();
-
+    crearUsuario.mockReturnValue(of({ id: 'u-new', nombreCompleto: 'Segundo Dueño', correo: 'segundo@test.com', telefono: '8095550202', estadoCuenta: 'ACTIVO', fechaRegistro: new Date(), roles: ['ADMIN_BARBERIA'] }));
     component.confirmarCreacion();
 
-    expect(crearUsuario).not.toHaveBeenCalled();
-  });
-
-  it('elegir otra sede limpia el conflicto y vuelve a habilitar el envío', () => {
-    prepararAltaAdmin();
-    crearUsuario.mockReturnValue(throwError(() => conflictoHttp()));
-    component.confirmarCreacion();
-    expect(component.conflictoAdminSede()).not.toBeNull();
-
-    component.alCambiarSede('sede-2');
-    fixture.detectChanges();
-
-    expect(component.conflictoAdminSede()).toBeNull();
-    expect(document.body.querySelector('#usuario-sede-conflicto')).toBeNull();
-  });
-
-  it('cambiar de rol también limpia el conflicto (habla de un ADMIN_BARBERIA)', () => {
-    prepararAltaAdmin();
-    crearUsuario.mockReturnValue(throwError(() => conflictoHttp()));
-    component.confirmarCreacion();
-
-    component.alCambiarRol('BARBERO');
-
-    expect(component.conflictoAdminSede()).toBeNull();
+    expect(crearUsuario).toHaveBeenCalled();
+    const dto = crearUsuario.mock.calls[0][0];
+    expect(dto.rolNombre).toBe('ADMIN_BARBERIA');
+    expect(dto.barberiaId).toBeUndefined();
   });
 
   it('la cuenta dual se pinta en UNA tarjeta por sede con un chip por rol', () => {
