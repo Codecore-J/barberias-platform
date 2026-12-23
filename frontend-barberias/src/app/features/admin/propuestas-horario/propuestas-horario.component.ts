@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { TableModule } from 'primeng/table';
+import { AuthService } from '../../../auth/auth.service';
+import { esAdministradorPlataforma } from '../../../core/utils/rol';
 import { TenantService } from '../../../core/services/tenant.service';
 import {
   PropuestaHorarioPendiente,
@@ -46,13 +48,23 @@ import { mensajeDeError } from '../../../core/utils/error-message';
           </p>
         </div>
 
-        <button
-          type="button"
-          (click)="cargar()"
-          class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2"
-        >
-          <i class="pi pi-refresh" [class.pi-spin]="servicio.isLoading()"></i> Refrescar
-        </button>
+        <div class="flex items-center gap-3">
+          @if (soloLectura()) {
+            <span
+              id="propuestas-solo-lectura"
+              class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/10 border border-sky-500/30 text-sky-300 flex items-center gap-1.5"
+            >
+              <i class="pi pi-eye"></i> Solo lectura
+            </span>
+          }
+          <button
+            type="button"
+            (click)="cargar()"
+            class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2"
+          >
+            <i class="pi pi-refresh" [class.pi-spin]="servicio.isLoading()"></i> Refrescar
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -111,7 +123,9 @@ import { mensajeDeError } from '../../../core/utils/error-message';
               <th class="whitespace-nowrap">Horario propuesto</th>
               <th class="whitespace-nowrap">Motivo</th>
               <th class="whitespace-nowrap">Solicitud</th>
-              <th class="text-right whitespace-nowrap">Acciones</th>
+              <th class="text-right whitespace-nowrap">
+                {{ soloLectura() ? 'Modo' : 'Acciones' }}
+              </th>
             </tr>
           </ng-template>
 
@@ -166,26 +180,30 @@ import { mensajeDeError } from '../../../core/utils/error-message';
               </td>
 
               <td>
-                <div class="flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    (click)="aprobar(propuesta)"
-                    [disabled]="procesando() || estaExpirada(propuesta)"
-                    class="px-3.5 py-2 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5"
-                  >
-                    <i class="pi" [ngClass]="servicio.procesandoId() === propuesta.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
-                    Aprobar
-                  </button>
-                  <button
-                    type="button"
-                    (click)="rechazar(propuesta)"
-                    [disabled]="procesando() || estaExpirada(propuesta)"
-                    class="px-3.5 py-2 rounded-xl font-semibold text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5"
-                  >
-                    <i class="pi pi-times"></i>
-                    Rechazar
-                  </button>
-                </div>
+                @if (soloLectura()) {
+                  <p class="text-right text-[11px] text-zinc-500">Solo lectura</p>
+                } @else {
+                  <div class="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      (click)="aprobar(propuesta)"
+                      [disabled]="procesando() || estaExpirada(propuesta)"
+                      class="px-3.5 py-2 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5"
+                    >
+                      <i class="pi" [ngClass]="servicio.procesandoId() === propuesta.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+                      Aprobar
+                    </button>
+                    <button
+                      type="button"
+                      (click)="rechazar(propuesta)"
+                      [disabled]="procesando() || estaExpirada(propuesta)"
+                      class="px-3.5 py-2 rounded-xl font-semibold text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5"
+                    >
+                      <i class="pi pi-times"></i>
+                      Rechazar
+                    </button>
+                  </div>
+                }
               </td>
             </tr>
           </ng-template>
@@ -241,6 +259,12 @@ import { mensajeDeError } from '../../../core/utils/error-message';
 export class AdminPropuestasHorarioComponent implements OnInit {
   protected readonly servicio = inject(PropuestasHorarioService);
   private readonly tenant = inject(TenantService);
+  private readonly auth = inject(AuthService);
+
+  /** 23 dic 2026 · el ADMINISTRADOR global ve la bandeja en solo lectura. */
+  readonly soloLectura = computed(() =>
+    esAdministradorPlataforma(this.auth.authState().user?.roles),
+  );
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmDialogService);
 
@@ -269,6 +293,7 @@ export class AdminPropuestasHorarioComponent implements OnInit {
   }
 
   async aprobar(propuesta: PropuestaHorarioPendiente): Promise<void> {
+    if (this.soloLectura()) return;
     const ok = await this.confirm.confirm({
       titulo: 'Aprobar cambio de horario',
       mensaje: `La cita de ${propuesta.reserva.cliente.nombre} pasará al ${this.fecha(
@@ -300,6 +325,7 @@ export class AdminPropuestasHorarioComponent implements OnInit {
   }
 
   async rechazar(propuesta: PropuestaHorarioPendiente): Promise<void> {
+    if (this.soloLectura()) return;
     const ok = await this.confirm.confirm({
       titulo: 'Rechazar cambio de horario',
       mensaje: `La cita de ${propuesta.reserva.cliente.nombre} conservará su horario actual (${this.fecha(

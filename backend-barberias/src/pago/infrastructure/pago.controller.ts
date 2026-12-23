@@ -52,8 +52,11 @@ export class PagoController {
    * —la barbería sale de la ruta o de la cabecera `x-barberia-id`—, pero de otra
    * fuente: la tabla `pagos`, porque una anulación tiene que verse en el listado
    * y la auditoría es el rastro, no la vista.
+   *
+   * 23 dic 2026 · el ADMINISTRADOR global lo lee en solo lectura; anular un
+   * cobro sigue siendo solo del ADMIN_BARBERIA.
    */
-  @Roles('ADMIN_BARBERIA')
+  @Roles('ADMIN_BARBERIA', 'ADMINISTRADOR')
   @Get('history')
   listarHistorial(
     @CurrentBarberiaIdOpcional() barberiaId: string | null,

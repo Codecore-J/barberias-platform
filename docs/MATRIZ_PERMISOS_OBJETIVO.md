@@ -59,6 +59,13 @@ condición entre paréntesis cuando el permiso no es total.
 - **Solo lectura del global (22 nov):** el ADMINISTRADOR ve la configuración de sede y los
   clientes restringidos, y no los cambia. El `RolesGuard` lo deja pasar por jerarquía, así
   que las dos rutas de escritura necesitan un guard que lo excluya expresamente.
+- **Solo lectura del global en pantallas de sede (23 dic 2026):** el ADMINISTRADOR lee (solo
+  GET) las pantallas de sede que comparte con el ADMIN_BARBERIA: historial de pagos y caja
+  de hoy, horarios y excepciones de la sede, bloqueos de agenda, propuestas de horario,
+  solicitudes de cambio de la sede y antecedentes de la sede. La observación no modifica
+  nada: las escrituras asociadas (cobrar, anular, cerrar caja, guardar horarios, crear
+  excepciones o bloqueos, aprobar o rechazar propuestas, solicitar antecedentes) siguen solo
+  para el ADMIN_BARBERIA. No cambian las 30 acciones.
 - **Solicitudes del barbero (22-23 nov):** el barbero no publica servicios. Manda una
   **solicitud** con nombre, categoría, duración, precio, descripción e imagen; el
   ADMIN_BARBERIA la aprueba —y el servicio se crea— o la rechaza con motivo. Estados:
@@ -101,6 +108,7 @@ Esta matriz solo cambia por decisión explícita del dueño, registrada en el ba
 | 20 nov 2026 | Versión inicial: 21 acciones. | `docs/PLAN_ROLES_CATALOGO.md` |
 | 22 nov 2026 | Nueve altas, ninguna fila vigente modificada: `plataforma.solicitudes_cambio.gestionar`, `plataforma.vinculaciones.gestionar`, `cita.propia.cancelar`, `cita.propia.proponer_horario`, `pagos.cobrar`, `configuracion.sede.ver`, `configuracion.sede.gestionar`, `restringidos_locales.ver`, `restringidos_locales.gestionar`. | Decisiones del dueño del 22 nov; el mapa de rutas que las usa está en el PR #174 (`docs/MATRIZ_RUTAS_ACCIONES.md`). |
 | 23 nov 2026 | Las nueve altas pasan de † a definitivas; ninguna celda cambia y la matriz sigue en **30 acciones**. El alta aprobada aterriza en `Servicio` + `ServicioBarbero` del solicitante; la desactivación del servicio publicado es solicitud; pedir servicios no lleva acción propia; la audiencia se fija por la ruta. | Decisiones cerradas del dueño del 23 nov; rutas en el PR #174. |
+| 23 dic 2026 | El ADMINISTRADOR global gana lectura (solo GET) de pagos y caja del día, horarios, excepciones, bloqueos, propuestas de horario, solicitudes de cambio y antecedentes de la sede. Las escrituras asociadas siguen solo para el ADMIN_BARBERIA; no cambian las 30 acciones. | Decisión del dueño tras QA de producción (punto 3) |
 
 ## 5 · Rutas de las solicitudes
 

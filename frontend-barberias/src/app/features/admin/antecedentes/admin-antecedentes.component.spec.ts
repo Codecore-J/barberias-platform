@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
 import { AdminAntecedentesComponent } from './admin-antecedentes.component';
 import { AntecedentesService, SolicitudAntecedente } from '../../../core/services/antecedentes.service';
+import { AuthService } from '../../../auth/auth.service';
 import { TenantService } from '../../../core/services/tenant.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 
@@ -47,6 +49,10 @@ describe('AdminAntecedentesComponent (T-55)', () => {
       imports: [AdminAntecedentesComponent],
       providers: [
         { provide: AntecedentesService, useValue: antecedentes },
+        {
+          provide: AuthService,
+          useValue: { authState: signal({ user: { roles: ['ADMIN_BARBERIA'] } }) },
+        },
         {
           provide: TenantService,
           useValue: {
@@ -110,6 +116,10 @@ describe('AdminAntecedentesComponent · estado vacío (T-96)', () => {
       providers: [
         { provide: AntecedentesService, useValue: antecedentes },
         {
+          provide: AuthService,
+          useValue: { authState: signal({ user: { roles: ['ADMIN_BARBERIA'] } }) },
+        },
+        {
           provide: TenantService,
           useValue: { barberiaActivaId: () => 'sede-1', nombreBarberiaActiva: () => 'Sede QA' },
         },
@@ -141,5 +151,39 @@ describe('AdminAntecedentesComponent · estado vacío (T-96)', () => {
     fixture.detectChanges();
 
     expect(texto()).not.toContain('Todo al día · No hay antecedentes pendientes');
+  });
+});
+
+describe('AdminAntecedentesComponent · solo lectura del ADMINISTRADOR global (23 dic 2026)', () => {
+  it('oculta «Solicitar antecedente», no pide clientes y muestra «Solo lectura»', () => {
+    const antecedentes = {
+      listarSolicitudes: vi.fn(() => of([])),
+      listarClientesElegibles: vi.fn(() => of([])),
+      crearSolicitud: vi.fn(),
+    };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [AdminAntecedentesComponent],
+      providers: [
+        { provide: AntecedentesService, useValue: antecedentes },
+        {
+          provide: AuthService,
+          useValue: { authState: signal({ user: { roles: ['ADMINISTRADOR'] } }) },
+        },
+        {
+          provide: TenantService,
+          useValue: { barberiaActivaId: () => 'sede-1', nombreBarberiaActiva: () => 'Sede QA' },
+        },
+        { provide: ToastService, useValue: { success: vi.fn(), warning: vi.fn() } },
+      ],
+    });
+    const fixture = TestBed.createComponent(AdminAntecedentesComponent);
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+    const botones = Array.from(html.querySelectorAll('button')).map((b) => b.textContent ?? '');
+
+    expect(html.textContent).toContain('Solo lectura');
+    expect(botones.some((t) => t.includes('Solicitar antecedente'))).toBe(false);
+    expect(antecedentes.listarClientesElegibles).not.toHaveBeenCalled();
   });
 });

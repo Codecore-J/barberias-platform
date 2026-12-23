@@ -37,7 +37,8 @@ export class SolicitudAntecedenteSedeController {
     return this.solicitudes.crear(user.id, barberiaId, dto);
   }
 
-  @Roles('ADMIN_BARBERIA', 'BARBERO')
+  // 23 dic 2026 · el ADMINISTRADOR global lee la bandeja en solo lectura.
+  @Roles('ADMIN_BARBERIA', 'BARBERO', 'ADMINISTRADOR')
   @Get()
   listar(
     @Param('shopId', ParseUUIDPipe) barberiaId: string,
@@ -55,7 +56,8 @@ export class SolicitudAntecedenteSedeController {
 export class SolicitudAntecedenteClientesController {
   constructor(private readonly solicitudes: SolicitudAntecedenteService) {}
 
-  @Roles('ADMIN_BARBERIA', 'BARBERO')
+  // 23 dic 2026 · el ADMINISTRADOR global lee el selector en solo lectura.
+  @Roles('ADMIN_BARBERIA', 'BARBERO', 'ADMINISTRADOR')
   @Get()
   listar(
     @Param('shopId', ParseUUIDPipe) barberiaId: string,

@@ -75,4 +75,29 @@ describe('AdminSolicitudesCambioComponent · estado vacío (T-96)', () => {
 
     expect(texto()).not.toContain('Todo al día · No hay solicitudes pendientes');
   });
+
+  it('con la sede activa el ADMINISTRADOR global la ve en solo lectura (sin aprobar ni rechazar)', () => {
+    solicitudes.set([
+      {
+        id: 's1',
+        barberiaId: 'sede-1',
+        tipo: 'NOMBRE',
+        valorNuevo: 'Sede Nueva',
+        estado: 'PENDIENTE',
+        creadoAt: '2026-12-18T10:00:00.000Z',
+        solicitadoPor: 'u1',
+        resueltoAt: null,
+        motivoRechazo: null,
+        barberia: { nombre: 'Sede Norte' },
+      },
+    ]);
+    fixture.detectChanges();
+
+    const html = fixture.nativeElement as HTMLElement;
+    const botones = Array.from(html.querySelectorAll('button')).map((b) => b.textContent ?? '');
+
+    expect(html.textContent).toContain('Solo lectura');
+    expect(botones.some((t) => t.includes('Aprobar'))).toBe(false);
+    expect(botones.some((t) => t.includes('Rechazar'))).toBe(false);
+  });
 });

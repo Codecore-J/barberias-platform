@@ -43,8 +43,18 @@ export class SolicitudAntecedenteService {
     private readonly auditoria: AuditoriaService,
   ) {}
 
-  /** Sede existente + rol de sede del solicitante (fail-closed). */
-  private async exigirSedeYRol(usuarioId: string, barberiaId: string) {
+  /**
+   * Sede existente + rol de sede del solicitante (fail-closed).
+   *
+   * 23 dic 2026 · las LECTURAS de la sede abren al ADMINISTRADOR global con el
+   * alcance de observación (ve todo lo de la sede, como el ADMIN_BARBERIA).
+   * `crear` no pasa la opción: pedir un antecedente sigue siendo solo de la sede.
+   */
+  private async exigirSedeYRol(
+    usuarioId: string,
+    barberiaId: string,
+    opciones: { permitirAdminGlobal?: boolean } = {},
+  ) {
     const sede = await this.prisma.barberia.findUnique({
       where: { id: barberiaId },
       select: { id: true, zonaHoraria: true },
@@ -64,14 +74,21 @@ export class SolicitudAntecedenteService {
       select: { id: true, rol: { select: { nombre: true } } },
     });
 
-    if (!rol) {
-      throw errorDePermiso(
-        'SIN_PERMISO_ANTECEDENTES',
-        'Solo el ADMIN_BARBERIA o un BARBERO de la sede pueden pedir un antecedente.',
-      );
+    if (rol) {
+      return { sede, rolNombre: rol.rol?.nombre ?? ROL_BARBERO };
     }
 
-    return { sede, rolNombre: rol.rol?.nombre ?? ROL_BARBERO };
+    if (
+      opciones.permitirAdminGlobal &&
+      (await esAdministradorGlobalPorId(this.prisma, usuarioId))
+    ) {
+      return { sede, rolNombre: ROL_ADMIN_BARBERIA };
+    }
+
+    throw errorDePermiso(
+      'SIN_PERMISO_ANTECEDENTES',
+      'Solo el ADMIN_BARBERIA o un BARBERO de la sede pueden pedir un antecedente.',
+    );
   }
 
   /**
@@ -179,7 +196,9 @@ export class SolicitudAntecedenteService {
    * BARBERO, solo las que él mismo pidió.
    */
   async listar(usuarioId: string, barberiaId: string, estado?: string) {
-    const { rolNombre } = await this.exigirSedeYRol(usuarioId, barberiaId);
+    const { rolNombre } = await this.exigirSedeYRol(usuarioId, barberiaId, {
+      permitirAdminGlobal: true,
+    });
 
     if (estado !== undefined && !ESTADOS.includes(estado as (typeof ESTADOS)[number])) {
       throw errorDeSolicitud(
@@ -211,7 +230,9 @@ export class SolicitudAntecedenteService {
    * por aquí solo llevaría a un 422. El BARBERO ve únicamente su agenda.
    */
   async listarClientes(usuarioId: string, barberiaId: string) {
-    const { rolNombre } = await this.exigirSedeYRol(usuarioId, barberiaId);
+    const { rolNombre } = await this.exigirSedeYRol(usuarioId, barberiaId, {
+      permitirAdminGlobal: true,
+    });
 
     const reservas = await this.prisma.reserva.findMany({
       where: {

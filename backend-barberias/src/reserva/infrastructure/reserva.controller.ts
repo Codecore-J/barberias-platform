@@ -294,8 +294,10 @@ export class ReservaController {
    * sede, con la cita actual, el bloque propuesto y la ventana de expiración.
    * Declarada antes de `:id` para que la ruta no la capture el detalle.
    */
+  // 23 dic 2026 · el ADMINISTRADOR global lee la bandeja en solo lectura;
+  // aceptar o rechazar sigue siendo solo de la sede.
   @Get('proposals/pending')
-  @Roles('BARBERO', 'ADMIN_BARBERIA')
+  @Roles('BARBERO', 'ADMIN_BARBERIA', 'ADMINISTRADOR')
   listarPropuestasHorarioPendientes(
     @CurrentBarberiaId() barberiaId: string,
     @CurrentUser() user: UsuarioAutenticado,

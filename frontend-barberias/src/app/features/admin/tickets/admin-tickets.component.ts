@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { mensajeDeError } from '../../../core/utils/error-message';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { esAdministradorPlataforma } from '../../../core/utils/rol';
 import { PagosService, PagoHistorial } from '../../../core/services/pagos.service';
 import { CajaService } from '../../../core/services/caja.service';
 import { TenantService } from '../../../core/services/tenant.service';
@@ -31,7 +32,15 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
         </div>
 
         <div class="flex items-center gap-3">
-          @if (isAdministradorGlobal()) {
+          @if (soloLectura()) {
+            <span
+              id="tickets-solo-lectura"
+              class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/10 border border-sky-500/30 text-sky-300 flex items-center gap-1.5"
+            >
+              <i class="pi pi-eye"></i> Solo lectura
+            </span>
+          }
+          @if (isAdministradorGlobal() && !soloLectura()) {
             <button (click)="abrirModalPurga()" 
                     class="px-4 py-2.5 rounded-xl font-semibold text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all flex items-center gap-2">
               <i class="pi pi-shield"></i> Purgar Auditoría
@@ -140,6 +149,11 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
               <span class="px-4 py-2 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30">
                 Arqueo completado
               </span>
+            } @else if (soloLectura()) {
+              <p class="text-xs text-zinc-400 flex items-start gap-2">
+                <i class="pi pi-eye mt-0.5 text-sky-400"></i>
+                <span>Solo lectura: el cierre de caja lo realiza el administrador de la sede.</span>
+              </p>
             } @else {
               <p class="text-xs text-zinc-400 flex items-start gap-2">
                 <i class="pi pi-info-circle mt-0.5 text-amber-400"></i>
@@ -321,7 +335,9 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                       }
                     </td>
                     <td class="p-4 text-right">
-                      @if (pago.estadoPago === 'ANULADO') {
+                      @if (soloLectura()) {
+                        <span class="text-[10px] text-zinc-600 uppercase tracking-wider">Solo lectura</span>
+                      } @else if (pago.estadoPago === 'ANULADO') {
                         <span class="text-[10px] text-zinc-600 uppercase tracking-wider">Corregido</span>
                       } @else {
                         <button (click)="abrirModalAnular(pago)"
@@ -541,6 +557,11 @@ export class AdminTicketsComponent {
     return roles.includes('ADMINISTRADOR');
   });
 
+  /** 23 dic 2026 · el ADMINISTRADOR global ve pagos y caja en solo lectura. */
+  soloLectura = computed(() =>
+    esAdministradorPlataforma(this.authService.authState().user?.roles),
+  );
+
   /**
    * H68 · §7.4: un cobro ANULADO no es ingreso. La caja suma SOLO los pagos vivos:
    * si el total incluyera lo anulado, el arqueo mentiría justo cuando alguien
@@ -647,6 +668,7 @@ export class AdminTicketsComponent {
   }
 
   abrirModalCierre() {
+    if (this.soloLectura()) return;
     this.cajaService.error.set(null);
     this.modalCierreAbierto.set(true);
   }
@@ -657,6 +679,7 @@ export class AdminTicketsComponent {
   }
 
   confirmarCierre() {
+    if (this.soloLectura()) return;
     this.cajaService
       .cerrarCaja()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -676,6 +699,7 @@ export class AdminTicketsComponent {
   }
 
   abrirModalPurga() {
+    if (this.soloLectura()) return;
     this.modalPurgaAbierto.set(true);
   }
 
@@ -684,6 +708,7 @@ export class AdminTicketsComponent {
   }
 
   confirmarPurga() {
+    if (this.soloLectura()) return;
     this.purgando.set(true);
     this.pagosService
       .purgarAuditoria(this.diasPurga)
@@ -704,6 +729,7 @@ export class AdminTicketsComponent {
   // ── H68 · §7.3: anular un cobro ─────────────────────────────────────────────
 
   abrirModalAnular(pago: PagoHistorial) {
+    if (this.soloLectura()) return;
     this.pagoAAnular.set(pago);
     this.motivoAnulacion = '';
     this.errorAnulacion.set(null);
@@ -717,6 +743,7 @@ export class AdminTicketsComponent {
   }
 
   confirmarAnulacion() {
+    if (this.soloLectura()) return;
     const pago = this.pagoAAnular();
     if (!pago) return;
 

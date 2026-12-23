@@ -76,7 +76,9 @@ export class AgendaController {
 
   // E1-03 · H20: un CLIENTE nunca lee bloqueos ni sus motivos; para su
   // disponibilidad usa `GET .../agenda/disponibilidad`.
-  @Roles('ADMIN_BARBERIA')
+  // 23 dic 2026 · el ADMINISTRADOR global lee los bloqueos en solo lectura;
+  // crear o liberar sigue siendo solo del ADMIN_BARBERIA.
+  @Roles('ADMIN_BARBERIA', 'ADMINISTRADOR')
   @Get('blocks')
   obtenerBloqueos(
     @Param('shopId', ParseUUIDPipe) barberiaId: string,
