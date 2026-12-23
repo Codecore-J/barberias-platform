@@ -58,7 +58,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           </div>
           
           <div class="flex flex-wrap items-center gap-3">
-            @if (authService.authState().user?.roles?.includes('ADMINISTRADOR') || authService.authState().user?.roles?.includes('ADMIN_BARBERIA')) {
+            @if (authService.authState().user?.roles?.includes('ADMIN_BARBERIA')) {
             <button (click)="mostrarModalWalkIn.set(true)" 
                     class="px-4 py-2 rounded-xl flex items-center gap-2 font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all">
               <i class="pi pi-user-plus"></i> Walk-In
@@ -183,7 +183,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
 
       <!-- T-23 · Sede sin equipo: antes quedaba un hueco en blanco bajo los
            filtros, sin decir por qué. -->
-      @if (!cargando() && barberos().length === 0) {
+      @if (!cargando() && barberos().length === 0 && turnosSinAsignar().length === 0) {
         <!--
           T-18 · para un BARBERO la agenda es SU columna. Si no aparece, el
           problema es su ficha en la sede y no que «no haya barberos»: decirlo
@@ -198,6 +198,17 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
             <p class="text-sm text-zinc-400 max-w-md mx-auto">
               Solo puedes ver tu propia columna de la agenda. Pide al responsable de la sede que
               revise que tu vínculo como BARBERO esté activo.
+            </p>
+          </div>
+        } @else if (esAdminPlataforma()) {
+          <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10">
+            <div class="w-14 h-14 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <i class="pi pi-calendar text-xl"></i>
+            </div>
+            <h3 class="text-white font-bold text-lg">No hay turnos agendados para este día</h3>
+            <p class="text-sm text-zinc-400 max-w-md mx-auto">
+              Como administrador de plataforma no tienes acceso al listado de personal. Las columnas
+              aparecen por cada barbero con citas en la fecha seleccionada; prueba con otro día.
             </p>
           </div>
         } @else {
@@ -221,7 +232,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
       }
 
       <!-- Consola Multi-Columna (Modo Dios) -->
-      @if (!cargando() && barberos().length > 0) {
+      @if (!cargando() && (barberos().length > 0 || turnosSinAsignar().length > 0)) {
         <div class="flex overflow-x-auto gap-6 hide-scrollbar pb-6 relative z-10">
           
           <!-- Columna por cada Barbero -->
@@ -572,10 +583,14 @@ export class AdminAgendaComponent {
   private readonly equipoResource = resource({
     params: () => ({
       barberiaId: this.tenantService.barberiaActivaId(),
-      soloBarbero: rolEfectivo(this.authService.authState().user?.roles) === 'BARBERO',
+      // `GET /shops/:shopId/staff` exige `personal.gestionar`: solo el
+      // ADMIN_BARBERIA (o una cuenta dual con ese rol) puede pedirlo. Antes se
+      // pedía también al ADMINISTRADOR global y devolvía 403; el BARBERO ya
+      // estaba excluido.
+      cargarEquipo: (this.authService.authState().user?.roles ?? []).includes('ADMIN_BARBERIA'),
     }),
     loader: ({ params }) =>
-      params.barberiaId && !params.soloBarbero
+      params.barberiaId && params.cargarEquipo
         ? firstValueFrom(this.personalService.obtenerPersonal(params.barberiaId))
         : Promise.resolve([] as Personal[]),
   });
@@ -633,6 +648,12 @@ export class AdminAgendaComponent {
     () => rolEfectivo(this.authService.authState().user?.roles) === 'BARBERO',
   );
 
+  /** ADMINISTRADOR global sin rol de sede: no tiene `personal.gestionar`. */
+  protected readonly esAdminPlataforma = computed(() => {
+    const roles = this.authService.authState().user?.roles ?? [];
+    return roles.includes('ADMINISTRADOR') && !roles.includes('ADMIN_BARBERIA');
+  });
+
   /**
    * Columnas de la agenda: los barberos de la sede (o todo el equipo si no hay).
    *
@@ -661,6 +682,27 @@ export class AdminAgendaComponent {
           roles: user.roles,
         },
       ];
+    }
+
+    if (this.esAdminPlataforma()) {
+      // El ADMINISTRADOR global no puede listar al personal (`/staff` es 403),
+      // pero sí ve la agenda del día. Las columnas salen de los barberos que
+      // tienen turnos en la fecha seleccionada; los turnos sin barbero van a
+      // la columna «Sin Asignar».
+      const porBarbero = new Map<string, Personal>();
+      for (const turno of this.turnos()) {
+        if (!turno.barbero?.id || porBarbero.has(turno.barbero.id)) continue;
+        porBarbero.set(turno.barbero.id, {
+          id: turno.barbero.id,
+          nombreCompleto: turno.barbero.nombre,
+          correo: '',
+          telefono: null,
+          estado: 'ACTIVO',
+          estadoSede: 'ACTIVO',
+          roles: ['BARBERO'],
+        });
+      }
+      return [...porBarbero.values()];
     }
 
     return soloBarberos.length > 0 ? soloBarberos : equipo;

@@ -219,12 +219,16 @@ describe('AnalyticsDashboardComponent — alcance visual (T-16)', () => {
     expect(texto()).not.toContain('Vista global');
   });
 
-  it('ADMINISTRADOR con sede activa → anuncia esa sede', () => {
-    const { texto, fixture } = montar(['ADMINISTRADOR'], 's1');
+  it('ADMINISTRADOR con sede activa → vista consolidada y no pide analíticas de sede', () => {
+    // QA prod 22-dic-2026: la ruta por sede es de `caja.ver_y_cerrar` y el
+    // ADMINISTRADOR global recibe 403. Con sede activa sigue en la vista global.
+    const { texto, getAnalytics, fixture } = montar(['ADMINISTRADOR'], 's1');
 
-    expect(fixture.componentInstance.alcance()).toBe('sede');
-    expect(texto()).toContain('Sede Norte');
-    expect(texto()).not.toContain('Todas las sedes');
+    expect(fixture.componentInstance.alcance()).toBe('consolidado');
+    expect(getAnalytics).not.toHaveBeenCalled();
+    expect(texto()).toContain('Todas las sedes');
+    expect(texto()).toContain('Vista global · 2 sedes');
+    expect(texto()).not.toContain('No posees los permisos');
   });
 
   it('ADMINISTRADOR sin sede → «Todas las sedes», badge de consolidado y ningún error', () => {
