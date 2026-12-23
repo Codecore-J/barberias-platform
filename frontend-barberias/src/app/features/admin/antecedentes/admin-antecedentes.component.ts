@@ -1,6 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../../auth/auth.service';
+import { esAdministradorPlataforma } from '../../../core/utils/rol';
 import {
   AntecedentesService,
   ClienteElegible,
@@ -37,14 +39,23 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                   class="px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-2">
             <i class="pi pi-refresh" [ngClass]="cargando() ? 'pi-spin' : ''"></i> Actualizar
           </button>
-          <button (click)="formularioAbierto.set(!formularioAbierto())"
-                  class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all flex items-center gap-2">
-            <i class="pi pi-plus"></i> Solicitar antecedente
-          </button>
+          @if (!soloLectura()) {
+            <button (click)="formularioAbierto.set(!formularioAbierto())"
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all flex items-center gap-2">
+              <i class="pi pi-plus"></i> Solicitar antecedente
+            </button>
+          } @else {
+            <span
+              id="antecedentes-solo-lectura"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/10 border border-sky-500/30 text-sky-300 flex items-center gap-1.5"
+            >
+              <i class="pi pi-eye"></i> Solo lectura
+            </span>
+          }
         </div>
       </div>
 
-      @if (formularioAbierto()) {
+      @if (formularioAbierto() && !soloLectura()) {
         <div class="glass-panel p-6 rounded-3xl border border-amber-500/30 relative z-10 space-y-4">
           <h3 class="text-lg font-bold text-white">Nueva solicitud</h3>
 
@@ -139,6 +150,12 @@ export class AdminAntecedentesComponent implements OnInit {
   private readonly antecedentes = inject(AntecedentesService);
   protected readonly tenantService = inject(TenantService);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+
+  /** 23 dic 2026 · el ADMINISTRADOR global ve la bandeja en solo lectura. */
+  readonly soloLectura = computed(() =>
+    esAdministradorPlataforma(this.auth.authState().user?.roles),
+  );
 
   readonly solicitudes = signal<SolicitudAntecedente[]>([]);
   readonly clientes = signal<ClienteElegible[]>([]);
@@ -168,13 +185,18 @@ export class AdminAntecedentesComponent implements OnInit {
       error: () => this.cargando.set(false),
     });
 
-    this.antecedentes.listarClientesElegibles(barberiaId).subscribe({
-      next: (data) => this.clientes.set(data || []),
-      error: () => this.clientes.set([]),
-    });
+    // El selector solo alimenta el formulario de solicitud: en solo lectura no
+    // hace falta pedirlo.
+    if (!this.soloLectura()) {
+      this.antecedentes.listarClientesElegibles(barberiaId).subscribe({
+        next: (data) => this.clientes.set(data || []),
+        error: () => this.clientes.set([]),
+      });
+    }
   }
 
   enviar(): void {
+    if (this.soloLectura()) return;
     const barberiaId = this.tenantService.barberiaActivaId();
     if (!barberiaId) return;
 

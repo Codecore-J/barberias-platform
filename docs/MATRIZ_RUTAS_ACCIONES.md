@@ -50,6 +50,14 @@
 > | `GET /plataforma/usuarios/:id/eliminacion` | `plataforma.usuarios.gestionar` | ADMINISTRADOR global · resumen de solo lectura (reservas futuras, pagos, sedes y bloqueos) para el modal de borrado |
 > | `PATCH /plataforma/sedes/:sedeId/transferir-admin` | `plataforma.sedes.gestionar` | ADMINISTRADOR global · transfiere el `ADMIN_BARBERIA` de la sede antes de eliminar al dueño actual |
 
+> **Actualización (23 dic 2026).** Sin rutas ni acciones nuevas: nueve lecturas (GET) de
+> sede abren al ADMINISTRADOR global en solo lectura —`/shops/:shopId/payments/history`,
+> `/caja/hoy`, `/shops/:shopId/hours/`, `/shops/:shopId/hours/exceptions`,
+> `/shops/:shopId/appointments/schedule/blocks`,
+> `/shops/:shopId/appointments/proposals/pending`, `/shops/:shopId/change-requests`,
+> `/shops/:shopId/antecedentes/solicitudes/` y `/shops/:shopId/antecedentes/clientes/`.
+> Las escrituras asociadas siguen solo para el ADMIN_BARBERIA.
+
 ## 1 · Cómo se construyó
 
 - **Fuente de las rutas:** `backend-barberias/test/permisos-matriz.spec.ts`, constante

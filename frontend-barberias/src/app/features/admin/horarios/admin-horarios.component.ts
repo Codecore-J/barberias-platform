@@ -17,6 +17,8 @@ import {
   PropuestaBasePendiente,
 } from '../../../core/services/horarios.service';
 import { TenantService } from '../../../core/services/tenant.service';
+import { AuthService } from '../../../auth/auth.service';
+import { esAdministradorPlataforma } from '../../../core/utils/rol';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { mensajeDeError } from '../../../core/utils/error-message';
 
@@ -83,8 +85,17 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
           <p class="text-zinc-400 text-sm sm:text-base">
             Gestiona la operación semanal regular, cierres por feriados y bloqueos temporales de agenda.
           </p>
+          @if (soloLectura()) {
+            <span
+              id="horarios-solo-lectura"
+              class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/10 border border-sky-500/30 text-sky-300"
+            >
+              <i class="pi pi-eye"></i> Solo lectura
+            </span>
+          }
         </div>
         
+        @if (!soloLectura()) {
         @if (tabActiva() === 'semanal') {
           <button (click)="guardarHorarios()"
                   [disabled]="guardando()"
@@ -104,6 +115,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
             <i class="pi pi-lock"></i>
             <span>Crear Bloqueo Temporal</span>
           </button>
+        }
         }
       </div>
 
@@ -239,33 +251,37 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                       Enviada el {{ propuesta.creadoAt | date: 'dd/MM/yyyy HH:mm' }}
                     </p>
                   </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      (click)="aprobarPropuesta(propuesta)"
-                      [disabled]="resolviendoPropuestaId() === propuesta.id"
-                      class="px-4 py-2 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-                    >
-                      <i class="pi" [ngClass]="resolviendoPropuestaId() === propuesta.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
-                      <span>Aprobar</span>
-                    </button>
-                    <button
-                      type="button"
-                      (click)="abrirRechazo(propuesta)"
-                      [disabled]="resolviendoPropuestaId() === propuesta.id"
-                      class="px-4 py-2 rounded-xl text-xs font-bold text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-                    >
-                      <i class="pi pi-times"></i>
-                      <span>Rechazar</span>
-                    </button>
-                  </div>
+                  @if (soloLectura()) {
+                    <span class="text-[11px] font-semibold text-sky-300/80">Solo lectura</span>
+                  } @else {
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        (click)="aprobarPropuesta(propuesta)"
+                        [disabled]="resolviendoPropuestaId() === propuesta.id"
+                        class="px-4 py-2 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                      >
+                        <i class="pi" [ngClass]="resolviendoPropuestaId() === propuesta.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+                        <span>Aprobar</span>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="abrirRechazo(propuesta)"
+                        [disabled]="resolviendoPropuestaId() === propuesta.id"
+                        class="px-4 py-2 rounded-xl text-xs font-bold text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                      >
+                        <i class="pi pi-times"></i>
+                        <span>Rechazar</span>
+                      </button>
+                    </div>
+                  }
                 </div>
 
                 <p class="text-xs text-zinc-300 font-mono break-words">
                   {{ resumenPropuesta(propuesta) }}
                 </p>
 
-                @if (rechazandoId() === propuesta.id) {
+                @if (!soloLectura() && rechazandoId() === propuesta.id) {
                   <div class="space-y-2 pt-2 border-t border-white/5">
                     <label
                       class="block text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
@@ -354,8 +370,9 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                         role="switch"
                         [attr.aria-checked]="dia.get('activo')?.value"
                         [attr.aria-label]="(dia.get('activo')?.value ? 'Cerrar ' : 'Abrir ') + nombreDia(i)"
+                        [disabled]="soloLectura()"
                         (click)="alternarDia(i)"
-                        class="w-11 h-6 rounded-full flex items-center p-1 transition-colors duration-300 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                        class="w-11 h-6 rounded-full flex items-center p-1 transition-colors duration-300 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:opacity-60 disabled:cursor-not-allowed"
                         [class.bg-amber-500]="dia.get('activo')?.value"
                         [class.bg-zinc-700]="!dia.get('activo')?.value"
                       >
@@ -474,10 +491,12 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                   <p class="text-sm font-medium text-zinc-300">No hay excepciones configuradas</p>
                   <p class="text-xs text-zinc-500 mt-1">Registra días festivos o cierres programados para que los clientes no puedan reservar en esas fechas.</p>
                 </div>
-                <button (click)="abrirModalExcepcion()"
-                        class="px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
-                  + Registrar Primera Excepción
-                </button>
+                @if (!soloLectura()) {
+                  <button (click)="abrirModalExcepcion()"
+                          class="px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
+                    + Registrar Primera Excepción
+                  </button>
+                }
               </div>
             } @else {
               <div class="overflow-x-auto">
@@ -555,10 +574,12 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                   <p class="text-sm font-medium text-zinc-300">No hay bloqueos activos</p>
                   <p class="text-xs text-zinc-500 mt-1">Crea bloqueos puntuales para reuniones de equipo, reparaciones o almuerzos imprevistos.</p>
                 </div>
-                <button (click)="abrirModalBloqueo()"
-                        class="px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
-                  + Crear Bloqueo de Franja
-                </button>
+                @if (!soloLectura()) {
+                  <button (click)="abrirModalBloqueo()"
+                          class="px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
+                    + Crear Bloqueo de Franja
+                  </button>
+                }
               </div>
             } @else {
               <div class="overflow-x-auto">
@@ -597,11 +618,15 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                           }
                         </td>
                         <td class="py-3.5 px-4 text-right">
-                          <button (click)="eliminarBloqueo(b.id)"
-                                  class="p-1.5 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 transition-all"
-                                  title="Eliminar bloqueo">
-                            <i class="pi pi-trash text-sm"></i>
-                          </button>
+                          @if (soloLectura()) {
+                            <span class="text-[10px] text-zinc-600 uppercase tracking-wider">Solo lectura</span>
+                          } @else {
+                            <button (click)="eliminarBloqueo(b.id)"
+                                    class="p-1.5 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 transition-all"
+                                    title="Eliminar bloqueo">
+                              <i class="pi pi-trash text-sm"></i>
+                            </button>
+                          }
                         </td>
                       </tr>
                     }
@@ -741,6 +766,12 @@ export class AdminHorariosComponent implements OnInit {
   protected tenantService = inject(TenantService);
   private horariosService = inject(HorariosService);
   private confirmDialog = inject(ConfirmDialogService);
+  private readonly authService = inject(AuthService);
+
+  /** 23 dic 2026 · el ADMINISTRADOR global ve la configuración en solo lectura. */
+  readonly soloLectura = computed(() =>
+    esAdministradorPlataforma(this.authService.authState().user?.roles),
+  );
 
   // Pestaña activa
   tabActiva = signal<TabActiva>('semanal');
@@ -939,7 +970,7 @@ export class AdminHorariosComponent implements OnInit {
     for (const nombre of ['horaInicio', 'horaFin']) {
       const control = grupo.get(nombre);
       if (!control) continue;
-      if (abierto) control.enable({ emitEvent: false });
+      if (abierto && !this.soloLectura()) control.enable({ emitEvent: false });
       else control.disable({ emitEvent: false });
     }
   }
@@ -988,6 +1019,7 @@ export class AdminHorariosComponent implements OnInit {
   }
 
   alternarDia(indice: number): void {
+    if (this.soloLectura()) return;
     const grupo = this.dias.at(indice);
     const abierto = !grupo.get('activo')?.value;
 
@@ -1078,6 +1110,7 @@ export class AdminHorariosComponent implements OnInit {
   }
 
   guardarHorarios() {
+    if (this.soloLectura()) return;
     const barberia = this.tenantService.barberiaActiva();
     if (!barberia) {
       this.mostrarError('No hay una sede activa: elige una para configurar su horario.');
@@ -1152,6 +1185,7 @@ export class AdminHorariosComponent implements OnInit {
   }
 
   guardarExcepcion() {
+    if (this.soloLectura()) return;
     const barberia = this.tenantService.barberiaActiva();
     if (!barberia) return;
 
@@ -1216,6 +1250,7 @@ export class AdminHorariosComponent implements OnInit {
   }
 
   guardarBloqueo() {
+    if (this.soloLectura()) return;
     const barberia = this.tenantService.barberiaActiva();
     if (!barberia) return;
 
@@ -1240,6 +1275,7 @@ export class AdminHorariosComponent implements OnInit {
   }
 
   async eliminarBloqueo(id: string): Promise<void> {
+    if (this.soloLectura()) return;
     const barberia = this.tenantService.barberiaActiva();
     if (!barberia) return;
 
@@ -1280,10 +1316,12 @@ export class AdminHorariosComponent implements OnInit {
   }
 
   aprobarPropuesta(propuesta: PropuestaBasePendiente): void {
+    if (this.soloLectura()) return;
     this.resolverPropuesta(propuesta, { aprobar: true });
   }
 
   abrirRechazo(propuesta: PropuestaBasePendiente): void {
+    if (this.soloLectura()) return;
     this.rechazandoId.set(this.rechazandoId() === propuesta.id ? null : propuesta.id);
   }
 
@@ -1296,6 +1334,7 @@ export class AdminHorariosComponent implements OnInit {
   }
 
   confirmarRechazo(propuesta: PropuestaBasePendiente): void {
+    if (this.soloLectura()) return;
     const motivo = this.motivoDe(propuesta).trim();
 
     // El backend responde 422 MOTIVO_RECHAZO_REQUERIDO; se avisa aquí para no

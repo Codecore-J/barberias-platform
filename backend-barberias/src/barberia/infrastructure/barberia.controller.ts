@@ -234,8 +234,11 @@ export class BarberiaController {
    * pertenencia real la exige el servicio (`SOLO_ADMIN_BARBERIA`, 403), igual
    * que en la creación: la ruta usa `:shopId` con un segmento extra, así que el
    * `RolesGuard` no acota la sede del parámetro.
+   *
+   * 23 dic 2026 · el ADMINISTRADOR global la lee en solo lectura (su supervisión
+   * es transversal); crear una solicitud sigue siendo solo de la sede.
    */
-  @Roles('ADMIN_BARBERIA')
+  @Roles('ADMIN_BARBERIA', 'ADMINISTRADOR')
   @Get(':shopId/change-requests')
   listarSolicitudesCambio(
     @Param('shopId', ParseUUIDPipe) id: string,

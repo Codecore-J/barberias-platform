@@ -25,8 +25,11 @@ export class HorarioController {
    * GET /barberias/:barberiaId/horarios
    * Lectura del horario de la barbería (decisión 8): el CLIENTE no entra, la
    * usa la pantalla de administración de horarios.
+   *
+   * 23 dic 2026 · el ADMINISTRADOR global la lee en solo lectura; escribir la
+   * semana de la sede sigue siendo solo del ADMIN_BARBERIA.
    */
-  @Roles('ADMIN_BARBERIA')
+  @Roles('ADMIN_BARBERIA', 'ADMINISTRADOR')
   @Get()
   findSchedules(@Param('shopId', ParseUUIDPipe) barberiaId: string) {
     return this.horarioService.getSchedules(barberiaId);
@@ -57,7 +60,8 @@ export class HorarioController {
    * `barberoId` del filtro es su id del token); el ADMIN_BARBERIA sigue viendo
    * el calendario de la sede.
    */
-  @Roles('BARBERO', 'ADMIN_BARBERIA')
+  // 23 dic 2026 · el ADMINISTRADOR global lee las excepciones en solo lectura.
+  @Roles('BARBERO', 'ADMIN_BARBERIA', 'ADMINISTRADOR')
   @Get('exceptions')
   findExceptions(
     @Param('shopId', ParseUUIDPipe) barberiaId: string,

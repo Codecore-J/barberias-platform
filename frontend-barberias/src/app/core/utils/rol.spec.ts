@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ETIQUETA_ROL, esAdminDeSede, rolEfectivo } from './rol.js';
+import {
+  ETIQUETA_ROL,
+  esAdminDeSede,
+  esAdministradorPlataforma,
+  rolEfectivo,
+} from './rol.js';
 
 /**
  * T-30 · los combos son solo del ADMIN_BARBERIA.
@@ -15,6 +20,22 @@ describe('esAdminDeSede', () => {
     expect(esAdminDeSede('BARBERO')).toBe(false);
     expect(esAdminDeSede('CLIENTE')).toBe(false);
     expect(esAdminDeSede('SIN_ROL')).toBe(false);
+  });
+});
+
+describe('esAdministradorPlataforma (solo lectura de sede, 23 dic 2026)', () => {
+  it('solo el ADMINISTRADOR puro es solo lectura en las pantallas de sede', () => {
+    expect(esAdministradorPlataforma(['ADMINISTRADOR'])).toBe(true);
+    expect(esAdministradorPlataforma(['ADMINISTRADOR', 'BARBERO'])).toBe(true);
+  });
+
+  it('una cuenta dual con ADMIN_BARBERIA conserva la escritura', () => {
+    expect(esAdministradorPlataforma(['ADMINISTRADOR', 'ADMIN_BARBERIA'])).toBe(false);
+    expect(esAdministradorPlataforma(['ADMIN_BARBERIA'])).toBe(false);
+    expect(esAdministradorPlataforma(['BARBERO'])).toBe(false);
+    expect(esAdministradorPlataforma([])).toBe(false);
+    expect(esAdministradorPlataforma(null)).toBe(false);
+    expect(esAdministradorPlataforma(undefined)).toBe(false);
   });
 });
 

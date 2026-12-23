@@ -21,7 +21,9 @@ import type { UsuarioAutenticado } from '../../iam/domain/jwt.interface.js';
 export class CajaController {
   constructor(private readonly cajaService: CajaService) {}
 
-  @Roles('ADMIN_BARBERIA')
+  // 23 dic 2026 · el ADMINISTRADOR global consulta la caja del día en solo
+  // lectura; cerrar la caja sigue siendo solo del ADMIN_BARBERIA.
+  @Roles('ADMIN_BARBERIA', 'ADMINISTRADOR')
   @Get('hoy')
   hoy(
     @CurrentBarberiaId() barberiaId: string,

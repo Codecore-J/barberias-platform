@@ -86,6 +86,36 @@ describe('T-54 · visibilidad de antecedentes (C-5)', () => {
     );
   });
 
+  it('el ADMINISTRADOR global lee la bandeja de la sede en solo lectura (23 dic 2026)', async () => {
+    const prisma = prismaFalso();
+    const service = preparar(prisma);
+    // El primer `findFirst` busca un rol de sede (no hay) y el segundo resuelve
+    // que la cuenta es ADMINISTRADOR global.
+    prisma.usuarioRol.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 'rol-global' });
+
+    await service.listar(ADMIN_GLOBAL, SEDE);
+
+    const where = ultimoWhere(prisma) as Record<string, unknown>;
+    expect(where).toEqual({ barberiaId: SEDE });
+    expect(where).not.toHaveProperty('solicitanteId');
+  });
+
+  it('el ADMINISTRADOR global ve los clientes de la sede en el selector (23 dic 2026)', async () => {
+    const prisma = prismaFalso();
+    const service = preparar(prisma);
+    prisma.usuarioRol.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 'rol-global' });
+
+    await service.listarClientes(ADMIN_GLOBAL, SEDE);
+
+    expect(prisma.reserva.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { barberiaId: SEDE } }),
+    );
+  });
+
   it('quien no es ADMINISTRADOR global no ve la bandeja de plataforma', async () => {
     const prisma = prismaFalso();
     const service = preparar(prisma);

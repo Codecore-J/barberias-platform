@@ -49,6 +49,8 @@ const CASOS: Caso[] = [
   // ADMINISTRADOR recibe 400 de validacion, que cuenta como ruta permitida).
   { verbo: 'post', ruta: '/shops', permitidos: ['ADMINISTRADOR', 'ADMIN_BARBERIA'], cuerpo: {} },
   { verbo: 'post', ruta: '/shops/{A}/change-requests', permitidos: ['ADMIN_BARBERIA'], cuerpo: { tipo: 'NOMBRE', valorNuevo: 'Matriz permisos E3-13' } },
+  // 23 dic 2026 · el ADMINISTRADOR global lee la bandeja local en solo lectura.
+  { verbo: 'get', ruta: '/shops/{A}/change-requests', permitidos: ['ADMIN_BARBERIA', 'ADMINISTRADOR'] },
   { verbo: 'get', ruta: '/plataforma/solicitudes-cambio', permitidos: ['ADMINISTRADOR'] },
   // H54 (E4-03/2): el estado propio lo consulta el CLIENTE. El ADMINISTRADOR no
   // se mide aquí a propósito: no tiene vinculación propia en la sede, así que
@@ -73,7 +75,8 @@ const CASOS: Caso[] = [
   // ── agenda ──────────────────────────────────────────────────────────────
   // T-11: bloqueos y liberaciones son agenda de la SEDE (`agenda.sede.ver`).
   // El BARBERO ni siquiera pasa el guard y el ADMINISTRADOR global tampoco.
-  { verbo: 'get', ruta: '/shops/{A}/appointments/schedule/blocks?fromDate=2026-11-01&toDate=2026-12-31', permitidos: ['ADMIN_BARBERIA'] },
+  // 23 dic 2026 · la lectura de bloqueos abre al ADMINISTRADOR global; escribir sigue siendo de la sede.
+  { verbo: 'get', ruta: '/shops/{A}/appointments/schedule/blocks?fromDate=2026-11-01&toDate=2026-12-31', permitidos: ['ADMIN_BARBERIA', 'ADMINISTRADOR'] },
   { verbo: 'post', ruta: '/shops/{A}/appointments/schedule/blocks', permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },
   // E2-07: liberar un bloqueo en vez de borrarlo. Con un UUID al azar el
   // servicio responde 404, que tambien es «permitido» para esta matriz.
@@ -88,13 +91,14 @@ const CASOS: Caso[] = [
   // `/antecedentes/solicitudes` y la plataforma resuelve por `/antecedentes`.
 
   // ── horarios ─────────────────────────────────────────────────────────────
-  { verbo: 'get', ruta: '/shops/{A}/hours', permitidos: ['ADMIN_BARBERIA'] },
+  // 23 dic 2026 · la lectura de horarios de la sede abre al ADMINISTRADOR global.
+  { verbo: 'get', ruta: '/shops/{A}/hours', permitidos: ['ADMIN_BARBERIA', 'ADMINISTRADOR'] },
   { verbo: 'post', ruta: '/shops/{A}/hours', permitidos: ['ADMIN_BARBERIA'], cuerpo: [] },
   // T-11: la lectura del horario propio acompaña a su escritura.
   { verbo: 'get', ruta: '/shops/{A}/hours/mine', permitidos: ['BARBERO', 'ADMIN_BARBERIA'] },
   { verbo: 'post', ruta: '/shops/{A}/hours/mine', permitidos: ['BARBERO', 'ADMIN_BARBERIA'], cuerpo: [] },
   // F4-02: la lectura acompaña al barbero (ve la sede y las suyas).
-  { verbo: 'get', ruta: '/shops/{A}/hours/exceptions', permitidos: ['ADMIN_BARBERIA', 'BARBERO'] },
+  { verbo: 'get', ruta: '/shops/{A}/hours/exceptions', permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'ADMINISTRADOR'] },
   { verbo: 'post', ruta: '/shops/{A}/hours/exceptions', permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },
   // F4-01: el barbero entra por su propia ruta; con `{BARBERO}` (su id) y un
   // cuerpo vacío la respuesta es 400 de validación, que cuenta como permitida.
@@ -106,6 +110,9 @@ const CASOS: Caso[] = [
 
   // ── pagos ────────────────────────────────────────────────────────────────
   { verbo: 'get', ruta: '/shops/{A}/payments/audit', permitidos: ['ADMIN_BARBERIA'] },
+  // 23 dic 2026 · el recibo y la caja del día se leen en solo lectura por el ADMINISTRADOR global.
+  { verbo: 'get', ruta: '/shops/{A}/payments/history', permitidos: ['ADMIN_BARBERIA', 'ADMINISTRADOR'] },
+  { verbo: 'get', ruta: '/caja/hoy?shopId={A}', permitidos: ['ADMIN_BARBERIA', 'ADMINISTRADOR'] },
   { verbo: 'post', ruta: '/shops/{A}/payments', permitidos: ['BARBERO', 'ADMIN_BARBERIA'], cuerpo: {} },
 
   // ── reservas ─────────────────────────────────────────────────────────────
@@ -119,6 +126,11 @@ const CASOS: Caso[] = [
   { verbo: 'post', ruta: '/shops/{A}/appointments/walk-in', permitidos: ['BARBERO', 'ADMIN_BARBERIA'], cuerpo: {} },
   { verbo: 'get', ruta: '/shops/{A}/appointments/mine', permitidos: ['CLIENTE'] },
   { verbo: 'get', ruta: '/shops/{A}/appointments/day?fecha=2026-10-05', permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'ADMINISTRADOR'] },
+  // 23 dic 2026 · la bandeja de propuestas de horario abre en lectura al global.
+  { verbo: 'get', ruta: '/shops/{A}/appointments/proposals/pending', permitidos: ['BARBERO', 'ADMIN_BARBERIA', 'ADMINISTRADOR'] },
+  // 23 dic 2026 · antecedentes de sede: lectura para el global, solicitar sigue siendo de la sede.
+  { verbo: 'get', ruta: '/shops/{A}/antecedentes/solicitudes', permitidos: ['BARBERO', 'ADMIN_BARBERIA', 'ADMINISTRADOR'] },
+  { verbo: 'get', ruta: '/shops/{A}/antecedentes/clientes', permitidos: ['BARBERO', 'ADMIN_BARBERIA', 'ADMINISTRADOR'] },
   { verbo: 'get', ruta: `/shops/{A}/appointments/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE'] },
   // E2-02 (2026-10-11): `PATCH /reservas/:id/estado` ya no existe (el caso se
   // quitó de la matriz; con él, cualquier rol recibía 404). El no presentado

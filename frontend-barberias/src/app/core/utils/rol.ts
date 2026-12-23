@@ -52,3 +52,18 @@ export function rolEfectivo(roles: readonly string[] | null | undefined): RolSes
 export function esAdminDeSede(rol: RolSesion): boolean {
   return rol === 'ADMIN_BARBERIA';
 }
+
+/**
+ * 23 dic 2026 · ¿la sesión es del ADMINISTRADOR de plataforma sin rol de sede?
+ *
+ * En las pantallas de sede que comparte con el ADMIN_BARBERIA, el ADMINISTRADOR
+ * global supervisa en solo lectura: el backend le da los GET y le niega las
+ * escrituras. Una cuenta dual (ADMINISTRADOR + ADMIN_BARBERIA) conserva la
+ * escritura, igual que en analíticas.
+ */
+export function esAdministradorPlataforma(
+  roles: readonly string[] | null | undefined,
+): boolean {
+  if (!roles) return false;
+  return roles.includes('ADMINISTRADOR') && !roles.includes('ADMIN_BARBERIA');
+}

@@ -171,9 +171,8 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   'POST /shops/:shopId/change-requests': [ROL_ADMIN_BARBERIA],
   // La sede necesita ver el estado de lo que propuso; la resolución sigue
   // siendo de la plataforma (D26), así que esta lectura no tiene acciones de
-  // escritura. Declara también al ADMINISTRADOR porque su supervisión es
-  // transversal y la pertenencia la vuelve a exigir el servicio.
-  'GET /shops/:shopId/change-requests': [ROL_ADMIN_BARBERIA],
+  // escritura. El ADMINISTRADOR global la lee en solo lectura (23 dic 2026).
+  'GET /shops/:shopId/change-requests': [ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   // E4-03 (2026-10-12): la bandeja de restringidos es de la SEDE. Como en
   // E3-13 la ruta usa `:id` y el guard no resuelve la sede del parámetro, así
   // que la pertenencia la exige el servicio (403). D48: la lista es local y no
@@ -254,7 +253,8 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // dueño actual. Es gestión de sedes: solo el ADMINISTRADOR global.
   'PATCH /plataforma/sedes/:sedeId/transferir-admin': [ROL_ADMINISTRADOR],
 
-  'GET /shops/:shopId/appointments/schedule/blocks': [ROL_ADMIN_BARBERIA],
+  // 23 dic 2026 · el ADMINISTRADOR global lee los bloqueos en solo lectura.
+  'GET /shops/:shopId/appointments/schedule/blocks': [ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   'POST /shops/:shopId/appointments/schedule/blocks': [ROL_ADMIN_BARBERIA],
   // E2-07: `DELETE .../bloqueos/:id` —que borraba la fila— pasa a
   // `POST .../bloqueos/:id/liberar`, que fija `liberado_at` y conserva el rastro.
@@ -275,13 +275,15 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // siendo solo de la plataforma. Las cuatro rutas `records` del flujo viejo
   // se eliminaron: la sede pide y la plataforma decide.
   'POST /shops/:shopId/antecedentes/solicitudes/': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
-  'GET /shops/:shopId/antecedentes/solicitudes/': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
+  // 23 dic 2026 · el ADMINISTRADOR global lee la bandeja de la sede en solo lectura.
+  'GET /shops/:shopId/antecedentes/solicitudes/': [ROL_BARBERO, ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   // F5-03 · la bandeja global y la decisión son de la plataforma.
   'GET /antecedentes/solicitudes/': [ROL_ADMINISTRADOR],
   'PATCH /antecedentes/solicitudes/:id': [ROL_ADMINISTRADOR],
-  'GET /shops/:shopId/antecedentes/clientes/': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
+  'GET /shops/:shopId/antecedentes/clientes/': [ROL_BARBERO, ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
 
-  'GET /shops/:shopId/hours/': [ROL_ADMIN_BARBERIA],
+  // 23 dic 2026 · el ADMINISTRADOR global lee los horarios de la sede en solo lectura.
+  'GET /shops/:shopId/hours/': [ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   'POST /shops/:shopId/hours/': [ROL_ADMIN_BARBERIA],
   // T-11: la lectura acompaña a la escritura. Quien declara su horario propio
   // puede consultarlo; el `barberoId` sale del JWT en las dos.
@@ -302,7 +304,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   'PUT /shops/:shopId/mi-horario/base': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
   // F4-02: el barbero lee las de la sede y las suyas; el filtro por barbero sale
   // del token, así que la ruta no le abre las de un compañero.
-  'GET /shops/:shopId/hours/exceptions': [ROL_ADMIN_BARBERIA, ROL_BARBERO],
+  'GET /shops/:shopId/hours/exceptions': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_ADMINISTRADOR],
   'POST /shops/:shopId/hours/exceptions': [ROL_ADMIN_BARBERIA],
   // F4-01: el barbero registra su propia excepción; el servicio rechaza la de
   // un compañero (403 «tu propia agenda»), así que la lista incluye los dos.
@@ -328,11 +330,12 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // NO resuelve la sede del parámetro y la pertenencia la vuelve a exigir
   // `PagoService.anularPago` con la sede del PAGO (403 `ANULACION_SOLO_ADMIN` si
   // quien anula es barbero de esa sede, 404 si el cobro es de otra sede).
-  'GET /shops/:shopId/payments/history': [ROL_ADMIN_BARBERIA],
+  // 23 dic 2026 · el ADMINISTRADOR global lee el historial de pagos en solo lectura.
+  'GET /shops/:shopId/payments/history': [ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   // V3 fase 6: el cobro desde la agenda (mismos roles que la caja histórica) y
   // el arqueo diario, que es decisión de la sede.
   'POST /pagos/cobrar': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
-  'GET /caja/hoy': [ROL_ADMIN_BARBERIA],
+  'GET /caja/hoy': [ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   'POST /caja/cierre': [ROL_ADMIN_BARBERIA],
   'POST /shops/:shopId/payments/:id/void': [ROL_ADMIN_BARBERIA],
 
@@ -394,7 +397,8 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // H-03: bandeja de propuestas de horario pendientes de la sede. Misma política
   // que aceptar/rechazar (D02): es decisión de la SEDE, no del barbero ni del
   // cliente. El ADMINISTRADOR global entra por jerarquía (E1-04).
-  'GET /shops/:shopId/appointments/proposals/pending': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
+  // 23 dic 2026 · el ADMINISTRADOR global lee la bandeja en solo lectura.
+  'GET /shops/:shopId/appointments/proposals/pending': [ROL_BARBERO, ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   // Decisión del dueño (23 nov 2026, opción a): el BARBERO sigue leyendo la
   // agenda con `agenda.propia.ver`; `obtenerAgendaDiaria` recorta la respuesta a
   // SU columna (T-18) y el ADMINISTRADOR global deja de entrar.
@@ -711,6 +715,43 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
     // propia que leer aquí, y la matriz no les da esa vía.
     expect(lectura).not.toContain(ROL_ADMINISTRADOR);
     expect(lectura).not.toContain(ROL_CLIENTE);
+  });
+
+  it('el ADMINISTRADOR global lee en solo lectura las pantallas de sede (decisión 23 dic 2026)', () => {
+    const lecturas = [
+      'GET /shops/:shopId/payments/history',
+      'GET /caja/hoy',
+      'GET /shops/:shopId/hours/',
+      'GET /shops/:shopId/hours/exceptions',
+      'GET /shops/:shopId/appointments/schedule/blocks',
+      'GET /shops/:shopId/appointments/proposals/pending',
+      'GET /shops/:shopId/change-requests',
+      'GET /shops/:shopId/antecedentes/solicitudes/',
+      'GET /shops/:shopId/antecedentes/clientes/',
+    ];
+    for (const clave of lecturas) {
+      expect(POLITICA_DECLARADA[clave]).toContain(ROL_ADMINISTRADOR);
+      expect(POLITICA_DECLARADA[clave]).toContain(ROL_ADMIN_BARBERIA);
+    }
+
+    const escrituras = [
+      'POST /caja/cierre',
+      'POST /shops/:shopId/payments/:id/void',
+      'POST /shops/:shopId/payments/',
+      'POST /pagos/cobrar',
+      'POST /shops/:shopId/hours/',
+      'POST /shops/:shopId/hours/exceptions',
+      'POST /shops/:shopId/appointments/schedule/blocks',
+      'POST /shops/:shopId/appointments/schedule/blocks/:id/release',
+      'PATCH /shops/:shopId/hours/barbers/:barberoId/base',
+      'POST /shops/:shopId/appointments/:id/proposed-time/accept',
+      'POST /shops/:shopId/appointments/:id/proposed-time/reject',
+      'POST /shops/:shopId/change-requests',
+      'POST /shops/:shopId/antecedentes/solicitudes/',
+    ];
+    for (const clave of escrituras) {
+      expect(POLITICA_DECLARADA[clave]).not.toContain(ROL_ADMINISTRADOR);
+    }
   });
 
   it('la propuesta de horario base la resuelve solo el ADMIN_BARBERIA de la sede', () => {

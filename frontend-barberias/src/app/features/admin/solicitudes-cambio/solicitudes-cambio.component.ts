@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../auth/auth.service';
+import { esAdministradorPlataforma } from '../../../core/utils/rol';
 import { TenantService } from '../../../core/services/tenant.service';
 import {
   EstadoSolicitudCambio,
@@ -57,12 +58,22 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
           </p>
         </div>
 
-        <button
-          (click)="cargar()"
-          class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2"
-        >
-          <i class="pi pi-refresh" [class.pi-spin]="servicio.isLoading()"></i> Refrescar
-        </button>
+        <div class="flex items-center gap-3">
+          @if (soloLectura()) {
+            <span
+              id="solicitudes-cambio-solo-lectura"
+              class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/10 border border-sky-500/30 text-sky-300 flex items-center gap-1.5"
+            >
+              <i class="pi pi-eye"></i> Solo lectura
+            </span>
+          }
+          <button
+            (click)="cargar()"
+            class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2"
+          >
+            <i class="pi pi-refresh" [class.pi-spin]="servicio.isLoading()"></i> Refrescar
+          </button>
+        </div>
       </div>
 
       <!-- Métricas -->
@@ -101,20 +112,31 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
       <!-- Alcance (solo plataforma) y filtros -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         @if (esGlobal()) {
-          <label class="flex items-center gap-3 text-xs text-zinc-300 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              [ngModel]="soloSede()"
-              (ngModelChange)="cambiarAlcance($event)"
-              class="h-4 w-4 rounded border-zinc-600 bg-zinc-900 accent-amber-500"
-            />
-            <span>
-              Solo la sede activa
-              <span class="text-zinc-500">
-                ({{ barberiaActiva()?.nombre ?? 'sin sede' }})
+          <div class="space-y-2">
+            <label class="flex items-center gap-3 text-xs text-zinc-300 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [ngModel]="soloSede()"
+                (ngModelChange)="cambiarAlcance($event)"
+                class="h-4 w-4 rounded border-zinc-600 bg-zinc-900 accent-amber-500"
+              />
+              <span>
+                Solo la sede activa
+                <span class="text-zinc-500">
+                  ({{ barberiaActiva()?.nombre ?? 'sin sede' }})
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+            @if (soloLectura()) {
+              <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs text-sky-200 flex items-start gap-2 max-w-xl">
+                <i class="pi pi-eye mt-0.5"></i>
+                <span>
+                  <span class="font-semibold">Solo lectura</span>: estás supervisando la sede activa.
+                  Para aprobar o rechazar, desmarca «Solo la sede activa».
+                </span>
+              </div>
+            }
+          </div>
         } @else {
           <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 flex items-start gap-2 max-w-xl">
             <i class="pi pi-info-circle mt-0.5"></i>
@@ -170,7 +192,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Solicitado</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Estado</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap">
-                    {{ esGlobal() ? 'Resolución' : 'Seguimiento' }}
+                    {{ esGlobal() && !soloLectura() ? 'Resolución' : 'Seguimiento' }}
                   </th>
                 </tr>
               </thead>
@@ -219,7 +241,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                       }
                     </td>
                     <td class="p-4">
-                      @if (esGlobal() && fila.estado === 'PENDIENTE') {
+                      @if (esGlobal() && !soloLectura() && fila.estado === 'PENDIENTE') {
                         <div class="flex items-center justify-end gap-2">
                           <button
                             (click)="aprobar(fila)"
@@ -240,6 +262,8 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                             <i class="pi pi-times"></i> Rechazar
                           </button>
                         </div>
+                      } @else if (soloLectura() && fila.estado === 'PENDIENTE') {
+                        <p class="text-right text-[11px] text-zinc-500">Solo lectura</p>
                       } @else if (fila.estado === 'PENDIENTE') {
                         <p class="text-right text-[11px] text-zinc-500">
                           Esperando a la plataforma
@@ -351,6 +375,15 @@ export class AdminSolicitudesCambioComponent implements OnInit {
     (this.auth.authState().user?.roles ?? []).includes('ADMINISTRADOR'),
   );
 
+  /**
+   * 23 dic 2026 · con la sede activa el ADMINISTRADOR global la supervisa en
+   * solo lectura (GET /shops/:shopId/change-requests). Al ampliar a todas las
+   * sedes vuelve la bandeja de plataforma, que es su acción de resolución.
+   */
+  readonly soloLectura = computed(
+    () => esAdministradorPlataforma(this.auth.authState().user?.roles) && this.soloSede(),
+  );
+
   readonly pendientes = computed(
     () => this.servicio.solicitudes().filter((fila) => fila.estado === 'PENDIENTE').length,
   );
@@ -393,9 +426,12 @@ export class AdminSolicitudesCambioComponent implements OnInit {
     const barberiaId = this.tenant.barberiaActivaId();
 
     if (this.esGlobal()) {
-      this.servicio
-        .cargarDePlataforma(this.soloSede() ? barberiaId : null)
-        .subscribe({ error: () => undefined });
+      if (this.soloSede()) {
+        if (!barberiaId) return;
+        this.servicio.cargarDeSede(barberiaId).subscribe({ error: () => undefined });
+        return;
+      }
+      this.servicio.cargarDePlataforma(null).subscribe({ error: () => undefined });
       return;
     }
 
@@ -418,6 +454,7 @@ export class AdminSolicitudesCambioComponent implements OnInit {
   }
 
   async aprobar(fila: SolicitudCambio): Promise<void> {
+    if (this.soloLectura()) return;
     const sede = fila.barberia?.nombre ?? this.barberiaActiva()?.nombre ?? 'la sede';
     const confirmado = await this.dialogo.confirm({
       titulo: 'Aprobar solicitud de cambio',
@@ -447,6 +484,7 @@ export class AdminSolicitudesCambioComponent implements OnInit {
   }
 
   abrirRechazo(fila: SolicitudCambio): void {
+    if (this.soloLectura()) return;
     this.seleccionada.set(fila);
     this.motivo.set('');
   }
@@ -457,6 +495,7 @@ export class AdminSolicitudesCambioComponent implements OnInit {
   }
 
   confirmarRechazo(): void {
+    if (this.soloLectura()) return;
     const fila = this.seleccionada();
     if (!fila || !this.motivoValido()) {
       return;
