@@ -47,11 +47,25 @@ export class AnalyticsDashboardComponent implements OnInit {
    * cuerpo intentaba pedir analíticas de sede para acabar mostrando un error
    * encima de un consolidado perfectamente válido.
    */
-  readonly alcance = computed<'sede' | 'consolidado'>(() =>
-    !haySede(this.tenantService.barberiaActivaId()) && this.rolActual() === 'ADMINISTRADOR'
+  /**
+   * QA prod 22-dic-2026: el ADMINISTRADOR global no tiene `caja.ver_y_cerrar`
+   * (matriz objetivo), así que `GET /shops/:shopId/analytics` le responde 403.
+   * Con una sede seleccionada la pantalla pedía esa ruta y se quedaba con «No
+   * posees los permisos requeridos (ADMIN_BARBERIA)». Su alcance es siempre el
+   * consolidado de plataforma (`GET /shops/overview`), tenga o no sede activa.
+   * Una cuenta dual ADMINISTRADOR + ADMIN_BARBERIA conserva la vista de sede.
+   */
+  private readonly esGlobalPlataforma = computed(() => {
+    const roles = this.authService.authState().user?.roles ?? [];
+    return roles.includes('ADMINISTRADOR') && !roles.includes('ADMIN_BARBERIA');
+  });
+
+  readonly alcance = computed<'sede' | 'consolidado'>(() => {
+    if (this.esGlobalPlataforma()) return 'consolidado';
+    return !haySede(this.tenantService.barberiaActivaId()) && this.rolActual() === 'ADMINISTRADOR'
       ? 'consolidado'
-      : 'sede',
-  );
+      : 'sede';
+  });
 
   /** Nombre de la sede activa (nunca hardcodeado: viene del estado de sesión). */
   get nombreSede(): string {
@@ -135,6 +149,17 @@ export class AnalyticsDashboardComponent implements OnInit {
   }
 
   cargar(): void {
+    // La vista consolidada no pide analíticas de sede: aunque haya una sede
+    // activa (ADMINISTRADOR global), esa ruta es de `caja.ver_y_cerrar` y le
+    // respondería 403.
+    if (this.alcance() === 'consolidado') {
+      this.loading = false;
+      this.data = null;
+      this.error = null;
+      this.cdr.markForCheck();
+      return;
+    }
+
     const shopId = this.tenantService.barberiaActivaId();
     if (!shopId) {
       this.loading = false;
@@ -208,8 +233,9 @@ export class AnalyticsDashboardComponent implements OnInit {
     // En la vista consolidada no hay sede que exportar: se dice en vez de fallar
     // con un mensaje de "sin sede" que no explica nada.
     if (this.alcance() === 'consolidado') {
-      this.error =
-        'El CSV es el reporte de una sede. Selecciona una sede para exportar su reporte.';
+      this.error = this.esGlobalPlataforma()
+        ? 'El CSV es el reporte de una sede. El administrador de plataforma no exporta reportes por sede.'
+        : 'El CSV es el reporte de una sede. Selecciona una sede para exportar su reporte.';
       this.cdr.markForCheck();
       return;
     }
