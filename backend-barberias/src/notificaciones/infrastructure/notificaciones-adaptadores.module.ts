@@ -8,6 +8,7 @@ import { HttpWhatsAppProvider } from './http-whatsapp.provider.js';
 import { ResendEmailProvider } from './resend-email.provider.js';
 import { SmtpEmailProvider } from './smtp-email.provider.js';
 import { BrevoEmailProvider } from './brevo-email.provider.js';
+import { FallbackEmailProvider, type ProveedorConNombre } from './fallback-email.provider.js';
 import { MockSmsProvider } from './mock-sms.provider.js';
 import { TwilioSmsProvider } from './twilio-sms.provider.js';
 import { HttpSmsProvider } from './http-sms.provider.js';
@@ -39,47 +40,53 @@ const logger = new Logger('NotificacionesAdaptadoresModule');
       provide: EMAIL_PROVIDER,
       useFactory: () => {
         const from = process.env.EMAIL_FROM;
-        const brevoApiKey = process.env.BREVO_API_KEY;
+        const cadena: ProveedorConNombre[] = [];
 
+        // 1) Brevo (prioritario)
+        const brevoApiKey = process.env.BREVO_API_KEY;
         if (brevoApiKey) {
-          return new BrevoEmailProvider({ apiKey: brevoApiKey, from });
+          cadena.push({ nombre: 'Brevo', provider: new BrevoEmailProvider({ apiKey: brevoApiKey, from }) });
         }
 
+        // 2) Resend (respaldo)
+        const resendApiKey = process.env.RESEND_API_KEY;
+        if (resendApiKey) {
+          cadena.push({ nombre: 'Resend', provider: new ResendEmailProvider({ apiKey: resendApiKey, from }) });
+        }
+
+        // 3) SMTP / Gmail con contraseña de aplicación (último respaldo)
         const smtpHost = process.env.SMTP_HOST;
         const smtpPass = process.env.SMTP_PASS;
         const smtpUser = process.env.SMTP_USER;
         const smtpPort = process.env.SMTP_PORT;
-
         if (smtpHost && smtpPass) {
           if (!smtpUser) {
-            logger.warn(
-              'SMTP_HOST/SMTP_PASS presentes sin SMTP_USER: se usará SMTP_USER por defecto.',
-            );
+            logger.warn('SMTP_HOST/SMTP_PASS presentes sin SMTP_USER: se usará SMTP_USER por defecto.');
           }
-          return new SmtpEmailProvider({
-            host: smtpHost,
-            port: smtpPort ? Number(smtpPort) : undefined,
-            user: smtpUser ?? '',
-            pass: smtpPass,
-            from,
+          cadena.push({
+            nombre: 'SMTP',
+            provider: new SmtpEmailProvider({
+              host: smtpHost,
+              port: smtpPort ? Number(smtpPort) : undefined,
+              user: smtpUser ?? '',
+              pass: smtpPass,
+              from,
+            }),
           });
         }
 
-        const resendApiKey = process.env.RESEND_API_KEY;
-
-        if (resendApiKey) {
-          if (!from) {
-            logger.warn(
-              'RESEND_API_KEY presente sin EMAIL_FROM: se usará el remitente por defecto de Resend.',
-            );
-          }
-          return new ResendEmailProvider({ apiKey: resendApiKey, from });
+        if (cadena.length === 0) {
+          logger.log('Ningún proveedor de correo configurado: se usa MockEmailProvider (solo log).');
+          return new MockEmailProvider();
         }
 
-        logger.log(
-          'BREVO_API_KEY, SMTP_HOST/SMTP_PASS y RESEND_API_KEY no definidos: el correo sale por MockEmailProvider (solo log).',
-        );
-        return new MockEmailProvider();
+        if (cadena.length === 1) {
+          logger.log(`Correo: ${cadena[0].nombre} (único proveedor configurado).`);
+          return cadena[0].provider;
+        }
+
+        logger.log(`Cadena de correo: ${cadena.map((p) => p.nombre).join(' -> ')}`);
+        return new FallbackEmailProvider(cadena);
       },
     },
     {

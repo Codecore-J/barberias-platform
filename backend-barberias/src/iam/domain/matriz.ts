@@ -67,6 +67,7 @@ export const RUTA_ACCION: Readonly<Record<string, readonly Accion[]>> = {
   'POST /auth/forgot-password': [],
   'POST /auth/reset-password': [],
   'POST /auth/verify-password': [],
+  'POST /auth/diagnostico-correo': [],
   'POST /auth/send-otp': [],
   'POST /auth/verify-otp': [],
   'POST /auth/otp/resend': [],

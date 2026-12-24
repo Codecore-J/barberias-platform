@@ -18,6 +18,8 @@ import { SendOtpDto } from '../application/dto/send-otp.dto.js';
 import { VerifyOtpDto } from '../application/dto/verify-otp.dto.js';
 import { VerifyPasswordDto } from '../application/dto/verify-password.dto.js';
 import { OtpService } from '../application/otp.service.js';
+import { EMAIL_PROVIDER, type IEmailProvider } from '../../notificaciones/domain/port/email.provider.js';
+import { FallbackEmailProvider } from '../../notificaciones/infrastructure/fallback-email.provider.js';
 import type { ContactoActualizado } from '../application/otp.service.js';
 import { UpdateContactDto } from '../application/dto/update-contact.dto.js';
 import { UsuarioResponseDto } from '../application/dto/usuario-response.dto.js';
@@ -27,12 +29,14 @@ import type { UsuarioAutenticado } from '../domain/jwt.interface.js';
 import { Throttle } from '@nestjs/throttler';
 import { plainToInstance } from 'class-transformer';
 import { Autenticado } from './autenticado.decorator.js';
+import { Roles } from './roles.decorator.js';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     @Inject(AuthService) private readonly authService: AuthService,
     @Inject(OtpService) private readonly otpService: OtpService,
+    @Inject(EMAIL_PROVIDER) private readonly emailProvider: IEmailProvider,
   ) {}
 
   /**
@@ -256,6 +260,32 @@ export class AuthController {
   ): Promise<{ valido: boolean }> {
     await this.authService.verifyPassword(user.id, dto.password);
     return { valido: true };
+  }
+
+  /**
+   * Diagnóstico de correo: envía un correo de prueba al propio usuario y
+   * reporta qué proveedor respondió. Solo ADMINISTRADOR.
+   */
+  @Roles('ADMINISTRADOR')
+  @Post('diagnostico-correo')
+  @HttpCode(HttpStatus.OK)
+  async diagnosticoCorreo(
+    @CurrentUser() user: UsuarioAutenticado,
+  ): Promise<{ ok: boolean; proveedor: string | null; errores: string[] }> {
+    if (this.emailProvider instanceof FallbackEmailProvider) {
+      return this.emailProvider.probar(user.correo);
+    }
+    try {
+      await this.emailProvider.enviar({
+        destinatario: user.correo,
+        asunto: 'Diagnóstico de correo · Imperial Barbers',
+        cuerpo: 'Prueba de envío.',
+      });
+      return { ok: true, proveedor: 'Mock/único', errores: [] };
+    } catch (error) {
+      const detalle = error instanceof Error ? error.message : String(error);
+      return { ok: false, proveedor: null, errores: [detalle.slice(0, 200)] };
+    }
   }
 }
 
