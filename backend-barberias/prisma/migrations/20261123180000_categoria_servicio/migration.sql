@@ -10,9 +10,7 @@ UPDATE "servicios"
 SET "categoria_id" = (SELECT "id" FROM "categorias_servicio" WHERE "barberia_id" IS NULL ORDER BY "creado_at" ASC LIMIT 1)
 WHERE "categoria_id" IS NULL;
 
--- Make required and add FK.
-ALTER TABLE "servicios" ALTER COLUMN "categoria_id" SET NOT NULL;
-
+-- FK (nullable: legacy/test rows may have no category; new services require it at API level).
 DO $$
 BEGIN
   IF NOT EXISTS (
