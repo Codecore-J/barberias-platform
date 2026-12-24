@@ -468,6 +468,86 @@ export class UsuariosPlataformaService {
    * La página y su total salen en paralelo (`Promise.all`): con la base remota
    * cada viaje cuenta y el `$transaction` de array los encadenaba en serie.
    */
+  async actualizarLimiteSedes(
+    usuarioId: string,
+    solicitante: UsuarioAutenticado,
+    dto: { limite: number; motivo: string; password: string; expiraAt?: string | null },
+  ): Promise<{ id: string; limiteSedes: number; anterior: number }> {
+    const motivo = dto.motivo?.trim() ?? '';
+    if (motivo.length < 10) {
+      throw reglaDeNegocio(
+        'MOTIVO_DEMASIADO_CORTO',
+        'El motivo debe tener al menos 10 caracteres.',
+      );
+    }
+
+    const password = (dto.password ?? '').trim();
+    if (!password) {
+      throw reglaDeNegocio('PASSWORD_REQUERIDA', 'La contraseña del administrador es obligatoria.');
+    }
+
+    const solicitanteRow = await this.prisma.usuario.findUnique({
+      where: { id: solicitante.id },
+      select: { passwordHash: true },
+    });
+    if (!solicitanteRow) throw new NotFoundException('Administrador no encontrado.');
+    const ok = await bcrypt.compare(password, solicitanteRow.passwordHash);
+    if (!ok) throw new UnauthorizedException('Contraseña incorrecta.');
+
+    const resultado = await withSerializableTransaction(this.prisma, async (tx) => {
+      const usuario = await tx.usuario.findUnique({
+        where: { id: usuarioId },
+        select: {
+          id: true,
+          correo: true,
+          limiteSedes: true,
+          limiteSedesExpiraAt: true,
+        },
+      });
+      if (!usuario) throw new NotFoundException('Usuario no encontrado.');
+
+      const nuevo = dto.limite;
+      if (nuevo === usuario.limiteSedes && (dto.expiraAt ?? null) === (usuario.limiteSedesExpiraAt?.toISOString() ?? null)) {
+        throw errorDeConflicto('LIMITE_SIN_CAMBIO', 'El límite no cambia.');
+      }
+
+      const expiraAt = dto.expiraAt ? new Date(dto.expiraAt) : null;
+      await tx.usuario.update({
+        where: { id: usuarioId },
+        data: {
+          limiteSedes: nuevo,
+          limiteSedesExpiraAt: expiraAt,
+          limiteSedesOtorgadoPor: solicitante.id,
+          limiteSedesOtorgadoAt: new Date(),
+          limiteSedesMotivo: motivo,
+        },
+      });
+
+      const accion =
+        nuevo > usuario.limiteSedes ? 'PERMISO_SEDES_OTORGADO' : 'PERMISO_SEDES_REVOCADO';
+      await this.auditoria.registrarEvento(
+        {
+          usuarioId: solicitante.id,
+          accion,
+          entidad: 'usuarios',
+          entidadId: usuarioId,
+          contexto: {
+            anterior: usuario.limiteSedes,
+            nuevo,
+            motivo,
+            expiraAt: expiraAt?.toISOString() ?? null,
+            otorgadoPor: solicitante.id,
+          },
+        },
+        tx,
+      );
+
+      return { id: usuarioId, limiteSedes: nuevo, anterior: usuario.limiteSedes };
+    });
+
+    return resultado;
+  }
+
   async obtenerTodosLosUsuarios(
     filtros: ListarUsuariosDto = {},
   ): Promise<UsuariosPaginadosDto> {
@@ -1456,6 +1536,12 @@ export class UsuariosPlataformaService {
       await tx.usuarioRol.update({
         where: { id: adminActual.id },
         data: { estado: 'INACTIVO' },
+      });
+
+      // Corrige el fallo de permisos: la sede también cambia de responsable.
+      await tx.barberia.update({
+        where: { id: sedeId },
+        data: { responsableId: dto.nuevoAdminId },
       });
 
       if (vinculoNuevo) {

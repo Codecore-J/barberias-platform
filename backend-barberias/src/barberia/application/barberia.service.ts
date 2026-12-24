@@ -321,7 +321,7 @@ export class BarberiaService {
       // 1. El responsable tiene que existir antes de contar o escribir nada.
       const responsable = await tx.usuario.findUnique({
         where: { id: responsableId },
-        select: { id: true },
+        select: { id: true, limiteSedes: true, limiteSedesExpiraAt: true },
       });
       if (!responsable) {
         throw new NotFoundException(`Usuario ${responsableId} no encontrado.`);
@@ -384,15 +384,20 @@ export class BarberiaService {
       //    tercera que la plataforma necesita supervisar. La regla sigue
       //    intacta para el ADMIN_BARBERIA, que es a quien D04 protege.
       if (!esAdministradorDePlataforma) {
+        const limiteEfectivo =
+          responsable.limiteSedesExpiraAt && responsable.limiteSedesExpiraAt < new Date()
+            ? 1
+            : responsable.limiteSedes ?? 1;
+
         const barberiasActivas = await tx.barberia.count({
           where: { responsableId, estado: 'ACTIVO' },
         });
 
-        if (barberiasActivas >= MAX_BARBERIAS_POR_RESPONSABLE) {
+        if (barberiasActivas >= limiteEfectivo) {
           throw reglaDeNegocio(
-            'LIMITE_BARBERIAS',
-            `Alcanzaste el límite máximo de ${MAX_BARBERIAS_POR_RESPONSABLE} sedes activas por responsable.`,
-            { limite: MAX_BARBERIAS_POR_RESPONSABLE, activas: barberiasActivas },
+            'LIMITE_SEDES',
+            `Alcanzaste el límite de ${limiteEfectivo} sede(s) activa(s).`,
+            { limite: limiteEfectivo, activas: barberiasActivas },
           );
         }
       }
@@ -657,6 +662,23 @@ export class BarberiaService {
     return (usuario.rolesDetallados ?? []).some(
       (rol) => roles.includes(rol.nombre) && alcanceCumple(rol, barberiaId),
     );
+  }
+
+  private async esAdminActivoDeSede(
+    usuarioId: string,
+    barberiaId: string,
+  ): Promise<boolean> {
+    const vinculo = await this.prisma.usuarioRol.findFirst({
+      where: {
+        usuarioId,
+        barberiaId,
+        estado: 'ACTIVO',
+        rol: { nombre: ROL_ADMIN_BARBERIA },
+        usuario: { estadoCuenta: 'ACTIVO' },
+      },
+      select: { id: true },
+    });
+    return !!vinculo;
   }
 
   private assertAdminPersonal(
@@ -1441,9 +1463,9 @@ export class BarberiaService {
       throw new NotFoundException(`Barbería ${id} no encontrada.`);
     }
 
-    if (!esGlobal && barberia.responsableId !== authUserId) {
+    if (!esGlobal && !(await this.esAdminActivoDeSede(authUserId, id))) {
       throw new ForbiddenException(
-        'Solo el responsable puede modificar esta barbería.',
+        'Solo el administrador activo de esta sede puede modificarla.',
       );
     }
 
@@ -1527,9 +1549,9 @@ export class BarberiaService {
       throw new NotFoundException(`Barbería ${id} no encontrada.`);
     }
 
-    if (!esGlobal && barberia.responsableId !== authUserId) {
+    if (!esGlobal && !(await this.esAdminActivoDeSede(authUserId, id))) {
       throw new ForbiddenException(
-        'Solo el responsable puede cambiar el estado de esta barbería.',
+        'Solo el administrador activo de esta sede puede cambiar su estado.',
       );
     }
 

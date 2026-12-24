@@ -172,6 +172,18 @@ export class PlataformaUsuariosController {
     return this.usuariosPlataformaService.cambiarAdministrador(id, user, dto);
   }
 
+  @Patch(':id/limite-sedes')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMINISTRADOR')
+  @HttpCode(HttpStatus.OK)
+  actualizarLimiteSedes(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: any,
+    @CurrentUser() user: UsuarioAutenticado,
+  ) {
+    return this.usuariosPlataformaService.actualizarLimiteSedes(id, user, dto);
+  }
+
   /**
    * GET /plataforma/usuarios/:id/eliminacion · F7 / T-74
    *
