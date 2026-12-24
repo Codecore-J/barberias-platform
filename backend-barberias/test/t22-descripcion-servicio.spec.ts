@@ -52,16 +52,18 @@ describe('T-22 · descripción del servicio', () => {
   });
 
   describe('ServiciosService', () => {
-    const prisma = {
+        const prisma = {
       servicio: {
         create: vi.fn(),
         findFirst: vi.fn(),
         findMany: vi.fn(),
         update: vi.fn(),
       },
+      categoriaServicio: { findFirst: vi.fn().mockResolvedValue({ id: 'cat-1', activa: true }) },
       reserva: { findMany: vi.fn() },
       combo: { findMany: vi.fn() },
     };
+
 
     const service = new ServiciosService(prisma as unknown as PrismaService);
 
@@ -69,6 +71,7 @@ describe('T-22 · descripción del servicio', () => {
       prisma.servicio.create.mockResolvedValue({ id: SERVICIO });
 
       await service.create(SEDE, {
+        categoriaId: 'cat-1',
         nombre: 'Corte',
         precio: 20,
         descripcion: '  Tijera y máquina  ',
@@ -87,7 +90,7 @@ describe('T-22 · descripción del servicio', () => {
       prisma.servicio.create.mockClear();
       prisma.servicio.create.mockResolvedValue({ id: SERVICIO });
 
-      await service.create(SEDE, { nombre: 'Corte', precio: 20 } as never);
+      await service.create(SEDE, { categoriaId: 'cat-1', nombre: 'Corte', precio: 20 } as never);
       await service.create(SEDE, { nombre: 'Corte', precio: 20, descripcion: '   ' } as never);
 
       for (const llamada of prisma.servicio.create.mock.calls) {

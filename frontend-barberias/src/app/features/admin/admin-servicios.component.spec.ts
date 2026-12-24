@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
 import { AdminServiciosComponent } from './admin-servicios.component';
 import { ServiciosService } from '../../core/services/servicios.service';
+import { CatalogoHibridoService } from '../../core/services/catalogo-hibrido.service';
 import { TenantService } from '../../core/services/tenant.service';
 import { AuthService } from '../../auth/auth.service';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
@@ -48,6 +49,7 @@ describe('AdminServiciosComponent · descripción del servicio (T-22)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: ServiciosService, useValue: servicios },
+        { provide: CatalogoHibridoService, useValue: { categorias: signal([]), cargarCategorias: vi.fn(() => of([])) } },
         { provide: TenantService, useValue: { nombreBarberiaActiva: () => 'Sede QA' } },
         {
           provide: AuthService,
@@ -91,6 +93,7 @@ describe('AdminServiciosComponent · descripción del servicio (T-22)', () => {
   it('el payload de creación incluye la descripción', () => {
     abrirFormulario();
     fixture.componentInstance.form.patchValue({
+      categoriaId: 'cat-1',
       nombre: 'Corte QA',
       precio: 20,
       duracionMinutos: 30,

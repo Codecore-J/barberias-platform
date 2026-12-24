@@ -419,6 +419,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // estado. Desactivar tiene reglas de negocio (422) que el guard no puede ver.
   'PATCH /shops/:shopId/services/:id/deactivate': [ROL_ADMIN_BARBERIA],
   'PATCH /shops/:shopId/services/:id/reactivate': [ROL_ADMIN_BARBERIA],
+  'PATCH /shops/:shopId/services/:id/imagen': [ROL_ADMIN_BARBERIA],
 
   'GET /shops/:shopId/combos/': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE, ROL_ADMINISTRADOR],
   'POST /shops/:shopId/combos/': [ROL_ADMIN_BARBERIA],
@@ -864,7 +865,7 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
   // F7 / T-72 suma el borrado real de una cuenta, T-73 la transferencia de
   // administración de una sede y T-74 su resumen previo: 137. F8 / T-81 suma el
     // KPI de la bandeja en su propia ruta: 140 × 4 = 560.
-    expect(evaluaciones).toBe(568);
+    expect(evaluaciones).toBe(572);
 
     const resumen =
       desviaciones.length > 40
