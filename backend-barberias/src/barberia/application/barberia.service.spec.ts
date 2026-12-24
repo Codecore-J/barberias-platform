@@ -169,7 +169,7 @@ describe('BarberiaService', () => {
               findMany: vi.fn(),
               update: vi.fn(),
               // E1-06: `seleccionarBarberiaActiva` admite el vínculo por rol
-              findFirst: vi.fn(),
+              findFirst: vi.fn().mockResolvedValue({ id: 'vinculo-1' }),
               // I-06: revocar el acceso borra el vínculo de la sede.
               deleteMany: vi.fn(),
             },
@@ -662,6 +662,7 @@ describe('BarberiaService', () => {
       vi.mocked(prisma.usuario.findUnique).mockResolvedValue({
         id: responsableId,
         estadoCuenta: 'ACTIVO',
+        limiteSedes: 2,
       } as any);
       vi.mocked(prisma.barberia.count).mockResolvedValue(0);
       vi.mocked(prisma.usuarioRol.findFirst).mockImplementation(async (args: any) => {
@@ -742,7 +743,7 @@ describe('BarberiaService', () => {
       const error = await capturarError(service.create(responsableId, dto));
 
       expect(error.status).toBe(422);
-      expect(error.codigo).toBe('LIMITE_BARBERIAS');
+      expect(error.codigo).toBe('LIMITE_SEDES');
       expect(prisma.barberia.create).not.toHaveBeenCalled();
     });
 
@@ -800,7 +801,7 @@ describe('BarberiaService', () => {
       const error = await capturarError(service.create(responsableId, dto));
 
       expect(error.status).toBe(422);
-      expect(error.codigo).toBe('LIMITE_BARBERIAS');
+      expect(error.codigo).toBe('LIMITE_SEDES');
       expect(prisma.barberia.create).not.toHaveBeenCalled();
     });
 
@@ -1027,7 +1028,9 @@ describe('BarberiaService', () => {
           'id',
           'logoUrl',
           'nombre',
+          'responsableEstado',
           'responsableId',
+          'responsableNombre',
           'telefono',
           'ubicacion',
         ].sort(),
@@ -1043,6 +1046,7 @@ describe('BarberiaService', () => {
         responsableId: 'res-1',
       };
       (prisma.barberia.findUnique as any).mockResolvedValue(mockBarberia);
+      (prisma.usuarioRol.findFirst as any).mockResolvedValue(null);
 
       await expect(
         service.update('uuid-1', 'other-user', {}, false),
@@ -1545,6 +1549,7 @@ describe('BarberiaService', () => {
       expect(prisma.barberia.findMany).toHaveBeenCalledWith({
         where: { estado: 'ACTIVO' },
         orderBy: { nombre: 'asc' },
+        include: { responsable: { select: { nombreCompleto: true, estadoCuenta: true } } },
       });
     });
 
@@ -1787,6 +1792,7 @@ describe('BarberiaService', () => {
         responsableId: 'otro',
         estado: 'ACTIVO',
       });
+      (prisma.usuarioRol.findFirst as any).mockResolvedValue(null);
 
       await expect(
         service.cambiarEstado('uuid-1', 'res-1', 'INACTIVO', false),

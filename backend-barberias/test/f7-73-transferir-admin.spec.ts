@@ -23,7 +23,7 @@ const NUEVO_ADMIN = '33333333-3333-4333-8333-333333333333';
 const SOLICITANTE = '44444444-4444-4444-8444-444444444444';
 
 interface TxFalso {
-  barberia: { findUnique: ReturnType<typeof vi.fn> };
+  barberia: { findUnique: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
   usuario: { findUnique: ReturnType<typeof vi.fn> };
   rol: { findUnique: ReturnType<typeof vi.fn> };
   usuarioRol: {
@@ -38,6 +38,7 @@ function txFalso(vinculoNuevo: unknown = null): TxFalso {
   return {
     barberia: {
       findUnique: vi.fn(async () => ({ id: SEDE, nombre: 'Sede Centro' })),
+      update: vi.fn(async () => ({ id: SEDE })),
     },
     usuario: {
       findUnique: vi.fn(async () => ({
