@@ -712,7 +712,7 @@ interface CamposEditables {
       }
 
       @if (sedeTransferir()) {
-        <app-modal-shell [title]="'Transferir administración'" (close)="cerrarTransferencia()">
+        <app-modal-shell [visible]="true" [title]="'Transferir administración'" (close)="cerrarTransferencia()">
           <div class="space-y-4 text-sm">
             <p class="text-zinc-300">Sede: <span class="font-bold text-white">{{ sedeTransferir()!.nombre }}</span></p>
             <input [(ngModel)]="busquedaAdmin" (ngModelChange)="buscarAdmins($event)" placeholder="Buscar cuenta activa" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-white" />

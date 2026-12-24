@@ -236,11 +236,13 @@ export class BarberiaService {
       codigoAcceso: barberia.codigoAcceso,
       enlaceUnico: barberia.enlaceUnico,
       responsableId: barberia.responsableId,
+      responsableNombre: barberia.responsable?.nombreCompleto ?? null,
+      responsableEstado: barberia.responsable?.estadoCuenta ?? null,
       estado: barberia.estado,
     });
   }
 
-  // ── CREAR ──────────────────────────────────────────────────────────────────
+  // ── CREAR
 
   /**
    * Crea una nueva barbería y asigna al usuario responsable el rol ADMIN_BARBERIA
@@ -1283,6 +1285,7 @@ export class BarberiaService {
       const sedes = await this.prisma.barberia.findMany({
         where: { estado: 'ACTIVO' },
         orderBy: { nombre: 'asc' },
+        include: { responsable: { select: { nombreCompleto: true, estadoCuenta: true } } },
       });
 
       // `veCodigoDe` también da `true` al global, así que aquí se entrega el
