@@ -359,3 +359,6 @@ select:-webkit-autofill {
 
 /* Oculta el banner de licencia de PrimeUI (sin licencia pagada). */
 div[role="alert"][style*="#991b1b"] { display: none !important; }
+
+/* Oculta el banner de licencia de PrimeUI (shadow DOM). */
+#p-license-host { display: none !important; }
