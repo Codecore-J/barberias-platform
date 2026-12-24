@@ -47,7 +47,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         !req.url.includes('/auth/login') &&
         !esConfirmacionDestructiva
       ) {
-        injector.get(AuthService).logout();
+        // Limpieza en local, sin `POST /auth/logout`: si el token ya no vale,
+        // esa llamada solo dejaría otro 401 en la consola. La invalidación en
+        // servidor solo tiene sentido con un token válido (lo hace `logout()`).
+        injector.get(AuthService).cerrarSesionSilenciosa();
       }
       return throwError(() => error);
     }),
