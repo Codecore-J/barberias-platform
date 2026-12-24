@@ -246,6 +246,11 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // I-05: conceder o retirar el rol GLOBAL de administrador. Es el único que
   // tiene sentido desde plataforma; los de sede se cambian en `.../staff`.
   'PATCH /plataforma/usuarios/:id/administrador': [ROL_ADMINISTRADOR],
+  // Límite de sedes por admin de barbería: otorgar/revocar es exclusivo del
+  // ADMINISTRADOR global.
+  'PATCH /plataforma/usuarios/:id/limite-sedes': [ROL_ADMINISTRADOR],
+  // Tarjeta de cuenta: vista resumida de una cuenta (admin global).
+  'GET /plataforma/usuarios/:id/tarjeta': [ROL_ADMINISTRADOR],
   // F7 / T-72: eliminación REAL de la cuenta. Sustituye al cambio de estado
   // cuando lo que se quiere es que el correo vuelva a estar libre.
   'DELETE /plataforma/usuarios/:id': [ROL_ADMINISTRADOR],
@@ -865,7 +870,7 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
   // F7 / T-72 suma el borrado real de una cuenta, T-73 la transferencia de
   // administración de una sede y T-74 su resumen previo: 137. F8 / T-81 suma el
     // KPI de la bandeja en su propia ruta: 140 × 4 = 560.
-    expect(evaluaciones).toBe(572);
+    expect(evaluaciones).toBe(580);
 
     const resumen =
       desviaciones.length > 40

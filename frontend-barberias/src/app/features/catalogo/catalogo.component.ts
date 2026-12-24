@@ -153,9 +153,13 @@ interface GrupoDeBarbero {
                       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         @for (servicio of grupo.servicios; track servicio.id) {
                           <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 flex items-center gap-4 hover:border-amber-500/40 transition-colors">
-                            <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0">
-                              <i class="pi pi-scissors"></i>
-                            </div>
+                            @if (servicio.imagenUrl) {
+                              <img [src]="servicio.imagenUrl" [alt]="servicio.nombre" class="w-10 h-10 rounded-xl object-cover border border-zinc-700 shrink-0" />
+                            } @else {
+                              <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0">
+                                <i class="pi pi-scissors"></i>
+                              </div>
+                            }
                             <div class="flex-1 min-w-0">
                               <h4 class="font-bold text-white truncate" [title]="servicio.nombre">
                                 {{ servicio.nombre }}
@@ -210,9 +214,13 @@ interface GrupoDeBarbero {
                   <div class="absolute -right-20 -top-20 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700"></div>
 
                   <div class="flex justify-between items-start mb-6 transform translate-z-12">
-                    <div class="w-12 h-12 rounded-2xl bg-zinc-800/80 border border-zinc-700 flex items-center justify-center text-amber-400 text-xl shadow-inner group-hover:bg-amber-500/20 group-hover:border-amber-500/40 transition-colors">
-                      <i [class]="servicio.esCombo ? 'pi pi-star' : 'pi pi-tag'"></i>
-                    </div>
+                    @if (servicio.imagenUrl) {
+                      <img [src]="servicio.imagenUrl" [alt]="servicio.nombre" class="w-12 h-12 rounded-2xl object-cover border border-zinc-700 shadow-inner" />
+                    } @else {
+                      <div class="w-12 h-12 rounded-2xl bg-zinc-800/80 border border-zinc-700 flex items-center justify-center text-amber-400 text-xl shadow-inner group-hover:bg-amber-500/20 group-hover:border-amber-500/40 transition-colors">
+                        <i [class]="servicio.esCombo ? 'pi pi-star' : 'pi pi-tag'"></i>
+                      </div>
+                    }
                     <div class="text-right">
                       <div class="text-2xl font-display font-bold text-white group-hover:text-amber-300 transition-colors">
                         {{ servicio.precio | currency:'USD':'symbol':'1.0-0' }}

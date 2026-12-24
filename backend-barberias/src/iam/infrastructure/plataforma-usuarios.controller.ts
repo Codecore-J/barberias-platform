@@ -154,6 +154,14 @@ export class PlataformaUsuariosController {
     return this.usuariosPlataformaService.obtenerRolesDeUsuario(id);
   }
 
+  @Get(':id/tarjeta')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMINISTRADOR')
+  @HttpCode(HttpStatus.OK)
+  obtenerTarjeta(@Param('id', ParseUUIDPipe) id: string) {
+    return this.usuariosPlataformaService.obtenerTarjetaCuenta(id);
+  }
+
   /**
    * PATCH /plataforma/usuarios/:id/administrador · I-05
    *
@@ -170,6 +178,18 @@ export class PlataformaUsuariosController {
     @CurrentUser() user: UsuarioAutenticado,
   ) {
     return this.usuariosPlataformaService.cambiarAdministrador(id, user, dto);
+  }
+
+  @Patch(':id/limite-sedes')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMINISTRADOR')
+  @HttpCode(HttpStatus.OK)
+  actualizarLimiteSedes(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: any,
+    @CurrentUser() user: UsuarioAutenticado,
+  ) {
+    return this.usuariosPlataformaService.actualizarLimiteSedes(id, user, dto);
   }
 
   /**

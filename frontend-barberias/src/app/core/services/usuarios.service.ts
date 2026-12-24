@@ -403,6 +403,46 @@ export class UsuariosService {
   }
 
   /**
+   * `GET /plataforma/usuarios/:id/tarjeta` · datos de la cuenta para la
+   * tarjeta de administración (sedes admin activas, límite, otorgante).
+   */
+  obtenerTarjetaCuenta(id: string): Observable<{
+    id: string;
+    nombreCompleto: string;
+    correo: string;
+    estadoCuenta: string;
+    fechaRegistro: string | null;
+    sedesAdminActivas: { id: string; nombre: string; estado: string }[];
+    sedesActivasCount: number;
+    limiteSedes: number;
+    limiteExpiraAt: string | null;
+    limiteOtorgadoPor: { id: string; nombreCompleto: string } | null;
+    limiteOtorgadoAt: string | null;
+    limiteMotivo: string | null;
+  }> {
+    return this.http.get<any>(`${this.apiUrl}/${id}/tarjeta`);
+  }
+
+  /**
+   * `PATCH /plataforma/sedes/:sedeId/transferir-admin` · transfiere la
+   * administración de una sede.
+   */
+  transferirAdministracion(sedeId: string, nuevoAdminId: string): Observable<any> {
+    return this.http.patch(`${API_URL}/plataforma/sedes/${sedeId}/transferir-admin`, { nuevoAdminId });
+  }
+
+  /**
+   * `PATCH /plataforma/usuarios/:id/limite-sedes` · otorga o revoca el
+   * privilegio de sedes de la cuenta.
+   */
+  actualizarLimiteSedes(
+    id: string,
+    dto: { limite: number; motivo: string; password: string; expiraAt?: string | null },
+  ): Observable<any> {
+    return this.http.patch(`${this.apiUrl}/${id}/limite-sedes`, dto);
+  }
+
+  /**
    * `PATCH /plataforma/usuarios/:id/administrador` · concede o retira el rol
    * GLOBAL de administrador. El backend rechaza el autobloqueo (422
    * `ADMIN_PROPIO_ROL`) y dejar la plataforma sin administradores (422

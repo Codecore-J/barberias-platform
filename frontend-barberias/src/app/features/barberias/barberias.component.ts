@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { UsuariosService } from '../../core/services/usuarios.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FormBuilder, ReactiveFormsModule, Validators, type FormGroup } from '@angular/forms';
@@ -205,6 +206,9 @@ interface CamposEditables {
             >
               <!-- Acciones -->
               <div class="flex gap-3">
+                @if (esSuperadmin()) {
+                  <p class="w-full text-xs text-zinc-400 mb-2">Admin: {{ barberia.responsableNombre || "sin administrador" }}{{ barberia.responsableEstado ? " (" + barberia.responsableEstado + ")" : "" }}</p>
+                }
                 @if (barberia.id === tenantService.barberiaActivaId()) {
                   <!--
                     T-06 · «Entrar» navegaba por routerLink sin fijar la sede. Para
@@ -275,6 +279,14 @@ interface CamposEditables {
                           : 'text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20'">
                   <i [class]="barberia.estado === 'ACTIVO' ? 'pi pi-lock' : 'pi pi-lock-open'"></i>
                   <span>{{ barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede' }}</span>
+                </button>
+              }
+
+              @if (esSuperadmin()) {
+                <button (click)="abrirTransferencia(barberia)"
+                        class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors flex items-center justify-center gap-2">
+                  <i class="pi pi-arrow-right-arrow-left"></i>
+                  <span>Transferir administración</span>
                 </button>
               }
 
@@ -699,6 +711,41 @@ interface CamposEditables {
         </app-modal-shell>
       }
 
+      @if (sedeTransferir()) {
+        <app-modal-shell [visible]="true" [title]="'Transferir administración'" (close)="cerrarTransferencia()">
+          <div class="space-y-4 text-sm">
+            <p class="text-zinc-300">Sede: <span class="font-bold text-white">{{ sedeTransferir()!.nombre }}</span></p>
+            <input [(ngModel)]="busquedaAdmin" (ngModelChange)="buscarAdmins($event)" placeholder="Buscar cuenta activa" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-white" />
+            @if (resultadosAdmin().length) {
+              <ul class="space-y-1 max-h-40 overflow-auto">
+                @for (u of resultadosAdmin(); track u.id) {
+                  <li>
+                    <button (click)="adminSeleccionado.set(u)" class="w-full text-left px-3 py-2 rounded-lg hover:bg-zinc-800 text-white">
+                      {{ u.nombreCompleto }} — {{ enmascararCorreo(u.correo) }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+            @if (adminSeleccionado()) {
+              <div class="p-3 rounded-lg bg-zinc-900 border border-amber-500/30 text-xs">
+                <p>Se desactiva el admin actual EN ESTA SEDE (solo pierde el rol en esta sede; su historial se conserva).</p>
+                <p>Si la nueva cuenta ya es barbero de la sede, conserva ese rol.</p>
+                <p class="font-bold text-white mt-1">Nueva cuenta: {{ adminSeleccionado()!.nombreCompleto }}</p>
+              </div>
+            }
+            <textarea [(ngModel)]="motivoTransfer" placeholder="Motivo (mín. 10 caracteres)" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-white"></textarea>
+            <input [(ngModel)]="passwordTransfer" type="password" placeholder="Contraseña del admin global" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-white" />
+            <div class="flex gap-2">
+              <button (click)="cerrarTransferencia()" class="flex-1 px-3 py-2 rounded-lg bg-zinc-800 text-zinc-300">Cancelar</button>
+              <button (click)="confirmarTransferencia()" [disabled]="transfiriendo()" class="flex-1 px-3 py-2 rounded-lg bg-amber-500 text-zinc-950 font-bold">
+                {{ transfiriendo() ? 'Transfiriendo…' : 'Confirmar' }}
+              </button>
+            </div>
+          </div>
+        </app-modal-shell>
+      }
+
     </div>
   `
 })
@@ -706,9 +753,60 @@ export class BarberiasComponent implements OnInit {
   protected readonly tenantService = inject(TenantService);
   protected readonly authService = inject(AuthService);
   protected readonly miEstado = inject(MiEstadoService);
+  private readonly usuariosService = inject(UsuariosService);
   private readonly router = inject(Router);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toast = inject(ToastService);
+
+  readonly sedeTransferir = signal<any | null>(null);
+  readonly busquedaAdmin = signal('');
+  readonly resultadosAdmin = signal<any[]>([]);
+  readonly adminSeleccionado = signal<any | null>(null);
+  readonly motivoTransfer = signal('');
+  readonly passwordTransfer = signal('');
+  readonly transfiriendo = signal(false);
+
+  abrirTransferencia(sede: any): void {
+    this.sedeTransferir.set(sede);
+    this.busquedaAdmin.set('');
+    this.resultadosAdmin.set([]);
+    this.adminSeleccionado.set(null);
+    this.motivoTransfer.set('');
+    this.passwordTransfer.set('');
+  }
+  cerrarTransferencia(): void { this.sedeTransferir.set(null); }
+  buscarAdmins(q: string): void {
+    this.busquedaAdmin.set(q);
+    if (q.trim().length < 2) { this.resultadosAdmin.set([]); return; }
+    this.usuariosService.obtenerUsuarios({ busqueda: q, estado: 'ACTIVO' as any, pageSize: 10 }).subscribe({
+      next: (r: any) => this.resultadosAdmin.set(r.datos ?? []),
+      error: () => this.resultadosAdmin.set([]),
+    });
+  }
+  confirmarTransferencia(): void {
+    const sede = this.sedeTransferir();
+    const admin = this.adminSeleccionado();
+    if (!sede || !admin) return;
+    if (this.motivoTransfer().trim().length < 10) { this.toast.error('Motivo mínimo 10 caracteres'); return; }
+    this.transfiriendo.set(true);
+    this.usuariosService.transferirAdministracion(sede.id, admin.id).subscribe({
+      next: () => {
+        this.transfiriendo.set(false);
+        this.toast.success('Administración transferida');
+        this.cerrarTransferencia();
+      },
+      error: (e: any) => {
+        this.transfiriendo.set(false);
+        this.toast.error(e?.error?.message || 'Error al transferir');
+      },
+    });
+  }
+  enmascararCorreo(correo: string): string {
+    if (!correo || !correo.includes('@')) return correo;
+    const [u, d] = correo.split('@');
+    if (u.length <= 2) return `***@${d}`;
+    return `${u.slice(0, 2)}***@${d}`;
+  }
 
   showVincularModal = signal(false);
 

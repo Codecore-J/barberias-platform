@@ -26,6 +26,13 @@ model Usuario {
   correoVerificado   Boolean   @default(false) @map("correo_verificado")
   telefonoVerificado Boolean   @default(false) @map("telefono_verificado")
   creadoAt           DateTime? @default(now()) @map("creado_at") @db.Timestamptz
+  // Privilegio de la cuenta: cuántas sedes activas puede administrar. Por
+  // defecto 1; solo el admin global lo amplía (sin tope).
+  limiteSedes        Int       @default(1) @map("limite_sedes")
+  limiteSedesExpiraAt DateTime? @map("limite_sedes_expira_at") @db.Timestamptz
+  limiteSedesOtorgadoPor String? @map("limite_sedes_otorgado_por") @db.Uuid
+  limiteSedesOtorgadoAt DateTime? @map("limite_sedes_otorgado_at") @db.Timestamptz
+  limiteSedesMotivo  String?   @map("limite_sedes_motivo") @db.VarChar(500)
 
   usuarioRoles           UsuarioRol[]
   barberias              Barberia[]                @relation("Responsable")
