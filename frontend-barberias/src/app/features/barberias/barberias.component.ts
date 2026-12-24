@@ -206,6 +206,9 @@ interface CamposEditables {
             >
               <!-- Acciones -->
               <div class="flex gap-3">
+                @if (esSuperadmin()) {
+                  <p class="w-full text-xs text-zinc-400 mb-2">Admin: {{ barberia.responsableNombre || "sin administrador" }}{{ barberia.responsableEstado ? " (" + barberia.responsableEstado + ")" : "" }}</p>
+                }
                 @if (barberia.id === tenantService.barberiaActivaId()) {
                   <!--
                     T-06 · «Entrar» navegaba por routerLink sin fijar la sede. Para

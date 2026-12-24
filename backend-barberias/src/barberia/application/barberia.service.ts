@@ -219,6 +219,8 @@ export class BarberiaService {
       ubicacion: barberia.ubicacion,
       logoUrl: barberia.logoUrl ?? null,
       responsableId: barberia.responsableId,
+      responsableNombre: barberia.responsable?.nombreCompleto ?? null,
+      responsableEstado: barberia.responsable?.estadoCuenta ?? null,
       estado: barberia.estado,
     });
   }
@@ -1357,6 +1359,7 @@ export class BarberiaService {
   async findAll(): Promise<BarberiaResponseDto[]> {
     const barberias = await this.prisma.barberia.findMany({
       orderBy: { nombre: 'asc' },
+      include: { responsable: { select: { nombreCompleto: true, estadoCuenta: true } } },
     });
     return barberias.map((b) => this.toResponse(b));
   }

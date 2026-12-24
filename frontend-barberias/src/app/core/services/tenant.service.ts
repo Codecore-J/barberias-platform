@@ -104,6 +104,8 @@ export interface BarberiaResumen {
   codigoAcceso?: string;
   enlaceUnico?: string;
   responsableId: string;
+  responsableNombre?: string | null;
+  responsableEstado?: string | null;
   estado: string;
   esBarberiaActiva?: boolean;
   /** D10 · `ACTIVO`, `PENDIENTE_APROBACION` o `DESVINCULADO`. */
