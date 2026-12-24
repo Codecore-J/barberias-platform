@@ -12,9 +12,11 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
   standalone: true,
   imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AdminShellComponent],
   template: `
-    <div class="relative min-h-screen bg-[#09090b] text-zinc-100 overflow-x-hidden perspective-1200 bg-ambient-mesh">
-      <!-- Decoración de Fondo 3D Atmosférico -->
+    <div class="relative min-h-screen bg-obsidian text-zinc-100 overflow-x-hidden perspective-1200">
+      <!-- Fondo real de barbería + overlay oscuro para legibilidad -->
       <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-20 scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/95 via-obsidian/85 to-obsidian/95"></div>
         <!-- Luces ambientales de profundidad -->
         <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-amber-500/15 via-amber-600/5 to-transparent rounded-full blur-3xl"></div>
         <div class="absolute top-1/3 -left-32 w-80 h-80 bg-amber-500/8 rounded-full blur-3xl"></div>
