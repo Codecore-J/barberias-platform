@@ -154,6 +154,14 @@ export class PlataformaUsuariosController {
     return this.usuariosPlataformaService.obtenerRolesDeUsuario(id);
   }
 
+  @Get(':id/tarjeta')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMINISTRADOR')
+  @HttpCode(HttpStatus.OK)
+  obtenerTarjeta(@Param('id', ParseUUIDPipe) id: string) {
+    return this.usuariosPlataformaService.obtenerTarjetaCuenta(id);
+  }
+
   /**
    * PATCH /plataforma/usuarios/:id/administrador · I-05
    *

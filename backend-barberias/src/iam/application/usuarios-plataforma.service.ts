@@ -548,6 +548,70 @@ export class UsuariosPlataformaService {
     return resultado;
   }
 
+  async obtenerTarjetaCuenta(usuarioId: string): Promise<{
+    id: string;
+    nombreCompleto: string;
+    correo: string;
+    estadoCuenta: string;
+    fechaRegistro: Date | null;
+    sedesAdminActivas: { id: string; nombre: string; estado: string }[];
+    sedesActivasCount: number;
+    limiteSedes: number;
+    limiteExpiraAt: Date | null;
+    limiteOtorgadoPor: { id: string; nombreCompleto: string } | null;
+    limiteOtorgadoAt: Date | null;
+    limiteMotivo: string | null;
+  }> {
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id: usuarioId },
+      select: {
+        id: true,
+        nombreCompleto: true,
+        correo: true,
+        estadoCuenta: true,
+        creadoAt: true,
+        limiteSedes: true,
+        limiteSedesExpiraAt: true,
+        limiteSedesOtorgadoPor: true,
+        limiteSedesOtorgadoAt: true,
+        limiteSedesMotivo: true,
+        usuarioRoles: {
+          where: { estado: 'ACTIVO', rol: { nombre: ROL_ADMIN_BARBERIA } },
+          select: { barberia: { select: { id: true, nombre: true, estado: true } } },
+        },
+      },
+    });
+    if (!usuario) throw new NotFoundException('Usuario no encontrado.');
+
+    const sedes = usuario.usuarioRoles
+      .map((r) => r.barberia)
+      .filter((b): b is { id: string; nombre: string; estado: string } => !!b);
+
+    let otorgadoPor: { id: string; nombreCompleto: string } | null = null;
+    if (usuario.limiteSedesOtorgadoPor) {
+      const actor = await this.prisma.usuario.findUnique({
+        where: { id: usuario.limiteSedesOtorgadoPor },
+        select: { id: true, nombreCompleto: true },
+      });
+      if (actor) otorgadoPor = actor;
+    }
+
+    return {
+      id: usuario.id,
+      nombreCompleto: usuario.nombreCompleto,
+      correo: usuario.correo,
+      estadoCuenta: usuario.estadoCuenta,
+      fechaRegistro: usuario.creadoAt,
+      sedesAdminActivas: sedes,
+      sedesActivasCount: sedes.filter((s) => s.estado === 'ACTIVO').length,
+      limiteSedes: usuario.limiteSedes,
+      limiteExpiraAt: usuario.limiteSedesExpiraAt,
+      limiteOtorgadoPor: otorgadoPor,
+      limiteOtorgadoAt: usuario.limiteSedesOtorgadoAt,
+      limiteMotivo: usuario.limiteSedesMotivo,
+    };
+  }
+
   async obtenerTodosLosUsuarios(
     filtros: ListarUsuariosDto = {},
   ): Promise<UsuariosPaginadosDto> {
