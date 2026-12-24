@@ -36,7 +36,12 @@ interface GrupoDeBarbero {
   standalone: true,
   imports: [CommonModule, RouterLink, CurrencyPipe],
   template: `
-    <div class="min-h-screen space-y-12 py-10 perspective-1200 bg-ambient-mesh">
+    <div class="min-h-screen space-y-12 py-10 perspective-1200 relative bg-obsidian">
+      <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-30 scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/70 to-obsidian/95"></div>
+      </div>
+      <div class="relative z-10">
 
       <!-- Header 3D -->
       <section class="max-w-6xl mx-auto px-4 text-center space-y-4">
@@ -258,6 +263,7 @@ interface GrupoDeBarbero {
         }
       }
 
+          </div>
     </div>
   `
 })
