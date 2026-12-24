@@ -2019,25 +2019,42 @@ export class BarberiaService {
       // admin pueda volver a entrar y crear otra sede (primer acceso). El resto
       // de los vínculos de ámbito sede (BARBERO, etc.) siguen la cascada del
       // esquema y se borran con la sede.
-      const conservarAdmin = this.prisma.usuarioRol.updateMany({
-        where: { barberiaId: id, rol: { nombre: ROL_ADMIN_BARBERIA } },
-        data: { barberiaId: null, estado: 'ACTIVO' },
+      //
+      // Si el admin ya tiene un rol ADMIN_BARBERIA global (barberia_id = NULL),
+      // no se duplica: se elimina el vínculo de ámbito sede (la cascada lo
+      // borraría igual) y se conserva el global. Evita el error de unicidad
+      // (usuario_id, rol_id) cuando el admin ya recuperó el permiso global.
+      await this.prisma.$transaction(async (tx) => {
+        const adminsSede = await tx.usuarioRol.findMany({
+          where: { barberiaId: id, rol: { nombre: ROL_ADMIN_BARBERIA } },
+          select: { id: true, usuarioId: true },
+        });
+        for (const admin of adminsSede) {
+          const globalExistente = await tx.usuarioRol.findFirst({
+            where: {
+              usuarioId: admin.usuarioId,
+              barberiaId: null,
+              rol: { nombre: ROL_ADMIN_BARBERIA },
+            },
+            select: { id: true },
+          });
+          if (globalExistente) {
+            await tx.usuarioRol.delete({ where: { id: admin.id } });
+          } else {
+            await tx.usuarioRol.update({
+              where: { id: admin.id },
+              data: { barberiaId: null, estado: 'ACTIVO' },
+            });
+          }
+        }
+        if (suspendida) {
+          await tx.pago.deleteMany({ where: { barberiaId: id } });
+          await tx.reporte.deleteMany({ where: { barberiaId: id } });
+          await tx.antecedente.deleteMany({ where: { barberiaOrigenId: id } });
+          await tx.reserva.deleteMany({ where: { barberiaId: id } });
+        }
+        await tx.barberia.delete({ where: { id } });
       });
-      if (suspendida) {
-        await this.prisma.$transaction([
-          conservarAdmin,
-          this.prisma.pago.deleteMany({ where: { barberiaId: id } }),
-          this.prisma.reporte.deleteMany({ where: { barberiaId: id } }),
-          this.prisma.antecedente.deleteMany({ where: { barberiaOrigenId: id } }),
-          this.prisma.reserva.deleteMany({ where: { barberiaId: id } }),
-          this.prisma.barberia.delete({ where: { id } }),
-        ]);
-      } else {
-        await this.prisma.$transaction([
-          conservarAdmin,
-          this.prisma.barberia.delete({ where: { id } }),
-        ]);
-      }
     } catch (error: unknown) {
       const code = (error as { code?: string } | null)?.code;
       if (code === 'P2003') {
