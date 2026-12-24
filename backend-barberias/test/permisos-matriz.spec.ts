@@ -79,6 +79,8 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   'POST /auth/forgot-password': TODOS,
   'POST /auth/reset-password': TODOS,
   'POST /auth/verify-password': TODOS,
+  // Diagnóstico de correo (Pieza 2): solo ADMINISTRADOR.
+  'POST /auth/diagnostico-correo': [ROL_ADMINISTRADOR],
   // V2.1 · verificación OTP: son rutas `@Autenticado`, sin lista de roles, así
   // que admiten a los cuatro. Lo que las acota no es el rol sino la bandera de
   // teléfono verificado, y esa comprobación la hace `VerificacionGuard` en las
@@ -862,7 +864,7 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
   // F7 / T-72 suma el borrado real de una cuenta, T-73 la transferencia de
   // administración de una sede y T-74 su resumen previo: 137. F8 / T-81 suma el
     // KPI de la bandeja en su propia ruta: 140 × 4 = 560.
-    expect(evaluaciones).toBe(564);
+    expect(evaluaciones).toBe(568);
 
     const resumen =
       desviaciones.length > 40

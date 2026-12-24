@@ -31,9 +31,20 @@ describe('NotificacionesModule · useFactory de adaptadores (Fase 7)', () => {
     delete process.env.SMS_FROM;
   }
 
+  function limpiarEmail() {
+    delete process.env.BREVO_API_KEY;
+    delete process.env.RESEND_API_KEY;
+    delete process.env.SMTP_HOST;
+    delete process.env.SMTP_PASS;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PORT;
+    delete process.env.EMAIL_FROM;
+  }
+
   beforeEach(() => {
     vi.unstubAllEnvs();
     limpiarSms();
+    limpiarEmail();
   });
 
   afterEach(() => {
