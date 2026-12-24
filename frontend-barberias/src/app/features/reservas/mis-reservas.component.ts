@@ -10,7 +10,12 @@ import type { ReservaCliente } from '../../core/models/turno.model';
   standalone: true,
   imports: [CommonModule, RouterLink, CurrencyPipe, DatePipe],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-4xl mx-auto space-y-12 bg-ambient-mesh transform-style-3d perspective-1200">
+    <div class="min-h-screen py-10 px-4 max-w-4xl mx-auto space-y-12 relative bg-obsidian transform-style-3d perspective-1200">
+      <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-30 scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/70 to-obsidian/95"></div>
+      </div>
+      <div class="relative z-10">
       
       <!-- Header -->
       <section class="text-center space-y-4 transform translate-z-12">
@@ -115,6 +120,7 @@ import type { ReservaCliente } from '../../core/models/turno.model';
           }
         </div>
       }
+      </div>
     </div>
   `
 })
