@@ -257,6 +257,45 @@ interface TarjetaSede {
         </div>
       }
 
+      <!-- Tarjeta de cuenta seleccionada -->
+      @if (tarjetaCuenta()) {
+        <div class="glass-panel rounded-3xl p-5 border border-amber-500/30 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">Tarjeta de cuenta</h3>
+            <button (click)="cerrarTarjeta()" class="text-zinc-400 hover:text-white">✕</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div><span class="text-zinc-400">Nombre:</span> <span class="text-white font-bold">{{ tarjetaCuenta().nombreCompleto }}</span></div>
+            <div><span class="text-zinc-400">Correo:</span> <span class="text-white">{{ enmascararCorreo(tarjetaCuenta().correo) }}</span></div>
+            <div><span class="text-zinc-400">Estado:</span> <span class="text-white">{{ tarjetaCuenta().estadoCuenta }}</span></div>
+            <div><span class="text-zinc-400">Alta:</span> <span class="text-white">{{ tarjetaCuenta().fechaRegistro ? (tarjetaCuenta().fechaRegistro | date:'dd MMM yyyy') : '—' }}</span></div>
+            <div><span class="text-zinc-400">Límite de sedes:</span> <span class="text-white font-bold">{{ tarjetaCuenta().limiteSedes }}</span></div>
+            <div><span class="text-zinc-400">Sedes activas:</span> <span class="text-white">{{ tarjetaCuenta().sedesActivasCount }}</span></div>
+          </div>
+          <div>
+            <p class="text-xs text-zinc-400 uppercase tracking-widest mb-1">Sedes donde es admin activo</p>
+            @if (tarjetaCuenta().sedesAdminActivas.length === 0) {
+              <p class="text-xs text-zinc-500">Ninguna</p>
+            } @else {
+              <ul class="text-xs text-white space-y-1">
+                @for (s of tarjetaCuenta().sedesAdminActivas; track s.id) {
+                  <li>{{ s.nombre }} — {{ s.estado }}</li>
+                }
+              </ul>
+            }
+          </div>
+          <div class="text-xs text-zinc-400">
+            @if (tarjetaCuenta().limiteOtorgadoPor) {
+              Otorgado por {{ tarjetaCuenta().limiteOtorgadoPor.nombreCompleto }}
+              el {{ tarjetaCuenta().limiteOtorgadoAt ? (tarjetaCuenta().limiteOtorgadoAt | date:'dd MMM yyyy') : '—' }}.
+              Motivo: {{ tarjetaCuenta().limiteMotivo }}
+            } @else {
+              Límite por defecto (1).
+            }
+          </div>
+        </div>
+      }
+
       <!-- Tabla -->
       @if (!service.isLoading() || service.usuarios().length > 0) {
         <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl">
@@ -348,6 +387,12 @@ interface TarjetaSede {
                           class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1 whitespace-nowrap"
                         >
                           <i class="pi pi-history"></i><span class="hidden sm:inline ml-1">Historial</span>
+                        </button>
+                        <button
+                          (click)="verTarjeta(usuario)"
+                          class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1 whitespace-nowrap"
+                        >
+                          <i class="pi pi-id-card"></i><span class="hidden sm:inline ml-1">Tarjeta</span>
                         </button>
                         <!--
                           I-05 · gestión de roles. Abre el detalle por sede: los
@@ -1160,6 +1205,26 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
   readonly busqueda = signal('');
   readonly filtroEstado = signal<FiltroEstado>('TODOS');
   readonly filtroRol = signal<FiltroRol>('TODOS');
+
+  readonly tarjetaCuenta = signal<any | null>(null);
+  readonly cargandoTarjeta = signal(false);
+
+  verTarjeta(usuario: any): void {
+    this.cargandoTarjeta.set(true);
+    this.service.obtenerTarjetaCuenta(usuario.id).subscribe({
+      next: (t) => { this.tarjetaCuenta.set(t); this.cargandoTarjeta.set(false); },
+      error: () => { this.cargandoTarjeta.set(false); this.toast.error('No se pudo cargar la tarjeta'); },
+    });
+  }
+
+  cerrarTarjeta(): void { this.tarjetaCuenta.set(null); }
+
+  enmascararCorreo(correo: string): string {
+    if (!correo || !correo.includes('@')) return correo;
+    const [u, d] = correo.split('@');
+    if (u.length <= 2) return `***@${d}`;
+    return `${u.slice(0, 2)}***@${d}`;
+  }
 
   // ── KPIs · F8 / T-81 · contados por la BASE sobre toda la plataforma ───────
   /**
