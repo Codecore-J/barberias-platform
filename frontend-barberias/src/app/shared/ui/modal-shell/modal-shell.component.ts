@@ -97,7 +97,7 @@ let contadorInstancias = 0;
       #overlay
       [appModalOverlay]="visible()"
       [style.display]="visible() ? 'flex' : 'none'"
-      class="modal-shell-overlay fixed inset-0 items-center justify-center p-4 bg-black/70 backdrop-blur-md overflow-y-auto"
+      class="modal-shell-overlay fixed inset-0 items-start sm:items-center justify-center p-4 bg-black/70 backdrop-blur-md overflow-y-auto"
       (click)="alClicEnFondo()"
     >
         <div

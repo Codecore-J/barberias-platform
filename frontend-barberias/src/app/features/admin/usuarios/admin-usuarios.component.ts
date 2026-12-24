@@ -284,6 +284,23 @@ interface TarjetaSede {
               </ul>
             }
           </div>
+          <div class="flex gap-2 pt-1">
+            @if ((tarjetaCuenta().limiteSedes ?? 1) <= 1) {
+              <button
+                (click)="abrirOtorgarLimite()"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all"
+              >
+                <i class="pi pi-plus-circle mr-1"></i> Otorgar permiso de sedes
+              </button>
+            } @else {
+              <button
+                (click)="abrirRevocarLimite()"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 transition-all"
+              >
+                <i class="pi pi-times-circle mr-1"></i> Revocar permiso de sedes
+              </button>
+            }
+          </div>
           <div class="text-xs text-zinc-400">
             @if (tarjetaCuenta().limiteOtorgadoPor) {
               Otorgado por {{ tarjetaCuenta().limiteOtorgadoPor.nombreCompleto }}
@@ -294,6 +311,78 @@ interface TarjetaSede {
             }
           </div>
         </div>
+      }
+
+      <!-- Modal: permiso de sedes (límite) -->
+      @if (limiteModalAbierto()) {
+        <app-modal-shell
+          [visible]="true"
+          [titulo]="limiteEsRevocacion() ? 'Revocar permiso de sedes' : 'Otorgar permiso de sedes'"
+          [subtitulo]="tarjetaCuenta()?.nombreCompleto"
+          [icono]="limiteEsRevocacion() ? 'pi pi-times-circle' : 'pi pi-plus-circle'"
+          [tono]="limiteEsRevocacion() ? 'peligro' : 'primario'"
+          [cerrarBloqueado]="limiteProcesando()"
+          (cerrar)="cerrarLimiteModal()">
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Nuevo límite de sedes</label>
+              <input
+                type="number"
+                min="1"
+                [ngModel]="limiteNuevo()"
+                (ngModelChange)="limiteNuevo.set($event)"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Motivo (mín. 10 caracteres)</label>
+              <textarea
+                [(ngModel)]="limiteMotivoTexto"
+                name="limiteMotivo"
+                rows="3"
+                [maxlength]="MOTIVO_MAXIMO"
+                [disabled]="limiteProcesando()"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                placeholder="Explica por qué se otorga o revoca el permiso"
+              ></textarea>
+              <p class="text-[11px] mt-1.5" [ngClass]="limiteMotivoValido() ? 'text-zinc-500' : 'text-rose-400'">
+                Obligatorio · {{ limiteMotivoTexto().trim().length }}/500 caracteres (mín. 10)
+              </p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Contraseña del administrador</label>
+              <input
+                type="password"
+                [(ngModel)]="limitePasswordTexto"
+                name="limitePassword"
+                [disabled]="limiteProcesando()"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                placeholder="Tu contraseña"
+              />
+            </div>
+            @if (limiteError()) {
+              <div class="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+                <i class="pi pi-exclamation-triangle"></i> {{ limiteError() }}
+              </div>
+            }
+            <div class="flex gap-3 pt-2 border-t border-zinc-800">
+              <button
+                (click)="cerrarLimiteModal()"
+                [disabled]="limiteProcesando()"
+                class="flex-1 py-2.5 px-4 rounded-xl text-xs font-medium text-zinc-400 bg-white/5 hover:bg-white/10 disabled:opacity-40 transition-colors"
+              >Cancelar</button>
+              <button
+                (click)="confirmarLimite()"
+                [disabled]="!limiteMotivoValido() || limiteProcesando()"
+                class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white disabled:opacity-40 transition-all flex items-center justify-center gap-2"
+                [ngClass]="limiteEsRevocacion() ? 'bg-rose-600 hover:bg-rose-500' : 'bg-emerald-600 hover:bg-emerald-500'"
+              >
+                <i class="pi" [ngClass]="limiteProcesando() ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+                <span>Confirmar</span>
+              </button>
+            </div>
+          </div>
+        </app-modal-shell>
       }
 
       <!-- Tabla -->
@@ -1209,6 +1298,15 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
   readonly tarjetaCuenta = signal<any | null>(null);
   readonly cargandoTarjeta = signal(false);
 
+  // ── Permiso de sedes (límite) ─────────────────────────────────────────────
+  readonly limiteModalAbierto = signal(false);
+  readonly limiteNuevo = signal(2);
+  readonly limiteEsRevocacion = signal(false);
+  readonly limiteMotivoTexto = signal('');
+  readonly limitePasswordTexto = signal('');
+  readonly limiteProcesando = signal(false);
+  readonly limiteError = signal<string | null>(null);
+
   verTarjeta(usuario: any): void {
     this.cargandoTarjeta.set(true);
     this.service.obtenerTarjetaCuenta(usuario.id).subscribe({
@@ -1218,6 +1316,66 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
   }
 
   cerrarTarjeta(): void { this.tarjetaCuenta.set(null); }
+
+  abrirOtorgarLimite(): void {
+    this.limiteNuevo.set(2);
+    this.limiteEsRevocacion.set(false);
+    this.limiteMotivoTexto.set('');
+    this.limitePasswordTexto.set('');
+    this.limiteError.set(null);
+    this.limiteModalAbierto.set(true);
+  }
+
+  abrirRevocarLimite(): void {
+    this.limiteNuevo.set(1);
+    this.limiteEsRevocacion.set(true);
+    this.limiteMotivoTexto.set('');
+    this.limitePasswordTexto.set('');
+    this.limiteError.set(null);
+    this.limiteModalAbierto.set(true);
+  }
+
+  cerrarLimiteModal(): void {
+    if (this.limiteProcesando()) return;
+    this.limiteModalAbierto.set(false);
+  }
+
+  readonly limiteMotivoValido = computed(() => this.limiteMotivoTexto().trim().length >= 10);
+
+  confirmarLimite(): void {
+    const t = this.tarjetaCuenta();
+    if (!t) return;
+    if (!this.limiteMotivoValido()) {
+      this.limiteError.set('El motivo debe tener al menos 10 caracteres.');
+      return;
+    }
+    if (!this.limitePasswordTexto().trim()) {
+      this.limiteError.set('La contraseña del administrador es obligatoria.');
+      return;
+    }
+    this.limiteProcesando.set(true);
+    this.limiteError.set(null);
+    this.service.actualizarLimiteSedes(t.id, {
+      limite: this.limiteNuevo(),
+      motivo: this.limiteMotivoTexto().trim(),
+      password: this.limitePasswordTexto(),
+    }).subscribe({
+      next: () => {
+        this.limiteProcesando.set(false);
+        this.limiteModalAbierto.set(false);
+        this.toast.success('Permiso de sedes actualizado');
+        // Recargar la tarjeta para reflejar el nuevo límite y otorgante.
+        this.service.obtenerTarjetaCuenta(t.id).subscribe({
+          next: (nt) => this.tarjetaCuenta.set(nt),
+          error: () => undefined,
+        });
+      },
+      error: (err: any) => {
+        this.limiteProcesando.set(false);
+        this.limiteError.set(err?.error?.message ?? err?.message ?? 'No se pudo actualizar el permiso');
+      },
+    });
+  }
 
   enmascararCorreo(correo: string): string {
     if (!correo || !correo.includes('@')) return correo;

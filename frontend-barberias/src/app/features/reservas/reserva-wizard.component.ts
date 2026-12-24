@@ -197,6 +197,13 @@ interface GrupoDeBarbero {
                              [class.opacity-100]="estaElegidoHibrido(servicio.id)"
                              [class.opacity-0]="!estaElegidoHibrido(servicio.id)"></i>
                         </div>
+                        @if (servicio.imagenUrl) {
+                          <img [src]="servicio.imagenUrl" [alt]="servicio.nombre" class="w-10 h-10 rounded-xl object-cover border border-zinc-700 shrink-0" />
+                        } @else {
+                          <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0">
+                            <i class="pi pi-scissors"></i>
+                          </div>
+                        }
                         <div class="flex-grow min-w-0">
                           <h4 class="font-bold text-white group-hover:text-amber-300 transition-colors truncate">{{ servicio.nombre }}</h4>
                           <p class="text-xs text-zinc-400">{{ servicio.duracionMinutos }} min</p>
@@ -240,6 +247,13 @@ interface GrupoDeBarbero {
                       <i class="pi pi-check text-xs text-zinc-950" [class.opacity-100]="isSelected(servicio.id)" [class.opacity-0]="!isSelected(servicio.id)"></i>
                     </div>
 
+                    @if (servicio.imagenUrl) {
+                      <img [src]="servicio.imagenUrl" [alt]="servicio.nombre" class="w-10 h-10 rounded-xl object-cover border border-zinc-700 shrink-0" />
+                    } @else {
+                      <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0">
+                        <i class="pi pi-scissors"></i>
+                      </div>
+                    }
                     <div class="flex-grow">
                       <h4 class="font-bold text-white group-hover:text-amber-300 transition-colors">{{ servicio.nombre }}</h4>
                       <p class="text-xs text-zinc-400">{{ servicio.duracionMinutos }} min</p>
