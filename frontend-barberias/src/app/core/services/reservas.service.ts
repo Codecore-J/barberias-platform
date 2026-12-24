@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap, catchError, of, throwError } from 'rxjs';
 import { API_URL } from '../constants/api.constants.js';
 import { TenantService } from './tenant.service.js';
+import { AuthService } from '../../auth/auth.service.js';
+import { rolEfectivo } from '../utils/rol.js';
 import type { ReservaCliente, Turno } from '../models/turno.model.js';
 import { mensajeDeError } from '../utils/error-message.js';
 import { MENSAJE_SIN_SEDE, haySede } from '../utils/sede.js';
@@ -43,6 +45,7 @@ export interface CrearReservaDto {
 export class ReservasService {
   private readonly http = inject(HttpClient);
   private readonly tenant = inject(TenantService);
+  private readonly auth = inject(AuthService);
   private readonly apiUrl = `${API_URL}`;
 
   constructor() {
@@ -149,6 +152,14 @@ export class ReservasService {
    * Obtiene las reservas del cliente actual
    */
   obtenerMisReservas(): Observable<ReservaCliente[]> {
+    // El endpoint `/appointments/mine` solo tiene sentido para CLIENTE: para
+    // ADMINISTRADOR y BARBERO el backend responde 403. Evitamos la petición
+    // (y el ruido en consola) devolviendo vacío cuando el rol no es CLIENTE.
+    if (rolEfectivo(this.auth.authState().user?.roles) !== 'CLIENTE') {
+      this.isLoading.set(false);
+      return of([]);
+    }
+
     const base = this.appointmentsUrl;
     if (!base) {
       this.isLoading.set(false);
