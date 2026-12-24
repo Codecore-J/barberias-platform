@@ -200,6 +200,7 @@ export const RUTA_ACCION: Readonly<Record<string, readonly Accion[]>> = {
   'PATCH /shops/:shopId/services/:id': ['catalogo.servicios.gestionar'],
   'PATCH /shops/:shopId/services/:id/deactivate': ['catalogo.servicios.gestionar'],
   'PATCH /shops/:shopId/services/:id/reactivate': ['catalogo.servicios.gestionar'],
+  'PATCH /shops/:shopId/services/:id/imagen': ['catalogo.servicios.gestionar'],
   'GET /shops/:shopId/combos/': [],
   'POST /shops/:shopId/combos/': ['catalogo.servicios.gestionar'],
   'GET /shops/:shopId/combos/:id': [],

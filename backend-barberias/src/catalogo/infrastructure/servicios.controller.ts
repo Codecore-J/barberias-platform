@@ -8,8 +8,12 @@ import {
   HttpCode,
   HttpStatus,
   ParseUUIDPipe,
+  UploadedFile,
+  UseFilters,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ServiciosService } from '../application/servicios.service.js';
 import { CreateServicioDto } from '../application/dto/create-servicio.dto.js';
 import { UpdateServicioDto } from '../application/dto/update-servicio.dto.js';
@@ -17,6 +21,11 @@ import { Roles } from '../../iam/infrastructure/roles.decorator.js';
 import { CurrentBarberiaId } from '../../iam/infrastructure/current-barberia.decorator.js';
 import { VinculoBarberiaGuard } from '../../iam/infrastructure/vinculo-barberia.guard.js';
 import { OperadorBarberiaGuard } from './operador-barberia.guard.js';
+import { ImagenDemasiadoGrandeFilter } from '../../shared/cloudinary/imagen-demasiado-grande.filter.js';
+import {
+  TAMANO_MAXIMO_IMAGEN,
+  type ArchivoSubido,
+} from '../../shared/cloudinary/cloudinary.service.js';
 import { CurrentUser } from '../../iam/infrastructure/current-user.decorator.js';
 import type { UsuarioAutenticado } from '../../iam/domain/jwt.interface.js';
 
@@ -124,5 +133,19 @@ export class ServiciosController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.serviciosService.reactivar(barberiaId, id);
+  }
+
+  @Patch(':id/imagen')
+  @Roles('ADMIN_BARBERIA')
+  @UseGuards(OperadorBarberiaGuard, VinculoBarberiaGuard)
+  @UseFilters(ImagenDemasiadoGrandeFilter)
+  @UseInterceptors(FileInterceptor('archivo', { limits: { fileSize: TAMANO_MAXIMO_IMAGEN } }))
+  @HttpCode(HttpStatus.OK)
+  actualizarImagen(
+    @CurrentBarberiaId() barberiaId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile() archivo: ArchivoSubido,
+  ) {
+    return this.serviciosService.actualizarImagen(barberiaId, id, archivo);
   }
 }

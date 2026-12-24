@@ -13,6 +13,9 @@ describe('ServiciosService', () => {
       findFirst: ReturnType<typeof vi.fn>;
       update: ReturnType<typeof vi.fn>;
     };
+    categoriaServicio: {
+      findFirst: ReturnType<typeof vi.fn>;
+    };
     reserva: {
       findMany: ReturnType<typeof vi.fn>;
     };
@@ -31,6 +34,9 @@ describe('ServiciosService', () => {
         findMany: vi.fn(),
         findFirst: vi.fn(),
         update: vi.fn(),
+      },
+      categoriaServicio: {
+        findFirst: vi.fn().mockResolvedValue({ id: 'cat-1', activa: true }),
       },
       reserva: {
         findMany: vi.fn(),
@@ -60,6 +66,7 @@ describe('ServiciosService', () => {
   describe('create', () => {
     it('debe crear un servicio con estado ACTIVO', async () => {
       const dto = {
+        categoriaId: 'cat-1',
         nombre: 'Corte Clásico',
         precio: 25.0,
         duracionEstimada: 30,
@@ -75,6 +82,7 @@ describe('ServiciosService', () => {
       expect(prisma.servicio.create).toHaveBeenCalledWith({
         data: {
           barberiaId: mockBarberiaId,
+          categoriaId: dto.categoriaId,
           nombre: dto.nombre,
           precio: dto.precio,
           duracionEstimada: dto.duracionEstimada,
@@ -99,7 +107,7 @@ describe('ServiciosService', () => {
 
       expect(prisma.servicio.findMany).toHaveBeenCalledWith({
         where: { estado: 'ACTIVO', barberiaId: mockBarberiaId },
-        orderBy: { nombre: 'asc' },
+                orderBy: { nombre: 'asc' },
       });
     });
 
@@ -114,7 +122,7 @@ describe('ServiciosService', () => {
       await service.findAll(mockBarberiaId, usuario);
       expect(prisma.servicio.findMany).toHaveBeenCalledWith({
         where: { estado: 'ACTIVO', barberiaId: mockBarberiaId },
-        orderBy: { nombre: 'asc' },
+                orderBy: { nombre: 'asc' },
       });
     });
 
@@ -133,7 +141,7 @@ describe('ServiciosService', () => {
       await service.findAll(mockBarberiaId, usuario);
       expect(prisma.servicio.findMany).toHaveBeenCalledWith({
         where: { barberiaId: mockBarberiaId },
-        orderBy: { nombre: 'asc' },
+                orderBy: { nombre: 'asc' },
       });
     });
 
@@ -148,7 +156,7 @@ describe('ServiciosService', () => {
       await service.findAll(mockBarberiaId, usuario);
       expect(prisma.servicio.findMany).toHaveBeenCalledWith({
         where: { barberiaId: mockBarberiaId },
-        orderBy: { nombre: 'asc' },
+                orderBy: { nombre: 'asc' },
       });
     });
 

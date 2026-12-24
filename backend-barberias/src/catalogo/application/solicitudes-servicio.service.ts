@@ -421,10 +421,13 @@ export class SolicitudesServicioService {
       await tx.servicio.create({
         data: {
           barberiaId: sede,
+          categoriaId: solicitud.categoriaId as string,
           nombre,
           descripcion: solicitud.descripcion,
           precio: solicitud.precio ?? 0,
           duracionEstimada: solicitud.duracionMinutos ?? 0,
+          imagenUrl: solicitud.imagenUrl,
+          imagenPublicId: solicitud.imagenPublicId,
           estado: 'ACTIVO',
         },
       });

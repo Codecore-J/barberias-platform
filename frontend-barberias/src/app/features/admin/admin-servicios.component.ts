@@ -3,6 +3,7 @@ import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { ServiciosService, Servicio } from '../../core/services/servicios.service';
+import { CatalogoHibridoService } from '../../core/services/catalogo-hibrido.service';
 import { TenantService } from '../../core/services/tenant.service';
 import { AuthService } from '../../auth/auth.service';
 import { esAdminDeSede, rolEfectivo, type RolSesion } from '../../core/utils/rol';
@@ -109,6 +110,12 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
                   </div>
                   <div>
                     <h3 class="font-bold text-white leading-tight">{{ servicio.nombre }}</h3>
+                    @if (!servicio.esCombo && nombreCategoria(servicio)) {
+                      <span class="text-[10px] uppercase tracking-wider font-bold text-amber-400/90 flex items-center gap-1 mt-0.5">
+                        <i class="pi pi-tag text-[9px]"></i>
+                        {{ nombreCategoria(servicio) }}
+                      </span>
+                    }
                     <div class="flex items-center gap-2 mt-0.5">
                       <span class="text-xs text-zinc-400"><i class="pi pi-clock text-[10px] mr-1"></i>{{ servicio.duracionMinutos }} min</span>
                       @if (servicio.esCombo) {
@@ -181,11 +188,27 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
 
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6 relative z-10">
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+              <!-- Categoría (solo servicios) -->
+              @if (!form.get('esCombo')?.value) {
+                <div class="space-y-2 md:col-span-2">
+                  <label for="servicio-categoria" class="text-xs font-bold text-zinc-400 uppercase">Categoría</label>
+                  <select id="servicio-categoria" formControlName="categoriaId" class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white focus:border-amber-500/50 outline-none">
+                    <option value="" disabled>Selecciona una categoría</option>
+                    @for (c of categoriasActivas(); track c.id) {
+                      <option [value]="c.id">{{ c.nombre }}</option>
+                    }
+                  </select>
+                  @if (form.get('categoriaId')?.invalid && form.get('categoriaId')?.touched) {
+                    <p class="text-[11px] text-rose-400 mt-1">Elige una categoría.</p>
+                  }
+                </div>
+              }
 
               <!-- Nombre -->
               <div class="space-y-2 md:col-span-2">
-                <label for="servicio-nombre" class="text-xs font-bold text-zinc-400 uppercase">Nombre del Servicio</label>
+                <label for="servicio-nombre" class="text-xs font-bold text-zinc-400 uppercase">Nombre del Servicio</label>
                 <input id="servicio-nombre" type="text" formControlName="nombre" class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white focus:border-amber-500/50 outline-none">
               </div>
 
@@ -197,6 +220,29 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
                           class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white focus:border-amber-500/50 outline-none resize-y"></textarea>
                 <p class="text-[11px] text-zinc-500">Máximo 500 caracteres.</p>
               </div>
+
+              <!-- Imagen opcional (solo servicios) -->
+              @if (!form.get('esCombo')?.value) {
+                <div class="space-y-2 md:col-span-2">
+                  <label class="text-xs font-bold text-zinc-400 uppercase">Imagen del servicio (opcional)</label>
+                  <div class="flex items-center gap-3">
+                    @if (previsualizacion() || fotoActual()) {
+                      <img [src]="previsualizacion() || fotoActual() || ''" alt="Vista previa" class="w-16 h-16 rounded-xl object-cover border border-white/10" />
+                    }
+                    <label class="px-4 py-2.5 rounded-xl text-xs font-bold text-zinc-300 bg-zinc-800 hover:bg-zinc-700 cursor-pointer transition-colors flex items-center gap-2">
+                      <i class="pi pi-camera"></i>
+                      {{ fotoActual() ? 'Cambiar foto' : 'Elegir foto' }}
+                      <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" (change)="elegirArchivo($event)" />
+                    </label>
+                    @if (archivoSeleccionado()) {
+                      <button type="button" (click)="quitarArchivo()" class="text-xs text-zinc-400 hover:text-white underline">Quitar</button>
+                    }
+                  </div>
+                  @if (errorFoto()) {
+                    <p class="text-[11px] text-rose-400 mt-1">{{ errorFoto() }}</p>
+                  }
+                </div>
+              }
 
               <!-- Precio -->
               <div class="space-y-2">
@@ -263,6 +309,7 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
 })
 export class AdminServiciosComponent implements OnInit {
   protected readonly serviciosService = inject(ServiciosService);
+  protected readonly catalogoService = inject(CatalogoHibridoService);
   protected readonly tenantService = inject(TenantService);
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
@@ -306,6 +353,16 @@ export class AdminServiciosComponent implements OnInit {
   countServicios = computed(() => this.serviciosService.servicios().filter(s => !s.esCombo).length);
   countCombos = computed(() => this.serviciosService.servicios().filter(s => s.esCombo).length);
 
+  readonly categoriasActivas = computed(() =>
+    (this.catalogoService.categorias() ?? []).filter((c) => c.activa),
+  );
+
+  nombreCategoria(servicio: Servicio): string | null {
+    if (servicio.categoria?.nombre) return servicio.categoria.nombre;
+    const encontrada = (this.catalogoService.categorias() ?? []).find((c) => c.id === servicio.categoriaId);
+    return encontrada?.nombre ?? null;
+  }
+
   serviciosFiltrados = computed(() => {
     const list = this.serviciosService.servicios();
     const tipo = this.filtroTipo();
@@ -335,6 +392,7 @@ export class AdminServiciosComponent implements OnInit {
   // ya la guarda (DEF-03 la había retirado para no descartarla en silencio).
   // Es opcional, con el mismo tope de 500 que la columna y el DTO.
   form: FormGroup = this.fb.group({
+    categoriaId: ['', []],
     nombre: ['', [Validators.required]],
     descripcion: ['', [Validators.maxLength(500)]],
     precio: [0, [Validators.required, Validators.min(0)]],
@@ -343,16 +401,33 @@ export class AdminServiciosComponent implements OnInit {
     serviciosComboIds: [[]] // Array of string IDs
   });
 
+  /** Imagen opcional del servicio. */
+  readonly archivoSeleccionado = signal<File | null>(null);
+  readonly previsualizacion = signal<string | null>(null);
+  readonly fotoActual = signal<string | null>(null);
+  readonly errorFoto = signal<string | null>(null);
+
   ngOnInit() {
     // E2-07: el panel necesita ver combos e inactivos para poder reactivarlos.
     this.serviciosService.cargarServicios(true).subscribe();
+    this.catalogoService.cargarCategorias().subscribe();
 
     // Si se activa/desactiva esCombo, reiniciar serviciosComboIds
     this.form.get('esCombo')?.valueChanges.subscribe(isCombo => {
       if (!isCombo) {
         this.form.get('serviciosComboIds')?.setValue([]);
       }
+      const categoria = this.form.get('categoriaId');
+      if (isCombo) {
+        categoria?.clearValidators();
+      } else {
+        categoria?.setValidators([Validators.required]);
+      }
+      categoria?.updateValueAndValidity();
     });
+    // estado inicial: servicio (no combo) exige categoría
+    this.form.get('categoriaId')?.setValidators([Validators.required]);
+    this.form.get('categoriaId')?.updateValueAndValidity();
   }
 
   openForm(servicio?: Servicio) {
@@ -362,7 +437,9 @@ export class AdminServiciosComponent implements OnInit {
     if (servicio) {
       this.isEditing.set(true);
       this.editingId.set(servicio.id);
+      this.fotoActual.set(servicio.imagenUrl ?? null);
       this.form.patchValue({
+        categoriaId: servicio.categoriaId ?? '',
         nombre: servicio.nombre,
         descripcion: servicio.descripcion ?? '',
         precio: servicio.precio,
@@ -373,7 +450,10 @@ export class AdminServiciosComponent implements OnInit {
     } else {
       this.isEditing.set(false);
       this.editingId.set(null);
+      this.fotoActual.set(null);
+      const primera = this.categoriasActivas()[0];
       this.form.reset({
+        categoriaId: primera?.id ?? '',
         precio: 0,
         duracionMinutos: 30,
         esCombo: false,
@@ -386,6 +466,12 @@ export class AdminServiciosComponent implements OnInit {
 
   closeForm() {
     this.showForm.set(false);
+    const previa = this.previsualizacion();
+    if (previa) URL.revokeObjectURL(previa);
+    this.archivoSeleccionado.set(null);
+    this.previsualizacion.set(null);
+    this.errorFoto.set(null);
+    this.fotoActual.set(null);
     this.form.reset();
   }
 
@@ -402,14 +488,37 @@ export class AdminServiciosComponent implements OnInit {
     }
 
     const dto = this.form.value;
+    const esCombo = !!dto?.esCombo;
+    const archivo = this.archivoSeleccionado();
 
     if (this.isEditing() && this.editingId()) {
-      this.serviciosService.actualizarServicio(this.editingId()!, dto).subscribe(() => {
-        this.closeForm();
+      this.serviciosService.actualizarServicio(this.editingId()!, dto).subscribe({
+        next: () => {
+          if (!esCombo && archivo) {
+            this.serviciosService.subirImagenServicio(this.editingId()!, archivo).subscribe({
+              next: () => this.closeForm(),
+              error: () => undefined,
+            });
+            return;
+          }
+          this.closeForm();
+        },
+        error: () => undefined,
       });
     } else {
-      this.serviciosService.crearServicio(dto).subscribe(() => {
-        this.closeForm();
+      this.serviciosService.crearServicio(dto).subscribe({
+        next: (servicio: any) => {
+          const id = servicio?.id ?? this.editingId();
+          if (!esCombo && archivo && id) {
+            this.serviciosService.subirImagenServicio(id, archivo).subscribe({
+              next: () => this.closeForm(),
+              error: () => this.closeForm(),
+            });
+            return;
+          }
+          this.closeForm();
+        },
+        error: () => undefined,
       });
     }
   }
@@ -423,6 +532,40 @@ export class AdminServiciosComponent implements OnInit {
    * de regla de negocio —lo normal aquí, no lo excepcional— acabaría además en
    * un error no capturado por consola.
    */
+  elegirArchivo(evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0] ?? null;
+    this.errorFoto.set(null);
+
+    if (!archivo) {
+      this.quitarArchivo();
+      return;
+    }
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) {
+      this.errorFoto.set('La foto debe ser JPG, PNG o WEBP.');
+      entrada.value = '';
+      return;
+    }
+
+    if (archivo.size > 2 * 1024 * 1024) {
+      this.errorFoto.set('La foto no puede superar los 2 MB.');
+      entrada.value = '';
+      return;
+    }
+
+    this.archivoSeleccionado.set(archivo);
+    this.previsualizacion.set(URL.createObjectURL(archivo));
+  }
+
+  quitarArchivo(): void {
+    const previa = this.previsualizacion();
+    if (previa) URL.revokeObjectURL(previa);
+    this.archivoSeleccionado.set(null);
+    this.previsualizacion.set(null);
+    this.errorFoto.set(null);
+  }
+
   async toggleEstado(servicio: Servicio) {
     if (!this.puedeGestionar()) return;
     const tipo = servicio.esCombo ? 'el combo' : 'el servicio';

@@ -356,7 +356,7 @@ export class AdminCategoriasComponent implements OnInit {
    */
   readonly puedeGestionar = computed(() => {
     const roles = this.authService.authState().user?.roles ?? [];
-    return roles.includes('ADMIN_BARBERIA') || roles.includes('ADMINISTRADOR');
+    return roles.includes('ADMINISTRADOR');
   });
 
   /** T-17 · sin sede activa la pantalla orienta en vez de listar el vacío. */
