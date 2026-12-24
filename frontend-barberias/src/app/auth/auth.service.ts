@@ -55,6 +55,38 @@ export class AuthService {
   /** QA2-02 · evita el bucle `logout → 401 → logout` con el interceptor. */
   private cerrandoSesion = false;
 
+  /**
+   * Limpia la sesión en el navegador sin avisar al backend. Se usa cuando el
+   * token ya no sirve (vencido o rechazado con 401): llamar a `POST /auth/logout`
+   * en ese caso solo produciría otro 401 en la consola, así que se resuelve en
+   * local. `navegar` permite no mover la ruta cuando quien llama es un guard que
+   * va a redirigir por su cuenta.
+   */
+  cerrarSesionSilenciosa(navegar = true): void {
+    if (this.cerrandoSesion) return;
+    this.cerrandoSesion = true;
+    this.limpiarSesionLocal(navegar);
+    this.cerrandoSesion = false;
+  }
+
+  /** Decodifica el `exp` del JWT sin verificarlo (solo para decidir si vale la
+   * pena avisar al backend; la verificación real la hace el servidor). */
+  private tokenExpirado(token: string): boolean {
+    try {
+      const partes = token.split('.');
+      // Si no es un JWT (por ejemplo, tokens de prueba o formatos legacy),
+      // no se puede saber si venció: se intenta el backend y él decide.
+      if (partes.length !== 3) return false;
+      const base64 = partes[1].replace(/-/g, '+').replace(/_/g, '/');
+      const json = atob(base64);
+      const payload = JSON.parse(json) as { exp?: unknown };
+      if (typeof payload.exp !== 'number') return false;
+      return Date.now() >= payload.exp * 1000;
+    } catch {
+      return false;
+    }
+  }
+
   // Reactive state using Angular Signals
   readonly authState = signal<AuthState>({
     user: null,
@@ -235,8 +267,10 @@ export class AuthService {
     if (this.cerrandoSesion) return;
 
     const token = this.getToken();
-    if (!token) {
-      this.limpiarSesionLocal();
+    // Sin token o con token ya vencido: no se avisa al backend (no serviría o
+    // devolvería 401). Se resuelve en local y la consola queda limpia.
+    if (!token || this.tokenExpirado(token)) {
+      this.cerrarSesionSilenciosa();
       return;
     }
 
@@ -252,7 +286,7 @@ export class AuthService {
       .subscribe({ error: () => undefined });
   }
 
-  private limpiarSesionLocal() {
+  private limpiarSesionLocal(navegar = true) {
     this.removeToken();
     this.updateState({
       user: null,
@@ -260,7 +294,9 @@ export class AuthService {
       isLoading: false,
       error: null
     });
-    this.router.navigate(['/auth/login']);
+    if (navegar) {
+      this.router.navigate(['/auth/login']);
+    }
   }
 
   checkSession(): void {
@@ -277,8 +313,16 @@ export class AuthService {
    */
   cargarSesion(): Observable<UsuarioResponseDto | null> {
     if (!this.sesionCargada$) {
-      if (!this.getToken()) {
-        this.updateState({ isLoading: false });
+      const tokenActual = this.getToken();
+      // Sin token, o con token ya vencido según su `exp`, no se pide nada al
+      // backend: un token vencido haría responder 401 y el navegador dejaría
+      // un «Failed to load resource» en la consola. Se limpia en local.
+      if (!tokenActual || this.tokenExpirado(tokenActual)) {
+        if (tokenActual) {
+          this.cerrarSesionSilenciosa();
+        } else {
+          this.updateState({ user: null, isAuthenticated: false, isLoading: false, error: null });
+        }
         this.sesionCargada$ = of(null);
       } else {
         this.sesionCargada$ = this.http.get<UsuarioResponseDto>(`${this.apiUrl}/me`).pipe(
@@ -291,7 +335,10 @@ export class AuthService {
             });
           }),
           catchError(() => {
-            this.logout();
+            // Token inválido o vencido: el interceptor ya limpió la sesión y
+            // navegó al login; aquí solo se asegura el estado local sin disparar
+            // otra petición ni otra navegación.
+            this.limpiarSesionLocal(false);
             return of(null);
           }),
           shareReplay(1),
