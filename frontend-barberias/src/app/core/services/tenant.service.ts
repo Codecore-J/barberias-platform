@@ -631,6 +631,30 @@ export class TenantService {
   }
 
   /**
+   * F6 / T-64 · sube el logo de la sede como archivo (jpg, png o webp, máx. 2 MB).
+   * Va después de crear la sede: el alta no admite archivo, así que se adjunta
+   * con `PATCH /shops/:id/logo` una vez que existe la barbería.
+   */
+  subirLogoBarberia(
+    barberiaId: string,
+    archivo: File,
+  ): Observable<{ id: string; logoUrl: string | null; logoPublicId: string | null }> {
+    const cuerpo = new FormData();
+    cuerpo.append('archivo', archivo);
+    return this.http
+      .patch<{ id: string; logoUrl: string | null; logoPublicId: string | null }>(
+        `${this.apiUrl}/${barberiaId}/logo`,
+        cuerpo,
+      )
+      .pipe(
+        catchError((err) => {
+          this.error.set(mensajeDeError(err, 'No se pudo subir el logo de la barbería.'));
+          throw err;
+        }),
+      );
+  }
+
+  /**
    * E3-13 · edición directa de la sede (`PATCH /shops/:shopId`).
    *
    * Solo `descripcion`, `ubicacion`, `logoUrl` y `telefono`; el teléfono exige
