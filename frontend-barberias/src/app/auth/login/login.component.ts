@@ -39,7 +39,7 @@ const SONDA_LIMITE_MS = 90_000;
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-obsidian p-4 perspective-1200 overflow-hidden relative">
+    <div class="min-h-screen flex items-center justify-center bg-obsidian px-4 py-8 sm:py-10 perspective-1200 overflow-x-hidden relative">
 
       <!-- Fondo: barbería real con overlay cinematográfico -->
       <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -48,18 +48,18 @@ const SONDA_LIMITE_MS = 90_000;
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
       </div>
 
-      <div class="relative z-10 w-full max-w-md transform-style-3d animate-fade-in-up">
+      <div class="relative z-10 my-auto w-full max-w-md transform-style-3d animate-fade-in-up">
         
         <!-- Tarjeta de Login -->
-        <div class="glass-panel p-8 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 hover:-translate-y-1 transition-all duration-500 ring-1 ring-amber-500/20">
+        <div class="glass-panel p-6 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 transition-all duration-500 ring-1 ring-amber-500/20">
           
-          <div class="text-center space-y-2 mb-10 transform translate-z-8">
-            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-4">
+          <div class="text-center space-y-2 mb-8 sm:mb-10 transform translate-z-8">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-3 sm:mb-4">
               <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center">
-                <i class="pi pi-sparkles text-amber-400 text-3xl"></i>
+                <i class="pi pi-sparkles text-amber-400 text-2xl sm:text-3xl"></i>
               </div>
             </div>
-            <h1 class="text-3xl font-display font-extrabold text-white tracking-wide">IMPERIAL <span class="gold-gradient-text">BARBERS</span></h1>
+            <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-wide">IMPERIAL <span class="gold-gradient-text">BARBERS</span></h1>
             <p class="text-zinc-400 text-sm">Bienvenido de vuelta. Ingresa a tu cuenta.</p>
           </div>
 
@@ -168,14 +168,14 @@ const SONDA_LIMITE_MS = 90_000;
             <div class="mt-6 pt-5 border-t border-zinc-800/80 text-center transform translate-z-8">
               <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest mb-2.5">Acceso Rápido Demo</p>
               <div class="flex flex-wrap items-center justify-center gap-2">
-                <button type="button" (click)="fillDemo('cliente@demo.com')" class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
-                  👤 Cliente
+                <button type="button" (click)="fillDemo('cliente@demo.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
+                  <i class="pi pi-user text-[11px]" aria-hidden="true"></i>Cliente
                 </button>
-                <button type="button" (click)="fillDemo('barbero@demo.com')" class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
-                  ✂️ Barbero
+                <button type="button" (click)="fillDemo('barbero@demo.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
+                  <i class="pi pi-briefcase text-[11px]" aria-hidden="true"></i>Barbero
                 </button>
-                <button type="button" (click)="fillDemo('admin@demo.com')" class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
-                  ⚡ Admin
+                <button type="button" (click)="fillDemo('admin@demo.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
+                  <i class="pi pi-shield text-[11px]" aria-hidden="true"></i>Admin
                 </button>
               </div>
             </div>

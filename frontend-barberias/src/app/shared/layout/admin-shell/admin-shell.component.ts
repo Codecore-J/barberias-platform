@@ -1,5 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, computed, inject, model, output, signal } from '@angular/core';
+import {
+  AfterViewChecked,
+  Component,
+  ElementRef,
+  HostListener,
+  ViewChild,
+  computed,
+  inject,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../auth/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -148,7 +159,7 @@ import {
                   <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
                   <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
                 </span>
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sede activa</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Sede activa</span>
               </div>
               @if (haySedeActiva()) {
                 <span class="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-400">En línea</span>
@@ -162,7 +173,7 @@ import {
               <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-500/10 text-amber-400 ring-1 ring-amber-500/20">
                 <i class="pi pi-shop text-sm"></i>
               </span>
-              <p class="min-w-0 flex-1 truncate text-sm font-semibold leading-tight text-zinc-100" [title]="nombreSede()">{{ nombreSede() }}</p>
+              <p class="min-w-0 flex-1 line-clamp-2 break-words text-[13px] font-semibold leading-tight text-zinc-100" [title]="nombreSede()">{{ nombreSede() }}</p>
             </div>
 
             <!-- Acciones -->
@@ -192,11 +203,12 @@ import {
       </div>
 
       <!-- Navegación principal -->
-      <nav class="flex-1 space-y-4 overflow-y-auto px-2 py-3" aria-label="Módulos">
+      <div class="relative flex min-h-0 flex-1 flex-col">
+      <nav #navModulos class="nav-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-2 py-3" aria-label="Módulos" (scroll)="alHacerScrollNav()">
         @for (grupo of grupos(); track grupo.titulo) {
           <div>
             @if (!compacto()) {
-              <p class="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              <p class="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 {{ grupo.titulo }}
               </p>
             }
@@ -224,11 +236,23 @@ import {
           </div>
         }
       </nav>
+        @if (!compacto() && hayMasNav()) {
+          <div
+            class="pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center bg-gradient-to-t from-[#0b0b0e] via-[#0b0b0e]/90 to-transparent pb-1.5"
+            aria-hidden="true"
+          >
+            <span class="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-amber-300/90">
+              <i class="pi pi-angle-down text-[10px]"></i>
+              Más opciones
+            </span>
+          </div>
+        }
+      </div>
 
       <!-- Pie: notificaciones, gobernanza de sede y perfil -->
       <div class="space-y-2 border-t border-zinc-800/70 px-2 py-3">
         @if (!compacto()) {
-          <p class="px-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+          <p class="px-2 pb-0.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             {{ tituloAjustes() }}
           </p>
         }
@@ -343,7 +367,7 @@ import {
     @if (notificacionesAbierto()) {
       <div
         data-notif
-        class="glass-panel fixed right-4 top-20 z-[80] w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-3 lg:bottom-40 lg:left-3 lg:right-auto lg:top-auto lg:w-72"
+        class="panel-solid fixed right-4 top-20 z-[80] w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-amber-500/25 p-3 shadow-2xl lg:bottom-40 lg:left-3 lg:right-auto lg:top-auto lg:w-72"
       >
         <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
           <span class="font-display text-xs font-semibold text-zinc-200">Notificaciones</span>
@@ -356,10 +380,26 @@ import {
           </button>
         </div>
         <div class="mt-2 max-h-64 space-y-1.5 overflow-y-auto">
-          @if (notificacionService.notificaciones().length === 0) {
-            <div class="py-5 text-center text-[11px] text-zinc-500">
-              <i class="pi pi-inbox mb-1.5 block text-xl text-zinc-600"></i>
-              No tienes notificaciones pendientes
+          @if (cargandoNotificaciones()) {
+            <div class="py-5 text-center text-[11px] space-y-1.5" role="status" aria-live="polite">
+              <i class="pi pi-spin pi-spinner mb-1.5 block text-xl text-amber-400" aria-hidden="true"></i>
+              <p class="font-semibold text-zinc-200">Cargando notificaciones</p>
+              <p class="text-[10px] text-zinc-500">Buscando avisos de la sede…</p>
+            </div>
+          } @else if (notificacionService.notificaciones().length === 0) {
+            <div class="py-5 text-center text-[11px] space-y-2">
+              <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-400">
+                <i class="pi pi-bell text-sm" aria-hidden="true"></i>
+              </div>
+              <p class="font-semibold text-zinc-200">Estás al día</p>
+              <p class="text-[10px] text-zinc-500">Aquí verás avisos de citas, cobros y cambios de estado.</p>
+              <button
+                type="button"
+                (click)="recargarNotificaciones()"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+              >
+                <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar
+              </button>
             </div>
           } @else {
             @for (item of notificacionService.notificaciones(); track item.id) {
@@ -387,7 +427,7 @@ import {
     }
   `,
 })
-export class AdminShellComponent {
+export class AdminShellComponent implements AfterViewChecked {
   protected readonly authService = inject(AuthService);
   protected readonly tenantService = inject(TenantService);
   private readonly router = inject(Router);
@@ -398,6 +438,10 @@ export class AdminShellComponent {
   readonly cerrarSesion = output<void>();
   readonly drawerAbierto = signal(false);
   readonly notificacionesAbierto = signal(false);
+
+  /** `true` cuando el menú no cabe entero y queda más abajo (pista de scroll). */
+  readonly hayMasNav = signal(false);
+  @ViewChild('navModulos') private navModulos?: ElementRef<HTMLElement>;
 
   /** En móvil el drawer siempre se abre expandido, aunque el escritorio esté colapsado. */
   readonly compacto = computed(() => this.colapsado() && !this.drawerAbierto());
@@ -462,9 +506,33 @@ export class AdminShellComponent {
     return nombre.slice(0, 2).toUpperCase() || 'U';
   });
 
+  ngAfterViewChecked(): void {
+    this.actualizarNavScroll();
+  }
+
+  protected alHacerScrollNav(): void {
+    this.actualizarNavScroll();
+  }
+
+  private actualizarNavScroll(): void {
+    const nav = this.navModulos?.nativeElement;
+    if (!nav) {
+      if (this.hayMasNav()) this.hayMasNav.set(false);
+      return;
+    }
+    const hay = nav.scrollHeight - nav.scrollTop - nav.clientHeight > 8;
+    if (hay !== this.hayMasNav()) this.hayMasNav.set(hay);
+  }
+
+  @HostListener('window:resize')
+  alCambiarTamano(): void {
+    this.actualizarNavScroll();
+  }
+
   toggleColapsado(): void {
     this.colapsado.update((valor) => !valor);
     localStorage.setItem('sidebar_admin_colapsado', String(this.colapsado()));
+    this.actualizarNavScroll();
   }
 
   toggleDrawer(): void {
@@ -486,6 +554,14 @@ export class AdminShellComponent {
   marcarComoLeida(item: { id: string; leido: boolean }): void {
     if (item.leido) return;
     this.notificacionService.marcarComoLeida(item.id).subscribe();
+  }
+
+  protected cargandoNotificaciones(): boolean {
+    return this.notificacionService.isLoading ? this.notificacionService.isLoading() : false;
+  }
+
+  protected recargarNotificaciones(): void {
+    this.notificacionService.cargarNotificaciones?.().subscribe();
   }
 
   marcarTodasComoLeidas(): void {

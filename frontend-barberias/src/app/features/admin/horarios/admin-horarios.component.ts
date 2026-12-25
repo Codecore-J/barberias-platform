@@ -85,16 +85,17 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
           <p class="text-zinc-400 text-sm sm:text-base">
             Gestiona la operación semanal regular, cierres por feriados y bloqueos temporales de agenda.
           </p>
-          @if (soloLectura()) {
-            <span
-              id="horarios-solo-lectura"
-              class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/10 border border-sky-500/30 text-sky-300"
-            >
-              <i class="pi pi-eye"></i> Solo lectura
-            </span>
-          }
         </div>
-        
+
+        <div class="flex flex-wrap items-center gap-2">
+        @if (soloLectura()) {
+          <span
+            id="horarios-solo-lectura"
+            class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/5 border border-zinc-700 text-zinc-300 flex items-center gap-1.5"
+          >
+            <i class="pi pi-eye"></i> Solo lectura
+          </span>
+        }
         @if (!soloLectura()) {
         @if (tabActiva() === 'semanal') {
           <button (click)="guardarHorarios()"
@@ -117,7 +118,15 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
           </button>
         }
         }
+        </div>
       </div>
+
+      @if (soloLectura()) {
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-xs sm:text-sm text-zinc-300 flex items-start gap-3" role="status">
+          <i class="pi pi-eye text-amber-400 text-base mt-0.5 shrink-0" aria-hidden="true"></i>
+          <p class="leading-relaxed">Solo lectura: estás supervisando esta sede como administrador de plataforma.</p>
+        </div>
+      }
 
       <!-- AVISO DE ALCANCE: el horario semanal es el de la SEDE, no el del barbero -->
       <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs sm:text-sm text-amber-200 flex items-start gap-3">
@@ -231,7 +240,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                 <h3 class="text-base font-semibold text-white flex items-center gap-2">
                   <i class="pi pi-inbox text-sky-400"></i>
                   <span>Propuestas de horario base</span>
-                  <span class="text-[11px] font-bold text-sky-300 bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 rounded-full">
+                  <span class="text-[11px] font-bold text-zinc-300 bg-white/5 border border-zinc-700 px-2 py-0.5 rounded-full">
                     {{ propuestasBase().length }}
                   </span>
                 </h3>
@@ -252,7 +261,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                     </p>
                   </div>
                   @if (soloLectura()) {
-                    <span class="text-[11px] font-semibold text-sky-300/80">Solo lectura</span>
+                    <span class="text-[11px] font-semibold text-zinc-400">Solo lectura</span>
                   } @else {
                     <div class="flex items-center gap-2 shrink-0">
                       <button
@@ -499,7 +508,34 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                 }
               </div>
             } @else {
-              <div class="overflow-x-auto">
+              <!-- Móvil: una tarjeta por excepción -->
+              <div class="sm:hidden space-y-3">
+                @for (exc of excepciones(); track exc.id || exc.fecha) {
+                  <div class="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="font-mono text-white font-medium text-sm">{{ formatearFecha(exc.fecha) }}</span>
+                      @if (exc.tipo === 'CERRADA') {
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400">
+                          <i class="pi pi-times-circle text-[10px]"></i> Sede Cerrada
+                        </span>
+                      } @else {
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 border border-amber-500/30 text-amber-400">
+                          <i class="pi pi-clock text-[10px]"></i> Horario Especial
+                        </span>
+                      }
+                    </div>
+                    <p class="text-xs text-zinc-300">
+                      @if (exc.tipo === 'HORARIO_ESPECIAL') {
+                        <span class="font-medium text-amber-300">{{ formatearHora(exc.horaInicio) }} - {{ formatearHora(exc.horaFin) }}</span>
+                      } @else {
+                        <span class="text-zinc-400">Todo el día</span>
+                      }
+                    </p>
+                    <p class="text-xs text-zinc-400">{{ exc.motivo || 'Sin descripción' }}</p>
+                  </div>
+                }
+              </div>
+              <div class="hidden sm:block overflow-x-auto">
                 <table class="w-full text-left text-xs">
                   <thead class="text-zinc-500 uppercase tracking-wider border-b border-zinc-800">
                     <tr>
@@ -530,7 +566,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                           @if (exc.tipo === 'HORARIO_ESPECIAL') {
                             <span class="font-medium text-amber-300">{{ formatearHora(exc.horaInicio) }} - {{ formatearHora(exc.horaFin) }}</span>
                           } @else {
-                            <span class="text-zinc-500">Todo el día</span>
+                            <span class="text-zinc-400">Todo el día</span>
                           }
                         </td>
                         <td class="py-3.5 px-4 text-zinc-400">
@@ -582,7 +618,39 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                 }
               </div>
             } @else {
-              <div class="overflow-x-auto">
+              <!-- Móvil: una tarjeta por bloqueo, con la acción siempre visible -->
+              <div class="sm:hidden space-y-3">
+                @for (b of bloqueos(); track b.id) {
+                  <div class="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="font-mono text-white font-medium text-sm">{{ formatearFecha(b.fecha) }}</span>
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-800 border border-zinc-700 text-amber-400">
+                        <i class="pi pi-clock text-[10px]"></i>
+                        {{ formatearHora(b.horaInicio) }} - {{ formatearHora(b.horaFin) }}
+                      </span>
+                    </div>
+                    <p class="text-xs text-zinc-300">{{ b.motivo || 'Bloqueo manual' }}</p>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/5">
+                      @if (b.jobId) {
+                        <span class="inline-flex items-center gap-1 text-[11px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                          <i class="pi pi-bolt text-[9px]"></i> BullMQ Auto
+                        </span>
+                      } @else {
+                        <span class="text-zinc-400 text-[11px]">Manual</span>
+                      }
+                      @if (soloLectura()) {
+                        <span class="text-[11px] text-zinc-400">Solo lectura</span>
+                      } @else {
+                        <button type="button" (click)="eliminarBloqueo(b.id)"
+                                class="px-3 py-2 rounded-lg text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/30 transition-all flex items-center gap-1.5">
+                          <i class="pi pi-trash text-xs"></i> Eliminar
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="hidden sm:block overflow-x-auto">
                 <table class="w-full text-left text-xs">
                   <thead class="text-zinc-500 uppercase tracking-wider border-b border-zinc-800">
                     <tr>
@@ -614,12 +682,12 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                               <i class="pi pi-bolt text-[9px]"></i> BullMQ Auto
                             </span>
                           } @else {
-                            <span class="text-zinc-500 text-[11px]">Manual</span>
+                            <span class="text-zinc-400 text-[11px]">Manual</span>
                           }
                         </td>
                         <td class="py-3.5 px-4 text-right">
                           @if (soloLectura()) {
-                            <span class="text-[10px] text-zinc-600 uppercase tracking-wider">Solo lectura</span>
+                            <span class="text-[11px] text-zinc-400 uppercase tracking-wider">Solo lectura</span>
                           } @else {
                             <button (click)="eliminarBloqueo(b.id)"
                                     class="p-1.5 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 transition-all"

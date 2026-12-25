@@ -12,7 +12,7 @@ import { cedulaDominicana } from '../../shared/validators/identidad.validators';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-obsidian p-4 perspective-1200 overflow-hidden py-12 relative">
+    <div class="min-h-screen flex items-center justify-center bg-obsidian px-4 py-8 sm:py-12 perspective-1200 overflow-x-hidden relative">
 
       <!-- Fondo: barbería real con overlay cinematográfico -->
       <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -21,18 +21,18 @@ import { cedulaDominicana } from '../../shared/validators/identidad.validators';
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
       </div>
 
-      <div class="relative z-10 w-full max-w-lg transform-style-3d animate-fade-in-up">
+      <div class="relative z-10 my-auto w-full max-w-lg transform-style-3d animate-fade-in-up">
         
         <!-- Tarjeta de Registro -->
-        <div class="glass-panel p-8 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 hover:-translate-y-1 transition-all duration-500 ring-1 ring-amber-500/20">
+        <div class="glass-panel p-6 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 transition-all duration-500 ring-1 ring-amber-500/20">
           
-          <div class="text-center space-y-2 mb-8 transform translate-z-8">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-4">
+          <div class="text-center space-y-2 mb-6 sm:mb-8 transform translate-z-8">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-3 sm:mb-4">
               <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center">
                 <i class="pi pi-user-plus text-amber-400 text-2xl"></i>
               </div>
             </div>
-            <h1 class="text-3xl font-display font-extrabold text-white tracking-wide">CREAR <span class="gold-gradient-text">CUENTA</span></h1>
+            <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-wide">CREAR <span class="gold-gradient-text">CUENTA</span></h1>
             <p class="text-zinc-400 text-sm">Únete a la plataforma de barberías más exclusiva.</p>
           </div>
 

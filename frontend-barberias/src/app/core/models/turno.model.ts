@@ -107,4 +107,7 @@ export interface ReservaCliente {
   precioTotalHist: number | string;
   barberiaNombre: string;
   detalles: TurnoDetalle[];
+  /** Se completa en la pantalla con el detalle de la cita y el catálogo. */
+  barberoId?: string | null;
+  barberoNombre?: string | null;
 }

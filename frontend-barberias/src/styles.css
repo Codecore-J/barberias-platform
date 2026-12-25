@@ -99,15 +99,41 @@ html.modal-abierto body {
   font-family: 'Outfit', sans-serif;
 }
 
-/* Foco visible para teclado en todos los controles interactivos. */
+/*
+ * Foco visible para teclado en todos los controles interactivos.
+ *
+ * `!important` a propósito: muchas plantillas usan `focus:outline-none` de
+ * Tailwind (para no pintar el aro del navegador en el clic) y esa utilidad gana
+ * por especificidad a una regla de elemento, dejando el teclado sin indicador
+ * o con el aro blanco nativo del navegador. El foco de teclado siempre manda.
+ */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #d4af37;
-  outline-offset: 2px;
+  outline: 2px solid #d4af37 !important;
+  outline-offset: 2px !important;
+}
+
+/*
+ * Barras de desplazamiento horizontales (tablas y filtros en móvil).
+ * Finas y doradas para que se vea que hay más contenido sin ensuciar el tema.
+ */
+.overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.35) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.overflow-x-auto::-webkit-scrollbar {
+  height: 6px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.35);
+  border-radius: 9999px;
 }
 
 /*
@@ -116,7 +142,8 @@ textarea:focus-visible,
  * solapaban o se recortaban en 390px. En escritorio el efecto se conserva.
  */
 @media (max-width: 1023px) {
-  .home-hero {
+  .home-hero,
+  .home-tilt {
     transform: none !important;
     translate: none !important;
   }
@@ -250,16 +277,25 @@ select:-webkit-autofill {
  * (240px ↔ 72px) y el margen del contenido deben cambiar JUNTOS y sin
  * parpadeo: las dos cosas comparten transición y punto de ruptura. Por debajo
  * de 1024px el panel es un drawer que entra desde la izquierda con backdrop.
+ *
+ * Alto: el layout raíz declara `perspective`, y eso convierte al ancestro en
+ * bloque contenedor de los `position: fixed`. Con `top:0;bottom:0` el panel
+ * medía lo que midiera la página entera (1100px o más), no la ventana: por eso
+ * el pie (ajustes, notificaciones, cerrar sesión) quedaba fuera de la pantalla
+ * y el drawer móvil no cabía. `height:100dvh` lo ancla siempre al viewport.
  */
 .app-sidebar {
   position: fixed;
   top: 0;
-  bottom: 0;
+  bottom: auto;
   left: 0;
   z-index: 60;
   display: flex;
+  height: 100vh;
+  height: 100dvh;
   width: 240px;
   flex-direction: column;
+  overflow: hidden;
   border-right: 1px solid rgba(212, 175, 55, 0.16);
   background: rgba(11, 11, 14, 0.97);
   backdrop-filter: blur(18px);
@@ -275,19 +311,70 @@ select:-webkit-autofill {
   transform: translateX(0);
 }
 
+/* Paneles flotantes (campana): fondo casi opaco para que el texto no compita con la página. */
+.panel-solid {
+  background: rgba(10, 10, 13, 0.98);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+/* Contraste de textos secundarios dentro de tablas (10-11px): zinc-500/600 se leen flojo sobre negro. */
+table .text-zinc-500,
+table .text-zinc-600 {
+  color: #a1a1aa;
+}
+
+/* Tablas anchas: scroll horizontal con barra visible, nunca a ciegas. */
+.table-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.55) rgba(255, 255, 255, 0.06);
+  padding-bottom: 0.35rem;
+}
+
+.table-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.55);
+}
+
+.app-sidebar nav {
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.4) transparent;
+}
+
+.app-sidebar nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.app-sidebar nav::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.4);
+}
+
 .app-sidebar .nav-item {
   display: flex;
   width: 100%;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.55rem 0.6rem;
+  padding: 0.55rem 0.65rem;
   border: 1px solid transparent;
   border-radius: 0.65rem;
   background: transparent;
-  color: #a1a1aa;
-  font-size: 0.8rem;
+  color: #b4b4bd;
+  font-size: 0.85rem;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.25;
   text-align: left;
   cursor: pointer;
   transition:
@@ -298,8 +385,8 @@ select:-webkit-autofill {
 
 .app-sidebar .nav-item > i {
   flex-shrink: 0;
-  font-size: 0.85rem;
-  color: rgba(212, 175, 55, 0.7);
+  font-size: 0.9rem;
+  color: rgba(212, 175, 55, 0.8);
   transition: color 0.2s ease;
 }
 
@@ -354,6 +441,80 @@ select:-webkit-autofill {
    */
   .con-sidebar > main.relative {
     padding-top: 2.5rem;
+  }
+
+  /*
+   * En pantallas bajas (portátiles de 720-800px) el panel se compacta un poco
+   * para que el pie quede a la vista sin tener que hacer scroll dentro del menú.
+   */
+  @media (max-height: 820px) {
+    .app-sidebar .nav-item {
+      padding-top: 0.45rem;
+      padding-bottom: 0.45rem;
+    }
+  }
+
+  /*
+   * Portátiles a 900px de alto: el menú global tiene 12 ítems y el pie no se
+   * puede recortar. Se compacta el ritmo vertical para que quepa completo y no
+   * haga falta el aviso «Más opciones».
+   */
+  @media (min-height: 821px) and (max-height: 960px) {
+    .app-sidebar > div:first-child {
+      padding-top: 0.6rem;
+      padding-bottom: 0.6rem;
+    }
+    .app-sidebar > div.border-b {
+      padding-top: 0.45rem;
+      padding-bottom: 0.45rem;
+    }
+    .app-sidebar > div:last-child {
+      padding-top: 0.45rem;
+      padding-bottom: 0.45rem;
+      row-gap: 0.3rem;
+    }
+    .app-sidebar nav {
+      row-gap: 0.25rem;
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+    }
+    .app-sidebar nav > div > p {
+      padding-bottom: 0.1rem;
+      font-size: 10px;
+      line-height: 1.1;
+    }
+    .app-sidebar nav ul {
+      row-gap: 0.1rem;
+    }
+    .app-sidebar .nav-item {
+      padding-top: 0.2rem;
+      padding-bottom: 0.2rem;
+      font-size: 0.8rem;
+    }
+  }
+}
+
+/*
+ * Normalización del marco de página.
+ *
+ * Muchas vistas nacieron como páginas independientes y declaran su propio
+ * `min-h-screen py-10 px-4` dentro del layout, que YA aporta altura mínima,
+ * padding superior y márgenes laterales. El resultado era doble padding en
+ * móvil (contenido estrecho), un hueco extra arriba y páginas cortas que se
+ * estiraban a una pantalla completa con el pie muy abajo. El marco común manda.
+ */
+main.relative > .min-h-screen {
+  min-height: 0;
+  padding-top: 0.25rem;
+  padding-bottom: 2rem;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+@media (max-width: 1023px) {
+  main.relative > .min-h-screen {
+    padding-top: 0.25rem;
+    padding-bottom: 1.5rem;
   }
 }
 

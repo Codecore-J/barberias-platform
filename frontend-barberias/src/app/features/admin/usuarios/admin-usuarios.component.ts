@@ -76,7 +76,7 @@ interface TarjetaSede {
   standalone: true,
   imports: [CommonModule, DatePipe, FormsModule, ModalShellComponent, RolLabelPipe],
   template: `
-    <div class="min-h-screen py-10 px-4 w-full space-y-6 bg-ambient-mesh">
+    <div class="w-full space-y-6 bg-ambient-mesh">
       <!-- Header -->
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -252,17 +252,25 @@ interface TarjetaSede {
 
       <!-- Estado de carga -->
       @if (service.isLoading() && service.usuarios().length === 0) {
-        <div class="flex justify-center items-center py-20">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500"></i>
+        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Cargando usuarios de la plataforma</h3>
+          <p class="text-sm text-zinc-400 max-w-md mx-auto">
+            Consultando las cuentas registradas. Tarda solo un momento.
+          </p>
         </div>
       }
 
       <!-- Tarjeta de cuenta seleccionada -->
       @if (tarjetaCuenta()) {
         <div class="glass-panel rounded-3xl p-5 border border-amber-500/30 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-3">
             <h3 class="text-lg font-bold text-white">Tarjeta de cuenta</h3>
-            <button (click)="cerrarTarjeta()" class="text-zinc-400 hover:text-white">✕</button>
+            <button type="button" (click)="cerrarTarjeta()" aria-label="Cerrar tarjeta de cuenta" class="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
+              <i class="pi pi-times" aria-hidden="true"></i>
+            </button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
             <div><span class="text-zinc-400">Nombre:</span> <span class="text-white font-bold">{{ tarjetaCuenta().nombreCompleto }}</span></div>
@@ -399,7 +407,97 @@ interface TarjetaSede {
             </p>
           </div>
 
-          <div class="overflow-x-auto pb-2">
+          <!-- Móvil: una tarjeta por usuario, con el nombre completo y las 5 acciones visibles -->
+          <div class="sm:hidden divide-y divide-white/5">
+            @for (usuario of usuariosPagina(); track usuario.id) {
+              <article class="p-4 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-sm font-bold leading-snug text-white break-words">
+                      {{ usuario.nombreCompleto }}
+                    </h3>
+                    <p class="mt-0.5 text-[11px] text-zinc-300 break-all">{{ usuario.correo }}</p>
+                    @if (usuario.telefono) {
+                      <p class="mt-0.5 font-mono text-[11px] text-zinc-500">{{ usuario.telefono }}</p>
+                    }
+                  </div>
+                  <span
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-bold uppercase tracking-wider"
+                    [ngClass]="claseEstado(usuario.estadoCuenta)"
+                  >
+                    <i class="pi" [ngClass]="iconoEstado(usuario.estadoCuenta)"></i>
+                    {{ etiquetaEstado(usuario.estadoCuenta) }}
+                  </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  @if (usuario.roles.length > 0) {
+                    @for (rol of usuario.roles; track rol) {
+                      <span
+                        class="rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+                        [ngClass]="claseRol(rol)"
+                      >
+                        {{ rol | rolLabel }}
+                      </span>
+                    }
+                  } @else {
+                    <span class="text-[11px] text-zinc-500">Sin rol</span>
+                  }
+                  <span class="ml-auto text-[11px] text-zinc-500">
+                    Alta: {{ usuario.fechaRegistro ? (usuario.fechaRegistro | date: 'dd MMM yyyy') : '—' }}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-6 gap-1.5" aria-label="Acciones del usuario">
+                  <button
+                    type="button"
+                    (click)="abrirHistorial(usuario)"
+                    [attr.aria-label]="'Historial de ' + usuario.nombreCompleto"
+                    class="col-span-2 flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-2 text-[11px] font-semibold text-zinc-200 transition-all hover:border-amber-500/40 hover:text-amber-300"
+                  >
+                    <i class="pi pi-history" aria-hidden="true"></i> Historial
+                  </button>
+                  <button
+                    type="button"
+                    (click)="verTarjeta(usuario)"
+                    [attr.aria-label]="'Tarjeta de ' + usuario.nombreCompleto"
+                    class="col-span-2 flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-2 text-[11px] font-semibold text-zinc-200 transition-all hover:border-amber-500/40 hover:text-amber-300"
+                  >
+                    <i class="pi pi-id-card" aria-hidden="true"></i> Tarjeta
+                  </button>
+                  <button
+                    type="button"
+                    (click)="abrirRoles(usuario)"
+                    [attr.aria-label]="'Roles de ' + usuario.nombreCompleto"
+                    class="col-span-2 flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-2 text-[11px] font-semibold text-zinc-200 transition-all hover:border-amber-500/40 hover:text-amber-300"
+                  >
+                    <i class="pi pi-shield" aria-hidden="true"></i> Roles
+                  </button>
+                  <button
+                    type="button"
+                    (click)="abrirModal(usuario)"
+                    [attr.aria-label]="'Cambiar estado de ' + usuario.nombreCompleto"
+                    class="col-span-3 flex items-center justify-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-2 text-[11px] font-semibold text-amber-300 transition-all hover:bg-amber-500/20"
+                  >
+                    <i class="pi pi-sync" aria-hidden="true"></i> Cambiar estado
+                  </button>
+                  @if (puedeEliminarUsuario(usuario)) {
+                    <button
+                      type="button"
+                      (click)="abrirEliminacion(usuario)"
+                      [attr.aria-label]="'Eliminar a ' + usuario.nombreCompleto"
+                      class="col-span-3 flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-2 text-[11px] font-semibold text-rose-300 transition-all hover:bg-rose-500/20"
+                    >
+                      <i class="pi pi-trash" aria-hidden="true"></i> Eliminar
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+
+          <!-- Escritorio: tabla completa (sin cambios) -->
+          <div class="hidden sm:block overflow-x-auto pb-2">
             <!--
               La tabla conserva un ancho mínimo para que las columnas no se
               compriman; si no cabe, el contenedor desplaza horizontalmente
@@ -420,7 +518,7 @@ interface TarjetaSede {
                   <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[160px]">
                     Roles
                   </th>
-                  <th class="p-3 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap w-[260px] sticky right-0 bg-zinc-900/90 backdrop-blur z-10 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.6)]">
+                  <th class="p-2 sm:p-3 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap w-auto sm:w-[260px] sticky right-0 bg-zinc-900 border-l border-white/5 z-10 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.6)]">
                     Acciones
                   </th>
                 </tr>
@@ -469,16 +567,22 @@ interface TarjetaSede {
                         <span class="text-zinc-500">—</span>
                       }
                     </td>
-                    <td class="p-3 sticky right-0 bg-zinc-950/90 backdrop-blur z-10 group-hover:bg-zinc-900/60 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.6)]">
-                      <div class="flex items-center justify-end gap-2">
+                    <td class="p-2 sm:p-3 sticky right-0 bg-zinc-950 border-l border-white/5 z-10 group-hover:bg-zinc-900 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.6)]">
+                      <div class="flex items-center justify-end gap-1.5 sm:gap-2">
                         <button
+                          type="button"
                           (click)="abrirHistorial(usuario)"
+                          [attr.aria-label]="'Historial de ' + usuario.nombreCompleto"
+                          title="Historial"
                           class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1 whitespace-nowrap"
                         >
                           <i class="pi pi-history"></i><span class="hidden sm:inline ml-1">Historial</span>
                         </button>
                         <button
+                          type="button"
                           (click)="verTarjeta(usuario)"
+                          [attr.aria-label]="'Tarjeta de ' + usuario.nombreCompleto"
+                          title="Tarjeta"
                           class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1 whitespace-nowrap"
                         >
                           <i class="pi pi-id-card"></i><span class="hidden sm:inline ml-1">Tarjeta</span>
@@ -490,20 +594,29 @@ interface TarjetaSede {
                           único que se concede desde plataforma.
                         -->
                         <button
+                          type="button"
                           (click)="abrirRoles(usuario)"
+                          [attr.aria-label]="'Roles de ' + usuario.nombreCompleto"
+                          title="Roles"
                           class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1 whitespace-nowrap"
                         >
                           <i class="pi pi-shield"></i><span class="hidden sm:inline ml-1">Roles</span>
                         </button>
                         <button
+                          type="button"
                           (click)="abrirModal(usuario)"
+                          [attr.aria-label]="'Cambiar estado de ' + usuario.nombreCompleto"
+                          title="Cambiar Estado"
                           class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-1 whitespace-nowrap"
                         >
                           <i class="pi pi-sync"></i><span class="hidden sm:inline ml-1">Cambiar Estado</span>
                         </button>
                         @if (puedeEliminarUsuario(usuario)) {
                           <button
+                            type="button"
                             (click)="abrirEliminacion(usuario)"
+                            [attr.aria-label]="'Eliminar a ' + usuario.nombreCompleto"
+                            title="Eliminar"
                             class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all flex items-center gap-1 whitespace-nowrap"
                           >
                             <i class="pi pi-trash"></i><span class="hidden sm:inline ml-1">Eliminar</span>
@@ -524,12 +637,12 @@ interface TarjetaSede {
             aquí: miden la plataforma entera, no la página visible.
           -->
           @if (totalPaginas() > 1) {
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-4 border-t border-white/5">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-5 py-4 border-t border-white/5">
               <p class="text-xs text-zinc-400">
                 Página <span class="font-bold text-white">{{ paginaActual() }}</span> de
                 <span class="font-bold text-white">{{ totalPaginas() }}</span>
               </p>
-              <div class="flex items-center gap-2">
+              <div class="flex max-w-full flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
                   (click)="irAPagina(paginaActual() - 1)"

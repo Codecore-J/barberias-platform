@@ -31,27 +31,28 @@ import { mensajeDeError } from '../../core/utils/error-message';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-ambient-mesh p-4 perspective-1200 overflow-hidden py-12">
+    <div class="min-h-screen flex items-center justify-center bg-obsidian px-4 py-8 sm:py-12 perspective-1200 overflow-x-hidden relative">
 
-      <!-- Fondo Atmosférico (mismo que login y registro) -->
+      <!-- Mismo fondo que login y registro para una identidad única -->
       <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div class="absolute top-[10%] -left-[5%] w-[40%] h-[40%] bg-amber-500/10 rounded-full blur-[100px] mix-blend-screen"></div>
-        <div class="absolute bottom-[10%] -right-[5%] w-[50%] h-[50%] bg-amber-700/10 rounded-full blur-[120px] mix-blend-screen"></div>
+        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-40 scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/80 via-obsidian/60 to-obsidian/95"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
       </div>
 
-      <div class="relative z-10 w-full max-w-md transform-style-3d animate-fade-in-up">
+      <div class="relative z-10 my-auto w-full max-w-md transform-style-3d animate-fade-in-up">
 
-        <div class="glass-panel p-8 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-amber-500/30">
+        <div class="glass-panel p-6 sm:p-8 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl ring-1 ring-amber-500/20">
 
-          <div class="text-center space-y-2 mb-8">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-4">
+          <div class="text-center space-y-2 mb-6 sm:mb-8">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-3 sm:mb-4">
               <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center">
                 <i class="pi pi-envelope text-amber-400 text-2xl"></i>
               </div>
             </div>
-            <h1 class="text-3xl font-display font-extrabold text-white tracking-wide">VERIFICA TU <span class="gold-gradient-text">CORREO</span></h1>
+            <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-wide">VERIFICA TU <span class="gold-gradient-text">CORREO</span></h1>
             <p class="text-zinc-400 text-sm">
-              Ingresa el código de 6 dígitos que enviamos por correo a tu email
+              Ingresa el código de 6 dígitos que enviamos por correo
               @if (authService.authState().user?.correo; as correo) {
                 <span class="block text-amber-300 font-semibold mt-1 break-all">{{ correo }}</span>
               }

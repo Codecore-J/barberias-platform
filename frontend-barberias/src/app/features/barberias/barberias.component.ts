@@ -46,7 +46,7 @@ interface CamposEditables {
     ModalShellComponent,
   ],
   template: `
-    <div class="space-y-12 py-8 perspective-1200 bg-ambient-mesh min-h-screen">
+    <div class="space-y-8 sm:space-y-10 pb-4 bg-ambient-mesh">
       
       <!-- Título de la sección -->
       <section class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -63,7 +63,7 @@ interface CamposEditables {
             </span>
           }
 
-          <h2 class="text-4xl sm:text-5xl font-display font-extrabold text-white transform translate-z-12">
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">
             @if (esSuperadmin()) {
               Sedes de la <span class="gold-gradient-text">Plataforma</span>
             } @else {
@@ -75,6 +75,8 @@ interface CamposEditables {
             @if (esSuperadmin()) {
               Supervisa y audita cualquier sede del sistema. Elige una para abrir su panel
               administrativo: no necesitas estar vinculado a ella.
+            } @else if (userRole() === 'CLIENTE') {
+              Elige tu barbería para reservar una cita o vincúlate a una nueva con su código de acceso.
             } @else {
               Gestiona las barberías a las que tienes acceso. Selecciona una para activar tu sesión y acceder al catálogo y agendamiento.
             }
@@ -84,7 +86,7 @@ interface CamposEditables {
         <!-- Nuevo flujo: el admin global ya no crea sedes; el admin de barberia crea la suya si no tiene. -->
         @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
           <button routerLink="/barberias/nueva"
-                  class="px-5 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 hover:scale-105 transition-all flex items-center justify-center gap-2 shrink-0">
+                  class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 hover:brightness-110 transition-all flex items-center justify-center gap-2 shrink-0">
             <i class="pi pi-plus"></i>
             <span>Crear mi Barbería</span>
           </button>
@@ -196,7 +198,7 @@ interface CamposEditables {
         pinta la MISMA tarjeta con la lista de GET /mi-estado/barberias.
       -->
       @if (!tenantService.isLoading() && barberiasVisibles().length > 0) {
-        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto px-4 transform-style-3d">
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 max-w-6xl mx-auto px-4">
           @for (barberia of barberiasVisibles(); track barberia.id) {
             <app-sede-card
               [barberia]="barberia"
@@ -218,7 +220,7 @@ interface CamposEditables {
                     después abre el panel.
                   -->
                   <button (click)="entrar(barberia.id)"
-                          class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-zinc-200 bg-zinc-800 border border-zinc-700 hover:border-amber-500/50 hover:text-amber-400 transition-colors flex items-center justify-center gap-2">
+                          class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-zinc-950 gold-gradient-bg shadow-md shadow-amber-500/20 hover:brightness-110 transition-all flex items-center justify-center gap-2">
                     <i class="pi pi-arrow-right"></i> Entrar
                   </button>
                 } @else if (puedeSeleccionar(barberia)) {
@@ -363,9 +365,9 @@ interface CamposEditables {
         filtro().trim().length === 0 &&
         (!esSuperadmin() || filtroEstadoSedes() !== 'suspendidas')
       ) {
-        <div class="max-w-xl mx-auto px-4 text-center space-y-6 transform translate-z-12">
-          <div class="w-24 h-24 mx-auto rounded-full bg-zinc-800/50 border border-zinc-700/50 flex items-center justify-center text-4xl text-zinc-500">
-            <i class="pi pi-inbox"></i>
+        <div class="glass-panel max-w-xl mx-auto rounded-3xl border border-amber-500/20 p-8 text-center space-y-5">
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-3xl text-amber-400">
+            <i [class]="esSuperadmin() ? 'pi pi-inbox' : 'pi pi-shop'"></i>
           </div>
           @if (esSuperadmin()) {
             <h3 class="text-xl font-bold text-white">No hay sedes activas en la plataforma</h3>
@@ -375,18 +377,18 @@ interface CamposEditables {
             </p>
           } @else {
             <h3 class="text-xl font-bold text-white">No tienes barberías vinculadas</h3>
-            <p class="text-zinc-400 text-sm">
-              @if (userRole() === 'ADMIN_BARBERIA') {
-                Para comenzar a agendar turnos o gestionar una barbería, necesitas vincularte a una barbería activa con un código de acceso.
+            <p class="text-zinc-300 text-sm">
+              @if (userRole() === 'CLIENTE') {
+                Vincula una barbería con su código de acceso para ver su catálogo y agendar tus citas.
               } @else {
-                Para comenzar a agendar turnos o gestionar una barbería, necesitas vincularte a una barbería activa con un código de acceso, o crear la tuya propia.
+                Para comenzar a agendar turnos o gestionar una barbería, necesitas vincularte a una barbería activa con un código de acceso.
               }
             </p>
           }
           <div class="flex justify-center gap-4 pt-4">
             @if (userRole() === 'CLIENTE') {
-              <button (click)="showVincularModal.set(true)" class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:scale-105 transition-transform flex items-center">
-                <i class="pi pi-link mr-2"></i>Vincular con Código
+              <button (click)="showVincularModal.set(true)" class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:brightness-110 transition-all flex items-center gap-2">
+                <i class="pi pi-link"></i>Vincular con Código
               </button>
             }
             <!-- Nuevo flujo: el admin de barberia crea su sede si no tiene. -->
@@ -401,10 +403,10 @@ interface CamposEditables {
 
       <!-- Acciones de Grid (Cuando ya hay barberías) -->
       @if (!tenantService.isLoading() && tenantService.barberiasVinculadas().length > 0) {
-        <div class="max-w-6xl mx-auto px-4 pt-10 flex flex-wrap justify-center gap-4 transform translate-z-12">
+        <div class="max-w-6xl mx-auto px-4 pt-6 flex flex-wrap justify-center gap-4">
           @if (userRole() === 'CLIENTE') {
             <button (click)="showVincularModal.set(true)" 
-                    class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-200 bg-zinc-800/90 border border-zinc-700 hover:border-amber-500/50 hover:text-amber-400 transition-colors flex items-center gap-2">
+                    class="px-6 py-3 rounded-xl font-bold text-sm text-amber-200 bg-amber-500/10 border border-amber-500/40 hover:bg-amber-500/20 transition-colors flex items-center gap-2">
               <i class="pi pi-link"></i>
               <span>Vincular con Código</span>
             </button>

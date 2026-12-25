@@ -21,44 +21,39 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
   imports: [CommonModule],
   template: `
     <div
-      class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden group hover:-translate-y-4 hover:rotate-y-3 hover:rotate-x-3 transition-all duration-500 shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d"
-      [class.border-amber-500]="esActiva"
-      [class.shadow-[0_0_30px_rgba(212,175,55,0.2)]]="esActiva"
+      class="glass-card rounded-3xl relative overflow-hidden border border-white/10 transition-colors duration-300 hover:border-amber-500/40 shadow-[0_15px_40px_rgba(0,0,0,0.45)]"
+      [class.border-amber-500/60]="esActiva"
     >
-      <!-- Glow de fondo en hover -->
-      <div
-        class="absolute -right-20 -bottom-20 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700"
-      ></div>
-
-      <div class="space-y-6 relative z-10">
-        <!-- Header Card -->
-        <div class="flex justify-between items-start transform translate-z-12">
-          <div
-            class="w-14 h-14 rounded-2xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/10 group-hover:border-amber-500/30 transition-colors"
-          >
-            <i class="pi pi-building"></i>
-          </div>
-
-          @if (esActiva) {
-            <div
-              class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center gap-2"
-            >
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              ACTIVA
-            </div>
+      <!-- Portada de la sede -->
+      <div class="relative h-28 sm:h-32">
+        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#101014] via-black/35 to-transparent"></div>
+        <div class="absolute left-5 sm:left-6 bottom-0 translate-y-1/2 w-14 h-14 rounded-2xl bg-zinc-900 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl shadow-lg overflow-hidden">
+          @if (barberia.logoUrl) {
+            <img [src]="barberia.logoUrl" [alt]="barberia.nombre" class="w-full h-full object-cover" />
+          } @else {
+            <i class="pi pi-shop"></i>
           }
         </div>
+        @if (esActiva) {
+          <div class="absolute right-4 top-3 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-200 text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+            ACTIVA
+          </div>
+        }
+      </div>
 
+      <div class="p-5 sm:p-6 pt-10 space-y-5 relative z-10">
         <!-- Info -->
-        <div class="space-y-2 transform translate-z-24">
-          <h3 class="text-2xl font-display font-bold text-white group-hover:text-amber-300 transition-colors">
+        <div class="space-y-2">
+          <h3 class="text-xl sm:text-2xl font-display font-bold text-white">
             {{ barberia.nombre }}
           </h3>
-          <p class="text-xs text-zinc-400 flex items-center gap-2">
-            <i class="pi pi-map-marker text-amber-500"></i>{{ barberia.ubicacion }}
+          <p class="text-xs text-zinc-300 flex items-start gap-2">
+            <i class="pi pi-map-marker text-amber-400 mt-0.5"></i><span>{{ barberia.ubicacion }}</span>
           </p>
-          <p class="text-xs text-zinc-400 flex items-center gap-2">
-            <i class="pi pi-phone text-amber-500"></i>{{ barberia.telefono }}
+          <p class="text-xs text-zinc-300 flex items-center gap-2">
+            <i class="pi pi-phone text-amber-400"></i><span>{{ barberia.telefono }}</span>
           </p>
         </div>
 
@@ -71,7 +66,7 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
         -->
         @if (mostrarVinculo) {
           <div
-            class="rounded-2xl border p-3.5 space-y-1.5 transform translate-z-12"
+            class="rounded-2xl border p-3.5 space-y-1.5"
             [class.border-rose-500/40]="estaRestringido"
             [class.bg-rose-500/10]="estaRestringido"
             [class.border-amber-500/30]="!estaRestringido && pendiente"
@@ -82,8 +77,8 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
             <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider">
               <span class="text-zinc-400">Tu vínculo</span>
               <span
-                [class.text-emerald-400]="estadoVinculacion === 'ACTIVO'"
-                [class.text-amber-400]="estadoVinculacion === 'PENDIENTE_APROBACION'"
+                [class.text-amber-300]="estadoVinculacion === 'ACTIVO'"
+                [class.text-zinc-300]="estadoVinculacion === 'PENDIENTE_APROBACION'"
                 [class.text-rose-400]="estadoVinculacion === 'DESVINCULADO'"
               >
                 {{ estadoVinculacion }}
@@ -131,7 +126,7 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
           entrega a quien administra), así que la tarjeta no pide nada extra.
         -->
         @if (verInvitacion && barberia.codigoAcceso && urlInvitacion) {
-          <div class="rounded-2xl border border-amber-500/25 bg-zinc-900/60 p-3.5 space-y-2.5 transform translate-z-12">
+          <div class="rounded-2xl border border-amber-500/25 bg-zinc-900/60 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">
                 Código de acceso
@@ -173,7 +168,7 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
         }
 
         <!-- Acciones: las pone cada pantalla (seleccionar, entrar, desvincularse…) -->
-        <div class="pt-4 space-y-3 transform translate-z-12">
+        <div class="pt-1 space-y-3">
           <ng-content></ng-content>
         </div>
       </div>

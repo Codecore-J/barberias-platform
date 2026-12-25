@@ -30,12 +30,18 @@ import { AuthService } from '../../../auth/auth.service';
         class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 relative"
       >
         <div class="space-y-1">
-          <h2
-            class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight drop-shadow-md"
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1"
           >
-            Gestión de <span class="text-amber-400">Personal</span>
+            <i class="pi pi-users text-xs"></i>
+            <span>Equipo y personal</span>
+          </div>
+          <h2
+            class="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight"
+          >
+            Gestión de <span class="gold-gradient-text">Personal</span>
           </h2>
-          <p class="text-zinc-400 text-sm sm:text-base">
+          <p class="text-zinc-400 text-sm">
             Administra los barberos y staff de tu barbería.
           </p>
         </div>
@@ -43,10 +49,10 @@ import { AuthService } from '../../../auth/auth.service';
         @if (puedeMostrarBotonInvitar()) {
           <button
             type="button"
-            (click)= "invitarMiembro()"
-            class="px-6 py-2.5 rounded-xl font-bold text-sm text-zinc-950 bg-gradient-to-r from-amber-400 to-amber-600 shadow-[0_5px_20px_rgba(251,191,36,0.2)] hover:shadow-[0_10px_30px_rgba(251,191,36,0.4)] transition-all"
+            (click)="invitarMiembro()"
+            class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_5px_20px_rgba(212,175,55,0.2)] hover:brightness-110 transition-all flex items-center gap-2"
           >
-            <i class="pi pi-user-plus mr-2"></i>Invitar Miembro
+            <i class="pi pi-user-plus"></i> Invitar Miembro
           </button>
         }
       </div>
@@ -59,8 +65,20 @@ import { AuthService } from '../../../auth/auth.service';
         ></div>
 
         @if (cargando()) {
-          <div class="flex justify-center items-center py-12">
-            <i class="pi pi-spinner pi-spin text-4xl text-amber-500/50"></i>
+          <div aria-busy="true" class="relative z-10 space-y-4">
+            <div class="flex items-center gap-2 text-xs text-zinc-400">
+              <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
+              <span>Cargando el personal de la sede…</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              @for (tarjeta of [1, 2, 3]; track tarjeta) {
+                <div class="bg-white/[0.02] border border-white/5 rounded-2xl p-5 space-y-3">
+                  <div class="h-12 w-12 rounded-full bg-white/5"></div>
+                  <div class="h-4 w-2/3 rounded bg-white/5"></div>
+                  <div class="h-3 w-1/2 rounded bg-white/5"></div>
+                </div>
+              }
+            </div>
           </div>
         } @else {
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 relative z-10">
@@ -128,17 +146,31 @@ import { AuthService } from '../../../auth/auth.service';
                       type="button"
                       (click)="eliminarMiembro(miembro)"
                       [attr.aria-label]="'Desactivar a ' + miembro.nombreCompleto + ' en esta sede'"
-                      class="w-10 flex items-center justify-center text-zinc-500 hover:text-red-400 bg-white/5 hover:bg-red-400/10 rounded-lg transition-colors"
+                      class="px-3 flex items-center justify-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-red-300 bg-white/5 hover:bg-red-400/10 rounded-lg transition-colors"
                     >
-                      <i class="pi pi-user-minus"></i>
+                      <i class="pi pi-user-minus"></i> Quitar
                     </button>
                   }
                 </div>
               </div>
             } @empty {
-              <div class="col-span-full py-12 text-center text-zinc-500">
-                <i class="pi pi-users text-4xl mb-3 opacity-50"></i>
-                <p>No hay personal registrado en esta barbería aún.</p>
+              <div class="col-span-full py-10 text-center space-y-3">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                  <i class="pi pi-users text-xl"></i>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-base font-bold text-white">No hay personal registrado en esta barbería aún.</p>
+                  <p class="text-sm text-zinc-400">Invita a los barberos y staff de la sede para que aparezcan en la agenda.</p>
+                </div>
+                @if (puedeMostrarBotonInvitar()) {
+                  <button
+                    type="button"
+                    (click)="invitarMiembro()"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all"
+                  >
+                    <i class="pi pi-user-plus"></i> Invitar Miembro
+                  </button>
+                }
               </div>
             }
           </div>

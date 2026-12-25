@@ -43,7 +43,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
     RouterLink,
   ],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-[1400px] mx-auto space-y-8 bg-ambient-mesh transform-style-3d perspective-1200">
+    <div class="min-h-screen py-2 sm:py-6 max-w-[1400px] mx-auto space-y-6 sm:space-y-8 bg-ambient-mesh transform-style-3d perspective-1200">
       
       <!-- Header y Filtros -->
       <div class="flex flex-col gap-6 mb-8 relative z-20">
@@ -113,9 +113,9 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           <div class="glass-panel p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
             <div>
               <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Completadas</p>
-              <p class="text-xl font-bold text-emerald-400 mt-0.5">{{ completadasDia() }}</p>
+              <p class="text-xl font-bold text-white mt-0.5">{{ completadasDia() }}</p>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <i class="pi pi-check-circle text-sm"></i>
             </div>
           </div>
@@ -123,17 +123,17 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           <div class="glass-panel p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
             <div>
               <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Estimado Hoy</p>
-              <p class="text-xl font-bold text-emerald-400 mt-0.5">{{ ingresosEstimadosDia() | currency:'USD':'symbol':'1.0-0' }}</p>
+              <p class="text-xl font-bold text-amber-300 mt-0.5 tabular-nums">{{ ingresosEstimadosDia() | currency:'USD':'symbol':'1.0-0' }}</p>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <i class="pi pi-dollar text-sm"></i>
             </div>
           </div>
         </div>
 
         <!-- FILTROS POR ESTADO -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-          <span class="text-zinc-500 font-medium mr-1">Filtrar:</span>
+        <div class="flex flex-wrap items-center gap-2 pb-1 text-xs">
+          <span class="text-zinc-400 font-medium mr-1">Filtrar:</span>
           @for (f of FILTROS_ESTADO; track f.valor) {
             <button (click)="filtroEstado.set(f.valor)"
                     class="px-3 py-1 rounded-lg font-medium transition-all whitespace-nowrap"
@@ -176,8 +176,14 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
 
       <!-- Estado de Carga -->
       @if (cargando()) {
-        <div class="flex justify-center items-center py-20 relative z-10">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500"></i>
+        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10" role="status" aria-live="polite">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Cargando la agenda</h3>
+          <p class="text-sm text-zinc-400 max-w-md mx-auto">
+            Consultando los turnos de la fecha seleccionada.
+          </p>
         </div>
       }
 
@@ -233,11 +239,11 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
 
       <!-- Consola Multi-Columna (Modo Dios) -->
       @if (!cargando() && (barberos().length > 0 || turnosSinAsignar().length > 0)) {
-        <div class="flex overflow-x-auto gap-6 hide-scrollbar pb-6 relative z-10">
+        <div class="flex flex-col sm:flex-row overflow-x-auto gap-6 hide-scrollbar pb-6 relative z-10">
           
           <!-- Columna por cada Barbero -->
           @for (barbero of barberos(); track barbero.id) {
-            <div class="min-w-[340px] flex-1 glass-panel rounded-3xl border border-white/5 p-5 flex flex-col max-h-[75vh]">
+            <div class="w-full min-w-0 sm:min-w-[340px] sm:flex-1 glass-panel rounded-3xl border border-white/5 p-4 sm:p-5 flex flex-col max-h-none sm:max-h-[75vh]">
               <!-- Cabecera del Barbero -->
               <div class="text-center pb-5 border-b border-white/5 mb-5 shrink-0">
                 <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-amber-400/20 to-amber-600/20 border border-amber-500/30 flex items-center justify-center text-xl font-bold text-amber-400 shadow-lg mb-3">
@@ -245,12 +251,13 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                 </div>
                 <h3 class="text-white font-bold text-lg leading-tight">{{ barbero.nombreCompleto }}</h3>
                 <span class="text-xs text-amber-500/80 font-medium">
-                  {{ turnosPorBarbero(barbero.id).length }} turnos agendados
+                  {{ turnosPorBarbero(barbero.id).length }}
+                  {{ turnosPorBarbero(barbero.id).length === 1 ? 'turno agendado' : 'turnos agendados' }}
                 </span>
               </div>
               
-              <!-- Contenedor scrolleable de Turnos -->
-              <div class="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
+              <!-- Contenedor de Turnos: en móvil la página hace el scroll, sin doble scroll anidado -->
+              <div class="space-y-4 flex-1 overflow-visible sm:overflow-y-auto sm:pr-2 custom-scrollbar">
                 @for (turno of turnosPorBarbero(barbero.id); track turno.id) {
                   <div class="bg-zinc-900/80 p-4 rounded-2xl border-l-4 transition-all hover:bg-zinc-800/80 cursor-pointer shadow-md flex flex-col gap-2 relative overflow-hidden"
                        [ngClass]="{
@@ -268,7 +275,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                           {{ etiquetaEstado(turno.estado) }}
                         </span>
                       </div>
-                      <div class="text-sm font-bold text-emerald-400">
+                      <div class="text-sm font-bold text-white">
                         {{ turno.precioTotalHist | currency:'USD':'symbol':'1.0-0' }}
                       </div>
                     </div>
@@ -306,7 +313,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                       @if (esPendiente(turno.estado) && puedeGestionarSede()) {
                         <button (click)="confirmarTurno(turno)"
                                 [disabled]="procesandoId() === turno.id"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
+                                class="text-xs font-bold px-3 py-1.5 rounded-lg text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-1.5">
                           <i class="pi" [ngClass]="procesandoId() === turno.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
                           Confirmar
                         </button>
@@ -322,7 +329,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                       -->
                       @if (turno.estado === 'CONFIRMADA') {
                         <button (click)="iniciarCobro(turno)"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors flex items-center gap-1.5">
+                                class="text-xs font-bold px-3 py-1.5 rounded-lg text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all flex items-center gap-1.5">
                           <i class="pi pi-wallet"></i> Cobrar
                         </button>
                       }
@@ -342,7 +349,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                       @if (puedeAsignar(turno) && puedeGestionarSede()) {
                         <button (click)="abrirAsignacion(turno)"
                                 [disabled]="procesandoId() === turno.id"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
+                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white/5 text-zinc-200 border border-zinc-700 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
                           <i class="pi pi-user-edit"></i>
                           {{ turno.barbero ? 'Reasignar' : 'Asignar Barbero' }}
                         </button>
@@ -358,9 +365,23 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                     </div>
                   </div>
                 } @empty {
-                  <div class="text-center py-10 border border-dashed border-white/10 rounded-2xl">
-                    <i class="pi pi-inbox text-2xl text-zinc-600 mb-2"></i>
-                    <p class="text-zinc-500 text-sm">No hay citas registradas</p>
+                  <div class="text-center py-8 px-4 border border-dashed border-white/10 rounded-2xl space-y-2">
+                    <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-400">
+                      <i class="pi pi-calendar text-base" aria-hidden="true"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-zinc-200">Sin citas para este filtro</p>
+                    <p class="text-xs text-zinc-400">
+                      Prueba con otro estado o registra una cita presencial (Walk-In).
+                    </p>
+                    @if (puedeGestionarSede()) {
+                      <button
+                        type="button"
+                        (click)="mostrarModalWalkIn.set(true)"
+                        class="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                      >
+                        <i class="pi pi-plus" aria-hidden="true"></i> Registrar Walk-In
+                      </button>
+                    }
                   </div>
                 }
               </div>
@@ -369,7 +390,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
 
           <!-- Columna para Turnos Sin Asignar (Opcional, si existen en el backend) -->
           @if (turnosSinAsignar().length > 0) {
-            <div class="min-w-[340px] flex-1 glass-panel rounded-3xl border border-white/5 p-5 flex flex-col max-h-[75vh] opacity-80">
+            <div class="w-full min-w-0 sm:min-w-[340px] sm:flex-1 glass-panel rounded-3xl border border-white/5 p-4 sm:p-5 flex flex-col max-h-none sm:max-h-[75vh] opacity-80">
               <div class="text-center pb-5 border-b border-white/5 mb-5 shrink-0">
                 <div class="w-16 h-16 mx-auto rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xl font-bold text-zinc-400 shadow-lg mb-3">
                   ?
@@ -404,7 +425,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                       @if (esPendiente(turno.estado) && puedeGestionarSede()) {
                         <button (click)="confirmarTurno(turno)"
                                 [disabled]="procesandoId() === turno.id"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
+                                class="text-xs font-bold px-3 py-1.5 rounded-lg text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-1.5">
                           <i class="pi" [ngClass]="procesandoId() === turno.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
                           Confirmar
                         </button>
@@ -415,7 +436,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                       @if (puedeAsignar(turno) && puedeGestionarSede()) {
                         <button (click)="abrirAsignacion(turno)"
                                 [disabled]="procesandoId() === turno.id"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
+                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white/5 text-zinc-200 border border-zinc-700 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
                           <i class="pi pi-user-edit"></i>
                           {{ turno.barbero ? 'Reasignar' : 'Asignar Barbero' }}
                         </button>
@@ -467,7 +488,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                   <span class="block text-[10px] text-zinc-500">{{ miembro.roles.join(' · ') }}</span>
                 </span>
                 @if (miembro.id === turno.barbero?.id) {
-                  <span class="text-[9px] uppercase tracking-wider font-bold text-emerald-400">Actual</span>
+                  <span class="text-[9px] uppercase tracking-wider font-bold text-amber-400">Actual</span>
                 }
                 @if (barberoDestino() === miembro.id) {
                   <i class="pi pi-check-circle text-amber-400"></i>

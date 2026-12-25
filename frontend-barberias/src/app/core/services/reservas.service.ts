@@ -22,6 +22,21 @@ export interface DisponibilidadSlot {
  */
 export type TipoReserva = 'INDIVIDUAL' | 'GRUPAL' | 'AUTOMATICO' | 'MANUAL';
 
+/** Cuerpo de `POST /shops/:shopId/appointments/:id/propose-time` (E3-08 · D18). */
+export interface PropuestaHorarioDto {
+  fecha: string;
+  horaInicio: string;
+  horaFin: string;
+}
+
+/** Detalle mínimo de la cita (`GET /shops/:shopId/appointments/:id`). */
+export interface DetalleReserva {
+  id: string;
+  barberiaId?: string;
+  barberoId?: string | null;
+  estado?: string;
+}
+
 export interface CrearReservaDto {
   fecha: string;
   horaInicio: string;
@@ -245,6 +260,35 @@ export class ReservasService {
       catchError(err => {
         this.isLoading.set(false);
         this.error.set(mensajeDeError(err, 'No se pudo cancelar la reserva'));
+        return throwError(() => err);
+      })
+    );
+  }
+
+  /**
+   * Detalle de una cita propia. Sirve para leer el barbero asignado que
+   * `/appointments/mine` no devuelve.
+   */
+  obtenerDetalleReserva(reservaId: string): Observable<DetalleReserva> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+
+    return this.http.get<DetalleReserva>(`${base}/${reservaId}`);
+  }
+
+  /**
+   * E3-08 · el CLIENTE dueño propone un bloque nuevo para su cita. No ocupa
+   * agenda: deja una propuesta PENDIENTE que la sede resuelve en 10 minutos.
+   */
+  proponerHorario(reservaId: string, dto: PropuestaHorarioDto): Observable<any> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+
+    this.error.set(null);
+
+    return this.http.post(`${base}/${reservaId}/propose-time`, dto).pipe(
+      catchError(err => {
+        this.error.set(mensajeDeError(err, 'No se pudo enviar la propuesta de horario'));
         return throwError(() => err);
       })
     );

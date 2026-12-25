@@ -144,9 +144,12 @@
 
   <!-- Cargando -->
   @if (loading) {
-    <div class="glass-panel rounded-3xl border border-white/5 py-20 flex flex-col items-center justify-center gap-3">
-      <i class="pi pi-spin pi-spinner text-4xl text-amber-500"></i>
-      <p class="text-sm text-zinc-400">Cargando analíticas...</p>
+    <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+        <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+      </div>
+      <h3 class="text-lg font-bold text-white">Cargando analíticas</h3>
+      <p class="text-sm text-zinc-400">Calculando las métricas del periodo seleccionado.</p>
     </div>
   }
 
@@ -256,7 +259,11 @@
           <p class="text-xs text-zinc-500 mt-1">Asigna barberos a las citas para ver su rendimiento aquí.</p>
         </div>
       } @else {
-        <div class="overflow-x-auto">
+        <p class="md:hidden pb-2 text-[11px] text-zinc-400 flex items-center gap-1.5">
+          <i class="pi pi-arrows-h text-amber-400/80" aria-hidden="true"></i>
+          Desliza la tabla para ver todas las columnas.
+        </p>
+        <div class="table-scroll">
           <table class="w-full min-w-max text-left text-xs">
             <thead>
               <tr class="border-b border-zinc-800 text-amber-400 uppercase tracking-widest">
@@ -325,7 +332,11 @@
 
         <div class="glass-panel rounded-3xl border border-white/5 p-5">
           <h3 class="text-sm font-semibold text-white mb-4">Comparativa por sucursal</h3>
-          <div class="overflow-x-auto">
+          <p class="md:hidden pb-2 text-[11px] text-zinc-400 flex items-center gap-1.5">
+            <i class="pi pi-arrows-h text-amber-400/80" aria-hidden="true"></i>
+            Desliza la tabla para ver todas las columnas.
+          </p>
+          <div class="table-scroll">
             <table class="w-full min-w-max text-left text-xs">
               <thead>
                 <tr class="border-b border-zinc-800 text-amber-400 uppercase tracking-widest">

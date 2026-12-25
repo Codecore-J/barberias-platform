@@ -112,7 +112,7 @@ let contadorInstancias = 0;
           [style.max-width.px]="anchoPx()"
           (click)="$event.stopPropagation()"
         >
-          <div class="p-6 space-y-5">
+          <div class="p-4 sm:p-6 space-y-4 sm:space-y-5">
             <!-- Cabecera -->
             <div class="flex justify-between items-start gap-4">
               <div class="flex items-center gap-3 min-w-0">
@@ -127,11 +127,11 @@ let contadorInstancias = 0;
                   <i class="{{ icono() }} text-lg"></i>
                 </div>
                 <div class="min-w-0">
-                  <h3 [id]="idTitulo" class="text-lg font-bold text-white leading-tight">
+                  <h3 [id]="idTitulo" class="text-base sm:text-lg font-bold text-white leading-tight break-words">
                     {{ titulo() }}
                   </h3>
                   @if (subtitulo(); as sub) {
-                    <p class="text-xs text-zinc-400">{{ sub }}</p>
+                    <p class="text-xs text-zinc-400 break-words">{{ sub }}</p>
                   }
                 </div>
               </div>
@@ -140,7 +140,7 @@ let contadorInstancias = 0;
                 type="button"
                 (click)="solicitarCierre()"
                 [disabled]="cerrarBloqueado()"
-                class="modal-shell-cerrar text-zinc-500 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
+                class="modal-shell-cerrar flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/5 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
                 aria-label="Cerrar"
               >
                 <i class="pi pi-times text-xl"></i>

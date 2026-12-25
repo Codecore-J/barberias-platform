@@ -29,7 +29,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
   standalone: true,
   imports: [CommonModule, DatePipe, FormsModule, ModalShellComponent],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
+    <div class="w-full max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
       <!-- Header -->
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -92,15 +92,71 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
       <!-- Estado de carga -->
       @if (service.isLoading() && service.pendientes().length === 0) {
-        <div class="flex justify-center items-center py-20">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500"></i>
+        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Cargando vinculaciones pendientes</h3>
+          <p class="text-sm text-zinc-400 max-w-md mx-auto">
+            Revisando las solicitudes de la sexta barbería.
+          </p>
         </div>
       }
 
-      <!-- Tabla -->
+      <!-- Bandeja: tarjetas en móvil, tabla en escritorio -->
       @if (!service.isLoading() || service.pendientes().length > 0) {
         <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl">
-          <div class="overflow-x-auto">
+          @if (service.pendientes().length > 0) {
+          <!-- Móvil -->
+          <div class="sm:hidden divide-y divide-white/5">
+            @for (fila of service.pendientes(); track fila.vinculacionId) {
+              <article class="p-4 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-sm font-bold leading-snug text-white break-words">{{ fila.nombreCompleto }}</h3>
+                    <p class="mt-0.5 text-[11px] text-zinc-300 break-all">{{ fila.correo }}</p>
+                    @if (fila.telefono) {
+                      <p class="mt-0.5 font-mono text-[11px] text-zinc-500">{{ fila.telefono }}</p>
+                    }
+                  </div>
+                  <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                    <i class="pi pi-building" aria-hidden="true"></i> {{ fila.vinculacionesDelCliente }} en total
+                  </span>
+                </div>
+                <div class="rounded-xl border border-white/5 bg-zinc-950/50 p-3 space-y-1.5 text-[11px]">
+                  <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sede solicitada</p>
+                    <p class="mt-0.5 font-medium text-zinc-100 break-words">{{ fila.barberiaNombre }}</p>
+                  </div>
+                  <p class="text-zinc-400">
+                    Solicitada: {{ fila.solicitadaAt ? (fila.solicitadaAt | date:'dd MMM yyyy · HH:mm') : '—' }}
+                  </p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    (click)="aprobar(fila)"
+                    [disabled]="procesandoId() !== null"
+                    class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110 disabled:opacity-40"
+                  >
+                    <i class="pi" [ngClass]="procesandoId() === fila.vinculacionId ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+                    Aprobar
+                  </button>
+                  <button
+                    type="button"
+                    (click)="abrirRechazo(fila)"
+                    [disabled]="procesandoId() !== null"
+                    class="flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-xs font-semibold text-rose-300 transition-all hover:bg-rose-500/20 disabled:opacity-40"
+                  >
+                    <i class="pi pi-times" aria-hidden="true"></i> Rechazar
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+
+          <!-- Escritorio -->
+          <div class="hidden sm:block overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-white/5 bg-zinc-900/60">
@@ -151,14 +207,22 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
               </tbody>
             </table>
           </div>
-
-          @if (service.pendientes().length === 0) {
-            <div class="text-center py-20">
-              <i class="pi pi-check-circle text-5xl text-emerald-500/60 mb-4 block"></i>
-              <p class="text-zinc-300 font-medium">Todo al día · No hay vinculaciones pendientes</p>
-              <p class="text-xs text-zinc-500 mt-1">
+          } @else {
+            <div class="px-6 py-14 text-center space-y-3">
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+                <i class="pi pi-check-circle text-xl" aria-hidden="true"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white">Todo al día · No hay vinculaciones pendientes</h3>
+              <p class="mx-auto max-w-md text-sm text-zinc-400">
                 La 6.ª barbería de un cliente aparece aquí en cuanto introduce un código de acceso.
               </p>
+              <button
+                type="button"
+                (click)="cargar()"
+                class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+              >
+                <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar bandeja
+              </button>
             </div>
           }
         </div>
