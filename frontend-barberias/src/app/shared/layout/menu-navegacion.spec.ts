@@ -29,7 +29,6 @@ describe('Menú de navegación por rol (T-91)', () => {
       '/admin/vinculaciones',
       '/admin/antecedentes/solicitudes',
       '/admin/agenda',
-      '/admin/servicios',
       '/admin/categorias',
       '/admin/analiticas',
       '/admin/propuestas-horario',
@@ -44,7 +43,6 @@ describe('Menú de navegación por rol (T-91)', () => {
     expect(rutas('ADMIN_BARBERIA')).toEqual([
       '/admin/agenda',
       '/admin/servicios',
-      '/admin/categorias',
       '/admin/personal',
       '/admin/analiticas',
       '/admin/propuestas-horario',

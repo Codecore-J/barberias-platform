@@ -48,7 +48,6 @@ export const DEFINICIONES_MENU: readonly DefinicionNav[] = [
 
   // ADMINISTRADOR · Operación de sede
   { grupo: 'Operación de sede', ruta: '/admin/agenda', etiqueta: 'Agenda de sede', icono: 'pi pi-calendar', roles: PLATAFORMA },
-  { grupo: 'Operación de sede', ruta: '/admin/servicios', etiqueta: 'Servicios', icono: 'pi pi-list', roles: PLATAFORMA },
   { grupo: 'Operación de sede', ruta: '/admin/categorias', etiqueta: 'Categorías', icono: 'pi pi-tags', roles: PLATAFORMA },
   { grupo: 'Operación de sede', ruta: '/admin/analiticas', etiqueta: 'Analíticas', icono: 'pi pi-chart-bar', roles: PLATAFORMA },
 
@@ -80,7 +79,6 @@ export const DEFINICIONES_MENU: readonly DefinicionNav[] = [
   // ADMIN_BARBERIA · Operación diaria
   { grupo: 'Operación diaria', ruta: '/admin/agenda', etiqueta: 'Agenda', icono: 'pi pi-calendar', roles: SEDE_ADMIN },
   { grupo: 'Operación diaria', ruta: '/admin/servicios', etiqueta: 'Servicios', icono: 'pi pi-list', roles: SEDE_ADMIN },
-  { grupo: 'Operación diaria', ruta: '/admin/categorias', etiqueta: 'Categorías', icono: 'pi pi-tags', roles: SEDE_ADMIN },
   { grupo: 'Operación diaria', ruta: '/admin/personal', etiqueta: 'Equipo', icono: 'pi pi-users', roles: SEDE_ADMIN },
   { grupo: 'Operación diaria', ruta: '/admin/analiticas', etiqueta: 'Analíticas', icono: 'pi pi-chart-bar', roles: SEDE_ADMIN },
 

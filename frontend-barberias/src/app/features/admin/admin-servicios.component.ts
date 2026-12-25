@@ -366,7 +366,7 @@ export class AdminServiciosComponent implements OnInit {
    */
   readonly puedeGestionar = computed(() => {
     const rol = this.userRole();
-    return rol === 'BARBERO' || rol === 'ADMIN_BARBERIA' || rol === 'ADMINISTRADOR';
+    return rol === 'BARBERO' || rol === 'ADMIN_BARBERIA';
   });
 
   /**

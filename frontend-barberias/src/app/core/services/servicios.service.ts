@@ -53,7 +53,6 @@ export class ServiciosService {
   readonly puedeGestionar = computed(() => {
     const rol = this.auth.authState().user?.roles;
     if (!rol || rol.length === 0) return false;
-    if (rol.includes('ADMINISTRADOR')) return true;
     if (rol.includes('ADMIN_BARBERIA')) return true;
     if (rol.includes('BARBERO')) return true;
     return false;
