@@ -25,7 +25,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
     DashboardSedeComponent,
   ],
   template: `
-    <div class="relative min-h-[150vh] perspective-1200 overflow-hidden bg-ambient-mesh">
+    <div class="relative perspective-1200 overflow-hidden bg-ambient-mesh">
       
       <!-- Fondo dinámico con paralaje 3D -->
       <div class="fixed inset-0 pointer-events-none z-0 transform-style-3d transition-transform duration-75 ease-out"
@@ -37,11 +37,11 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
       </div>
 
       <!-- Contenedor principal con efecto de inclinación del mouse -->
-      <div class="relative z-10 space-y-24 py-12 transform-style-3d transition-transform duration-300 ease-out"
+      <div class="home-tilt relative z-10 space-y-12 sm:space-y-20 lg:space-y-24 py-2 sm:py-6 transform-style-3d transition-transform duration-300 ease-out"
            [style.transform]="'rotateX(' + (mouseY() * -5) + 'deg) rotateY(' + (mouseX() * 5) + 'deg)'">
         
         <!-- HERO 3D SECTION SEGÚN ROL -->
-        <section class="home-hero relative text-center max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-8 space-y-6 transform-style-3d"
+        <section class="home-hero relative text-center max-w-4xl mx-auto px-4 sm:px-6 pt-2 sm:pt-8 pb-4 sm:pb-8 space-y-4 sm:space-y-6 transform-style-3d"
                  [style.transform]="'translateZ(' + (scrollY() * 0.2) + 'px)'">
           
           <!-- ROL: SIN_ROL · estado neutro, nunca disfrazado de CLIENTE. -->
@@ -51,7 +51,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               <span>Cuenta sin rol asignado</span>
             </div>
 
-            <h1 class="text-4xl sm:text-6xl font-display font-extrabold tracking-tight text-white leading-[1.1]">
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight text-white leading-[1.1]">
               Tu cuenta todavía no tiene
               <span class="block gold-gradient-text">acceso a una sede</span>
             </h1>
@@ -72,17 +72,17 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
           <!-- ROL: CLIENTE -->
           @if (userRole() === 'CLIENTE') {
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(212,175,55,0.2)] hover:scale-110 hover:shadow-[0_0_30px_rgba(212,175,55,0.4)] transition-all duration-500 transform translate-z-12">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(212,175,55,0.2)] transition-all duration-500 transform translate-z-12">
               <i class="pi pi-crown text-amber-400"></i>
               <span>Plataforma de Barberías Premium</span>
             </div>
 
-            <h1 class="text-4xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
               La Experiencia Suprema en
               <span class="block gold-gradient-text drop-shadow-[0_0_30px_rgba(212,175,55,0.3)]">Corte, Cuidado y Estilo</span>
             </h1>
 
-            <p class="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed transform translate-z-12">
+            <p class="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed transform translate-z-12">
               Agenda tus turnos en tiempo real con precisión milimétrica, consulta el catálogo de servicios de tu barbería favorita y accede a tu ficha técnica personalizada.
             </p>
 
@@ -109,17 +109,17 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
           <!-- ROL: BARBERO -->
           @if (userRole() === 'BARBERO') {
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(59,130,246,0.2)] hover:scale-110 transition-all duration-500 transform translate-z-12">
-              <i class="pi pi-id-card text-blue-400"></i>
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(212,175,55,0.2)] transition-all duration-500 transform translate-z-12">
+              <i class="pi pi-id-card text-amber-400"></i>
               <span>Panel Profesional del Barbero</span>
             </div>
 
-            <h1 class="text-4xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
               Tu Estación de Trabajo &
               <span class="block gold-gradient-text drop-shadow-[0_0_30px_rgba(212,175,55,0.3)]">Agenda en Tiempo Real</span>
             </h1>
 
-            <p class="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed transform translate-z-12">
+            <p class="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed transform translate-z-12">
               Supervisa las reservas del día, actualiza el estado de los turnos en vivo, gestiona cobros presenciales y consulta el catálogo de cortes de tu sede.
             </p>
 
@@ -146,17 +146,17 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
           <!-- ROL: ADMIN_BARBERIA -->
           @if (userRole() === 'ADMIN_BARBERIA') {
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(16,185,129,0.2)] hover:scale-110 transition-all duration-500 transform translate-z-12">
-              <i class="pi pi-briefcase text-emerald-400"></i>
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(212,175,55,0.2)] transition-all duration-500 transform translate-z-12">
+              <i class="pi pi-briefcase text-amber-400"></i>
               <span>Centro de Gestión de Barbería</span>
             </div>
 
-            <h1 class="text-4xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
               Gestión Integral de tu
               <span class="block gold-gradient-text drop-shadow-[0_0_30px_rgba(212,175,55,0.3)]">Sede & Servicios</span>
             </h1>
 
-            <p class="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed transform translate-z-12">
+            <p class="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed transform translate-z-12">
               Modifica tarifas, administra tu personal local, supervisa la agenda de tu barbería y mantén el control operativo total de tu negocio.
             </p>
 
@@ -177,17 +177,17 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
           <!-- ROL: SUPER ADMIN -->
           @if (userRole() === 'ADMINISTRADOR') {
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(168,85,247,0.2)] hover:scale-110 transition-all duration-500 transform translate-z-12">
-              <i class="pi pi-shield text-purple-400"></i>
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(212,175,55,0.2)] transition-all duration-500 transform translate-z-12">
+              <i class="pi pi-shield text-amber-400"></i>
               <span>Centro de Control Administrativo (Plataforma)</span>
             </div>
 
-            <h1 class="text-4xl sm:text-7xl lg:text-8xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
               Gestión Integral de
               <span class="block gold-gradient-text drop-shadow-[0_0_30px_rgba(212,175,55,0.3)]">Sedes, Servicios & Auditoría</span>
             </h1>
 
-            <p class="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed transform translate-z-12">
+            <p class="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed transform translate-z-12">
               Modifica tarifas globales, supervisa la agenda de todos los barberos, administra sedes y mantén el control operativo con integridad multi-tenant garantizada.
             </p>
 
@@ -218,7 +218,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
           <section class="max-w-4xl mx-auto transform-style-3d transition-all duration-700"
                    [style.transform]="'translateZ(' + (scrollY() > 100 ? 50 : 0) + 'px)'"
                    [style.opacity]="scrollY() > 50 ? 1 : 0.8">
-            <div class="glass-panel rounded-3xl p-8 border border-amber-500/40 shadow-[0_20px_60px_rgba(0,0,0,0.8)] relative overflow-hidden group hover:scale-[1.02] transition-transform duration-500">
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 border border-amber-500/40 shadow-[0_20px_60px_rgba(0,0,0,0.8)] relative overflow-hidden group transition-transform duration-500">
               <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700"></div>
               
               <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
@@ -410,7 +410,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
         }
 
         <!-- CARDS CON PROFUNDIDAD ESPACIAL 3D ADAPTADAS AL ROL -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto pt-10 transform-style-3d">
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8 max-w-6xl mx-auto pt-2 sm:pt-6 transform-style-3d">
           
           <!-- ROL: CLIENTE -->
           @if (userRole() === 'CLIENTE') {
@@ -452,10 +452,10 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
           @if (userRole() === 'BARBERO') {
             <a routerLink="/admin/agenda" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 30 : 0) + 'px)'">
-              <div class="w-14 h-14 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-2xl shadow-inner group-hover:bg-blue-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-calendar"></i>
               </div>
-              <h4 class="text-xl font-display font-bold text-white transform translate-z-12 group-hover:text-blue-300 transition-colors">Mi Agenda Diaria</h4>
+              <h4 class="text-xl font-display font-bold text-white transform translate-z-12 group-hover:text-amber-300 transition-colors">Mi Agenda Diaria</h4>
               <p class="text-sm text-zinc-400 leading-relaxed transform translate-z-8">
                 Consulta los turnos del día, filtra por fechas y cambia el estado de las citas en tiempo real (Pendiente, Completada, Cancelada).
               </p>
@@ -474,10 +474,10 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
             <a routerLink="/catalogo" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 30 : 0) + 'px)'">
-              <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl shadow-inner group-hover:bg-emerald-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-list"></i>
               </div>
-              <h4 class="text-xl font-display font-bold text-white transform translate-z-12 group-hover:text-emerald-300 transition-colors">Catálogo de Servicios</h4>
+              <h4 class="text-xl font-display font-bold text-white transform translate-z-12 group-hover:text-amber-300 transition-colors">Catálogo de Servicios</h4>
               <p class="text-sm text-zinc-400 leading-relaxed transform translate-z-8">
                 Revisa los servicios y tiempos de duración asignados a tu sede para planificar tus cortes con exactitud.
               </p>
@@ -500,10 +500,10 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
             <a routerLink="/admin/tickets" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-6 hover:scale-105 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 60 : 0) + 'px)'">
-              <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl shadow-inner group-hover:bg-emerald-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-receipt"></i>
               </div>
-              <h4 class="text-xl font-display font-bold text-white transform translate-z-12 group-hover:text-emerald-300 transition-colors">Pagos & Facturación</h4>
+              <h4 class="text-xl font-display font-bold text-white transform translate-z-12 group-hover:text-amber-300 transition-colors">Pagos & Facturación</h4>
               <p class="text-sm text-zinc-400 leading-relaxed transform translate-z-8">
                 Revisa los ingresos generados en la caja de tu sede y obtén reportes detallados.
               </p>
@@ -515,10 +515,10 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
             <!-- Se han removido las redundancias. Mantenemos opciones globales específicas -->
             <a routerLink="/barberias" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 30 : 0) + 'px)'">
-              <div class="w-14 h-14 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-2xl shadow-inner group-hover:bg-purple-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-building"></i>
               </div>
-              <h4 class="text-xl font-display font-bold text-white transform translate-z-12 group-hover:text-purple-300 transition-colors">Gestión Global de Sedes</h4>
+              <h4 class="text-xl font-display font-bold text-white transform translate-z-12 group-hover:text-amber-300 transition-colors">Gestión Global de Sedes</h4>
               <p class="text-sm text-zinc-400 leading-relaxed transform translate-z-8">
                 Crea nuevas franquicias, supervisa códigos de acceso seguros e inspecciona la red completa.
               </p>
@@ -526,10 +526,10 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
             <a routerLink="/admin/antecedentes" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-6 hover:scale-105 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 60 : 0) + 'px)'">
-              <div class="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-2xl shadow-inner group-hover:bg-rose-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-shield"></i>
               </div>
-              <h4 class="text-xl font-display font-bold text-white transform translate-z-12 group-hover:text-rose-300 transition-colors">Auditoría Antecedentes</h4>
+              <h4 class="text-xl font-display font-bold text-white transform translate-z-12 group-hover:text-amber-300 transition-colors">Auditoría Antecedentes</h4>
               <p class="text-sm text-zinc-400 leading-relaxed transform translate-z-8">
                 Panel global de seguridad. Revisa alertas y controla el estado de bloqueo de usuarios de toda la red.
               </p>

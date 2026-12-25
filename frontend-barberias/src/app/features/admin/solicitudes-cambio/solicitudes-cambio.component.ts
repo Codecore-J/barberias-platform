@@ -36,7 +36,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
   standalone: true,
   imports: [CommonModule, DatePipe, FormsModule, ModalShellComponent],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
+    <div class="w-full max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
       <!-- Header -->
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -62,7 +62,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
           @if (soloLectura()) {
             <span
               id="solicitudes-cambio-solo-lectura"
-              class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/10 border border-sky-500/30 text-sky-300 flex items-center gap-1.5"
+              class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/5 border border-zinc-700 text-zinc-300 flex items-center gap-1.5"
             >
               <i class="pi pi-eye"></i> Solo lectura
             </span>
@@ -75,6 +75,13 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
           </button>
         </div>
       </div>
+
+      @if (soloLectura()) {
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-xs sm:text-sm text-zinc-300 flex items-start gap-3" role="status">
+          <i class="pi pi-eye text-amber-400 text-base mt-0.5 shrink-0" aria-hidden="true"></i>
+          <p class="leading-relaxed">Solo lectura: estás supervisando esta sede como administrador de plataforma.</p>
+        </div>
+      }
 
       <!-- Métricas -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -128,7 +135,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
               </span>
             </label>
             @if (soloLectura()) {
-              <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs text-sky-200 flex items-start gap-2 max-w-xl">
+              <div class="p-3.5 rounded-xl bg-white/5 border border-zinc-700 text-xs text-zinc-300 flex items-start gap-2 max-w-xl">
                 <i class="pi pi-eye mt-0.5"></i>
                 <span>
                   <span class="font-semibold">Solo lectura</span>: estás supervisando la sede activa.
@@ -175,15 +182,93 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
 
       <!-- Carga -->
       @if (servicio.isLoading() && servicio.solicitudes().length === 0) {
-        <div class="flex justify-center items-center py-20">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500"></i>
+        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Cargando solicitudes de cambio</h3>
+          <p class="text-sm text-zinc-400 max-w-md mx-auto">
+            Consultando las propuestas de nombre y responsable.
+          </p>
         </div>
       }
 
-      <!-- Tabla -->
+      <!-- Bandeja: tarjetas en móvil, tabla en escritorio -->
       @if (!servicio.isLoading() || servicio.solicitudes().length > 0) {
         <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl">
-          <div class="overflow-x-auto">
+          @if (visibles().length > 0) {
+          <!-- Móvil -->
+          <div class="sm:hidden divide-y divide-white/5">
+            @for (fila of visibles(); track fila.id) {
+              <article class="p-4 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">
+                      {{ fila.tipo === 'NOMBRE' ? 'Nombre' : 'Responsable' }}
+                    </span>
+                    @if (fila.tipo === 'NOMBRE') {
+                      <h3 class="mt-0.5 text-sm font-bold leading-snug text-white break-words">{{ fila.valorNuevo }}</h3>
+                    } @else {
+                      <h3 class="mt-0.5 font-mono text-xs font-semibold text-zinc-100 break-all">{{ fila.valorNuevo }}</h3>
+                    }
+                  </div>
+                  <span
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider"
+                    [ngClass]="claseEstado(fila.estado)"
+                  >
+                    <i class="pi" [ngClass]="iconoEstado(fila.estado)" aria-hidden="true"></i>
+                    {{ fila.estado }}
+                  </span>
+                </div>
+                <div class="rounded-xl border border-white/5 bg-zinc-950/50 p-3 space-y-1.5 text-[11px]">
+                  <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sede</p>
+                    <p class="mt-0.5 font-medium text-zinc-100 break-words">{{ fila.barberia?.nombre ?? barberiaActiva()?.nombre ?? '—' }}</p>
+                  </div>
+                  <p class="text-zinc-400">
+                    Solicitado: {{ fila.creadoAt ? (fila.creadoAt | date: 'dd MMM yyyy · HH:mm') : '—' }}
+                  </p>
+                  <p class="font-mono text-[10px] text-zinc-500">por {{ corto(fila.solicitadoPor) }}</p>
+                  @if (fila.motivoRechazo) {
+                    <p class="text-rose-300/90">Motivo de rechazo: {{ fila.motivoRechazo }}</p>
+                  }
+                  @if (fila.resueltoAt) {
+                    <p class="text-[10px] text-zinc-500">Resuelta: {{ fila.resueltoAt | date: 'dd MMM yyyy · HH:mm' }}</p>
+                  }
+                </div>
+                @if (esGlobal() && !soloLectura() && fila.estado === 'PENDIENTE') {
+                  <div class="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      (click)="aprobar(fila)"
+                      [disabled]="procesandoId() !== null"
+                      class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110 disabled:opacity-40"
+                    >
+                      <i class="pi" [ngClass]="procesandoId() === fila.id ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+                      Aprobar
+                    </button>
+                    <button
+                      type="button"
+                      (click)="abrirRechazo(fila)"
+                      [disabled]="procesandoId() !== null"
+                      class="flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-xs font-semibold text-rose-300 transition-all hover:bg-rose-500/20 disabled:opacity-40"
+                    >
+                      <i class="pi pi-times" aria-hidden="true"></i> Rechazar
+                    </button>
+                  </div>
+                } @else if (soloLectura() && fila.estado === 'PENDIENTE') {
+                  <p class="text-[11px] text-zinc-500">Solo lectura</p>
+                } @else if (fila.estado === 'PENDIENTE') {
+                  <p class="text-[11px] text-zinc-500">Esperando a la plataforma</p>
+                } @else {
+                  <p class="text-[11px] text-zinc-500">Resuelta</p>
+                }
+              </article>
+            }
+          </div>
+
+          <!-- Escritorio -->
+          <div class="hidden sm:block overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-white/5 bg-zinc-900/60">
@@ -277,20 +362,40 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
               </tbody>
             </table>
           </div>
-
-          @if (visibles().length === 0) {
-            <div class="text-center py-20">
-              <i class="pi pi-inbox text-5xl text-zinc-600 mb-4 block"></i>
-              <p class="text-zinc-300 font-medium">
-                {{ filtro() === 'TODAS' ? 'Todo al día · No hay solicitudes pendientes' : 'No hay solicitudes en este estado' }}
-              </p>
-              <p class="text-xs text-zinc-500 mt-1">
-                @if (esGlobal()) {
-                  Las sedes proponen cambios de nombre o de responsable y aparecen aquí.
-                } @else {
-                  Cuando la sede proponga un cambio, aparecerá en esta bandeja.
-                }
-              </p>
+          } @else {
+            <div class="px-6 py-14 text-center space-y-3">
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/25 bg-amber-500/10 text-amber-400">
+                <i class="pi" [ngClass]="filtro() === 'TODAS' ? 'pi-inbox' : 'pi-filter-slash'" aria-hidden="true"></i>
+              </div>
+              @if (filtro() === 'TODAS') {
+                <h3 class="text-lg font-bold text-white">Todo al día · No hay solicitudes pendientes</h3>
+                <p class="mx-auto max-w-md text-sm text-zinc-400">
+                  @if (esGlobal()) {
+                    Las sedes proponen cambios de nombre o de responsable y aparecen aquí.
+                  } @else {
+                    Cuando la sede proponga un cambio, aparecerá en esta bandeja.
+                  }
+                </p>
+                <button
+                  type="button"
+                  (click)="cargar()"
+                  class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                >
+                  <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar bandeja
+                </button>
+              } @else {
+                <h3 class="text-lg font-bold text-white">No hay solicitudes en este estado</h3>
+                <p class="mx-auto max-w-md text-sm text-zinc-400">
+                  Prueba con otro filtro para ver el resto de propuestas de la sede.
+                </p>
+                <button
+                  type="button"
+                  (click)="filtro.set('TODAS')"
+                  class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                >
+                  <i class="pi pi-filter-slash" aria-hidden="true"></i> Ver todas
+                </button>
+              }
             </div>
           }
         </div>

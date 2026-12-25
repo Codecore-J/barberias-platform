@@ -14,13 +14,17 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, CurrencyPipe],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-6xl mx-auto space-y-8 bg-ambient-mesh transform-style-3d perspective-1200">
+    <div class="w-full max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
 
       <!-- Header -->
-      <div class="flex flex-col md:flex-row justify-between items-center gap-4 transform translate-z-12">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
 
         <div>
-          <h2 class="text-3xl font-display font-bold text-white">Panel de <span class="gold-gradient-text">Servicios</span></h2>
+          <div class="mb-1 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-400">
+            <i class="pi pi-list text-xs" aria-hidden="true"></i>
+            <span>Catálogo de la sede</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Panel de <span class="gold-gradient-text">Servicios</span></h2>
           <p class="text-sm text-zinc-400">
             @if (puedeGestionar()) {
               Gestiona los servicios y combos de {{ tenantService.nombreBarberiaActiva() }}
@@ -30,23 +34,29 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
           </p>
         </div>
         @if (puedeGestionar()) {
-          <button (click)="openForm()" class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:-translate-y-1 hover:scale-105 transition-transform flex items-center gap-2">
-            <i class="pi pi-plus"></i> Nuevo Servicio
+          <button (click)="openForm()" class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110 flex items-center gap-2">
+            <i class="pi pi-plus" aria-hidden="true"></i> Nuevo Servicio
           </button>
         }
       </div>
 
       <!-- Estado de Carga Global -->
       @if (serviciosService.isLoading() && !showForm()) {
-        <div class="flex justify-center items-center py-20">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500"></i>
+        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Cargando servicios y combos</h3>
+          <p class="text-sm text-zinc-400 max-w-md mx-auto">
+            Leyendo el catálogo de la sede. Tarda solo un momento.
+          </p>
         </div>
       }
 
       <!-- Filtros y Búsqueda -->
       @if (!showForm()) {
         <div class="glass-panel p-4 rounded-2xl border border-white/5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10">
-          <div class="flex items-center gap-2 overflow-x-auto text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <button (click)="filtroTipo.set('TODOS')"
                     class="px-3.5 py-1.5 rounded-xl font-medium transition-all flex items-center gap-1.5"
                     [ngClass]="filtroTipo() === 'TODOS'
@@ -97,7 +107,7 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
       @if (!showForm()) {
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transform-style-3d">
           @for (servicio of serviciosFiltrados(); track servicio.id) {
-            <div class="glass-card rounded-2xl p-6 relative group hover:-translate-y-2 hover:rotate-x-2 transition-all duration-300 transform-style-3d flex flex-col h-full border border-white/5 hover:border-amber-500/30"
+            <div class="glass-card rounded-2xl p-6 relative group transition-colors duration-300 flex flex-col h-full border border-white/5 hover:border-amber-500/30"
                  [ngClass]="servicio.estado === 'INACTIVO' ? 'opacity-60 saturate-50' : ''">
 
               <div class="flex justify-between items-start mb-3 transform translate-z-12">
@@ -162,13 +172,36 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
         </div>
 
         @if (serviciosFiltrados().length === 0 && !serviciosService.isLoading()) {
-          <div class="text-center py-20 transform translate-z-12 glass-panel rounded-3xl border border-white/5">
-            <i class="pi pi-folder-open text-5xl text-zinc-600 mb-4 block"></i>
-            <p class="text-zinc-400 font-medium">No se encontraron servicios ni combos.</p>
+          <div class="col-span-full rounded-3xl border border-white/10 glass-panel px-6 py-14 text-center space-y-3">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/25 bg-amber-500/10 text-amber-400">
+              <i class="pi" [ngClass]="filtroTipo() !== 'TODOS' || busquedaTexto ? 'pi-search' : 'pi-tag'" aria-hidden="true"></i>
+            </div>
             @if (filtroTipo() !== 'TODOS' || busquedaTexto) {
-              <button (click)="resetFiltros()" class="mt-3 text-xs text-amber-400 hover:underline">
-                Limpiar filtros
+              <h3 class="text-lg font-bold text-white">No hay resultados con estos filtros</h3>
+              <p class="mx-auto max-w-md text-sm text-zinc-400">
+                Prueba con otro tipo de servicio o borra la búsqueda para ver todo el catálogo.
+              </p>
+              <button (click)="resetFiltros()" class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20">
+                <i class="pi pi-filter-slash" aria-hidden="true"></i> Limpiar filtros
               </button>
+            } @else {
+              <h3 class="text-lg font-bold text-white">Este catálogo todavía está vacío</h3>
+              <p class="mx-auto max-w-md text-sm text-zinc-400">
+                @if (puedeGestionar()) {
+                  Crea el primer servicio para que los clientes puedan reservarlo.
+                } @else {
+                  Aún no hay servicios publicados en esta sede.
+                }
+              </p>
+              @if (puedeGestionar()) {
+                <button (click)="openForm()" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110">
+                  <i class="pi pi-plus" aria-hidden="true"></i> Crear primer servicio
+                </button>
+              } @else {
+                <button (click)="serviciosService.cargarServicios(true).subscribe()" class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20">
+                  <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar catálogo
+                </button>
+              }
             }
           </div>
         }
@@ -208,7 +241,7 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
 
               <!-- Nombre -->
               <div class="space-y-2 md:col-span-2">
-                <label for="servicio-nombre" class="text-xs font-bold text-zinc-400 uppercase">Nombre del Servicio</label>
+                <label for="servicio-nombre" class="text-xs font-bold text-zinc-400 uppercase">Nombre del Servicio</label>
                 <input id="servicio-nombre" type="text" formControlName="nombre" class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white focus:border-amber-500/50 outline-none">
               </div>
 

@@ -25,7 +25,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, CurrencyPipe, ModalShellComponent],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
+    <div class="space-y-8 pb-12 max-w-6xl mx-auto">
       <!-- Cabecera -->
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="space-y-1">
@@ -91,15 +91,26 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
 
       <!-- Cargando -->
       @if (cargando()) {
-        <div class="flex flex-col items-center justify-center py-20 gap-3">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500/70"></i>
-          <p class="text-xs text-zinc-500">Cargando tus servicios...</p>
+        <div class="space-y-4" aria-busy="true">
+          <div class="flex items-center gap-2 text-xs text-zinc-400">
+            <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
+            <span>Cargando tus servicios…</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            @for (tarjeta of [1, 2, 3]; track tarjeta) {
+              <div class="glass-card rounded-2xl p-5 border border-white/5 space-y-3">
+                <div class="h-3 w-20 rounded bg-white/5"></div>
+                <div class="h-5 w-2/3 rounded bg-white/5"></div>
+                <div class="h-3 w-1/2 rounded bg-white/5"></div>
+              </div>
+            }
+          </div>
         </div>
       } @else if (catalogoService.misServicios().length === 0) {
         <!-- Estado vacío -->
-        <div class="glass-panel rounded-3xl border border-white/5 py-20 px-6 text-center space-y-4">
+        <div class="glass-panel rounded-3xl border border-white/5 py-14 px-6 text-center space-y-4">
           <div
-            class="w-20 h-20 mx-auto rounded-3xl bg-zinc-800/40 border border-zinc-700/50 flex items-center justify-center text-3xl text-zinc-600"
+            class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl text-amber-400"
           >
             <i class="pi pi-briefcase"></i>
           </div>
@@ -113,7 +124,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
           @if (categoriasActivas().length > 0) {
             <button
               (click)="abrirFormulario()"
-              class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-2"
+              class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:brightness-110 transition-all inline-flex items-center gap-2"
             >
               <i class="pi pi-plus"></i> Pedir mi primer servicio
             </button>
@@ -140,10 +151,10 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                   </h3>
                 </div>
                 <div class="text-right shrink-0">
-                  <p class="text-lg font-bold text-amber-400">
+                  <p class="text-lg font-bold text-amber-400 tabular-nums">
                     {{ servicio.precio | currency: 'USD' : 'symbol' : '1.0-2' }}
                   </p>
-                  <p class="text-[11px] text-zinc-500">
+                  <p class="text-[11px] text-zinc-400">
                     <i class="pi pi-clock text-[9px] mr-1"></i>{{ servicio.duracionMinutos }} min
                   </p>
                 </div>
@@ -170,13 +181,13 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                   (click)="alternarActivo(servicio)"
                   [disabled]="procesandoId() === servicio.id"
                   class="flex items-center gap-2 text-xs font-semibold transition-colors disabled:opacity-50"
-                  [ngClass]="servicio.activo ? 'text-emerald-400' : 'text-zinc-500'"
+                  [ngClass]="servicio.activo ? 'text-amber-300' : 'text-zinc-400'"
                   [attr.aria-pressed]="servicio.activo"
                   [title]="servicio.activo ? 'Visible en el catálogo' : 'Oculto para los clientes'"
                 >
                   <span
                     class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
-                    [ngClass]="servicio.activo ? 'bg-emerald-500/80' : 'bg-zinc-700'"
+                    [ngClass]="servicio.activo ? 'bg-amber-500' : 'bg-zinc-700'"
                   >
                     <span
                       class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
@@ -206,7 +217,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
         [visible]="modalAbierto()"
         [titulo]="editandoId() ? 'Editar servicio' : 'Nuevo servicio'"
         subtitulo="Este es tu servicio: tú decides el nombre, el precio y cuánto dura."
-        icono="pi pi-scissors"
+        icono="pi pi-sparkles"
         ancho="lg"
         [cerrarBloqueado]="catalogoService.guardandoServicio()"
         (cerrar)="cerrarFormulario()">

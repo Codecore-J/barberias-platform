@@ -18,33 +18,44 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
   standalone: true,
   imports: [CommonModule, DatePipe],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-5xl mx-auto space-y-8 bg-ambient-mesh">
+    <div class="w-full max-w-5xl mx-auto space-y-8 bg-ambient-mesh">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-20">
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
             <i class="pi pi-shield text-xs"></i>
             <span>Plataforma · seguridad</span>
           </div>
-          <h2 class="text-3xl font-display font-bold text-white">Solicitudes de <span class="text-amber-400">antecedentes</span></h2>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Solicitudes de <span class="gold-gradient-text">antecedentes</span></h2>
           <p class="text-sm text-zinc-400">Pendientes de todas las sedes. Aprobar publica el antecedente; denegar exige motivo.</p>
         </div>
         <button (click)="cargar()"
-                class="px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-2">
+                class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2">
           <i class="pi pi-refresh" [ngClass]="cargando() ? 'pi-spin' : ''"></i> Actualizar
         </button>
       </div>
 
       @if (cargando()) {
-        <div class="flex justify-center items-center py-20 relative z-10">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500"></i>
+        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10" role="status" aria-live="polite">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Cargando solicitudes de antecedentes</h3>
+          <p class="text-sm text-zinc-400 max-w-md mx-auto">Revisando las solicitudes pendientes de todas las sedes.</p>
         </div>
       } @else if (solicitudes().length === 0) {
-        <div class="glass-panel p-12 text-center rounded-3xl border border-white/5 relative z-10 space-y-3">
-          <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-4xl text-emerald-400">
-            <i class="pi pi-check-circle"></i>
+        <div class="glass-panel px-6 py-14 text-center rounded-3xl border border-white/5 relative z-10 space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-2xl text-emerald-400">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
           </div>
           <h3 class="text-xl font-bold text-white">Todo al día · No hay antecedentes pendientes</h3>
           <p class="text-zinc-400 text-sm">Ninguna sede ha pedido un antecedente por revisar.</p>
+          <button
+            type="button"
+            (click)="cargar()"
+            class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+          >
+            <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar bandeja
+          </button>
         </div>
       } @else {
         <div class="space-y-4 relative z-10">

@@ -72,17 +72,17 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
       <!-- F4-05 · propuesta enviada: la plantilla no cambia hasta que la sede la apruebe -->
       @if (propuestaPendiente(); as propuesta) {
         <div
-          class="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4 flex items-start gap-3"
+          class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 flex items-start gap-3"
           role="status"
         >
-          <i class="pi pi-send text-sky-400 mt-0.5"></i>
-          <div class="text-sm text-sky-100 space-y-1">
+          <i class="pi pi-send text-amber-400 mt-0.5"></i>
+          <div class="text-sm text-amber-100 space-y-1">
             <p class="font-semibold">Tu propuesta está pendiente de aprobación.</p>
-            <p class="text-xs text-sky-200/80">
+            <p class="text-xs text-amber-200/80">
               Enviada el {{ propuesta.creadoAt | date: 'dd/MM/yyyy HH:mm' }}. Hasta que el
               administrador de la sede la apruebe, sigue vigente tu plantilla actual.
             </p>
-            <p class="text-xs text-sky-200/70 font-mono break-words">
+            <p class="text-xs text-amber-200/70 font-mono break-words">
               Propuesta: {{ resumenDias(propuesta.dias) }}
             </p>
           </div>
@@ -124,9 +124,17 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
       }
 
       @if (cargando()) {
-        <div class="flex flex-col items-center justify-center py-20 gap-3">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500/70"></i>
-          <p class="text-xs text-zinc-500">Cargando tu plantilla...</p>
+        <div class="glass-panel rounded-3xl border border-white/5 p-5 sm:p-6 space-y-4" aria-busy="true">
+          <div class="flex items-center gap-2 text-xs text-zinc-400">
+            <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
+            <span>Cargando tu plantilla…</span>
+          </div>
+          @for (dia of [1, 2, 3]; track dia) {
+            <div class="rounded-2xl border border-white/5 bg-white/[0.02] p-4 flex items-center justify-between gap-6">
+              <div class="h-4 w-24 rounded bg-white/5"></div>
+              <div class="h-8 flex-1 rounded-lg bg-white/5"></div>
+            </div>
+          }
         </div>
       } @else {
         <form [formGroup]="formPlantilla" (ngSubmit)="guardar()" novalidate>
