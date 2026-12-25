@@ -209,8 +209,36 @@ export class BarberiaService {
 
   // ── Helpers de mapeo ───────────────────────────────────────────────────────
 
+  /**
+   * Muestra como «admin» de la sede al administrador ACTIVO real: el usuario
+   * con fila `usuario_roles` (barberia_id de ESA sede) de rol ADMIN_BARBERIA y
+   * estado ACTIVO. Si la consulta no trae esos roles (lecturas de una sola sede,
+   * altas), se conserva el `responsable` histórico.
+   *
+   * Así una sede creada por el ADMINISTRADOR global con `adminBarberiaId` no
+   * pinta al global como su admin, y una sede sin administrador asignado queda
+   * en `null` (la tarjeta muestra «sin administrador»).
+   */
+  private adminVisibleDeSede(barberia: any): {
+    nombre: string | null;
+    estado: string | null;
+  } {
+    if (Array.isArray(barberia.usuarioRoles)) {
+      const admin = barberia.usuarioRoles[0]?.usuario;
+      return {
+        nombre: admin?.nombreCompleto ?? null,
+        estado: admin?.estadoCuenta ?? null,
+      };
+    }
+    return {
+      nombre: barberia.responsable?.nombreCompleto ?? null,
+      estado: barberia.responsable?.estadoCuenta ?? null,
+    };
+  }
+
   /** Mismo payload que `toResponse` sin `codigoAcceso` ni `enlaceUnico`. */
   private toLectura(barberia: any): BarberiaLecturaDto {
+    const admin = this.adminVisibleDeSede(barberia);
     return plainToInstance(BarberiaLectura, {
       id: barberia.id,
       nombre: barberia.nombre,
@@ -219,13 +247,14 @@ export class BarberiaService {
       ubicacion: barberia.ubicacion,
       logoUrl: barberia.logoUrl ?? null,
       responsableId: barberia.responsableId,
-      responsableNombre: barberia.responsable?.nombreCompleto ?? null,
-      responsableEstado: barberia.responsable?.estadoCuenta ?? null,
+      responsableNombre: admin.nombre,
+      responsableEstado: admin.estado,
       estado: barberia.estado,
     });
   }
 
   private toResponse(barberia: any): BarberiaResponseDto {
+    const admin = this.adminVisibleDeSede(barberia);
     return plainToInstance(BarberiaResponse, {
       id: barberia.id,
       nombre: barberia.nombre,
@@ -236,8 +265,8 @@ export class BarberiaService {
       codigoAcceso: barberia.codigoAcceso,
       enlaceUnico: barberia.enlaceUnico,
       responsableId: barberia.responsableId,
-      responsableNombre: barberia.responsable?.nombreCompleto ?? null,
-      responsableEstado: barberia.responsable?.estadoCuenta ?? null,
+      responsableNombre: admin.nombre,
+      responsableEstado: admin.estado,
       estado: barberia.estado,
     });
   }
@@ -1285,7 +1314,18 @@ export class BarberiaService {
       const sedes = await this.prisma.barberia.findMany({
         where: { estado: 'ACTIVO' },
         orderBy: { nombre: 'asc' },
-        include: { responsable: { select: { nombreCompleto: true, estadoCuenta: true } } },
+        include: {
+          responsable: { select: { nombreCompleto: true, estadoCuenta: true } },
+          // Admin ACTIVO real de la sede (para no mostrar al global creador).
+          usuarioRoles: {
+            where: { estado: 'ACTIVO', rol: { nombre: ROL_ADMIN_BARBERIA } },
+            select: {
+              usuario: { select: { nombreCompleto: true, estadoCuenta: true } },
+            },
+            orderBy: { id: 'asc' },
+            take: 1,
+          },
+        },
       });
 
       // `veCodigoDe` también da `true` al global, así que aquí se entrega el
@@ -1362,7 +1402,17 @@ export class BarberiaService {
   async findAll(): Promise<BarberiaResponseDto[]> {
     const barberias = await this.prisma.barberia.findMany({
       orderBy: { nombre: 'asc' },
-      include: { responsable: { select: { nombreCompleto: true, estadoCuenta: true } } },
+      include: {
+        responsable: { select: { nombreCompleto: true, estadoCuenta: true } },
+        usuarioRoles: {
+          where: { estado: 'ACTIVO', rol: { nombre: ROL_ADMIN_BARBERIA } },
+          select: {
+            usuario: { select: { nombreCompleto: true, estadoCuenta: true } },
+          },
+          orderBy: { id: 'asc' },
+          take: 1,
+        },
+      },
     });
     return barberias.map((b) => this.toResponse(b));
   }

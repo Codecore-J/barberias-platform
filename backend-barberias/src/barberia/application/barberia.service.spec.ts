@@ -1567,8 +1567,77 @@ describe('BarberiaService', () => {
       expect(prisma.barberia.findMany).toHaveBeenCalledWith({
         where: { estado: 'ACTIVO' },
         orderBy: { nombre: 'asc' },
-        include: { responsable: { select: { nombreCompleto: true, estadoCuenta: true } } },
+        include: {
+          responsable: { select: { nombreCompleto: true, estadoCuenta: true } },
+          usuarioRoles: {
+            where: { estado: 'ACTIVO', rol: { nombre: 'ADMIN_BARBERIA' } },
+            select: {
+              usuario: { select: { nombreCompleto: true, estadoCuenta: true } },
+            },
+            orderBy: { id: 'asc' },
+            take: 1,
+          },
+        },
       });
+    });
+
+    it('muestra al admin ACTIVO de la sede, no al global que la creó con adminBarberiaId', async () => {
+      (prisma.barberia.findMany as any).mockResolvedValue([
+        {
+          ...mockSede,
+          responsableId: 'global-1',
+          responsable: { nombreCompleto: 'Global Creador', estadoCuenta: 'ACTIVO' },
+          usuarioRoles: [
+            { usuario: { nombreCompleto: 'Admin Real', estadoCuenta: 'ACTIVO' } },
+          ],
+        },
+      ]);
+
+      const result = await service.findAllByResponsable('global-1', ADMINISTRADOR);
+
+      expect((result[0] as any).responsableNombre).toBe('Admin Real');
+      expect((result[0] as any).responsableEstado).toBe('ACTIVO');
+    });
+
+    it('si la sede no tiene ADMIN_BARBERIA activo muestra null (sin administrador)', async () => {
+      (prisma.barberia.findMany as any).mockResolvedValue([
+        {
+          ...mockSede,
+          responsableId: 'global-1',
+          responsable: { nombreCompleto: 'Global Creador', estadoCuenta: 'ACTIVO' },
+          usuarioRoles: [],
+        },
+      ]);
+
+      const result = await service.findAllByResponsable('global-1', ADMINISTRADOR);
+
+      expect((result[0] as any).responsableNombre).toBeNull();
+      expect((result[0] as any).responsableEstado).toBeNull();
+    });
+
+    it('en el flujo normal (el admin crea su sede) muestra el mismo admin de siempre', async () => {
+      (prisma.barberia.findMany as any).mockResolvedValue([
+        {
+          ...mockSede,
+          responsableId: 'admin-sede',
+          responsable: { nombreCompleto: 'Admin Sede', estadoCuenta: 'ACTIVO' },
+          usuarioRoles: [
+            { usuario: { nombreCompleto: 'Admin Sede', estadoCuenta: 'ACTIVO' } },
+          ],
+        },
+      ]);
+
+      const result = await service.findAllByResponsable('admin-sede', {
+        id: 'admin-sede',
+        correo: 'admin.sede@test.com',
+        roles: ['ADMIN_BARBERIA'],
+        rolesDetallados: [
+          { nombre: 'ADMIN_BARBERIA', barberiaId: SEDE, ambito: 'BARBERIA' },
+        ],
+      });
+
+      expect((result[0] as any).responsableNombre).toBe('Admin Sede');
+      expect((result[0] as any).responsableEstado).toBe('ACTIVO');
     });
 
     /**
