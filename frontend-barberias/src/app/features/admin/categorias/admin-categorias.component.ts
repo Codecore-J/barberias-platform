@@ -200,7 +200,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
               <thead class="bg-zinc-900/60 text-zinc-400 text-[11px] uppercase tracking-wider">
                 <tr>
                   <th class="text-left font-semibold px-5 py-3">Categoría</th>
-                  <th class="text-left font-semibold px-5 py-3">Descripción</th>
+                  <th class="text-left font-semibold px-5 py-3 hidden xl:table-cell">Descripción</th>
                   <th class="text-center font-semibold px-3 py-3">Servicios activos</th>
                   <th class="text-center font-semibold px-3 py-3">Estado</th>
                   @if (puedeGestionar()) {
@@ -229,7 +229,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
                         <span class="font-semibold text-white">{{ categoria.nombre }}</span>
                       </div>
                     </td>
-                    <td class="px-5 py-4 text-zinc-400 max-w-[280px]">
+                    <td class="px-5 py-4 text-zinc-400 max-w-[280px] hidden xl:table-cell">
                       <span class="line-clamp-2">
                         {{ categoria.descripcion || 'Sin descripción' }}
                       </span>

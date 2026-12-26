@@ -162,8 +162,8 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                 <tr class="border-b border-white/5 bg-zinc-900/60">
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Cliente</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Sede solicitada</th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Barberías</th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Solicitada</th>
+                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap hidden xl:table-cell">Barberías</th>
+                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap hidden xl:table-cell">Solicitada</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap">Resolución</th>
                 </tr>
               </thead>
@@ -181,12 +181,12 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                       <div class="text-zinc-200 font-medium">{{ fila.barberiaNombre }}</div>
                       <div class="text-[11px] text-zinc-400 font-mono">{{ fila.barberiaId }}</div>
                     </td>
-                    <td class="p-4">
+                    <td class="p-4 hidden xl:table-cell">
                       <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25 inline-flex items-center gap-1.5">
                         <i class="pi pi-building"></i> {{ fila.vinculacionesDelCliente }} en total
                       </span>
                     </td>
-                    <td class="p-4 text-zinc-400">
+                    <td class="p-4 text-zinc-400 hidden xl:table-cell">
                       {{ fila.solicitadaAt ? (fila.solicitadaAt | date:'dd MMM yyyy · HH:mm') : '—' }}
                     </td>
                     <td class="p-4">

@@ -274,7 +274,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                 <tr class="border-b border-white/5 bg-zinc-900/60">
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Cambio pedido</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Sede</th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Solicitado</th>
+                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap hidden xl:table-cell">Solicitado</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Estado</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap">
                     {{ esGlobal() && !soloLectura() ? 'Resolución' : 'Seguimiento' }}
@@ -302,7 +302,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                         {{ fila.barberia?.nombre ?? barberiaActiva()?.nombre ?? '—' }}
                       </div>
                     </td>
-                    <td class="p-4 text-zinc-400">
+                    <td class="p-4 text-zinc-400 hidden xl:table-cell">
                       <div>{{ fila.creadoAt ? (fila.creadoAt | date: 'dd MMM yyyy · HH:mm') : '—' }}</div>
                       <div class="text-[10px] text-zinc-500 font-mono mt-0.5" [title]="fila.solicitadoPor">
                         por {{ corto(fila.solicitadoPor) }}

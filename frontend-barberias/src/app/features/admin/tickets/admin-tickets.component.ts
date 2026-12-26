@@ -371,8 +371,8 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Fecha / Hora</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Cliente</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Servicios</th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Método</th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Cobrado Por</th>
+                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap hidden xl:table-cell">Método</th>
+                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap hidden xl:table-cell">Cobrado Por</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap">Total</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap">Acción</th>
                 </tr>
@@ -410,7 +410,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
                         }
                       </div>
                     </td>
-                    <td class="p-4">
+                    <td class="p-4 hidden xl:table-cell">
                       <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full inline-flex items-center gap-1.5 border"
                             [ngClass]="pago.estadoPago === 'ANULADO'
                               ? 'bg-zinc-800/40 text-zinc-400 border-zinc-700/40'
@@ -418,7 +418,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
                         <i [class]="getIconForMethod(pago.metodoPago)" class="text-amber-400"></i> {{ pago.metodoPago }}
                       </span>
                     </td>
-                    <td class="p-4 text-zinc-400">
+                    <td class="p-4 text-zinc-400 hidden xl:table-cell">
                       {{ pago.registradoPor?.nombreCompleto || 'Sistema' }}
                       @if (pago.estadoPago === 'ANULADO' && pago.anuladoPor) {
                         <div class="text-[10px] text-rose-400/80">Anuló: {{ pago.anuladoPor.nombreCompleto }}</div>

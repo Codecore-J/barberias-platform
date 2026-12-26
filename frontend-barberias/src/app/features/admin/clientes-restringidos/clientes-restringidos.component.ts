@@ -158,9 +158,9 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
               <thead>
                 <tr class="border-b border-white/5 bg-zinc-900/60">
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Cliente</th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Motivo</th>
+                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap hidden xl:table-cell">Motivo</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Inasistencias</th>
-                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">Vinculado desde</th>
+                  <th class="p-4 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap hidden xl:table-cell">Vinculado desde</th>
                   <th class="p-4 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap">Acción</th>
                 </tr>
               </thead>
@@ -171,10 +171,10 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                       <div class="font-bold text-white">{{ fila.nombreCompleto }}</div>
                       <div class="text-[11px] text-zinc-400">{{ fila.correo }}</div>
                       @if (fila.telefono) {
-                        <div class="text-[11px] text-zinc-400 font-mono">{{ fila.telefono }}</div>
+                        <div class="text-[11px] text-zinc-400 font-mono hidden xl:block">{{ fila.telefono }}</div>
                       }
                     </td>
-                    <td class="p-4">
+                    <td class="p-4 hidden xl:table-cell">
                       @if (fila.motivoRestriccion) {
                         <p class="text-zinc-300 max-w-[260px]">{{ fila.motivoRestriccion }}</p>
                       } @else {
@@ -194,7 +194,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                         {{ fila.contadorNoPresentado === 1 ? 'vez' : 'veces' }}
                       </span>
                     </td>
-                    <td class="p-4 text-zinc-400">
+                    <td class="p-4 text-zinc-400 hidden xl:table-cell">
                       {{ fila.vinculadoDesde ? (fila.vinculadoDesde | date: 'dd MMM yyyy') : '—' }}
                     </td>
                     <td class="p-4">
