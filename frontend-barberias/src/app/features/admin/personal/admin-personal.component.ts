@@ -624,7 +624,9 @@ export class AdminPersonalComponent implements OnInit {
 
   readonly puedeGestionarPersonal = computed(() => {
     const roles = this.authService.authState().user?.roles ?? [];
-    return roles.includes('ADMIN_BARBERIA');
+    // El ADMINISTRADOR global supervisa en solo lectura aunque tenga también el
+    // rol ADMIN_BARBERIA en la sede seleccionada: no invita, edita ni quita.
+    return roles.includes('ADMIN_BARBERIA') && !roles.includes('ADMINISTRADOR');
   });
 
   private readonly fb = inject(FormBuilder);
@@ -712,7 +714,7 @@ export class AdminPersonalComponent implements OnInit {
   readonly puedeMostrarBotonInvitar = computed(() => {
     const roles = this.authService.authState().user?.roles ?? [];
     // Solo el ADMIN_BARBERIA de la sede invita personal; el global supervisa en solo lectura.
-    return roles.includes('ADMIN_BARBERIA');
+    return roles.includes('ADMIN_BARBERIA') && !roles.includes('ADMINISTRADOR');
   });
 
   ngOnInit() {

@@ -311,3 +311,51 @@ describe('AdminPersonalComponent', () => {
     expect(component.formularioPersonalAbierto()).toBe(true);
   });
 });
+
+describe('AdminPersonalComponent - solo lectura global', () => {
+  it('oculta acciones de escritura cuando la cuenta es ADMINISTRADOR global con sede', async () => {
+    const obtenerPersonal = vi.fn(() => of([]));
+    await TestBed.configureTestingModule({
+      imports: [AdminPersonalComponent],
+      providers: [
+        { provide: PersonalService, useValue: { obtenerPersonal, invitarMiembro: vi.fn(), actualizarMiembro: vi.fn() } },
+        { provide: TenantService, useValue: { barberiaActiva: signal({ id: 'shop-qa', nombre: 'Sede QA' }), nombreBarberiaActiva: signal('Sede QA') } },
+        { provide: AuthService, useValue: { authState: signal({ user: { roles: ['ADMINISTRADOR', 'ADMIN_BARBERIA'] }, isAuthenticated: true }) } },
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } },
+        { provide: HorariosService, useValue: { agregarExcepcionBarbero: vi.fn(() => of({})) } },
+        { provide: ConfirmDialogService, useValue: { confirm: vi.fn() } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AdminPersonalComponent);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    expect(component.puedeGestionarPersonal()).toBe(false);
+    expect(component.puedeMostrarBotonInvitar()).toBe(false);
+    const buttons = [...fixture.nativeElement.querySelectorAll('button')];
+    expect(buttons.some((b: HTMLButtonElement) => b.textContent?.includes('Invitar Miembro'))).toBe(false);
+  });
+
+  it('muestra acciones de escritura para el admin de sede normal', async () => {
+    const obtenerPersonal = vi.fn(() => of([]));
+    await TestBed.configureTestingModule({
+      imports: [AdminPersonalComponent],
+      providers: [
+        { provide: PersonalService, useValue: { obtenerPersonal, invitarMiembro: vi.fn(), actualizarMiembro: vi.fn() } },
+        { provide: TenantService, useValue: { barberiaActiva: signal({ id: 'shop-qa', nombre: 'Sede QA' }), nombreBarberiaActiva: signal('Sede QA') } },
+        { provide: AuthService, useValue: { authState: signal({ user: { roles: ['ADMIN_BARBERIA'] }, isAuthenticated: true }) } },
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } },
+        { provide: HorariosService, useValue: { agregarExcepcionBarbero: vi.fn(() => of({})) } },
+        { provide: ConfirmDialogService, useValue: { confirm: vi.fn() } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AdminPersonalComponent);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    expect(component.puedeGestionarPersonal()).toBe(true);
+    expect(component.puedeMostrarBotonInvitar()).toBe(true);
+  });
+});
