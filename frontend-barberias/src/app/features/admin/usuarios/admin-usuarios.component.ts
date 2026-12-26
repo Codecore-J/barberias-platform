@@ -849,7 +849,12 @@ interface TarjetaSede {
                 @if (rolPermiteSede()) {
                   <div>
                     <label for="usuario-barberia" class="block text-xs font-semibold text-zinc-400 mb-1.5">
-                      Barbería <span class="text-rose-400">*</span>
+                      Barbería
+                      @if (rolRequiereSede()) {
+                        <span class="text-rose-400">*</span>
+                      } @else {
+                        <span class="text-zinc-500 text-[10px] font-normal">(opcional)</span>
+                      }
                     </label>
                     <select
                       id="usuario-barberia"
@@ -860,12 +865,17 @@ interface TarjetaSede {
                       class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                     >
                       <option value="">
-                        {{ cargandoBarberias() ? 'Cargando sedes…' : 'Elige una sede' }}
+                        {{ cargandoBarberias() ? 'Cargando sedes…' : (rolRequiereSede() ? 'Elige una sede' : 'Sin sede (la creo yo al entrar)') }}
                       </option>
                       @for (barberia of barberias(); track barberia.id) {
                         <option [ngValue]="barberia.id">{{ barberia.nombre }}</option>
                       }
                     </select>
+                    @if (!rolRequiereSede() && rolPermiteSede()) {
+                      <p class="text-[11px] text-zinc-400 mt-1.5">
+                        Si la dejas vacía, ese usuario crea su sede en su primer acceso y el rol de barbero se activa automáticamente al tenerla.
+                      </p>
+                    }
                     @if (errorBarberias()) {
                       <p class="text-[11px] text-rose-400 mt-1.5">{{ errorBarberias() }}</p>
                     }
