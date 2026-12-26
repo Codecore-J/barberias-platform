@@ -6,6 +6,7 @@ import {
   normalizarTelefonoRD,
 } from '../../../shared/identidad.validator.js';
 import {
+  IsBoolean,
   IsEmail,
   IsIn,
   IsNotEmpty,
@@ -101,4 +102,8 @@ export class CrearUsuarioPlataformaDto {
   @IsOptional()
   @IsUUID()
   barberiaId?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  tambienBarbero?: boolean;
 }

@@ -15,7 +15,7 @@ import {
   horaRelojHHMM,
 } from '../../shared/time/tiempo.service.js';
 import { AuditoriaService } from '../../auditoria/application/auditoria.service.js';
-import { AMBITO_BARBERIA, ROL_ADMINISTRADOR, ROL_ADMIN_BARBERIA } from '../domain/roles.js';
+import { AMBITO_BARBERIA, ROL_ADMINISTRADOR, ROL_ADMIN_BARBERIA, ROL_BARBERO } from '../domain/roles.js';
 import { asegurarSedeSinAdmin, esConflictoAdminUnico } from '../domain/administrador-sede.js';
 import type { Prisma } from '@prisma/client';
 import type { UsuarioAutenticado } from '../domain/jwt.interface.js';
@@ -890,6 +890,8 @@ export class UsuariosPlataformaService {
 
     const barberiaId = dto.barberiaId ?? null;
     const esDeSede = rol.ambito === AMBITO_BARBERIA;
+    const crearBarberoTambien =
+      dto.rolNombre === ROL_ADMIN_BARBERIA && dto.tambienBarbero === true;
 
     // Nuevo flujo: ADMIN_BARBERIA puede crearse sin sede (creara la suya al entrar).
     // Solo BARBERO exige sede desde el alta.
@@ -897,6 +899,13 @@ export class UsuariosPlataformaService {
       throw reglaDeNegocio(
         'BARBERIA_REQUERIDA',
         `El rol ${rol.nombre} es de ámbito BARBERIA y exige barbería.`,
+      );
+    }
+
+    if (crearBarberoTambien && !barberiaId) {
+      throw reglaDeNegocio(
+        'BARBERIA_REQUERIDA',
+        'El rol BARBERO es de ámbito BARBERIA y exige barbería.',
       );
     }
 
@@ -915,6 +924,18 @@ export class UsuariosPlataformaService {
 
       if (!barberia) {
         throw new NotFoundException('Barbería no encontrada.');
+      }
+    }
+
+    let rolBarbero: { id: string; nombre: string; ambito: string } | null = null;
+    if (crearBarberoTambien) {
+      rolBarbero = await this.prisma.rol.findUnique({
+        where: { nombre: ROL_BARBERO },
+        select: { id: true, nombre: true, ambito: true },
+      });
+      if (!rolBarbero) {
+        this.logger.error('El rol BARBERO no existe en el catálogo. Ejecuta: npm run seed');
+        throw new InternalServerErrorException('Error de configuración del sistema.');
       }
     }
 
@@ -953,6 +974,12 @@ export class UsuariosPlataformaService {
           data: { usuarioId: usuario.id, rolId: rol.id, barberiaId },
         });
 
+        if (crearBarberoTambien && rolBarbero) {
+          await tx.usuarioRol.create({
+            data: { usuarioId: usuario.id, rolId: rolBarbero.id, barberiaId },
+          });
+        }
+
         await this.auditoria.registrarEvento(
           {
             usuarioId: solicitante.id,
@@ -963,7 +990,9 @@ export class UsuariosPlataformaService {
             contexto: {
               correo: usuario.correo,
               nombreCompleto: usuario.nombreCompleto,
-              rol: rol.nombre,
+              rol: crearBarberoTambien
+                ? [ROL_ADMIN_BARBERIA, ROL_BARBERO]
+                : rol.nombre,
               barberiaId,
             },
           },
@@ -984,7 +1013,7 @@ export class UsuariosPlataformaService {
         telefono: creado.telefono,
         estadoCuenta: creado.estadoCuenta,
         fechaRegistro: creado.creadoAt,
-        roles: [rol.nombre],
+        roles: crearBarberoTambien ? [ROL_ADMIN_BARBERIA, ROL_BARBERO] : [rol.nombre],
       };
     } catch (error: any) {
       // F6 · el trigger de administrador único puede ganar la carrera: se traduce

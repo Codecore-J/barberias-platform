@@ -93,6 +93,8 @@ export interface CrearUsuarioRequest {
   rolNombre: RolPlataforma;
   /** Obligatorio para ADMIN_BARBERIA y BARBERO; prohibido para roles GLOBAL. */
   barberiaId?: string;
+  /** Si true y rol ADMIN_BARBERIA, también asigna BARBERO en la misma sede. */
+  tambienBarbero?: boolean;
 }
 
 /**

@@ -831,6 +831,21 @@ interface TarjetaSede {
                   </select>
                 </div>
 
+                @if (formRol() === 'ADMIN_BARBERIA') {
+                  <div class="sm:col-span-2 flex items-center gap-2">
+                    <input
+                      id="usuario-tambien-barbero"
+                      type="checkbox"
+                      [ngModel]="formTambienBarbero()"
+                      (ngModelChange)="formTambienBarbero.set($event)"
+                      [disabled]="creando()"
+                    />
+                    <label for="usuario-tambien-barbero" class="text-xs text-zinc-300">
+                      También atiende como barbero
+                    </label>
+                  </div>
+                }
+
                 @if (rolPermiteSede()) {
                   <div>
                     <label for="usuario-barberia" class="block text-xs font-semibold text-zinc-400 mb-1.5">
@@ -1964,6 +1979,7 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
   readonly formCedula = signal('');
   readonly formPassword = signal('');
   readonly formRol = signal<RolPlataforma>('CLIENTE');
+  readonly formTambienBarbero = signal<boolean>(false);
   readonly formBarberiaId = signal('');
   readonly creando = signal(false);
   readonly errorCreacion = signal<string | null>(null);
@@ -2038,7 +2054,9 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
    * 24 dic 2026 · solo BARBERO exige sede al alta. Un ADMIN_BARBERIA crea la
    * suya en su primer acceso, así que no se pide ni se valida sede para él.
    */
-  readonly rolPermiteSede = computed(() => this.formRol() === 'BARBERO');
+  readonly rolPermiteSede = computed(
+    () => this.formRol() === 'BARBERO' || (this.formRol() === 'ADMIN_BARBERIA' && this.formTambienBarbero()),
+  );
 
   readonly rolRequiereSede = computed(
     () => this.formRol() === 'BARBERO',
@@ -2225,6 +2243,7 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
   alCambiarRol(rol: RolPlataforma): void {
     this.formRol.set(rol);
     this.conflictoAdminSede.set(null);
+    if (rol !== 'ADMIN_BARBERIA') this.formTambienBarbero.set(false);
   }
 
   confirmarCreacion(): void {
@@ -2247,6 +2266,9 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
       rolNombre: this.formRol(),
       ...(cedula ? { cedula } : {}),
       ...(requiereSede ? { barberiaId: this.formBarberiaId() } : {}),
+      ...(this.formRol() === 'ADMIN_BARBERIA'
+        ? { tambienBarbero: this.formTambienBarbero() }
+        : {}),
     };
 
     this.creando.set(true);
