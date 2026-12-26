@@ -35,8 +35,10 @@ export interface InvitarPersonalRequest {
 }
 
 export interface ActualizarPersonalRequest {
-  estado: 'ACTIVO' | 'INACTIVO';
-  rolNombre: RolPersonal;
+  estado?: 'ACTIVO' | 'INACTIVO';
+  rolNombre?: RolPersonal;
+  quitarRolBarbero?: boolean;
+  conservarRolAdministrador?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

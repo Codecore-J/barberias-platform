@@ -1007,7 +1007,9 @@ export class UsuariosPlataformaService {
         telefono: creado.telefono,
         estadoCuenta: creado.estadoCuenta,
         fechaRegistro: creado.creadoAt,
-        roles: crearBarberoTambien ? [ROL_ADMIN_BARBERIA, ROL_BARBERO] : [rol.nombre],
+        roles: crearBarberoTambien && barberiaId
+          ? [ROL_ADMIN_BARBERIA, ROL_BARBERO]
+          : [rol.nombre],
       };
     } catch (error: any) {
       // F6 · el trigger de administrador único puede ganar la carrera: se traduce

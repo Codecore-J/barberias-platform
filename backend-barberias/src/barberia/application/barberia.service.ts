@@ -969,6 +969,16 @@ export class BarberiaService {
             }
           }
 
+          if (
+            rol.nombre === ROL_BARBERO &&
+            dto.conservarRolAdministrador === true
+          ) {
+            await tx.usuario.update({
+              where: { id: usuarioExistente.id },
+              data: { tambienAtiendeComoBarbero: true },
+            });
+          }
+
           await this.auditoria.registrarEvento(
             {
               usuarioId: solicitante.id,
@@ -1159,7 +1169,11 @@ export class BarberiaService {
     // I-06: los campos son independientes, pero una petición vacía no describe
     // ninguna operación. Se rechaza aquí y no con un 400 de validación para que
     // el mensaje diga qué falta en lugar de listar los campos del DTO.
-    if (dto.estado === undefined && dto.rolNombre === undefined) {
+    if (
+      dto.estado === undefined &&
+      dto.rolNombre === undefined &&
+      dto.quitarRolBarbero === undefined
+    ) {
       throw reglaDeNegocio(
         'SIN_CAMBIOS',
         'Indica al menos el estado o el rol que quieres cambiar.',
@@ -1169,7 +1183,7 @@ export class BarberiaService {
     const [usuario, rol] = await Promise.all([
       this.prisma.usuario.findUnique({
         where: { id: usuarioId },
-        select: { id: true },
+        select: { id: true, nombreCompleto: true, correo: true, telefono: true, estadoCuenta: true },
       }),
       // Sin `rolNombre` no hay nada que resolver: se conserva el rol actual.
       dto.rolNombre
@@ -1190,6 +1204,102 @@ export class BarberiaService {
       // vínculo cuando la petición no envió uno de los dos campos.
       select: { id: true, estado: true, rol: { select: { nombre: true } } },
     });
+    // Cuenta dual · activar/desactivar el rol BARBERO sin tocar el de admin.
+    if (dto.quitarRolBarbero === true) {
+      const barberoRel = relaciones.find((r) => r.rol?.nombre === ROL_BARBERO);
+      const adminRel = relaciones.find((r) => r.rol?.nombre === ROL_ADMIN_BARBERIA);
+      await this.prisma.$transaction(async (tx) => {
+        if (barberoRel) {
+          await tx.usuarioRol.delete({ where: { id: barberoRel.id } });
+        }
+        await tx.usuario.update({
+          where: { id: usuarioId },
+          data: { tambienAtiendeComoBarbero: false, tokenVersion: { increment: 1 } },
+        });
+        await this.auditoria.registrarEvento(
+          {
+            usuarioId: solicitante.id,
+            barberiaId,
+            accion: 'PERSONAL_SEDE_ACTUALIZADO',
+            entidad: 'usuarios',
+            entidadId: usuarioId,
+            contexto: { quitarRolBarbero: true },
+          },
+          tx,
+        );
+      });
+      return {
+        id: usuario.id,
+        nombreCompleto: usuario.nombreCompleto,
+        correo: usuario.correo,
+        telefono: usuario.telefono,
+        ['estadoCuenta']: usuario.estadoCuenta,
+        estado: usuario.estadoCuenta,
+        estadoSede: adminRel?.estado ?? 'ACTIVO',
+        roles: [ROL_ADMIN_BARBERIA],
+      };
+    }
+
+    if (
+      dto.conservarRolAdministrador === true &&
+      dto.rolNombre === ROL_BARBERO
+    ) {
+      const administraLaSede =
+        relaciones.some((r) => r.rol?.nombre === ROL_ADMIN_BARBERIA) ||
+        (await this.prisma.barberia.findUnique({
+          where: { id: barberiaId },
+          select: { responsableId: true },
+        }))?.responsableId === usuarioId;
+      if (!administraLaSede) {
+        throw new ForbiddenException(
+          'Solo el administrador de la sede puede activar el rol de barbero.',
+        );
+      }
+      const rolBarbero = await this.prisma.rol.findUnique({
+        where: { nombre: ROL_BARBERO },
+        select: { id: true },
+      });
+      if (!rolBarbero) throw new InternalServerErrorException('Rol BARBERO no existe.');
+      await this.prisma.$transaction(async (tx) => {
+        await tx.usuarioRol.createMany({
+          data: [
+            {
+              usuarioId,
+              rolId: rolBarbero.id,
+              barberiaId,
+              estado: 'ACTIVO',
+            },
+          ],
+          skipDuplicates: true,
+        });
+        await tx.usuario.update({
+          where: { id: usuarioId },
+          data: { tambienAtiendeComoBarbero: true },
+        });
+        await this.auditoria.registrarEvento(
+          {
+            usuarioId: solicitante.id,
+            barberiaId,
+            accion: 'PERSONAL_SEDE_ACTUALIZADO',
+            entidad: 'usuarios',
+            entidadId: usuarioId,
+            contexto: { activarBarbero: true },
+          },
+          tx,
+        );
+      });
+      return {
+        id: usuario.id,
+        nombreCompleto: usuario.nombreCompleto,
+        correo: usuario.correo,
+        telefono: usuario.telefono,
+        ['estadoCuenta']: usuario.estadoCuenta,
+        estado: usuario.estadoCuenta,
+        estadoSede: 'ACTIVO',
+        roles: [ROL_ADMIN_BARBERIA, ROL_BARBERO],
+      };
+    }
+
     if (relaciones.length === 0)
       throw new NotFoundException(
         'El usuario no pertenece al personal de esta sede.',

@@ -85,4 +85,8 @@ export class ActualizarPersonalDto {
   @IsOptional()
   @IsBoolean()
   quitarRolBarbero?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  conservarRolAdministrador?: boolean;
 }
