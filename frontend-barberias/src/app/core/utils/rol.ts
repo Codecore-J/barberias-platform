@@ -36,6 +36,13 @@ export const ETIQUETA_ROL: Readonly<Record<RolSesion, string>> = {
  * Rol efectivo de la sesión. Sin roles (o con roles que el frontend no
  * conoce) devuelve `SIN_ROL`, nunca `CLIENTE`.
  */
+export function esCuentaDualAdminBarbero(
+  roles: readonly string[] | null | undefined,
+): boolean {
+  if (!roles) return false;
+  return roles.includes('ADMIN_BARBERIA') && roles.includes('BARBERO');
+}
+
 export function rolEfectivo(roles: readonly string[] | null | undefined): RolSesion {
   if (!roles || roles.length === 0) return 'SIN_ROL';
   return PRIORIDAD.find((rol) => roles.includes(rol)) ?? 'SIN_ROL';

@@ -679,6 +679,26 @@ describe('UsuariosPlataformaService (E4-03/5 · D09/D24)', () => {
       expect(resultado.roles).toEqual(['ADMIN_BARBERIA']);
     });
 
+    it('VERDE: ADMIN_BARBERIA con tambienBarbero sin sede guarda la intención y no crea BARBERO', async () => {
+      mockPrisma.usuario.findFirst.mockResolvedValue(null);
+      mockPrisma.rol.findUnique.mockResolvedValue(adminSede);
+      mockPrisma.usuario.create.mockResolvedValue(usuarioCreado);
+      mockPrisma.usuarioRol.create.mockResolvedValue({ id: 'uuid-usuario-rol' });
+
+      const resultado = await service.crearUsuario(
+        { ...dtoBase, rolNombre: 'ADMIN_BARBERIA', tambienBarbero: true },
+        global,
+      );
+
+      const [argumento] = mockPrisma.usuario.create.mock.calls[0];
+      expect(argumento.data).toMatchObject({ tambienAtiendeComoBarbero: true });
+      expect(mockPrisma.usuarioRol.create).toHaveBeenCalledTimes(1);
+      expect(mockPrisma.usuarioRol.create).toHaveBeenCalledWith({
+        data: { usuarioId: 'uuid-nuevo', rolId: 'rol-admin-sede', barberiaId: null },
+      });
+      expect(resultado.roles).toEqual(['ADMIN_BARBERIA']);
+    });
+
     it('ROJO: la carrera con otro alta (P2002) también sale como 409', async () => {
       mockPrisma.usuario.findFirst.mockResolvedValue(null);
       mockPrisma.rol.findUnique.mockResolvedValue(rolCliente);

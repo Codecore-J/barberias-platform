@@ -125,6 +125,18 @@ import { AuthService } from '../../../auth/auth.service';
                   </div>
                 </div>
 
+                @if (miembro.roles.includes('ADMIN_BARBERIA')) {
+                  <label class="flex items-center gap-2 text-xs text-zinc-300 mt-2">
+                    <input
+                      type="checkbox"
+                      [checked]="miembro.roles.includes('BARBERO')"
+                      (change)="toggleDualAdmin(miembro, $any($event.target).checked)"
+                      class="accent-amber-500"
+                    />
+                    También atiende como barbero
+                  </label>
+                }
+
                 <div class="mt-auto pt-4 flex gap-2 border-t border-white/5">
                   @if (puedeGestionarPersonal()) {
                     <button
@@ -724,6 +736,31 @@ export class AdminPersonalComponent implements OnInit {
       },
       error: () => {
         this.cargando.set(false);
+      },
+    });
+  }
+
+  toggleDualAdmin(miembro: Personal, activar: boolean): void {
+    const dto = activar
+      ? { rolNombre: 'BARBERO' as const, conservarRolAdministrador: true }
+      : { quitarRolBarbero: true };
+    this.personalService.actualizarMiembro(miembro.id, dto).subscribe({
+      next: (actualizado) => {
+        this.personal.set(
+          this.personal().map((p) => (p.id === miembro.id ? actualizado : p)),
+        );
+        this.toast.success(
+          activar
+            ? 'El administrador también atiende como barbero.'
+            : 'Se quitó el rol de barbero.',
+          'Equipo',
+        );
+      },
+      error: (err) => {
+        this.toast.error(
+          err?.error?.mensaje ?? 'No se pudo actualizar el rol dual.',
+          'Equipo',
+        );
       },
     });
   }

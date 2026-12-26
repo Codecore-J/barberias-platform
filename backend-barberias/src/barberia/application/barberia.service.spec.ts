@@ -650,6 +650,76 @@ describe('BarberiaService', () => {
     });
   });
 
+  describe('dual admin-barbero · toggle Equipo', () => {
+    it('quitarRolBarbero borra el vínculo BARBERO y marca la intención false', async () => {
+      vi.mocked(prisma.usuario.findUnique).mockResolvedValue({
+        id: 'miembro-1',
+        nombreCompleto: 'Admin Uno',
+        correo: 'admin@example.com',
+        telefono: '8095554321',
+        estadoCuenta: 'ACTIVO',
+      } as any);
+      vi.mocked(prisma.usuarioRol.findMany).mockResolvedValue([
+        { id: 'rel-admin', estado: 'ACTIVO', rol: { nombre: 'ADMIN_BARBERIA' } },
+        { id: 'rel-barbero', estado: 'ACTIVO', rol: { nombre: 'BARBERO' } },
+      ] as any);
+      vi.mocked(prisma.usuarioRol.delete).mockResolvedValue({} as any);
+      vi.mocked(prisma.usuario.update).mockResolvedValue({} as any);
+
+      const resultado = await service.actualizarPersonal(
+        BARBERIA_A,
+        'miembro-1',
+        { quitarRolBarbero: true },
+        ADMIN_A,
+      );
+
+      expect(prisma.usuarioRol.delete).toHaveBeenCalledWith({
+        where: { id: 'rel-barbero' },
+      });
+      expect(prisma.usuario.update).toHaveBeenCalledWith({
+        where: { id: 'miembro-1' },
+        data: { tambienAtiendeComoBarbero: false, tokenVersion: { increment: 1 } },
+      });
+      expect(resultado.roles).toEqual(['ADMIN_BARBERIA']);
+    });
+
+    it('activar barbero con conservarRolAdministrador crea el vínculo BARBERO y la intención', async () => {
+      vi.mocked(prisma.usuario.findUnique).mockResolvedValue({
+        id: 'miembro-1',
+        nombreCompleto: 'Admin Uno',
+        correo: 'admin@example.com',
+        telefono: '8095554321',
+        estadoCuenta: 'ACTIVO',
+      } as any);
+      vi.mocked(prisma.barberia.findUnique).mockResolvedValue({
+        responsableId: 'otro',
+      } as any);
+      vi.mocked(prisma.usuarioRol.findMany).mockResolvedValue([
+        { id: 'rel-admin', estado: 'ACTIVO', rol: { nombre: 'ADMIN_BARBERIA' } },
+      ] as any);
+      vi.mocked(prisma.rol.findUnique).mockResolvedValue({
+        id: 'rol-barbero',
+        nombre: 'BARBERO',
+      } as any);
+      vi.mocked(prisma.usuarioRol.createMany).mockResolvedValue({ count: 1 } as any);
+      vi.mocked(prisma.usuario.update).mockResolvedValue({} as any);
+
+      const resultado = await service.actualizarPersonal(
+        BARBERIA_A,
+        'miembro-1',
+        { rolNombre: 'BARBERO', conservarRolAdministrador: true },
+        ADMIN_A,
+      );
+
+      expect(prisma.usuarioRol.createMany).toHaveBeenCalled();
+      expect(prisma.usuario.update).toHaveBeenCalledWith({
+        where: { id: 'miembro-1' },
+        data: { tambienAtiendeComoBarbero: true },
+      });
+      expect(resultado.roles).toEqual(['ADMIN_BARBERIA', 'BARBERO']);
+    });
+  });
+
   describe('create · E0-07 y E1-07', () => {
     const responsableId = 'responsable-1';
     const dto = {

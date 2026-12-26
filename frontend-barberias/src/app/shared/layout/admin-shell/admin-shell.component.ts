@@ -15,7 +15,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../auth/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TenantService } from '../../../core/services/tenant.service';
-import { ETIQUETA_ROL, RolSesion, rolEfectivo } from '../../../core/utils/rol.js';
+import { ETIQUETA_ROL, RolSesion, rolEfectivo, esCuentaDualAdminBarbero } from '../../../core/utils/rol.js';
 import {
   gruposVisiblesPara,
   type GrupoNav,
@@ -66,6 +66,17 @@ import {
           <span class="block truncate text-[10px] text-zinc-400">{{ nombreSede() }}</span>
         </span>
       </a>
+
+      @if (esCuentaDual()) {
+        <select
+          class="shrink-0 rounded-lg border border-amber-500/30 bg-zinc-900/80 px-2 py-1 text-[10px] font-semibold text-amber-300 focus:outline-none"
+          [value]="vista()"
+          (change)="cambiarVista($any($event.target).value)"
+        >
+          <option value="admin">Administrar sede</option>
+          <option value="barbero">Atender clientes</option>
+        </select>
+      }
 
       <span
         class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-tr from-amber-600 to-amber-300 text-xs font-bold text-zinc-950"
@@ -175,6 +186,31 @@ import {
               </span>
               <p class="min-w-0 flex-1 line-clamp-2 break-words text-[13px] font-semibold leading-tight text-zinc-100" [title]="nombreSede()">{{ nombreSede() }}</p>
             </div>
+
+            @if (esCuentaDual()) {
+              <div class="mt-2.5 flex items-center gap-1 rounded-lg border border-amber-500/20 bg-zinc-900/60 p-1">
+                <button
+                  type="button"
+                  (click)="cambiarVista('admin')"
+                  class="flex-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors"
+                  [class.bg-amber-500/20]="vista() === 'admin'"
+                  [class.text-amber-300]="vista() === 'admin'"
+                  [class.text-zinc-400]="vista() !== 'admin'"
+                >
+                  Administrar sede
+                </button>
+                <button
+                  type="button"
+                  (click)="cambiarVista('barbero')"
+                  class="flex-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors"
+                  [class.bg-amber-500/20]="vista() === 'barbero'"
+                  [class.text-amber-300]="vista() === 'barbero'"
+                  [class.text-zinc-400]="vista() !== 'barbero'"
+                >
+                  Atender clientes
+                </button>
+              </div>
+            }
 
             <!-- Acciones -->
             <div class="mt-2.5 flex items-center gap-2">
@@ -512,7 +548,20 @@ export class AdminShellComponent implements AfterViewChecked {
   /** En móvil el drawer siempre se abre expandido, aunque el escritorio esté colapsado. */
   readonly compacto = computed(() => this.colapsado() && !this.drawerAbierto());
 
-  readonly rol = computed<RolSesion>(() => rolEfectivo(this.authService.authState().user?.roles));
+  /** Vista elegida por una cuenta dual ADMIN_BARBERIA + BARBERO. */
+  readonly vista = signal<'admin' | 'barbero'>(
+    localStorage.getItem('vista_admin_barbero') === 'barbero' ? 'barbero' : 'admin',
+  );
+
+  readonly esCuentaDual = computed(() =>
+    esCuentaDualAdminBarbero(this.authService.authState().user?.roles),
+  );
+
+  readonly rol = computed<RolSesion>(() => {
+    const roles = this.authService.authState().user?.roles;
+    if (!esCuentaDualAdminBarbero(roles)) return rolEfectivo(roles);
+    return this.vista() === 'barbero' ? 'BARBERO' : 'ADMIN_BARBERIA';
+  });
 
   readonly esAdministrador = computed(() => this.rol() === 'ADMINISTRADOR');
 
@@ -636,6 +685,15 @@ export class AdminShellComponent implements AfterViewChecked {
 
   salir(): void {
     this.cerrarSesion.emit();
+  }
+
+  cambiarVista(vista: 'admin' | 'barbero'): void {
+    this.vista.set(vista);
+    try {
+      localStorage.setItem('vista_admin_barbero', vista);
+    } catch {
+      /* ignore */
+    }
   }
 
   /**
