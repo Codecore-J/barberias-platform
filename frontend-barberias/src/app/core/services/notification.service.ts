@@ -109,7 +109,7 @@ export class NotificationService {
       ...item,
       titulo: item.titulo ?? this.tituloDe(item.tipo),
       mensaje: item.mensaje ?? item.contenido ?? 'Sin detalle disponible.',
-      leido: item.leido ?? item.estado === 'LEIDO',
+      leido: item.leido ?? (item.estado === 'LEIDA' || item.estado === 'LEIDO'),
       creadoAt: item.creadoAt ?? item.enviadoAt ?? '',
     };
   }

@@ -99,6 +99,8 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // reinicio de la instancia.
   'GET /health/liveness,api/v1/health/liveness': TODOS,
   'GET /notificaciones/mis-notificaciones': TODOS,
+  'PATCH /notificaciones/:id/leida': TODOS,
+  'POST /notificaciones/marcar-todas-leidas': TODOS,
   // Fase 7 · el webhook de WhatsApp es `@Public` (lo llama un proveedor, no un
   // navegador) y su autenticación es el secreto x-webhook-secret, que el
   // RolesGuard no conoce: por eso la decisión del guard es «deja pasar a los
@@ -876,7 +878,7 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
   // F7 / T-72 suma el borrado real de una cuenta, T-73 la transferencia de
   // administración de una sede y T-74 su resumen previo: 137. F8 / T-81 suma el
     // KPI de la bandeja en su propia ruta: 140 × 4 = 560.
-    expect(evaluaciones).toBe(580);
+    expect(evaluaciones).toBe(588);
 
     const resumen =
       desviaciones.length > 40

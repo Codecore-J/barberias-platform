@@ -75,6 +75,8 @@ export const RUTA_ACCION: Readonly<Record<string, readonly Accion[]>> = {
   'GET /health,api/v1/health': [],
   'GET /health/liveness,api/v1/health/liveness': [],
   'GET /notificaciones/mis-notificaciones': [],
+  'PATCH /notificaciones/:id/leida': [],
+  'POST /notificaciones/marcar-todas-leidas': [],
   'POST /webhooks/whatsapp/': [],
   'GET /auditoria/': ['plataforma.auditoria.ver'],
   'GET /auditoria/estadisticas': ['plataforma.auditoria.ver'],

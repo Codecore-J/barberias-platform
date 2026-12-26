@@ -98,7 +98,7 @@ describe('Matriz objetivo ruta → acción (T-10)', () => {
   it('cubre exactamente las 140 rutas del inventario', () => {
     const claves = clavesDePoliticaDeclarada();
 
-    expect(claves.length).toBe(145);
+    expect(claves.length).toBe(147);
     expect(RUTAS.length).toBe(new Set(RUTAS).size);
 
     const sinDecision = claves.filter((clave) => !(clave in RUTA_ACCION));
@@ -127,13 +127,13 @@ describe('Matriz objetivo ruta → acción (T-10)', () => {
     // una sede (T-73) y el resumen previo del modal (T-74): 78. F8 / T-81 suma
     // el KPI de la bandeja de usuarios en su propia ruta: 79.
     expect(conAccion.length).toBe(84);
-    expect(sinAccion.length).toBe(61);
-    expect(conAccion.length + sinAccion.length).toBe(145);
+    expect(sinAccion.length).toBe(63);
+    expect(conAccion.length + sinAccion.length).toBe(147);
 
     // De las 59 sin acción, doce son brecha de la matriz y las otras 47 quedan
     // fuera de su alcance (identidad, autoservicio, vitrina, integración).
     expect(RUTAS_BRECHA_MATRIZ.length).toBe(12);
-    expect(sinAccion.length - RUTAS_BRECHA_MATRIZ.length).toBe(49);
+    expect(sinAccion.length - RUTAS_BRECHA_MATRIZ.length).toBe(51);
   });
 
   it('las 12 brechas de §6 no tienen acción y son las del documento', () => {
