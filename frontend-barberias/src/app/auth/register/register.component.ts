@@ -12,7 +12,7 @@ import { cedulaDominicana } from '../../shared/validators/identidad.validators';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-obsidian p-4 perspective-1200 overflow-hidden py-12 relative">
+    <div class="min-h-screen flex items-center justify-center bg-obsidian px-4 py-8 sm:py-12 perspective-1200 overflow-x-hidden relative">
 
       <!-- Fondo: barbería real con overlay cinematográfico -->
       <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -21,18 +21,18 @@ import { cedulaDominicana } from '../../shared/validators/identidad.validators';
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
       </div>
 
-      <div class="relative z-10 w-full max-w-lg transform-style-3d animate-fade-in-up">
+      <div class="relative z-10 my-auto w-full max-w-lg transform-style-3d animate-fade-in-up">
         
         <!-- Tarjeta de Registro -->
-        <div class="glass-panel p-8 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 hover:-translate-y-1 transition-all duration-500 ring-1 ring-amber-500/20">
+        <div class="glass-panel p-6 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 transition-all duration-500 ring-1 ring-amber-500/20">
           
-          <div class="text-center space-y-2 mb-8 transform translate-z-8">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-4">
+          <div class="text-center space-y-2 mb-6 sm:mb-8 transform translate-z-8">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-3 sm:mb-4">
               <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center">
                 <i class="pi pi-user-plus text-amber-400 text-2xl"></i>
               </div>
             </div>
-            <h1 class="text-3xl font-display font-extrabold text-white tracking-wide">CREAR <span class="gold-gradient-text">CUENTA</span></h1>
+            <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-wide">CREAR <span class="gold-gradient-text">CUENTA</span></h1>
             <p class="text-zinc-400 text-sm">Únete a la plataforma de barberías más exclusiva.</p>
           </div>
 
@@ -41,9 +41,9 @@ import { cedulaDominicana } from '../../shared/validators/identidad.validators';
             <div class="space-y-2">
               <label for="nombreCompleto" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Nombre Completo</label>
               <div class="relative group">
-                <i class="pi pi-user absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-amber-500 transition-colors"></i>
+                <i class="pi pi-user absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
                 <input id="nombreCompleto" name="nombreCompleto" type="text" autocomplete="name" formControlName="nombreCompleto" placeholder="Ej. Juan Pérez"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
+                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
                        [ngClass]="{'border-red-500/50 focus:ring-red-500/50 focus:border-red-500/50': registerForm.get('nombreCompleto')?.invalid && registerForm.get('nombreCompleto')?.touched}">
               </div>
             </div>
@@ -51,21 +51,21 @@ import { cedulaDominicana } from '../../shared/validators/identidad.validators';
             <div class="space-y-2">
               <label for="correo" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Correo Electrónico</label>
               <div class="relative group">
-                <i class="pi pi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-amber-500 transition-colors"></i>
+                <i class="pi pi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
                 <input id="correo" name="correo" type="email" autocomplete="email" formControlName="correo" placeholder="tu@correo.com"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
+                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
                        [ngClass]="{'border-red-500/50 focus:ring-red-500/50 focus:border-red-500/50': registerForm.get('correo')?.invalid && registerForm.get('correo')?.touched}">
               </div>
-              <p class="text-[10px] text-zinc-500 pl-1">Te enviaremos un código de 6 dígitos a este correo.</p>
+              <p class="text-[10px] text-zinc-400 pl-1">Te enviaremos un código de 6 dígitos a este correo.</p>
             </div>
 
             <div class="space-y-2">
-              <label for="cedula" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Cédula <span class="text-zinc-600 font-normal lowercase">(opcional · 11 dígitos válidos)</span></label>
+              <label for="cedula" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Cédula <span class="text-zinc-500 font-normal lowercase">(opcional · 11 dígitos válidos)</span></label>
               <div class="relative group">
-                <i class="pi pi-id-card absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-amber-500 transition-colors"></i>
+                <i class="pi pi-id-card absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
                 <input id="cedula" name="cedula" type="text" inputmode="numeric" formControlName="cedula" placeholder="Opcional: 11 dígitos"
                        maxlength="11" (input)="onCedulaInput($event)"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
+                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
                        [ngClass]="{'border-red-500/50 focus:ring-red-500/50 focus:border-red-500/50': registerForm.get('cedula')?.invalid && registerForm.get('cedula')?.touched}">
               </div>
               @if (registerForm.get('cedula')?.touched && registerForm.get('cedula')?.hasError('cedulaDominicana')) {
@@ -76,15 +76,15 @@ import { cedulaDominicana } from '../../shared/validators/identidad.validators';
             <div class="space-y-2">
               <label for="password" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Contraseña</label>
               <div class="relative group">
-                <i class="pi pi-lock absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-amber-500 transition-colors"></i>
+                <i class="pi pi-lock absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
                 <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" formControlName="password" placeholder="••••••••"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-12 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
+                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-12 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
                        [ngClass]="{'border-red-500/50 focus:ring-red-500/50 focus:border-red-500/50': registerForm.get('password')?.invalid && registerForm.get('password')?.touched}">
-                <button type="button" (click)="togglePassword()" aria-label="Mostrar u ocultar contraseña" class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-amber-400 focus:outline-none cursor-pointer">
+                <button type="button" (click)="togglePassword()" aria-label="Mostrar u ocultar contraseña" class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-amber-400 focus:outline-none cursor-pointer">
                   <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
                 </button>
               </div>
-              <p class="text-[10px] text-zinc-500 pl-1">Mín. 8 caracteres, al menos 1 letra y 1 número.</p>
+              <p class="text-[10px] text-zinc-400 pl-1">Mín. 8 caracteres, al menos 1 letra y 1 número.</p>
             </div>
 
             @if (authService.authState().error) {
@@ -107,7 +107,7 @@ import { cedulaDominicana } from '../../shared/validators/identidad.validators';
           </form>
 
           <div class="mt-8 text-center transform translate-z-8">
-            <p class="text-zinc-500 text-sm">
+            <p class="text-zinc-400 text-sm">
               ¿Ya tienes una cuenta? 
               <a routerLink="/auth/login" [queryParams]="queryParamsDelRetorno" class="text-amber-400 font-bold hover:text-amber-300 hover:underline underline-offset-4 ml-1 transition-colors">
                 Inicia Sesión

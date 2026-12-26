@@ -102,7 +102,7 @@ const ESTILOS: Record<ToastTipo, EstiloToast> = {
           <button
             type="button"
             (click)="toastService.descartar(toast.id)"
-            class="shrink-0 text-zinc-500 hover:text-white transition-colors mt-0.5"
+            class="shrink-0 text-zinc-400 hover:text-white transition-colors mt-0.5"
             aria-label="Cerrar notificación"
           >
             <i class="pi pi-times text-[11px]"></i>

@@ -30,6 +30,7 @@ describe('Servicio · descripción (T-22)', () => {
     const dto = (await pipe.transform(
       {
         nombre: 'Corte QA',
+        categoriaId: '11111111-2222-4333-8444-555555555555',
         precio: 20,
         duracionEstimada: 30,
         descripcion: 'Tijera y máquina',
@@ -43,7 +44,7 @@ describe('Servicio · descripción (T-22)', () => {
 
   it('la descripción es opcional', async () => {
     const dto = (await pipe.transform(
-      { nombre: 'Corte QA', precio: 20, duracionEstimada: 30 },
+      { nombre: 'Corte QA', categoriaId: '11111111-2222-4333-8444-555555555555', precio: 20, duracionEstimada: 30 },
       meta(CreateServicioDto),
     )) as CreateServicioDto;
 
@@ -64,6 +65,7 @@ describe('Servicio · descripción (T-22)', () => {
       pipe.transform(
         {
           nombre: 'Corte QA',
+          categoriaId: '11111111-2222-4333-8444-555555555555',
           precio: 20,
           duracionEstimada: 30,
           descripcion: 'x'.repeat(501),
@@ -77,6 +79,7 @@ describe('Servicio · descripción (T-22)', () => {
     const dto = (await pipe.transform(
       {
         nombre: 'Corte QA',
+        categoriaId: '11111111-2222-4333-8444-555555555555',
         precio: 20,
         duracionEstimada: 30,
         descripcion: 'x'.repeat(500),
@@ -89,7 +92,7 @@ describe('Servicio · descripción (T-22)', () => {
 
   it('un valor no textual se convierte a texto (el pipe global usa implicit conversion)', async () => {
     const dto = (await pipe.transform(
-      { nombre: 'Corte QA', precio: 20, duracionEstimada: 30, descripcion: 123 },
+      { nombre: 'Corte QA', categoriaId: '11111111-2222-4333-8444-555555555555', precio: 20, duracionEstimada: 30, descripcion: 123 },
       meta(CreateServicioDto),
     )) as CreateServicioDto;
 
@@ -99,7 +102,7 @@ describe('Servicio · descripción (T-22)', () => {
   it('sigue rechazando propiedades que el contrato no declara', async () => {
     await expect(
       pipe.transform(
-        { nombre: 'Corte QA', precio: 20, duracionEstimada: 30, inventado: true },
+        { nombre: 'Corte QA', categoriaId: '11111111-2222-4333-8444-555555555555', precio: 20, duracionEstimada: 30, inventado: true },
         meta(CreateServicioDto),
       ),
     ).rejects.toMatchObject({ status: 400 });

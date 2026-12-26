@@ -15,6 +15,7 @@ import { TenantService } from '../../../core/services/tenant.service';
 import { PATRON_TELEFONO, sanearTelefono } from '../../../core/utils/telefono.util';
 
 import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.component';
+import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 import { RolLabelPipe } from '../../../shared/pipes/rol-label.pipe';
 import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
@@ -23,19 +24,25 @@ import { AuthService } from '../../../auth/auth.service';
 @Component({
   selector: 'app-admin-personal',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalShellComponent, RolLabelPipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalShellComponent, RolLabelPipe, EmptyStateComponent],
   template: `
     <div class="space-y-8 pb-12 animate-fade-in relative z-10">
       <div
         class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 relative"
       >
         <div class="space-y-1">
-          <h2
-            class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight drop-shadow-md"
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1"
           >
-            Gestión de <span class="text-amber-400">Personal</span>
+            <i class="pi pi-users text-xs"></i>
+            <span>Equipo y personal</span>
+          </div>
+          <h2
+            class="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight"
+          >
+            Gestión de <span class="gold-gradient-text">Personal</span>
           </h2>
-          <p class="text-zinc-400 text-sm sm:text-base">
+          <p class="text-zinc-400 text-sm">
             Administra los barberos y staff de tu barbería.
           </p>
         </div>
@@ -43,10 +50,10 @@ import { AuthService } from '../../../auth/auth.service';
         @if (puedeMostrarBotonInvitar()) {
           <button
             type="button"
-            (click)= "invitarMiembro()"
-            class="px-6 py-2.5 rounded-xl font-bold text-sm text-zinc-950 bg-gradient-to-r from-amber-400 to-amber-600 shadow-[0_5px_20px_rgba(251,191,36,0.2)] hover:shadow-[0_10px_30px_rgba(251,191,36,0.4)] transition-all"
+            (click)="invitarMiembro()"
+            class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_5px_20px_rgba(212,175,55,0.2)] hover:brightness-110 transition-all flex items-center gap-2"
           >
-            <i class="pi pi-user-plus mr-2"></i>Invitar Miembro
+            <i class="pi pi-user-plus"></i> Invitar Miembro
           </button>
         }
       </div>
@@ -59,8 +66,20 @@ import { AuthService } from '../../../auth/auth.service';
         ></div>
 
         @if (cargando()) {
-          <div class="flex justify-center items-center py-12">
-            <i class="pi pi-spinner pi-spin text-4xl text-amber-500/50"></i>
+          <div aria-busy="true" class="relative z-10 space-y-4">
+            <div class="flex items-center gap-2 text-xs text-zinc-400">
+              <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
+              <span>Cargando el personal de la sede…</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              @for (tarjeta of [1, 2, 3]; track tarjeta) {
+                <div class="bg-white/[0.02] border border-white/5 rounded-2xl p-5 space-y-3">
+                  <div class="h-12 w-12 rounded-full bg-white/5"></div>
+                  <div class="h-4 w-2/3 rounded bg-white/5"></div>
+                  <div class="h-3 w-1/2 rounded bg-white/5"></div>
+                </div>
+              }
+            </div>
           </div>
         } @else {
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 relative z-10">
@@ -106,6 +125,18 @@ import { AuthService } from '../../../auth/auth.service';
                   </div>
                 </div>
 
+                @if (miembro.roles.includes('ADMIN_BARBERIA') && puedeGestionarPersonal()) {
+                  <label class="flex items-center gap-2 text-xs text-zinc-300 mt-2">
+                    <input
+                      type="checkbox"
+                      [checked]="miembro.roles.includes('BARBERO')"
+                      (change)="toggleDualAdmin(miembro, $any($event.target).checked)"
+                      class="accent-amber-500"
+                    />
+                    También atiende como barbero
+                  </label>
+                }
+
                 <div class="mt-auto pt-4 flex gap-2 border-t border-white/5">
                   @if (puedeGestionarPersonal()) {
                     <button
@@ -117,29 +148,37 @@ import { AuthService } from '../../../auth/auth.service';
                       Editar
                     </button>
                   }
-                  <button
-                    (click)="abrirModalExcepcion(miembro)"
-                    class="flex-1 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 py-2 rounded-lg transition-colors border border-amber-500/30"
-                  >
-                    <i class="pi pi-calendar-times mr-1"></i> Excepción
-                  </button>
+                  @if (puedeGestionarPersonal()) {
+                    <button
+                      type="button"
+                      (click)="abrirModalExcepcion(miembro)"
+                      [attr.aria-label]="'Registrar excepción de horario para ' + miembro.nombreCompleto"
+                      class="flex-1 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 py-2 rounded-lg transition-colors border border-amber-500/30"
+                    >
+                      <i class="pi pi-calendar-times mr-1"></i> Excepción
+                    </button>
+                  }
                   @if (puedeGestionarPersonal()) {
                     <button
                       type="button"
                       (click)="eliminarMiembro(miembro)"
                       [attr.aria-label]="'Desactivar a ' + miembro.nombreCompleto + ' en esta sede'"
-                      class="w-10 flex items-center justify-center text-zinc-500 hover:text-red-400 bg-white/5 hover:bg-red-400/10 rounded-lg transition-colors"
+                      class="px-3 flex items-center justify-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-red-300 bg-white/5 hover:bg-red-400/10 rounded-lg transition-colors"
                     >
-                      <i class="pi pi-user-minus"></i>
+                      <i class="pi pi-user-minus"></i> Quitar
                     </button>
                   }
                 </div>
               </div>
             } @empty {
-              <div class="col-span-full py-12 text-center text-zinc-500">
-                <i class="pi pi-users text-4xl mb-3 opacity-50"></i>
-                <p>No hay personal registrado en esta barbería aún.</p>
-              </div>
+              <app-empty-state
+                icono="pi pi-users"
+                titulo="No hay personal registrado en esta barbería aún"
+                descripcion="Invita a los barberos y staff de la sede para que aparezcan en la agenda."
+                [accionLabel]="puedeMostrarBotonInvitar() ? 'Invitar Miembro' : ''"
+                accionIcono="pi pi-user-plus"
+                (accion)="invitarMiembro()"
+              ></app-empty-state>
             }
           </div>
         }
@@ -412,7 +451,7 @@ import { AuthService } from '../../../auth/auth.service';
                 </label>
                 <p
                   id="personal-invitar-conservar-admin-ayuda"
-                  class="mt-1.5 ml-7 text-[11px] text-zinc-500"
+                  class="mt-1.5 ml-7 text-[11px] text-zinc-400"
                 >
                   @if (avisoCuentaAdmin(); as aviso) {
                     {{ aviso }} Márcala para añadir el rol de barbero sin quitarle el de dueño.
@@ -441,7 +480,7 @@ import { AuthService } from '../../../auth/auth.service';
                 [attr.aria-invalid]="campoInvalido(formularioInvitacion, 'password')"
                 class="w-full bg-zinc-950 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500/60"
               />
-              <p id="personal-invitar-password-ayuda" class="mt-1 text-xs text-zinc-500">
+              <p id="personal-invitar-password-ayuda" class="mt-1 text-xs text-zinc-400">
                 Mínimo 8 caracteres, con al menos una letra y un número. Comparte la clave inicial
                 de forma segura.
               </p>
@@ -515,7 +554,7 @@ import { AuthService } from '../../../auth/auth.service';
                 aria-describedby="personal-editar-nombre-ayuda"
                 class="w-full bg-zinc-950/70 border border-white/10 rounded-xl px-4 py-3 text-zinc-400 cursor-not-allowed"
               />
-              <p id="personal-editar-nombre-ayuda" class="mt-1 text-xs text-zinc-500">
+              <p id="personal-editar-nombre-ayuda" class="mt-1 text-xs text-zinc-400">
                 Este dato pertenece a la cuenta global y no se modifica desde una sede.
               </p>
             </div>
@@ -537,7 +576,7 @@ import { AuthService } from '../../../auth/auth.service';
                   aria-describedby="personal-editar-telefono-ayuda"
                   class="w-full bg-zinc-950/70 border border-white/10 rounded-xl px-4 py-3 text-zinc-400 cursor-not-allowed"
                 />
-                <p id="personal-editar-telefono-ayuda" class="mt-1 text-xs text-zinc-500">
+                <p id="personal-editar-telefono-ayuda" class="mt-1 text-xs text-zinc-400">
                   El teléfono pertenece a la cuenta global y no se modifica desde una sede.
                 </p>
               </div>
@@ -613,7 +652,9 @@ export class AdminPersonalComponent implements OnInit {
 
   readonly puedeGestionarPersonal = computed(() => {
     const roles = this.authService.authState().user?.roles ?? [];
-    return roles.includes('ADMINISTRADOR') || roles.includes('ADMIN_BARBERIA');
+    // El ADMINISTRADOR global supervisa en solo lectura aunque tenga también el
+    // rol ADMIN_BARBERIA en la sede seleccionada: no invita, edita ni quita.
+    return roles.includes('ADMIN_BARBERIA') && !roles.includes('ADMINISTRADOR');
   });
 
   private readonly fb = inject(FormBuilder);
@@ -702,8 +743,8 @@ export class AdminPersonalComponent implements OnInit {
   // Nueva propiedad para botón de invitar - admin global siempre puede invitar
   readonly puedeMostrarBotonInvitar = computed(() => {
     const roles = this.authService.authState().user?.roles ?? [];
-    // ADMINISTRADOR global y ADMIN_BARBERIA pueden invitar personal
-    return roles.includes('ADMINISTRADOR') || roles.includes('ADMIN_BARBERIA');
+    // Solo el ADMIN_BARBERIA de la sede invita personal; el global supervisa en solo lectura.
+    return roles.includes('ADMIN_BARBERIA') && !roles.includes('ADMINISTRADOR');
   });
 
   ngOnInit() {
@@ -727,6 +768,31 @@ export class AdminPersonalComponent implements OnInit {
       },
       error: () => {
         this.cargando.set(false);
+      },
+    });
+  }
+
+  toggleDualAdmin(miembro: Personal, activar: boolean): void {
+    const dto = activar
+      ? { rolNombre: 'BARBERO' as const, conservarRolAdministrador: true }
+      : { quitarRolBarbero: true };
+    this.personalService.actualizarMiembro(miembro.id, dto).subscribe({
+      next: (actualizado) => {
+        this.personal.set(
+          this.personal().map((p) => (p.id === miembro.id ? actualizado : p)),
+        );
+        this.toast.success(
+          activar
+            ? 'El administrador también atiende como barbero.'
+            : 'Se quitó el rol de barbero.',
+          'Equipo',
+        );
+      },
+      error: (err) => {
+        this.toast.error(
+          err?.error?.mensaje ?? 'No se pudo actualizar el rol dual.',
+          'Equipo',
+        );
       },
     });
   }

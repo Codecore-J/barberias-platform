@@ -117,13 +117,13 @@ describe('AdminCategoriasComponent · gestión global', () => {
     expect(contenido).not.toContain('Solo lectura');
   });
 
-  it('ADMIN_BARBERIA conserva los controles de escritura', async () => {
+  it('ADMIN_BARBERIA ve las categorías en modo solo lectura', async () => {
     const fixture = await montar(['ADMIN_BARBERIA']);
     const contenido = texto(fixture);
 
-    expect(contenido).toContain('Nueva Categoría');
-    expect(contenido).toContain('Editar');
-    expect(contenido).not.toContain('Solo lectura');
+    expect(contenido).toContain('Corte');
+    expect(contenido).toContain('Solo lectura');
+    expect(contenido).not.toContain('Nueva Categoría');
   });
 
   it('ADMINISTRADOR crea una categoría desde el mismo formulario', async () => {

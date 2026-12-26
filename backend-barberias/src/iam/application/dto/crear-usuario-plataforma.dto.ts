@@ -111,4 +111,12 @@ export class CrearUsuarioPlataformaDto {
   @IsOptional()
   @IsBoolean()
   reemplazarAdminActual?: boolean;
+
+  /**
+   * Admin barbero dual: si el alta es ADMIN_BARBERIA, también asigna el rol
+   * BARBERO (intención dual) para que pueda ver la agenda propia.
+   */
+  @IsOptional()
+  @IsBoolean()
+  tambienBarbero?: boolean;
 }

@@ -39,7 +39,7 @@ const SONDA_LIMITE_MS = 90_000;
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-obsidian p-4 perspective-1200 overflow-hidden relative">
+    <div class="min-h-screen flex items-center justify-center bg-obsidian px-4 py-8 sm:py-10 perspective-1200 overflow-x-hidden relative">
 
       <!-- Fondo: barbería real con overlay cinematográfico -->
       <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -48,18 +48,18 @@ const SONDA_LIMITE_MS = 90_000;
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
       </div>
 
-      <div class="relative z-10 w-full max-w-md transform-style-3d animate-fade-in-up">
+      <div class="relative z-10 my-auto w-full max-w-md transform-style-3d animate-fade-in-up">
         
         <!-- Tarjeta de Login -->
-        <div class="glass-panel p-8 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 hover:-translate-y-1 transition-all duration-500 ring-1 ring-amber-500/20">
+        <div class="glass-panel p-6 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 transition-all duration-500 ring-1 ring-amber-500/20">
           
-          <div class="text-center space-y-2 mb-10 transform translate-z-8">
-            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-4">
+          <div class="text-center space-y-2 mb-8 sm:mb-10 transform translate-z-8">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-3 sm:mb-4">
               <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center">
-                <i class="pi pi-sparkles text-amber-400 text-3xl"></i>
+                <i class="pi pi-sparkles text-amber-400 text-2xl sm:text-3xl"></i>
               </div>
             </div>
-            <h1 class="text-3xl font-display font-extrabold text-white tracking-wide">IMPERIAL <span class="gold-gradient-text">BARBERS</span></h1>
+            <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-wide">IMPERIAL <span class="gold-gradient-text">BARBERS</span></h1>
             <p class="text-zinc-400 text-sm">Bienvenido de vuelta. Ingresa a tu cuenta.</p>
           </div>
 
@@ -69,19 +69,19 @@ const SONDA_LIMITE_MS = 90_000;
             <div class="space-y-2">
               <label for="correo" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Correo Electrónico</label>
               <div class="relative group">
-                <i class="pi pi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-amber-500 transition-colors"></i>
+                <i class="pi pi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
                 <input id="correo" name="correo" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" formControlName="correo" placeholder="tu@correo.com"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3.5 pl-12 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3.5 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
               </div>
             </div>
 
             <div class="space-y-2">
               <label for="password" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Contraseña</label>
               <div class="relative group">
-                <i class="pi pi-lock absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-amber-500 transition-colors"></i>
+                <i class="pi pi-lock absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
                 <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" formControlName="password" placeholder="••••••••"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3.5 pl-12 pr-12 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
-                <button type="button" (click)="togglePassword()" aria-label="Mostrar u ocultar contraseña" class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-amber-400 focus:outline-none">
+                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3.5 pl-12 pr-12 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                <button type="button" (click)="togglePassword()" aria-label="Mostrar u ocultar contraseña" class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-amber-400 focus:outline-none">
                   <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
                 </button>
               </div>
@@ -166,23 +166,23 @@ const SONDA_LIMITE_MS = 90_000;
           -->
           @if (esModoDesarrollo) {
             <div class="mt-6 pt-5 border-t border-zinc-800/80 text-center transform translate-z-8">
-              <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest mb-2.5">Acceso Rápido Demo</p>
+              <p class="text-[11px] font-semibold text-zinc-400 uppercase tracking-widest mb-2.5">Acceso Rápido Demo</p>
               <div class="flex flex-wrap items-center justify-center gap-2">
-                <button type="button" (click)="fillDemo('cliente@demo.com')" class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
-                  👤 Cliente
+                <button type="button" (click)="fillDemo('cliente@demo.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
+                  <i class="pi pi-user text-[11px]" aria-hidden="true"></i>Cliente
                 </button>
-                <button type="button" (click)="fillDemo('barbero@demo.com')" class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
-                  ✂️ Barbero
+                <button type="button" (click)="fillDemo('barbero@demo.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
+                  <i class="pi pi-briefcase text-[11px]" aria-hidden="true"></i>Barbero
                 </button>
-                <button type="button" (click)="fillDemo('admin@demo.com')" class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
-                  ⚡ Admin
+                <button type="button" (click)="fillDemo('admin@demo.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
+                  <i class="pi pi-shield text-[11px]" aria-hidden="true"></i>Admin
                 </button>
               </div>
             </div>
           }
 
           <div class="mt-6 text-center transform translate-z-8">
-            <p class="text-zinc-500 text-sm">
+            <p class="text-zinc-400 text-sm">
               ¿No tienes una cuenta? 
               <a routerLink="/auth/register" [queryParams]="queryParamsDelRetorno" class="text-amber-400 font-bold hover:text-amber-300 hover:underline underline-offset-4 ml-1 transition-colors">
                 Regístrate aquí
@@ -222,7 +222,7 @@ const SONDA_LIMITE_MS = 90_000;
                   <div class="space-y-1.5">
                     <label for="recoveryEmail" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Correo Electrónico</label>
                     <input id="recoveryEmail" type="email" name="correo" autocomplete="email" formControlName="correo" placeholder="tu@correo.com"
-                           class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors shadow-inner text-sm">
+                           class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors shadow-inner text-sm">
                   </div>
 
                   <button type="submit" [disabled]="forgotForm.invalid || isRecoveryLoading()"
@@ -245,7 +245,7 @@ const SONDA_LIMITE_MS = 90_000;
                   <div class="space-y-1.5">
                     <label for="recoveryToken" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Token de Recuperación</label>
                     <input id="recoveryToken" type="text" name="token" autocomplete="one-time-code" formControlName="token" placeholder="Pega el token aquí"
-                           class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors shadow-inner text-sm font-mono">
+                           class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors shadow-inner text-sm font-mono">
                     <!--
                       T-28 · el validador exige 10 caracteres y el botón se
                       deshabilita sin decir por qué: el usuario con un token
@@ -259,14 +259,14 @@ const SONDA_LIMITE_MS = 90_000;
                         al menos 10.
                       </p>
                     } @else {
-                      <p class="text-[11px] text-zinc-500">Pega el token completo que recibiste por correo.</p>
+                      <p class="text-[11px] text-zinc-400">Pega el token completo que recibiste por correo.</p>
                     }
                   </div>
 
                   <div class="space-y-1.5">
                     <label for="recoveryNewPassword" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Nueva Contraseña (mín. 8 caracteres)</label>
                     <input id="recoveryNewPassword" type="password" name="newPassword" autocomplete="new-password" formControlName="newPassword" placeholder="••••••••"
-                           class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors shadow-inner text-sm">
+                           class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors shadow-inner text-sm">
                   </div>
 
                   <button type="submit" [disabled]="resetForm.invalid || isRecoveryLoading()"

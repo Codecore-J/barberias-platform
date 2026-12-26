@@ -54,7 +54,7 @@ const SEMANA_POR_DEFECTO = [
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, BarberoPlantillaBaseComponent],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-5xl mx-auto space-y-8 bg-ambient-mesh">
+    <div class="space-y-8 pb-12 max-w-5xl mx-auto">
       <!-- Cabecera -->
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="space-y-1">
@@ -185,16 +185,24 @@ const SEMANA_POR_DEFECTO = [
 
       <!-- Cargando -->
       @if (cargando()) {
-        <div class="flex flex-col items-center justify-center py-20 gap-3">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500/70"></i>
-          <p class="text-xs text-zinc-500">Cargando tu semana...</p>
+        <div class="glass-panel rounded-3xl border border-white/5 p-5 sm:p-6 space-y-4" aria-busy="true">
+          <div class="flex items-center gap-2 text-xs text-zinc-400">
+            <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
+            <span>Cargando tu semana…</span>
+          </div>
+          @for (dia of [1, 2, 3]; track dia) {
+            <div class="rounded-2xl border border-white/5 bg-white/[0.02] p-4 flex items-center justify-between gap-4">
+              <div class="h-4 w-24 rounded bg-white/5"></div>
+              <div class="h-8 w-40 rounded-lg bg-white/5"></div>
+            </div>
+          }
         </div>
       } @else {
         <form [formGroup]="formSemana" (ngSubmit)="guardar()" novalidate class="space-y-4">
           <div class="glass-panel rounded-3xl border border-white/5 p-4 sm:p-6 space-y-3">
             <!-- Cabecera de columnas (solo escritorio) -->
             <div
-              class="hidden lg:grid grid-cols-12 gap-4 px-3 pb-2 border-b border-white/5 text-[11px] font-semibold text-zinc-500 uppercase tracking-wider"
+              class="hidden lg:grid grid-cols-12 gap-4 px-3 pb-2 border-b border-white/5 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider"
             >
               <div class="col-span-3">Día</div>
               <div class="col-span-4">Horario de trabajo</div>
@@ -246,7 +254,7 @@ const SEMANA_POR_DEFECTO = [
                       <div class="space-y-1">
                         <label
                           [for]="'inicio-' + i"
-                          class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                          class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                         >
                           Entrada
                         </label>
@@ -260,7 +268,7 @@ const SEMANA_POR_DEFECTO = [
                       <div class="space-y-1">
                         <label
                           [for]="'fin-' + i"
-                          class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                          class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                         >
                           Salida
                         </label>
@@ -276,7 +284,7 @@ const SEMANA_POR_DEFECTO = [
                     <!-- Descanso -->
                     <div class="lg:col-span-5 space-y-2">
                       <div class="flex items-center justify-between gap-3">
-                        <span class="lg:hidden text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">
+                        <span class="lg:hidden text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">
                           Descanso / almuerzo
                         </span>
                         <button
@@ -301,7 +309,7 @@ const SEMANA_POR_DEFECTO = [
                           <div class="space-y-1">
                             <label
                               [for]="'descanso-inicio-' + i"
-                              class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                              class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                             >
                               Descanso desde
                             </label>
@@ -315,7 +323,7 @@ const SEMANA_POR_DEFECTO = [
                           <div class="space-y-1">
                             <label
                               [for]="'descanso-fin-' + i"
-                              class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                              class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                             >
                               Descanso hasta
                             </label>
@@ -342,7 +350,7 @@ const SEMANA_POR_DEFECTO = [
               }
             </div>
 
-            <p class="text-xs text-zinc-500 flex items-start gap-2 pt-2 border-t border-white/5">
+            <p class="text-xs text-zinc-400 flex items-start gap-2 pt-2 border-t border-white/5">
               <i class="pi pi-info-circle mt-0.5"></i>
               <span>
                 Tu horario nunca puede exceder el de la sede: si abres a las 09:00 y la sede abre a

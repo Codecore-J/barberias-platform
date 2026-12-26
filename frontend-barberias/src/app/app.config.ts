@@ -1,4 +1,6 @@
-import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
+import { ApplicationConfig, LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEsDo from '@angular/common/locales/es-DO';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -55,8 +57,12 @@ const primengConfig: PrimeNGConfigType = {
   ...(CLAVE_PRIMEUI ? { license: CLAVE_PRIMEUI } : {}),
 };
 
+// Fechas y monedas en español dominicano ("lunes, 21 dic 2026" en vez de "Monday 21 Dec").
+registerLocaleData(localeEsDo);
+
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: LOCALE_ID, useValue: 'es-DO' },
     provideZonelessChangeDetection(),
     provideRouter(routes),
     // El orden importa poco funcionalmente, pero `errorInterceptor` va después

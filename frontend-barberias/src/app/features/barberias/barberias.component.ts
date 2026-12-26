@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { UsuariosService } from '../../core/services/usuarios.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FormBuilder, ReactiveFormsModule, Validators, type FormGroup } from '@angular/forms';
@@ -45,7 +46,7 @@ interface CamposEditables {
     ModalShellComponent,
   ],
   template: `
-    <div class="space-y-12 py-8 perspective-1200 bg-ambient-mesh min-h-screen">
+    <div class="space-y-8 sm:space-y-10 pb-4 bg-ambient-mesh">
       
       <!-- Título de la sección -->
       <section class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -62,7 +63,7 @@ interface CamposEditables {
             </span>
           }
 
-          <h2 class="text-4xl sm:text-5xl font-display font-extrabold text-white transform translate-z-12">
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">
             @if (esSuperadmin()) {
               Sedes de la <span class="gold-gradient-text">Plataforma</span>
             } @else {
@@ -74,6 +75,8 @@ interface CamposEditables {
             @if (esSuperadmin()) {
               Supervisa y audita cualquier sede del sistema. Elige una para abrir su panel
               administrativo: no necesitas estar vinculado a ella.
+            } @else if (userRole() === 'CLIENTE') {
+              Elige tu barbería para reservar una cita o vincúlate a una nueva con su código de acceso.
             } @else {
               Gestiona las barberías a las que tienes acceso. Selecciona una para activar tu sesión y acceder al catálogo y agendamiento.
             }
@@ -83,7 +86,7 @@ interface CamposEditables {
         <!-- Nuevo flujo: el admin global ya no crea sedes; el admin de barberia crea la suya si no tiene. -->
         @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
           <button routerLink="/barberias/nueva"
-                  class="px-5 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 hover:scale-105 transition-all flex items-center justify-center gap-2 shrink-0">
+                  class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 hover:brightness-110 transition-all flex items-center justify-center gap-2 shrink-0">
             <i class="pi pi-plus"></i>
             <span>Crear mi Barbería</span>
           </button>
@@ -126,14 +129,14 @@ interface CamposEditables {
             </div>
           }
           <div class="relative">
-            <i class="pi pi-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+            <i class="pi pi-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
             <input
               type="search"
               [value]="filtro()"
               (input)="filtro.set($any($event.target).value)"
               placeholder="Buscar sede por nombre, ubicación o código…"
               aria-label="Buscar sede"
-              class="w-full bg-zinc-900/60 border border-white/10 rounded-xl pl-11 pr-10 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
+              class="w-full bg-zinc-900/60 border border-white/10 rounded-xl pl-11 pr-10 py-3 text-sm text-white placeholder:text-zinc-400 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
             >
             @if (filtro()) {
               <button
@@ -144,7 +147,7 @@ interface CamposEditables {
               </button>
             }
           </div>
-          <p class="mt-2 text-[11px] text-zinc-500" aria-live="polite">
+          <p class="mt-2 text-[11px] text-zinc-400" aria-live="polite">
             {{ barberiasVisibles().length }} de {{ sedesBaseFiltro().length }} sedes
           </p>
         </section>
@@ -195,7 +198,7 @@ interface CamposEditables {
         pinta la MISMA tarjeta con la lista de GET /mi-estado/barberias.
       -->
       @if (!tenantService.isLoading() && barberiasVisibles().length > 0) {
-        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto px-4 transform-style-3d">
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 max-w-6xl mx-auto px-4">
           @for (barberia of barberiasVisibles(); track barberia.id) {
             <app-sede-card
               [barberia]="barberia"
@@ -205,6 +208,9 @@ interface CamposEditables {
             >
               <!-- Acciones -->
               <div class="flex gap-3">
+                @if (esSuperadmin()) {
+                  <p class="w-full text-xs text-zinc-400 mb-2">Admin: {{ barberia.responsableNombre || "sin administrador" }}{{ barberia.responsableEstado ? " (" + barberia.responsableEstado + ")" : "" }}</p>
+                }
                 @if (barberia.id === tenantService.barberiaActivaId()) {
                   <!--
                     T-06 · «Entrar» navegaba por routerLink sin fijar la sede. Para
@@ -214,7 +220,7 @@ interface CamposEditables {
                     después abre el panel.
                   -->
                   <button (click)="entrar(barberia.id)"
-                          class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-zinc-200 bg-zinc-800 border border-zinc-700 hover:border-amber-500/50 hover:text-amber-400 transition-colors flex items-center justify-center gap-2">
+                          class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-zinc-950 gold-gradient-bg shadow-md shadow-amber-500/20 hover:brightness-110 transition-all flex items-center justify-center gap-2">
                     <i class="pi pi-arrow-right"></i> Entrar
                   </button>
                 } @else if (puedeSeleccionar(barberia)) {
@@ -279,6 +285,14 @@ interface CamposEditables {
               }
 
               @if (esSuperadmin()) {
+                <button (click)="abrirTransferencia(barberia)"
+                        class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors flex items-center justify-center gap-2">
+                  <i class="pi pi-arrow-right-arrow-left"></i>
+                  <span>Transferir administración</span>
+                </button>
+              }
+
+              @if (esSuperadmin()) {
                 <button (click)="abrirEliminacion(barberia)"
                         class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-colors flex items-center justify-center gap-2">
                   <i class="pi pi-trash"></i>
@@ -324,7 +338,7 @@ interface CamposEditables {
                 <li class="flex flex-wrap items-center gap-3 py-3">
                   <div class="min-w-0 flex-1">
                     <p class="text-sm font-semibold text-white truncate">{{ sede.nombre }}</p>
-                    <p class="text-xs text-zinc-500 truncate">{{ sede.ubicacion }}</p>
+                    <p class="text-xs text-zinc-400 truncate">{{ sede.ubicacion }}</p>
                   </div>
                   <span class="px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[10px] font-bold uppercase tracking-wider">
                     Suspendida
@@ -351,9 +365,9 @@ interface CamposEditables {
         filtro().trim().length === 0 &&
         (!esSuperadmin() || filtroEstadoSedes() !== 'suspendidas')
       ) {
-        <div class="max-w-xl mx-auto px-4 text-center space-y-6 transform translate-z-12">
-          <div class="w-24 h-24 mx-auto rounded-full bg-zinc-800/50 border border-zinc-700/50 flex items-center justify-center text-4xl text-zinc-500">
-            <i class="pi pi-inbox"></i>
+        <div class="glass-panel max-w-xl mx-auto rounded-3xl border border-amber-500/20 p-8 text-center space-y-5">
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-3xl text-amber-400">
+            <i [class]="esSuperadmin() ? 'pi pi-inbox' : 'pi pi-shop'"></i>
           </div>
           @if (esSuperadmin()) {
             <h3 class="text-xl font-bold text-white">No hay sedes activas en la plataforma</h3>
@@ -363,18 +377,18 @@ interface CamposEditables {
             </p>
           } @else {
             <h3 class="text-xl font-bold text-white">No tienes barberías vinculadas</h3>
-            <p class="text-zinc-400 text-sm">
-              @if (userRole() === 'ADMIN_BARBERIA') {
-                Para comenzar a agendar turnos o gestionar una barbería, necesitas vincularte a una barbería activa con un código de acceso.
+            <p class="text-zinc-300 text-sm">
+              @if (userRole() === 'CLIENTE') {
+                Vincula una barbería con su código de acceso para ver su catálogo y agendar tus citas.
               } @else {
-                Para comenzar a agendar turnos o gestionar una barbería, necesitas vincularte a una barbería activa con un código de acceso, o crear la tuya propia.
+                Para comenzar a agendar turnos o gestionar una barbería, necesitas vincularte a una barbería activa con un código de acceso.
               }
             </p>
           }
           <div class="flex justify-center gap-4 pt-4">
             @if (userRole() === 'CLIENTE') {
-              <button (click)="showVincularModal.set(true)" class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:scale-105 transition-transform flex items-center">
-                <i class="pi pi-link mr-2"></i>Vincular con Código
+              <button (click)="showVincularModal.set(true)" class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:brightness-110 transition-all flex items-center gap-2">
+                <i class="pi pi-link"></i>Vincular con Código
               </button>
             }
             <!-- Nuevo flujo: el admin de barberia crea su sede si no tiene. -->
@@ -389,10 +403,10 @@ interface CamposEditables {
 
       <!-- Acciones de Grid (Cuando ya hay barberías) -->
       @if (!tenantService.isLoading() && tenantService.barberiasVinculadas().length > 0) {
-        <div class="max-w-6xl mx-auto px-4 pt-10 flex flex-wrap justify-center gap-4 transform translate-z-12">
+        <div class="max-w-6xl mx-auto px-4 pt-6 flex flex-wrap justify-center gap-4">
           @if (userRole() === 'CLIENTE') {
             <button (click)="showVincularModal.set(true)" 
-                    class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-200 bg-zinc-800/90 border border-zinc-700 hover:border-amber-500/50 hover:text-amber-400 transition-colors flex items-center gap-2">
+                    class="px-6 py-3 rounded-xl font-bold text-sm text-amber-200 bg-amber-500/10 border border-amber-500/40 hover:bg-amber-500/20 transition-colors flex items-center gap-2">
               <i class="pi pi-link"></i>
               <span>Vincular con Código</span>
             </button>
@@ -407,7 +421,7 @@ interface CamposEditables {
         barberiasVisibles().length === 0
       ) {
         <div class="max-w-xl mx-auto px-4 text-center space-y-3">
-          <i class="pi pi-search text-2xl text-zinc-600"></i>
+          <i class="pi pi-search text-2xl text-zinc-500"></i>
           <p class="text-sm text-zinc-300">Ninguna sede coincide con «{{ filtro() }}».</p>
           <button (click)="filtro.set('')" class="text-xs font-semibold text-amber-400 hover:text-amber-300">
             Limpiar búsqueda
@@ -462,9 +476,9 @@ interface CamposEditables {
               (ngModelChange)="onPasswordEliminacionChange($event)"
               placeholder="Tu contraseña"
               autocomplete="current-password"
-              class="w-full bg-zinc-900/60 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors"
+              class="w-full bg-zinc-900/60 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-zinc-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors"
             />
-            <button type="button" (click)="mostrarPasswordEliminacionSede.set(!mostrarPasswordEliminacionSede())" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300">
+            <button type="button" (click)="mostrarPasswordEliminacionSede.set(!mostrarPasswordEliminacionSede())" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-300">
               <i class="pi" [ngClass]="mostrarPasswordEliminacionSede() ? 'pi-eye-slash' : 'pi-eye'"></i>
             </button>
           </div>
@@ -578,7 +592,7 @@ interface CamposEditables {
                 maxlength="500"
                 [disabled]="guardandoSede()"
                 [attr.aria-invalid]="campoEditInvalido('ubicacion')"
-                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                 placeholder="Calle, número, sector"
               >
               @if (campoEditInvalido('ubicacion')) {
@@ -598,7 +612,7 @@ interface CamposEditables {
                 rows="3"
                 maxlength="1000"
                 [disabled]="guardandoSede()"
-                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors resize-none"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors resize-none"
                 placeholder="Ambiente, servicios destacados, referencias…"
               ></textarea>
             </div>
@@ -618,7 +632,7 @@ interface CamposEditables {
                   (input)="onTelefonoEdicion($event)"
                   [disabled]="guardandoSede()"
                   [attr.aria-invalid]="campoEditInvalido('telefono')"
-                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                   placeholder="8090000000"
                 >
                 @if (campoEditInvalido('telefono')) {
@@ -638,7 +652,7 @@ interface CamposEditables {
                   type="url"
                   maxlength="500"
                   [disabled]="guardandoSede()"
-                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                   placeholder="https://…"
                 >
               </div>
@@ -661,7 +675,7 @@ interface CamposEditables {
                   maxlength="100"
                   [disabled]="guardandoSede()"
                   [attr.aria-invalid]="campoEditInvalido('passwordActual')"
-                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                   placeholder="••••••••"
                 >
                 @if (campoEditInvalido('passwordActual')) {
@@ -699,6 +713,41 @@ interface CamposEditables {
         </app-modal-shell>
       }
 
+      @if (sedeTransferir()) {
+        <app-modal-shell [visible]="true" [title]="'Transferir administración'" (close)="cerrarTransferencia()">
+          <div class="space-y-4 text-sm">
+            <p class="text-zinc-300">Sede: <span class="font-bold text-white">{{ sedeTransferir()!.nombre }}</span></p>
+            <input [(ngModel)]="busquedaAdmin" (ngModelChange)="buscarAdmins($event)" placeholder="Buscar cuenta activa" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-white" />
+            @if (resultadosAdmin().length) {
+              <ul class="space-y-1 max-h-40 overflow-auto">
+                @for (u of resultadosAdmin(); track u.id) {
+                  <li>
+                    <button (click)="adminSeleccionado.set(u)" class="w-full text-left px-3 py-2 rounded-lg hover:bg-zinc-800 text-white">
+                      {{ u.nombreCompleto }} — {{ enmascararCorreo(u.correo) }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+            @if (adminSeleccionado()) {
+              <div class="p-3 rounded-lg bg-zinc-900 border border-amber-500/30 text-xs">
+                <p>Se desactiva el admin actual EN ESTA SEDE (solo pierde el rol en esta sede; su historial se conserva).</p>
+                <p>Si la nueva cuenta ya es barbero de la sede, conserva ese rol.</p>
+                <p class="font-bold text-white mt-1">Nueva cuenta: {{ adminSeleccionado()!.nombreCompleto }}</p>
+              </div>
+            }
+            <textarea [(ngModel)]="motivoTransfer" placeholder="Motivo (mín. 10 caracteres)" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-white"></textarea>
+            <input [(ngModel)]="passwordTransfer" type="password" placeholder="Contraseña del admin global" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-white" />
+            <div class="flex gap-2">
+              <button (click)="cerrarTransferencia()" class="flex-1 px-3 py-2 rounded-lg bg-zinc-800 text-zinc-300">Cancelar</button>
+              <button (click)="confirmarTransferencia()" [disabled]="transfiriendo()" class="flex-1 px-3 py-2 rounded-lg bg-amber-500 text-zinc-950 font-bold">
+                {{ transfiriendo() ? 'Transfiriendo…' : 'Confirmar' }}
+              </button>
+            </div>
+          </div>
+        </app-modal-shell>
+      }
+
     </div>
   `
 })
@@ -706,9 +755,60 @@ export class BarberiasComponent implements OnInit {
   protected readonly tenantService = inject(TenantService);
   protected readonly authService = inject(AuthService);
   protected readonly miEstado = inject(MiEstadoService);
+  private readonly usuariosService = inject(UsuariosService);
   private readonly router = inject(Router);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toast = inject(ToastService);
+
+  readonly sedeTransferir = signal<any | null>(null);
+  readonly busquedaAdmin = signal('');
+  readonly resultadosAdmin = signal<any[]>([]);
+  readonly adminSeleccionado = signal<any | null>(null);
+  readonly motivoTransfer = signal('');
+  readonly passwordTransfer = signal('');
+  readonly transfiriendo = signal(false);
+
+  abrirTransferencia(sede: any): void {
+    this.sedeTransferir.set(sede);
+    this.busquedaAdmin.set('');
+    this.resultadosAdmin.set([]);
+    this.adminSeleccionado.set(null);
+    this.motivoTransfer.set('');
+    this.passwordTransfer.set('');
+  }
+  cerrarTransferencia(): void { this.sedeTransferir.set(null); }
+  buscarAdmins(q: string): void {
+    this.busquedaAdmin.set(q);
+    if (q.trim().length < 2) { this.resultadosAdmin.set([]); return; }
+    this.usuariosService.obtenerUsuarios({ busqueda: q, estado: 'ACTIVO' as any, pageSize: 10 }).subscribe({
+      next: (r: any) => this.resultadosAdmin.set(r.datos ?? []),
+      error: () => this.resultadosAdmin.set([]),
+    });
+  }
+  confirmarTransferencia(): void {
+    const sede = this.sedeTransferir();
+    const admin = this.adminSeleccionado();
+    if (!sede || !admin) return;
+    if (this.motivoTransfer().trim().length < 10) { this.toast.error('Motivo mínimo 10 caracteres'); return; }
+    this.transfiriendo.set(true);
+    this.usuariosService.transferirAdministracion(sede.id, admin.id).subscribe({
+      next: () => {
+        this.transfiriendo.set(false);
+        this.toast.success('Administración transferida');
+        this.cerrarTransferencia();
+      },
+      error: (e: any) => {
+        this.transfiriendo.set(false);
+        this.toast.error(e?.error?.message || 'Error al transferir');
+      },
+    });
+  }
+  enmascararCorreo(correo: string): string {
+    if (!correo || !correo.includes('@')) return correo;
+    const [u, d] = correo.split('@');
+    if (u.length <= 2) return `***@${d}`;
+    return `${u.slice(0, 2)}***@${d}`;
+  }
 
   showVincularModal = signal(false);
 

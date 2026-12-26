@@ -104,6 +104,8 @@ export interface BarberiaResumen {
   codigoAcceso?: string;
   enlaceUnico?: string;
   responsableId: string;
+  responsableNombre?: string | null;
+  responsableEstado?: string | null;
   estado: string;
   esBarberiaActiva?: boolean;
   /** D10 · `ACTIVO`, `PENDIENTE_APROBACION` o `DESVINCULADO`. */
@@ -626,6 +628,30 @@ export class TenantService {
         throw err;
       }),
     );
+  }
+
+  /**
+   * F6 / T-64 · sube el logo de la sede como archivo (jpg, png o webp, máx. 2 MB).
+   * Va después de crear la sede: el alta no admite archivo, así que se adjunta
+   * con `PATCH /shops/:id/logo` una vez que existe la barbería.
+   */
+  subirLogoBarberia(
+    barberiaId: string,
+    archivo: File,
+  ): Observable<{ id: string; logoUrl: string | null; logoPublicId: string | null }> {
+    const cuerpo = new FormData();
+    cuerpo.append('archivo', archivo);
+    return this.http
+      .patch<{ id: string; logoUrl: string | null; logoPublicId: string | null }>(
+        `${this.apiUrl}/${barberiaId}/logo`,
+        cuerpo,
+      )
+      .pipe(
+        catchError((err) => {
+          this.error.set(mensajeDeError(err, 'No se pudo subir el logo de la barbería.'));
+          throw err;
+        }),
+      );
   }
 
   /**

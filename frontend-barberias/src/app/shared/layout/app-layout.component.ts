@@ -12,7 +12,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
   standalone: true,
   imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AdminShellComponent],
   template: `
-    <div class="relative min-h-screen bg-obsidian text-zinc-100 overflow-x-hidden perspective-1200">
+    <div class="relative min-h-screen bg-obsidian text-zinc-100 overflow-x-hidden">
       <!-- Fondo real de barbería + overlay oscuro para legibilidad -->
       <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-20 scale-105" />
@@ -37,21 +37,21 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
         <app-admin-shell [(colapsado)]="sidebarColapsado" (cerrarSesion)="onLogout()" />
       } @else {
       <!-- NAVBAR FLOTANTE GLASSMORPHISM -->
-      <header class="app-header fixed top-4 left-0 right-0 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto transition-all duration-300">
-        <nav class="glass-panel rounded-2xl px-4 py-3 sm:px-6 flex items-center justify-between border border-amber-500/20 shadow-2xl backdrop-blur-xl">
+      <header class="app-header fixed top-4 left-0 right-0 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto transition-all duration-300">
+        <nav class="glass-panel rounded-2xl px-3 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between gap-2 border border-amber-500/20 shadow-2xl backdrop-blur-xl">
           
           <!-- BRAND / LOGO -->
-          <a routerLink="/" class="flex items-center gap-3 group rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform duration-300">
+          <a routerLink="/" class="flex min-w-0 items-center gap-2 sm:gap-3 group rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950" aria-label="Imperial Barbers, ir al inicio">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform duration-300">
               <div class="w-full h-full bg-[#0d0d11] rounded-[10px] flex items-center justify-center">
-                <i class="pi pi-sparkles text-amber-400 text-lg group-hover:rotate-12 transition-transform duration-300"></i>
+                <i class="pi pi-sparkles text-amber-400 text-base sm:text-lg group-hover:rotate-12 transition-transform duration-300"></i>
               </div>
             </div>
-            <div class="flex flex-col">
-              <span class="font-display font-extrabold text-lg tracking-wider gold-gradient-text uppercase">
+            <div class="flex min-w-0 flex-col">
+              <span class="font-display font-extrabold text-[13px] sm:text-lg tracking-wide sm:tracking-wider gold-gradient-text uppercase whitespace-nowrap">
                 Imperial Barbers
               </span>
-              <span class="text-[10px] text-zinc-400 font-medium tracking-widest uppercase -mt-1">
+              <span class="hidden sm:block text-[10px] text-zinc-400 font-medium tracking-widest uppercase -mt-1">
                 Luxury & Precision
               </span>
             </div>
@@ -142,7 +142,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                         [attr.aria-expanded]="catalogoDropdownOpen()"
                         class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-amber-400 hover:bg-white/5 border border-transparent transition-all flex items-center gap-1">
                   <i class="pi pi-briefcase text-xs text-amber-400/80"></i>Catálogo
-                  <i class="pi pi-chevron-down text-[9px] text-zinc-500"></i>
+                  <i class="pi pi-chevron-down text-[9px] text-zinc-400"></i>
                 </button>
                 @if (catalogoDropdownOpen()) {
                   <div class="absolute left-0 top-full mt-1 w-72 glass-panel rounded-xl p-1.5 border border-amber-500/20 shadow-2xl z-50 animate-in fade-in duration-150">
@@ -152,7 +152,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-list text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Servicios</span>
-                        <span class="text-[10px] text-zinc-500">Catálogo, combos y precios</span>
+                        <span class="text-[10px] text-zinc-400">Catálogo, combos y precios</span>
                       </span>
                     </a>
                     <a routerLink="/admin/categorias" routerLinkActive="bg-zinc-800/60"
@@ -161,7 +161,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-tags text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Categorías</span>
-                        <span class="text-[10px] text-zinc-500">Taxonomía donde publican los barberos</span>
+                        <span class="text-[10px] text-zinc-400">Taxonomía donde publican los barberos</span>
                       </span>
                     </a>
                   </div>
@@ -175,7 +175,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
               <div class="relative" (mouseenter)="configDropdownOpen.set(true)" (mouseleave)="configDropdownOpen.set(false)">
                 <button class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-amber-400 hover:bg-white/5 border border-transparent transition-all flex items-center gap-1">
                   <i class="pi pi-sliders-h text-xs text-amber-400/80"></i>Configuración
-                  <i class="pi pi-chevron-down text-[9px] text-zinc-500"></i>
+                  <i class="pi pi-chevron-down text-[9px] text-zinc-400"></i>
                 </button>
                 @if (configDropdownOpen()) {
                   <div class="absolute left-0 top-full mt-1 w-72 glass-panel rounded-xl p-1.5 border border-amber-500/20 shadow-2xl z-50 animate-in fade-in duration-150">
@@ -184,7 +184,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-clock text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Horarios</span>
-                        <span class="text-[10px] text-zinc-500">Apertura, cierres y bloqueos</span>
+                        <span class="text-[10px] text-zinc-400">Apertura, cierres y bloqueos</span>
                       </span>
                     </a>
                     <a routerLink="/admin/propuestas-horario" (click)="configDropdownOpen.set(false)"
@@ -192,7 +192,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-inbox text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Propuestas de horario</span>
-                        <span class="text-[10px] text-zinc-500">Cambios de hora propuestos por los clientes</span>
+                        <span class="text-[10px] text-zinc-400">Cambios de hora propuestos por los clientes</span>
                       </span>
                     </a>
                     <a routerLink="/admin/tickets" (click)="configDropdownOpen.set(false)"
@@ -200,7 +200,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-receipt text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Pagos</span>
-                        <span class="text-[10px] text-zinc-500">Cobros, historial y anulaciones</span>
+                        <span class="text-[10px] text-zinc-400">Cobros, historial y anulaciones</span>
                       </span>
                     </a>
                     <a routerLink="/admin/solicitudes-cambio" (click)="configDropdownOpen.set(false)"
@@ -208,7 +208,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-send text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Solicitudes de cambio</span>
-                        <span class="text-[10px] text-zinc-500">Nombre y responsable: estado de lo propuesto</span>
+                        <span class="text-[10px] text-zinc-400">Nombre y responsable: estado de lo propuesto</span>
                       </span>
                     </a>
                     <a routerLink="/admin/clientes-restringidos" (click)="configDropdownOpen.set(false)"
@@ -216,7 +216,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-shield text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Clientes restringidos</span>
-                        <span class="text-[10px] text-zinc-500">Bloqueos por inasistencias y su levantamiento</span>
+                        <span class="text-[10px] text-zinc-400">Bloqueos por inasistencias y su levantamiento</span>
                       </span>
                     </a>
                   </div>
@@ -250,7 +250,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
               <div class="relative" (mouseenter)="configDropdownOpen.set(true)" (mouseleave)="configDropdownOpen.set(false)">
                 <button class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-amber-400 hover:bg-white/5 border border-transparent transition-all flex items-center gap-1">
                   <i class="pi pi-sliders-h text-xs text-amber-400/80"></i>Configuración
-                  <i class="pi pi-chevron-down text-[9px] text-zinc-500"></i>
+                  <i class="pi pi-chevron-down text-[9px] text-zinc-400"></i>
                 </button>
                 @if (configDropdownOpen()) {
                   <div class="absolute left-0 top-full mt-1 w-72 glass-panel rounded-xl p-1.5 border border-amber-500/20 shadow-2xl z-50 animate-in fade-in duration-150">
@@ -259,7 +259,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-clock text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Horarios</span>
-                        <span class="text-[10px] text-zinc-500">Apertura, excepciones y bloqueos</span>
+                        <span class="text-[10px] text-zinc-400">Apertura, excepciones y bloqueos</span>
                       </span>
                     </a>
                     <a routerLink="/admin/propuestas-horario" (click)="configDropdownOpen.set(false)"
@@ -267,7 +267,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-inbox text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Propuestas de horario</span>
-                        <span class="text-[10px] text-zinc-500">Bandeja de cambios de hora pendientes</span>
+                        <span class="text-[10px] text-zinc-400">Bandeja de cambios de hora pendientes</span>
                       </span>
                     </a>
                     <a routerLink="/admin/servicios" (click)="configDropdownOpen.set(false)"
@@ -275,7 +275,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-list text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Servicios</span>
-                        <span class="text-[10px] text-zinc-500">Catálogo, combos y precios</span>
+                        <span class="text-[10px] text-zinc-400">Catálogo, combos y precios</span>
                       </span>
                     </a>
                     <a routerLink="/admin/antecedentes" (click)="configDropdownOpen.set(false)"
@@ -283,7 +283,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-shield text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Antecedentes</span>
-                        <span class="text-[10px] text-zinc-500">Reportes del equipo pendientes</span>
+                        <span class="text-[10px] text-zinc-400">Reportes del equipo pendientes</span>
                       </span>
                     </a>
                     <a routerLink="/admin/tickets" (click)="configDropdownOpen.set(false)"
@@ -291,7 +291,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-receipt text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Pagos</span>
-                        <span class="text-[10px] text-zinc-500">Cobros, historial y auditoría</span>
+                        <span class="text-[10px] text-zinc-400">Cobros, historial y auditoría</span>
                       </span>
                     </a>
                     <a routerLink="/admin/solicitudes-cambio" (click)="configDropdownOpen.set(false)"
@@ -299,7 +299,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-send text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Solicitudes de cambio</span>
-                        <span class="text-[10px] text-zinc-500">Resolver nombre y responsable de las sedes</span>
+                        <span class="text-[10px] text-zinc-400">Resolver nombre y responsable de las sedes</span>
                       </span>
                     </a>
                     <a routerLink="/admin/clientes-restringidos" (click)="configDropdownOpen.set(false)"
@@ -307,7 +307,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                       <i class="pi pi-shield text-amber-400/80 mt-0.5"></i>
                       <span class="flex flex-col">
                         <span class="text-xs font-semibold text-zinc-200 group-hover:text-amber-300">Clientes restringidos</span>
-                        <span class="text-[10px] text-zinc-500">Lista negra local de la sede activa</span>
+                        <span class="text-[10px] text-zinc-400">Lista negra local de la sede activa</span>
                       </span>
                     </a>
                   </div>
@@ -321,10 +321,10 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
             
             <!-- CAMPANA DE NOTIFICACIONES -->
             <div class="relative">
-              <button (click)="toggleNotifications()" aria-label="Ver notificaciones" [attr.aria-expanded]="notificationsDropdownOpen()" aria-haspopup="true" class="relative w-9 h-9 rounded-xl bg-zinc-900/80 border border-zinc-700/60 hover:border-amber-500/40 flex items-center justify-center text-zinc-300 hover:text-amber-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
+              <button type="button" (click)="toggleNotifications()" aria-label="Ver notificaciones" [attr.aria-expanded]="notificationsDropdownOpen()" aria-haspopup="true" class="relative w-9 h-9 shrink-0 rounded-xl bg-zinc-900/80 border border-zinc-700/60 hover:border-amber-500/40 flex items-center justify-center text-zinc-300 hover:text-amber-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
                 <i class="pi pi-bell text-sm"></i>
                 @if (notificationService.noLeidasCount() > 0) {
-                  <span class="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 text-[#09090b] text-[10px] font-extrabold rounded-full flex items-center justify-center animate-pulse">
+                  <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-amber-500 text-[#09090b] text-[10px] font-extrabold rounded-full flex items-center justify-center leading-none shadow-[0_0_0_2px_#0d0d11]">
                     {{ notificationService.noLeidasCount() }}
                   </span>
                 }
@@ -332,7 +332,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
 
               <!-- Dropdown Notificaciones -->
               @if (notificationsDropdownOpen()) {
-                <div data-testid="notificaciones-panel" class="fixed right-4 top-20 z-[80] w-[min(20rem,calc(100vw-2rem))] sm:absolute sm:right-0 sm:top-auto sm:mt-3 sm:w-96 glass-panel rounded-2xl p-4 border border-amber-500/30 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
+                <div data-testid="notificaciones-panel" class="panel-solid fixed right-4 top-20 z-[80] w-[min(20rem,calc(100vw-2rem))] sm:absolute sm:right-0 sm:top-auto sm:mt-3 sm:w-96 rounded-2xl p-4 border border-amber-500/30 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
                   <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
                     <span class="font-display font-semibold text-sm text-zinc-200">Notificaciones</span>
                     <button (click)="marcarTodasComoLeidas()" class="text-[11px] text-amber-400 hover:text-amber-300 font-medium cursor-pointer">
@@ -340,10 +340,28 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                     </button>
                   </div>
                   <div class="mt-3 max-h-64 overflow-y-auto space-y-2">
-                    @if (notificationService.notificaciones().length === 0) {
-                      <div class="py-6 text-center text-xs text-zinc-500">
-                        <i class="pi pi-inbox text-2xl text-zinc-600 mb-2 block"></i>
-                        No tienes notificaciones pendientes
+                    @if (cargandoNotificaciones()) {
+                      <div class="py-6 text-center text-xs text-zinc-400 space-y-1.5" role="status" aria-live="polite">
+                        <i class="pi pi-spin pi-spinner text-2xl text-amber-400 block" aria-hidden="true"></i>
+                        <p class="font-semibold text-zinc-200">Cargando notificaciones</p>
+                        <p class="text-[11px] text-zinc-400">Buscando avisos de tus citas y pagos…</p>
+                      </div>
+                    } @else if (notificationService.notificaciones().length === 0) {
+                      <div class="py-6 text-center text-xs space-y-2">
+                        <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-400">
+                          <i class="pi pi-bell text-base" aria-hidden="true"></i>
+                        </div>
+                        <p class="font-semibold text-zinc-200">Estás al día</p>
+                        <p class="text-[11px] text-zinc-400">
+                          Aquí verás los avisos de tus citas, cobros y cambios de estado.
+                        </p>
+                        <button
+                          type="button"
+                          (click)="recargarNotificaciones()"
+                          class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                        >
+                          <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar
+                        </button>
                       </div>
                     } @else {
                       @for (item of notificationService.notificaciones(); track item.id) {
@@ -356,7 +374,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                               <span class="inline-block w-2 h-2 bg-amber-500 rounded-full ml-1"></span>
                             }
                           </p>
-                          <p class="text-[11px] mt-0.5" [ngClass]="item.leido ? 'text-zinc-500' : 'text-zinc-300'">{{ item.mensaje }}</p>
+                          <p class="text-[11px] mt-0.5" [ngClass]="item.leido ? 'text-zinc-400' : 'text-zinc-300'">{{ item.mensaje }}</p>
                         </div>
                       }
                     }
@@ -367,7 +385,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
 
             <!-- PERFIL DE USUARIO / CERRAR SESIÓN -->
             <div class="relative">
-              <button (click)="toggleProfileMenu()" class="flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/80 border border-zinc-700/60 hover:border-amber-500/40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
+              <button type="button" (click)="toggleProfileMenu()" aria-label="Abrir menú de perfil" [attr.aria-expanded]="profileDropdownOpen()" aria-haspopup="true" class="flex shrink-0 items-center gap-2 p-1 sm:p-1.5 rounded-xl bg-zinc-900/80 border border-zinc-700/60 hover:border-amber-500/40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
                 <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-amber-600 to-amber-300 flex items-center justify-center text-zinc-950 font-bold text-xs shadow-md">
                   {{ userInitials() }}
                 </div>
@@ -414,7 +432,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
             </div>
 
             <!-- BOTÓN HAMBURGUESA MOBILE -->
-            <button (click)="toggleMobileMenu()" aria-label="Abrir menú de navegación" [attr.aria-expanded]="mobileMenuOpen()" class="lg:hidden w-9 h-9 rounded-xl bg-zinc-900/80 border border-zinc-700/60 flex items-center justify-center text-zinc-300 hover:text-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
+            <button type="button" (click)="toggleMobileMenu()" aria-label="Abrir menú de navegación" [attr.aria-expanded]="mobileMenuOpen()" class="lg:hidden w-9 h-9 shrink-0 rounded-xl bg-zinc-900/80 border border-zinc-700/60 flex items-center justify-center text-zinc-300 hover:text-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
               <i [class]="mobileMenuOpen() ? 'pi pi-times' : 'pi pi-bars'" class="text-sm"></i>
             </button>
 
@@ -427,10 +445,14 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
             <!-- Barbería activa en mobile -->
             <div class="pb-3 border-b border-zinc-800 mb-3">
               @if (tenantService.barberiaActiva(); as barberia) {
-                <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center justify-between gap-3 text-xs">
                   <span class="text-zinc-400">Barbería activa:</span>
-                  <span class="font-bold text-amber-300">{{ barberia.nombre }}</span>
+                  <span class="font-bold text-amber-300 text-right break-words">{{ barberia.nombre }}</span>
                 </div>
+              } @else {
+                <a routerLink="/barberias" (click)="mobileMenuOpen.set(false)" class="flex items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300">
+                  <i class="pi pi-building"></i>Elegir una barbería
+                </a>
               }
             </div>
             
@@ -444,6 +466,9 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                 </a>
                 <a routerLink="/reservas/mis-reservas" (click)="mobileMenuOpen.set(false)" class="px-3 py-2 rounded-xl text-sm font-medium text-zinc-200 hover:bg-zinc-800 flex items-center gap-2">
                   <i class="pi pi-history text-amber-400"></i>Mis Citas
+                </a>
+                <a routerLink="/barberias" (click)="mobileMenuOpen.set(false)" class="px-3 py-2 rounded-xl text-sm font-medium text-zinc-200 hover:bg-zinc-800 flex items-center gap-2">
+                  <i class="pi pi-building text-amber-400"></i>Mis Barberías
                 </a>
               }
 
@@ -485,7 +510,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                   <i class="pi pi-shield text-amber-400"></i>Clientes restringidos
                 </a>
                 <div class="border-t border-zinc-800 my-1 mx-2"></div>
-                <p class="px-3 py-1 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Catálogo</p>
+                <p class="px-3 py-1 text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Catálogo</p>
                 <a routerLink="/admin/servicios" (click)="mobileMenuOpen.set(false)" class="px-3 py-2 rounded-xl text-sm font-medium text-zinc-200 hover:bg-zinc-800 flex items-center gap-2">
                   <i class="pi pi-list text-amber-400"></i>Servicios
                 </a>
@@ -511,7 +536,7 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                   <i class="pi pi-id-card text-amber-400"></i>Usuarios
                 </a>
                 <div class="border-t border-zinc-800 my-1 mx-2"></div>
-                <p class="px-3 py-1 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Configuración</p>
+                <p class="px-3 py-1 text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Configuración</p>
                 <a routerLink="/admin/horarios" (click)="mobileMenuOpen.set(false)" class="px-3 py-2 rounded-xl text-sm font-medium text-zinc-200 hover:bg-zinc-800 flex items-center gap-2">
                   <i class="pi pi-clock text-amber-400"></i>Horarios
                 </a>
@@ -542,24 +567,24 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
         contenido y su pie; en móvil no hay margen porque el panel es un drawer.
       -->
       <div
-        class="relative z-10"
+        class="relative"
         [class.con-sidebar]="esStaff()"
         [class.colapsado]="esStaff() && sidebarColapsado()"
       >
         <!-- CONTENEDOR PRINCIPAL CON PROFUNDIDAD ESPACIAL 3D -->
-        <main class="relative pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto transform-style-3d">
+        <main class="relative pt-24 sm:pt-28 pb-24 sm:pb-20 lg:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <router-outlet></router-outlet>
         </main>
 
-        <!-- FOOTER DE LUJO -->
-        <footer class="app-footer relative border-t border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md py-8 px-4 text-center text-xs text-zinc-500">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <!-- PIE DE PÁGINA -->
+        <footer class="app-footer relative border-t border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md py-7 px-4 text-center text-xs text-zinc-400">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-            <span class="text-zinc-400">Plataforma Multi-Tenant Activa &bull; NestJS + Angular 19</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block" aria-hidden="true"></span>
+            <span>Imperial Barbers &middot; Gestión y citas para tu barbería</span>
           </div>
-          <p class="text-zinc-400">
-            &copy; 2026 <span class="gold-gradient-text font-bold">IMPERIAL BARBERS PLATFORM</span>. Todos los derechos reservados.
+          <p>
+            &copy; 2026 <span class="gold-gradient-text font-bold">IMPERIAL BARBERS</span>. Todos los derechos reservados.
           </p>
         </div>
         </footer>
@@ -684,6 +709,14 @@ export class AppLayoutComponent implements OnInit {
   marcarComoLeida(item: any) {
     if (item.leido) return; // Ya está leída
     this.notificationService.marcarComoLeida(item.id).subscribe();
+  }
+
+  protected cargandoNotificaciones(): boolean {
+    return this.notificationService.isLoading ? this.notificationService.isLoading() : false;
+  }
+
+  protected recargarNotificaciones(): void {
+    this.notificationService.cargarNotificaciones?.().subscribe();
   }
 
   marcarTodasComoLeidas() {

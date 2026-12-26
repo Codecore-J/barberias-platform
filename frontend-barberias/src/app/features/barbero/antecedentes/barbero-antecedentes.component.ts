@@ -22,14 +22,14 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
   standalone: true,
   imports: [CommonModule, FormsModule, DatePipe],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-4xl mx-auto space-y-8 bg-ambient-mesh">
+    <div class="space-y-8 pb-12 max-w-4xl mx-auto">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-20">
-        <div>
+        <div class="space-y-1">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
             <i class="pi pi-flag text-xs"></i>
             <span>Mi agenda · antecedentes</span>
           </div>
-          <h2 class="text-3xl font-display font-bold text-white">Reportar <span class="text-amber-400">incidente</span></h2>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Reportar <span class="gold-gradient-text">incidente</span></h2>
           <p class="text-sm text-zinc-400">La plataforma revisa el reporte antes de publicarlo. Solo ves tus solicitudes y los antecedentes de tus clientes.</p>
         </div>
         <div class="flex gap-2">
@@ -89,11 +89,32 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
         <h3 class="text-sm font-bold text-amber-400 uppercase tracking-widest">Mis solicitudes</h3>
 
         @if (cargando()) {
-          <div class="flex justify-center py-10">
-            <i class="pi pi-spin pi-spinner text-3xl text-amber-500"></i>
+          <div class="glass-panel rounded-3xl border border-white/5 p-5 space-y-4" aria-busy="true">
+            <div class="flex items-center gap-2 text-xs text-zinc-400">
+              <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
+              <span>Cargando tus reportes…</span>
+            </div>
+            @for (fila of [1, 2]; track fila) {
+              <div class="rounded-2xl border border-white/5 bg-white/[0.02] p-4 space-y-2">
+                <div class="h-3 w-24 rounded bg-white/5"></div>
+                <div class="h-3 w-3/4 rounded bg-white/5"></div>
+              </div>
+            }
           </div>
         } @else if (solicitudes().length === 0) {
-          <p class="text-sm text-zinc-500">Todavía no reportaste ningún incidente.</p>
+          <div class="glass-panel rounded-3xl border border-white/5 p-8 text-center space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <i class="pi pi-flag text-xl"></i>
+            </div>
+            <div class="space-y-1">
+              <p class="text-base font-bold text-white">Todavía no reportaste ningún incidente.</p>
+              <p class="text-sm text-zinc-400">Cuando ocurra algo durante un servicio, repórtalo aquí para que la plataforma lo revise.</p>
+            </div>
+            <button type="button" (click)="formularioAbierto.set(true)"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all">
+              <i class="pi pi-flag"></i> Reportar incidente
+            </button>
+          </div>
         } @else {
           @for (solicitud of solicitudes(); track solicitud.id) {
             <div class="glass-panel p-5 rounded-2xl border border-white/5 space-y-1.5">
@@ -103,7 +124,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                   {{ solicitud.estado }}
                 </span>
                 <span class="text-xs text-zinc-400">{{ solicitud.cliente?.nombreCompleto || 'Cliente' }}</span>
-                <span class="text-xs text-zinc-500">{{ solicitud.creadoAt | date:'medium' }}</span>
+                <span class="text-xs text-zinc-400">{{ solicitud.creadoAt | date:'medium' }}</span>
               </div>
               <p class="text-sm text-zinc-300">{{ solicitud.motivo }}</p>
               @if (solicitud.estado === 'DENEGADA' && solicitud.motivoDenegacion) {

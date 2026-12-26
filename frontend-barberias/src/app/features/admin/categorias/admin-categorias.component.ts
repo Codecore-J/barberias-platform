@@ -8,6 +8,7 @@ import {
 import { TenantService } from '../../../core/services/tenant.service.js';
 import { AuthService } from '../../../auth/auth.service.js';
 import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.component.js';
+import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component.js';
 import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-dialog.service.js';
 import { ToastService } from '../../../shared/ui/toast/toast.service.js';
 
@@ -28,13 +29,17 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
 @Component({
   selector: 'app-admin-categorias',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ModalShellComponent],
+  imports: [CommonModule, ReactiveFormsModule, ModalShellComponent, EmptyStateComponent],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
+    <div class="space-y-8 pb-12 max-w-6xl mx-auto">
       <!-- Cabecera -->
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="space-y-1">
-          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
+            <i class="pi pi-tags text-xs"></i>
+            <span>Catálogo de la sede</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight">
             Categorías de <span class="gold-gradient-text">Servicios</span>
           </h2>
           <p class="text-sm text-zinc-400">
@@ -50,14 +55,14 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
         @if (puedeGestionar()) {
           <button
             (click)="abrirFormulario()"
-            class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:-translate-y-0.5 transition-transform flex items-center gap-2"
+            class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:brightness-110 transition-all flex items-center gap-2"
           >
             <i class="pi pi-plus"></i> Nueva Categoría
           </button>
         } @else {
           <span
             id="categorias-solo-lectura"
-            class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/10 border border-sky-500/30 text-sky-300 flex items-center gap-1.5"
+            class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/5 border border-zinc-700 text-zinc-300 flex items-center gap-1.5"
           >
             <i class="pi pi-eye"></i> Solo lectura
           </span>
@@ -96,34 +101,101 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
         @if (catalogoService.cargandoCategorias()) {
           <div class="flex flex-col items-center justify-center py-20 gap-3">
             <i class="pi pi-spin pi-spinner text-4xl text-amber-500/70"></i>
-            <p class="text-xs text-zinc-500">Cargando categorías...</p>
+            <p class="text-xs text-zinc-400">Cargando categorías...</p>
           </div>
         } @else if (catalogoService.categorias().length === 0) {
-          <!-- Estado vacío -->
-          <div class="py-20 px-6 text-center space-y-4">
-            <div
-              class="w-20 h-20 mx-auto rounded-3xl bg-zinc-800/40 border border-zinc-700/50 flex items-center justify-center text-3xl text-zinc-600"
-            >
-              <i class="pi pi-tags"></i>
-            </div>
-            <div class="space-y-1">
-              <h3 class="text-lg font-bold text-white">Todavía no hay categorías</h3>
-              <p class="text-sm text-zinc-400 max-w-md mx-auto">
-                Crea la primera categoría (por ejemplo «Corte», «Barba» o «Color») para que tu equipo
-                pueda publicar sus servicios.
-              </p>
-            </div>
-            @if (puedeGestionar()) {
-              <button
-                (click)="abrirFormulario()"
-                class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-2"
-              >
-                <i class="pi pi-plus"></i> Crear mi primera categoría
-              </button>
+          <app-empty-state
+            icono="pi pi-tags"
+            titulo="Todavía no hay categorías"
+            descripcion="Crea la primera categoría (por ejemplo «Corte», «Barba» o «Color») para que tu equipo pueda publicar sus servicios."
+            [accionLabel]="puedeGestionar() ? 'Crear mi primera categoría' : ''"
+            accionIcono="pi pi-plus"
+            (accion)="abrirFormulario()"
+          ></app-empty-state>
+        } @else {
+          <!-- Móvil: una tarjeta por categoría, con todas las acciones visibles -->
+          <div class="sm:hidden divide-y divide-white/5">
+            @for (categoria of catalogoService.categorias(); track categoria.id) {
+              <article class="p-4 space-y-3" [class.opacity-60]="!categoria.activa">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex min-w-0 items-start gap-2.5">
+                    <div
+                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+                      [ngClass]="categoria.activa ? 'bg-amber-500/10 border-amber-500/30 text-amber-400' : 'bg-zinc-800 border-zinc-700 text-zinc-400'"
+                    >
+                      <i class="pi pi-tag text-xs" aria-hidden="true"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-bold leading-snug text-white break-words">{{ categoria.nombre }}</h3>
+                      <p class="mt-0.5 text-[11px] text-zinc-400 break-words">
+                        {{ categoria.descripcion || 'Sin descripción' }}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    class="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                    [ngClass]="categoria.activa ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-zinc-800 border-zinc-600 text-zinc-400'"
+                  >
+                    {{ categoria.activa ? 'Activa' : 'Inactiva' }}
+                  </span>
+                </div>
+                <p class="text-[11px] text-zinc-400">
+                  Servicios activos:
+                  <span class="ml-1 rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] font-bold text-zinc-200">{{ categoria.serviciosActivos }}</span>
+                </p>
+
+                @if (bloqueoBorrado()?.id === categoria.id) {
+                  <div class="flex flex-col gap-2 rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 text-[11px] text-rose-200">
+                    <span>
+                      «{{ bloqueoBorrado()!.nombre }}» no se puede eliminar: la usan
+                      {{ bloqueoBorrado()!.servicios }} servicio(s).
+                    </span>
+                    <button
+                      type="button"
+                      (click)="desactivarEnSuLugar()"
+                      [disabled]="procesandoId() === categoria.id"
+                      class="flex items-center justify-center gap-1.5 rounded-lg bg-amber-500/10 px-3 py-2 text-[11px] font-bold text-amber-300 transition-colors hover:bg-amber-500/20 disabled:opacity-50"
+                    >
+                      <i class="pi pi-ban" aria-hidden="true"></i> Desactivar en su lugar
+                    </button>
+                  </div>
+                }
+
+                @if (puedeGestionar()) {
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button
+                      type="button"
+                      (click)="abrirFormulario(categoria)"
+                      class="flex items-center justify-center gap-1 rounded-lg bg-zinc-800 px-2 py-2 text-[11px] font-bold text-zinc-200 transition-colors hover:bg-zinc-700"
+                    >
+                      <i class="pi pi-pencil" aria-hidden="true"></i> Editar
+                    </button>
+                    <button
+                      type="button"
+                      (click)="alternarEstado(categoria)"
+                      [disabled]="procesandoId() === categoria.id"
+                      class="flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition-colors disabled:opacity-50"
+                      [ngClass]="categoria.activa ? 'bg-rose-500/10 text-rose-300 hover:bg-rose-500/20' : 'bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'"
+                    >
+                      <i class="pi" [ngClass]="procesandoId() === categoria.id ? 'pi-spin pi-spinner' : categoria.activa ? 'pi-ban' : 'pi-refresh'" aria-hidden="true"></i>
+                      {{ categoria.activa ? 'Desactivar' : 'Reactivar' }}
+                    </button>
+                    <button
+                      type="button"
+                      (click)="eliminar(categoria)"
+                      [disabled]="eliminandoId() === categoria.id"
+                      class="flex items-center justify-center gap-1 rounded-lg bg-zinc-800 px-2 py-2 text-[11px] font-bold text-zinc-300 transition-colors hover:bg-rose-500/10 hover:text-rose-300 disabled:opacity-50"
+                    >
+                      <i class="pi" [ngClass]="eliminandoId() === categoria.id ? 'pi-spin pi-spinner' : 'pi-trash'" aria-hidden="true"></i> Eliminar
+                    </button>
+                  </div>
+                }
+              </article>
             }
           </div>
-        } @else {
-          <div class="overflow-x-auto">
+
+          <!-- Escritorio: tabla completa -->
+          <div class="hidden sm:block overflow-x-auto">
             <table class="w-full text-sm min-w-[720px]">
               <thead class="bg-zinc-900/60 text-zinc-400 text-[11px] uppercase tracking-wider">
                 <tr>
@@ -149,7 +221,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
                           [ngClass]="
                             categoria.activa
                               ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-                              : 'bg-zinc-800 border-zinc-700 text-zinc-500'
+                              : 'bg-zinc-800 border-zinc-700 text-zinc-400'
                           "
                         >
                           <i class="pi pi-tag text-xs"></i>
@@ -281,7 +353,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
                     type="text"
                     formControlName="nombre"
                     placeholder="Ej. Corte, Barba, Color"
-                    class="w-full bg-neutral-900 text-white border border-neutral-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
+                    class="w-full bg-zinc-900 text-white border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
                   />
                   @if (form.get('nombre')?.invalid && form.get('nombre')?.touched) {
                     <p class="text-[11px] text-rose-400 mt-1">
@@ -292,14 +364,14 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
 
                 <div>
                   <label for="categoria-descripcion" class="block text-xs font-semibold text-zinc-400 uppercase mb-1.5">
-                    Descripción <span class="text-zinc-600 normal-case">(opcional)</span>
+                    Descripción <span class="text-zinc-500 normal-case">(opcional)</span>
                   </label>
                   <textarea
                     id="categoria-descripcion"
                     formControlName="descripcion"
                     rows="3"
                     placeholder="¿Qué engloba esta categoría?"
-                    class="w-full bg-neutral-900 text-white border border-neutral-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors resize-none"
+                    class="w-full bg-zinc-900 text-white border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors resize-none"
                   ></textarea>
                   @if (form.get('descripcion')?.invalid && form.get('descripcion')?.touched) {
                     <p class="text-[11px] text-rose-400 mt-1">La descripción no puede superar 500 caracteres.</p>
@@ -356,7 +428,7 @@ export class AdminCategoriasComponent implements OnInit {
    */
   readonly puedeGestionar = computed(() => {
     const roles = this.authService.authState().user?.roles ?? [];
-    return roles.includes('ADMIN_BARBERIA') || roles.includes('ADMINISTRADOR');
+    return roles.includes('ADMINISTRADOR');
   });
 
   /** T-17 · sin sede activa la pantalla orienta en vez de listar el vacío. */

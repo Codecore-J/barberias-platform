@@ -152,13 +152,13 @@ export class BarberiaController {
   /**
    * GET /shops/:shopId/staff
    * Lista el personal (barberos y administradores) de una barbería.
-   * Solo el ADMIN_BARBERIA de esa barbería: el BARBERO y el ADMINISTRADOR
-   * global no tienen lectura de personal (`personal.gestionar`) y, desde T-11,
-   * tampoco entran por jerarquía. La agenda del barbero no pide esta lista. La
-   * pertenencia y el ocultado del contacto se validan en el servicio
-   * (E1-03 · H19).
+   * El ADMIN_BARBERIA de esa barbería gestiona el personal; el ADMINISTRADOR
+   * global entra en modo solo lectura (supervisión). El BARBERO no tiene
+   * lectura de personal (`personal.gestionar`). La agenda del barbero no pide
+   * esta lista. La pertenencia y el ocultado del contacto se validan en el
+   * servicio (E1-03 · H19).
    */
-  @Roles('ADMIN_BARBERIA')
+  @Roles('ADMIN_BARBERIA', 'ADMINISTRADOR')
   @Get(':shopId/staff')
   findPersonal(
     @Param('shopId', ParseUUIDPipe) id: string,

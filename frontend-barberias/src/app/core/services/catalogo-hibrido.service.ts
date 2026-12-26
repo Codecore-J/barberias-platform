@@ -39,6 +39,8 @@ export interface ServicioDeCatalogo {
   precio: number;
   duracionMinutos: number;
   barbero: { id: string; nombre: string };
+  /** T-24 · URL de la foto en Cloudinary; `null` si el servicio no tiene. */
+  imagenUrl?: string | null;
 }
 
 /** Categoría con sus servicios activos, como los agrupa la vitrina. */
@@ -437,6 +439,7 @@ export class CatalogoHibridoService {
               nombre: servicio.nombre,
               precio: Number(servicio.precio),
               duracionMinutos: Number(servicio.duracionMinutos),
+              imagenUrl: servicio.imagenUrl ?? null,
               barbero: {
                 id: servicio.barbero?.id ?? '',
                 nombre: servicio.barbero?.nombre ?? 'Barbero',

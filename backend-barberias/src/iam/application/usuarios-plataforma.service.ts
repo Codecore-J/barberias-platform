@@ -15,7 +15,7 @@ import {
   horaRelojHHMM,
 } from '../../shared/time/tiempo.service.js';
 import { AuditoriaService } from '../../auditoria/application/auditoria.service.js';
-import { AMBITO_BARBERIA, ROL_ADMINISTRADOR, ROL_ADMIN_BARBERIA } from '../domain/roles.js';
+import { AMBITO_BARBERIA, ROL_ADMINISTRADOR, ROL_ADMIN_BARBERIA, ROL_BARBERO } from '../domain/roles.js';
 import { asegurarSedeSinAdmin, esConflictoAdminUnico } from '../domain/administrador-sede.js';
 import type { Prisma } from '@prisma/client';
 import type { UsuarioAutenticado } from '../domain/jwt.interface.js';
@@ -468,6 +468,150 @@ export class UsuariosPlataformaService {
    * La página y su total salen en paralelo (`Promise.all`): con la base remota
    * cada viaje cuenta y el `$transaction` de array los encadenaba en serie.
    */
+  async actualizarLimiteSedes(
+    usuarioId: string,
+    solicitante: UsuarioAutenticado,
+    dto: { limite: number; motivo: string; password: string; expiraAt?: string | null },
+  ): Promise<{ id: string; limiteSedes: number; anterior: number }> {
+    const motivo = dto.motivo?.trim() ?? '';
+    if (motivo.length < 10) {
+      throw reglaDeNegocio(
+        'MOTIVO_DEMASIADO_CORTO',
+        'El motivo debe tener al menos 10 caracteres.',
+      );
+    }
+
+    const password = (dto.password ?? '').trim();
+    if (!password) {
+      throw reglaDeNegocio('PASSWORD_REQUERIDA', 'La contraseña del administrador es obligatoria.');
+    }
+
+    const solicitanteRow = await this.prisma.usuario.findUnique({
+      where: { id: solicitante.id },
+      select: { passwordHash: true },
+    });
+    if (!solicitanteRow) throw new NotFoundException('Administrador no encontrado.');
+    const ok = await bcrypt.compare(password, solicitanteRow.passwordHash);
+    if (!ok) throw new UnauthorizedException('Contraseña incorrecta.');
+
+    const resultado = await withSerializableTransaction(this.prisma, async (tx) => {
+      const usuario = await tx.usuario.findUnique({
+        where: { id: usuarioId },
+        select: {
+          id: true,
+          correo: true,
+          limiteSedes: true,
+          limiteSedesExpiraAt: true,
+        },
+      });
+      if (!usuario) throw new NotFoundException('Usuario no encontrado.');
+
+      const nuevo = dto.limite;
+      if (nuevo === usuario.limiteSedes && (dto.expiraAt ?? null) === (usuario.limiteSedesExpiraAt?.toISOString() ?? null)) {
+        throw errorDeConflicto('LIMITE_SIN_CAMBIO', 'El límite no cambia.');
+      }
+
+      const expiraAt = dto.expiraAt ? new Date(dto.expiraAt) : null;
+      await tx.usuario.update({
+        where: { id: usuarioId },
+        data: {
+          limiteSedes: nuevo,
+          limiteSedesExpiraAt: expiraAt,
+          limiteSedesOtorgadoPor: solicitante.id,
+          limiteSedesOtorgadoAt: new Date(),
+          limiteSedesMotivo: motivo,
+        },
+      });
+
+      const accion =
+        nuevo > usuario.limiteSedes ? 'PERMISO_SEDES_OTORGADO' : 'PERMISO_SEDES_REVOCADO';
+      await this.auditoria.registrarEvento(
+        {
+          usuarioId: solicitante.id,
+          accion,
+          entidad: 'usuarios',
+          entidadId: usuarioId,
+          contexto: {
+            anterior: usuario.limiteSedes,
+            nuevo,
+            motivo,
+            expiraAt: expiraAt?.toISOString() ?? null,
+            otorgadoPor: solicitante.id,
+          },
+        },
+        tx,
+      );
+
+      return { id: usuarioId, limiteSedes: nuevo, anterior: usuario.limiteSedes };
+    });
+
+    return resultado;
+  }
+
+  async obtenerTarjetaCuenta(usuarioId: string): Promise<{
+    id: string;
+    nombreCompleto: string;
+    correo: string;
+    estadoCuenta: string;
+    fechaRegistro: Date | null;
+    sedesAdminActivas: { id: string; nombre: string; estado: string }[];
+    sedesActivasCount: number;
+    limiteSedes: number;
+    limiteExpiraAt: Date | null;
+    limiteOtorgadoPor: { id: string; nombreCompleto: string } | null;
+    limiteOtorgadoAt: Date | null;
+    limiteMotivo: string | null;
+  }> {
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id: usuarioId },
+      select: {
+        id: true,
+        nombreCompleto: true,
+        correo: true,
+        estadoCuenta: true,
+        creadoAt: true,
+        limiteSedes: true,
+        limiteSedesExpiraAt: true,
+        limiteSedesOtorgadoPor: true,
+        limiteSedesOtorgadoAt: true,
+        limiteSedesMotivo: true,
+        usuarioRoles: {
+          where: { estado: 'ACTIVO', rol: { nombre: ROL_ADMIN_BARBERIA } },
+          select: { barberia: { select: { id: true, nombre: true, estado: true } } },
+        },
+      },
+    });
+    if (!usuario) throw new NotFoundException('Usuario no encontrado.');
+
+    const sedes = usuario.usuarioRoles
+      .map((r) => r.barberia)
+      .filter((b): b is { id: string; nombre: string; estado: string } => !!b);
+
+    let otorgadoPor: { id: string; nombreCompleto: string } | null = null;
+    if (usuario.limiteSedesOtorgadoPor) {
+      const actor = await this.prisma.usuario.findUnique({
+        where: { id: usuario.limiteSedesOtorgadoPor },
+        select: { id: true, nombreCompleto: true },
+      });
+      if (actor) otorgadoPor = actor;
+    }
+
+    return {
+      id: usuario.id,
+      nombreCompleto: usuario.nombreCompleto,
+      correo: usuario.correo,
+      estadoCuenta: usuario.estadoCuenta,
+      fechaRegistro: usuario.creadoAt,
+      sedesAdminActivas: sedes,
+      sedesActivasCount: sedes.filter((s) => s.estado === 'ACTIVO').length,
+      limiteSedes: usuario.limiteSedes,
+      limiteExpiraAt: usuario.limiteSedesExpiraAt,
+      limiteOtorgadoPor: otorgadoPor,
+      limiteOtorgadoAt: usuario.limiteSedesOtorgadoAt,
+      limiteMotivo: usuario.limiteSedesMotivo,
+    };
+  }
+
   async obtenerTodosLosUsuarios(
     filtros: ListarUsuariosDto = {},
   ): Promise<UsuariosPaginadosDto> {
@@ -746,6 +890,8 @@ export class UsuariosPlataformaService {
 
     const barberiaId = dto.barberiaId ?? null;
     const esDeSede = rol.ambito === AMBITO_BARBERIA;
+    const crearBarberoTambien =
+      dto.rolNombre === ROL_ADMIN_BARBERIA && dto.tambienBarbero === true;
 
     // Nuevo flujo: ADMIN_BARBERIA puede crearse sin sede (creara la suya al entrar).
     // Solo BARBERO exige sede desde el alta.
@@ -771,6 +917,18 @@ export class UsuariosPlataformaService {
 
       if (!barberia) {
         throw new NotFoundException('Barbería no encontrada.');
+      }
+    }
+
+    let rolBarbero: { id: string; nombre: string; ambito: string } | null = null;
+    if (crearBarberoTambien) {
+      rolBarbero = await this.prisma.rol.findUnique({
+        where: { nombre: ROL_BARBERO },
+        select: { id: true, nombre: true, ambito: true },
+      });
+      if (!rolBarbero) {
+        this.logger.error('El rol BARBERO no existe en el catálogo. Ejecuta: npm run seed');
+        throw new InternalServerErrorException('Error de configuración del sistema.');
       }
     }
 
@@ -804,6 +962,7 @@ export class UsuariosPlataformaService {
             passwordHash,
             // D48: el alta nace ACTIVO; suspender es una decisión manual aparte.
             estadoCuenta: 'ACTIVO',
+            tambienAtiendeComoBarbero: crearBarberoTambien,
           },
           select: {
             id: true,
@@ -823,6 +982,12 @@ export class UsuariosPlataformaService {
           await tx.barberia.update({ where: { id: barberiaId }, data: { responsableId: usuario.id } });
         }
 
+        if (crearBarberoTambien && rolBarbero && barberiaId) {
+          await tx.usuarioRol.create({
+            data: { usuarioId: usuario.id, rolId: rolBarbero.id, barberiaId },
+          });
+        }
+
         await this.auditoria.registrarEvento(
           {
             usuarioId: solicitante.id,
@@ -833,7 +998,9 @@ export class UsuariosPlataformaService {
             contexto: {
               correo: usuario.correo,
               nombreCompleto: usuario.nombreCompleto,
-              rol: rol.nombre,
+              rol: crearBarberoTambien
+                ? [ROL_ADMIN_BARBERIA, ROL_BARBERO]
+                : rol.nombre,
               barberiaId,
             },
           },
@@ -854,7 +1021,9 @@ export class UsuariosPlataformaService {
         telefono: creado.telefono,
         estadoCuenta: creado.estadoCuenta,
         fechaRegistro: creado.creadoAt,
-        roles: [rol.nombre],
+        roles: crearBarberoTambien && barberiaId
+          ? [ROL_ADMIN_BARBERIA, ROL_BARBERO]
+          : [rol.nombre],
       };
     } catch (error: any) {
       // F6 · el trigger de administrador único puede ganar la carrera: se traduce
@@ -1470,6 +1639,12 @@ export class UsuariosPlataformaService {
       await tx.usuarioRol.update({
         where: { id: adminActual.id },
         data: { estado: 'INACTIVO' },
+      });
+
+      // Corrige el fallo de permisos: la sede también cambia de responsable.
+      await tx.barberia.update({
+        where: { id: sedeId },
+        data: { responsableId: dto.nuevoAdminId },
       });
 
       if (vinculoNuevo) {

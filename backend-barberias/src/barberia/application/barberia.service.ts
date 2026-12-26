@@ -209,8 +209,36 @@ export class BarberiaService {
 
   // ── Helpers de mapeo ───────────────────────────────────────────────────────
 
+  /**
+   * Muestra como «admin» de la sede al administrador ACTIVO real: el usuario
+   * con fila `usuario_roles` (barberia_id de ESA sede) de rol ADMIN_BARBERIA y
+   * estado ACTIVO. Si la consulta no trae esos roles (lecturas de una sola sede,
+   * altas), se conserva el `responsable` histórico.
+   *
+   * Así una sede creada por el ADMINISTRADOR global con `adminBarberiaId` no
+   * pinta al global como su admin, y una sede sin administrador asignado queda
+   * en `null` (la tarjeta muestra «sin administrador»).
+   */
+  private adminVisibleDeSede(barberia: any): {
+    nombre: string | null;
+    estado: string | null;
+  } {
+    if (Array.isArray(barberia.usuarioRoles)) {
+      const admin = barberia.usuarioRoles[0]?.usuario;
+      return {
+        nombre: admin?.nombreCompleto ?? null,
+        estado: admin?.estadoCuenta ?? null,
+      };
+    }
+    return {
+      nombre: barberia.responsable?.nombreCompleto ?? null,
+      estado: barberia.responsable?.estadoCuenta ?? null,
+    };
+  }
+
   /** Mismo payload que `toResponse` sin `codigoAcceso` ni `enlaceUnico`. */
   private toLectura(barberia: any): BarberiaLecturaDto {
+    const admin = this.adminVisibleDeSede(barberia);
     return plainToInstance(BarberiaLectura, {
       id: barberia.id,
       nombre: barberia.nombre,
@@ -219,11 +247,14 @@ export class BarberiaService {
       ubicacion: barberia.ubicacion,
       logoUrl: barberia.logoUrl ?? null,
       responsableId: barberia.responsableId,
+      responsableNombre: admin.nombre,
+      responsableEstado: admin.estado,
       estado: barberia.estado,
     });
   }
 
   private toResponse(barberia: any): BarberiaResponseDto {
+    const admin = this.adminVisibleDeSede(barberia);
     return plainToInstance(BarberiaResponse, {
       id: barberia.id,
       nombre: barberia.nombre,
@@ -234,11 +265,13 @@ export class BarberiaService {
       codigoAcceso: barberia.codigoAcceso,
       enlaceUnico: barberia.enlaceUnico,
       responsableId: barberia.responsableId,
+      responsableNombre: admin.nombre,
+      responsableEstado: admin.estado,
       estado: barberia.estado,
     });
   }
 
-  // ── CREAR ──────────────────────────────────────────────────────────────────
+  // ── CREAR
 
   /**
    * Crea una nueva barbería y asigna al usuario responsable el rol ADMIN_BARBERIA
@@ -321,7 +354,7 @@ export class BarberiaService {
       // 1. El responsable tiene que existir antes de contar o escribir nada.
       const responsable = await tx.usuario.findUnique({
         where: { id: responsableId },
-        select: { id: true },
+        select: { id: true, limiteSedes: true, limiteSedesExpiraAt: true },
       });
       if (!responsable) {
         throw new NotFoundException(`Usuario ${responsableId} no encontrado.`);
@@ -384,15 +417,20 @@ export class BarberiaService {
       //    tercera que la plataforma necesita supervisar. La regla sigue
       //    intacta para el ADMIN_BARBERIA, que es a quien D04 protege.
       if (!esAdministradorDePlataforma) {
+        const limiteEfectivo =
+          responsable.limiteSedesExpiraAt && responsable.limiteSedesExpiraAt < new Date()
+            ? 1
+            : responsable.limiteSedes ?? 1;
+
         const barberiasActivas = await tx.barberia.count({
           where: { responsableId, estado: 'ACTIVO' },
         });
 
-        if (barberiasActivas >= MAX_BARBERIAS_POR_RESPONSABLE) {
+        if (barberiasActivas >= limiteEfectivo) {
           throw reglaDeNegocio(
-            'LIMITE_BARBERIAS',
-            `Alcanzaste el límite máximo de ${MAX_BARBERIAS_POR_RESPONSABLE} sedes activas por responsable.`,
-            { limite: MAX_BARBERIAS_POR_RESPONSABLE, activas: barberiasActivas },
+            'LIMITE_SEDES',
+            `Alcanzaste el límite de ${limiteEfectivo} sede(s) activa(s).`,
+            { limite: limiteEfectivo, activas: barberiasActivas },
           );
         }
       }
@@ -463,11 +501,6 @@ export class BarberiaService {
       //    sin administrador operativo hasta que se asigne uno después.
       if (rolAdminBarberia && adminBarberiaId) {
         validarAsignacionRol(rolAdminBarberia, barberia.id);
-        // E0 · antes un `upsert` sobre `uk_usuario_rol_barberia`. Ese `@@unique`
-        // ya no existe (no protegía los roles globales); la unicidad de la sede
-        // la garantiza el índice parcial `uk_usuario_rol_sede`, así que
-        // `skipDuplicates` (INSERT ... ON CONFLICT DO NOTHING) es el equivalente
-        // exacto del viejo `update: {}`.
         await tx.usuarioRol.createMany({
           data: [
             {
@@ -478,6 +511,32 @@ export class BarberiaService {
           ],
           skipDuplicates: true,
         });
+
+        // Intención admin-barbero: si la cuenta tiene la bandera, crear BARBERO
+        // en esta sede automáticamente.
+        const adminUsuario = await tx.usuario.findUnique({
+          where: { id: adminBarberiaId },
+          select: { tambienAtiendeComoBarbero: true },
+        });
+        if (adminUsuario?.tambienAtiendeComoBarbero) {
+          const rolBarbero = await tx.rol.findUnique({
+            where: { nombre: ROL_BARBERO },
+            select: { id: true },
+          });
+          if (rolBarbero) {
+            await tx.usuarioRol.createMany({
+              data: [
+                {
+                  usuarioId: adminBarberiaId,
+                  rolId: rolBarbero.id,
+                  barberiaId: barberia.id,
+                  estado: 'ACTIVO',
+                },
+              ],
+              skipDuplicates: true,
+            });
+          }
+        }
       }
 
       // Nuevo flujo: si quien crea la sede es un ADMIN_BARBERIA sin sede propia,
@@ -498,6 +557,30 @@ export class BarberiaService {
             data: [{ usuarioId: responsableId, rolId: rolAdminBarberia.id, barberiaId: barberia.id }],
             skipDuplicates: true,
           });
+        }
+
+        const respUsuario = await tx.usuario.findUnique({
+          where: { id: responsableId },
+          select: { tambienAtiendeComoBarbero: true },
+        });
+        if (respUsuario?.tambienAtiendeComoBarbero) {
+          const rolBarbero = await tx.rol.findUnique({
+            where: { nombre: ROL_BARBERO },
+            select: { id: true },
+          });
+          if (rolBarbero) {
+            await tx.usuarioRol.createMany({
+              data: [
+                {
+                  usuarioId: responsableId,
+                  rolId: rolBarbero.id,
+                  barberiaId: barberia.id,
+                  estado: 'ACTIVO',
+                },
+              ],
+              skipDuplicates: true,
+            });
+          }
         }
       }
       // 6. Configuración por defecto.
@@ -657,6 +740,23 @@ export class BarberiaService {
     return (usuario.rolesDetallados ?? []).some(
       (rol) => roles.includes(rol.nombre) && alcanceCumple(rol, barberiaId),
     );
+  }
+
+  private async esAdminActivoDeSede(
+    usuarioId: string,
+    barberiaId: string,
+  ): Promise<boolean> {
+    const vinculo = await this.prisma.usuarioRol.findFirst({
+      where: {
+        usuarioId,
+        barberiaId,
+        estado: 'ACTIVO',
+        rol: { nombre: ROL_ADMIN_BARBERIA },
+        usuario: { estadoCuenta: 'ACTIVO' },
+      },
+      select: { id: true },
+    });
+    return !!vinculo;
   }
 
   private assertAdminPersonal(
@@ -866,6 +966,42 @@ export class BarberiaService {
             });
             rolesResultantes = [...nombresDeRoles, rol.nombre];
           }
+          if (rol.nombre === ROL_ADMIN_BARBERIA) {
+            const u = await tx.usuario.findUnique({
+              where: { id: usuarioExistente.id },
+              select: { tambienAtiendeComoBarbero: true },
+            });
+            if (u?.tambienAtiendeComoBarbero) {
+              const rb = await tx.rol.findUnique({
+                where: { nombre: ROL_BARBERO },
+                select: { id: true },
+              });
+              if (rb) {
+                await tx.usuarioRol.createMany({
+                  data: [
+                    {
+                      usuarioId: usuarioExistente.id,
+                      rolId: rb.id,
+                      barberiaId,
+                      estado: 'ACTIVO',
+                    },
+                  ],
+                  skipDuplicates: true,
+                });
+              }
+            }
+          }
+
+          if (
+            rol.nombre === ROL_BARBERO &&
+            dto.conservarRolAdministrador === true
+          ) {
+            await tx.usuario.update({
+              where: { id: usuarioExistente.id },
+              data: { tambienAtiendeComoBarbero: true },
+            });
+          }
+
           await this.auditoria.registrarEvento(
             {
               usuarioId: solicitante.id,
@@ -973,6 +1109,32 @@ export class BarberiaService {
             data: { responsableId: usuario.id },
           });
         }
+
+        if (rol.nombre === ROL_ADMIN_BARBERIA) {
+          const u = await tx.usuario.findUnique({
+            where: { id: usuario.id },
+            select: { tambienAtiendeComoBarbero: true },
+          });
+          if (u?.tambienAtiendeComoBarbero) {
+            const rb = await tx.rol.findUnique({
+              where: { nombre: ROL_BARBERO },
+              select: { id: true },
+            });
+            if (rb) {
+              await tx.usuarioRol.createMany({
+                data: [
+                  {
+                    usuarioId: usuario.id,
+                    rolId: rb.id,
+                    barberiaId,
+                    estado: 'ACTIVO',
+                  },
+                ],
+                skipDuplicates: true,
+              });
+            }
+          }
+        }
         await this.auditoria.registrarEvento(
           {
             usuarioId: solicitante.id,
@@ -1052,7 +1214,11 @@ export class BarberiaService {
     // I-06: los campos son independientes, pero una petición vacía no describe
     // ninguna operación. Se rechaza aquí y no con un 400 de validación para que
     // el mensaje diga qué falta en lugar de listar los campos del DTO.
-    if (dto.estado === undefined && dto.rolNombre === undefined) {
+    if (
+      dto.estado === undefined &&
+      dto.rolNombre === undefined &&
+      dto.quitarRolBarbero === undefined
+    ) {
       throw reglaDeNegocio(
         'SIN_CAMBIOS',
         'Indica al menos el estado o el rol que quieres cambiar.',
@@ -1062,7 +1228,7 @@ export class BarberiaService {
     const [usuario, rol] = await Promise.all([
       this.prisma.usuario.findUnique({
         where: { id: usuarioId },
-        select: { id: true },
+        select: { id: true, nombreCompleto: true, correo: true, telefono: true, estadoCuenta: true },
       }),
       // Sin `rolNombre` no hay nada que resolver: se conserva el rol actual.
       dto.rolNombre
@@ -1083,6 +1249,102 @@ export class BarberiaService {
       // vínculo cuando la petición no envió uno de los dos campos.
       select: { id: true, estado: true, rol: { select: { nombre: true } } },
     });
+    // Cuenta dual · activar/desactivar el rol BARBERO sin tocar el de admin.
+    if (dto.quitarRolBarbero === true) {
+      const barberoRel = relaciones.find((r) => r.rol?.nombre === ROL_BARBERO);
+      const adminRel = relaciones.find((r) => r.rol?.nombre === ROL_ADMIN_BARBERIA);
+      await this.prisma.$transaction(async (tx) => {
+        if (barberoRel) {
+          await tx.usuarioRol.delete({ where: { id: barberoRel.id } });
+        }
+        await tx.usuario.update({
+          where: { id: usuarioId },
+          data: { tambienAtiendeComoBarbero: false, tokenVersion: { increment: 1 } },
+        });
+        await this.auditoria.registrarEvento(
+          {
+            usuarioId: solicitante.id,
+            barberiaId,
+            accion: 'PERSONAL_SEDE_ACTUALIZADO',
+            entidad: 'usuarios',
+            entidadId: usuarioId,
+            contexto: { quitarRolBarbero: true },
+          },
+          tx,
+        );
+      });
+      return {
+        id: usuario.id,
+        nombreCompleto: usuario.nombreCompleto,
+        correo: usuario.correo,
+        telefono: usuario.telefono,
+        ['estadoCuenta']: usuario.estadoCuenta,
+        estado: usuario.estadoCuenta,
+        estadoSede: adminRel?.estado ?? 'ACTIVO',
+        roles: [ROL_ADMIN_BARBERIA],
+      };
+    }
+
+    if (
+      dto.conservarRolAdministrador === true &&
+      dto.rolNombre === ROL_BARBERO
+    ) {
+      const administraLaSede =
+        relaciones.some((r) => r.rol?.nombre === ROL_ADMIN_BARBERIA) ||
+        (await this.prisma.barberia.findUnique({
+          where: { id: barberiaId },
+          select: { responsableId: true },
+        }))?.responsableId === usuarioId;
+      if (!administraLaSede) {
+        throw new ForbiddenException(
+          'Solo el administrador de la sede puede activar el rol de barbero.',
+        );
+      }
+      const rolBarbero = await this.prisma.rol.findUnique({
+        where: { nombre: ROL_BARBERO },
+        select: { id: true },
+      });
+      if (!rolBarbero) throw new InternalServerErrorException('Rol BARBERO no existe.');
+      await this.prisma.$transaction(async (tx) => {
+        await tx.usuarioRol.createMany({
+          data: [
+            {
+              usuarioId,
+              rolId: rolBarbero.id,
+              barberiaId,
+              estado: 'ACTIVO',
+            },
+          ],
+          skipDuplicates: true,
+        });
+        await tx.usuario.update({
+          where: { id: usuarioId },
+          data: { tambienAtiendeComoBarbero: true },
+        });
+        await this.auditoria.registrarEvento(
+          {
+            usuarioId: solicitante.id,
+            barberiaId,
+            accion: 'PERSONAL_SEDE_ACTUALIZADO',
+            entidad: 'usuarios',
+            entidadId: usuarioId,
+            contexto: { activarBarbero: true },
+          },
+          tx,
+        );
+      });
+      return {
+        id: usuario.id,
+        nombreCompleto: usuario.nombreCompleto,
+        correo: usuario.correo,
+        telefono: usuario.telefono,
+        ['estadoCuenta']: usuario.estadoCuenta,
+        estado: usuario.estadoCuenta,
+        estadoSede: 'ACTIVO',
+        roles: [ROL_ADMIN_BARBERIA, ROL_BARBERO],
+      };
+    }
+
     if (relaciones.length === 0)
       throw new NotFoundException(
         'El usuario no pertenece al personal de esta sede.',
@@ -1194,13 +1456,16 @@ export class BarberiaService {
    * administrador. Un BARBERO recibe el resto de campos sin esos dos.
    */
   async findPersonal(barberiaId: string, usuario: UsuarioAutenticado) {
-    const esGlobal = !!usuario && this.esAdministrador(usuario);
-    const esAdmin =
-      esGlobal ||
-      (!!usuario &&
-        this.tieneAlgunRolEnBarberia(barberiaId, usuario, ['ADMIN_BARBERIA']));
+    const esAdminDeSede =
+      !!usuario &&
+      this.tieneAlgunRolEnBarberia(barberiaId, usuario, ['ADMIN_BARBERIA']);
+    // 26 dic 2026 · el ADMINISTRADOR global entra en modo solo lectura: puede
+    // leer el listado, pero NO ve el contacto (correo/teléfono), igual que un
+    // BARBERO. Solo el ADMIN_BARBERIA real de la sede ve esos datos.
+    const esAdmin = esAdminDeSede;
     const puedeLeer =
-      esAdmin ||
+      esAdminDeSede ||
+      (!!usuario && this.esAdministrador(usuario)) ||
       (!!usuario &&
         this.tieneAlgunRolEnBarberia(barberiaId, usuario, ['BARBERO']));
 
@@ -1304,6 +1569,18 @@ export class BarberiaService {
       const sedes = await this.prisma.barberia.findMany({
         where: { estado: 'ACTIVO' },
         orderBy: { nombre: 'asc' },
+        include: {
+          responsable: { select: { nombreCompleto: true, estadoCuenta: true } },
+          // Admin ACTIVO real de la sede (para no mostrar al global creador).
+          usuarioRoles: {
+            where: { estado: 'ACTIVO', rol: { nombre: ROL_ADMIN_BARBERIA } },
+            select: {
+              usuario: { select: { nombreCompleto: true, estadoCuenta: true } },
+            },
+            orderBy: { id: 'asc' },
+            take: 1,
+          },
+        },
       });
 
       // `veCodigoDe` también da `true` al global, así que aquí se entrega el
@@ -1380,6 +1657,17 @@ export class BarberiaService {
   async findAll(): Promise<BarberiaResponseDto[]> {
     const barberias = await this.prisma.barberia.findMany({
       orderBy: { nombre: 'asc' },
+      include: {
+        responsable: { select: { nombreCompleto: true, estadoCuenta: true } },
+        usuarioRoles: {
+          where: { estado: 'ACTIVO', rol: { nombre: ROL_ADMIN_BARBERIA } },
+          select: {
+            usuario: { select: { nombreCompleto: true, estadoCuenta: true } },
+          },
+          orderBy: { id: 'asc' },
+          take: 1,
+        },
+      },
     });
     return barberias.map((b) => this.toResponse(b));
   }
@@ -1486,9 +1774,9 @@ export class BarberiaService {
       throw new NotFoundException(`Barbería ${id} no encontrada.`);
     }
 
-    if (!esGlobal && barberia.responsableId !== authUserId) {
+    if (!esGlobal && !(await this.esAdminActivoDeSede(authUserId, id))) {
       throw new ForbiddenException(
-        'Solo el responsable puede modificar esta barbería.',
+        'Solo el administrador activo de esta sede puede modificarla.',
       );
     }
 
@@ -1572,9 +1860,9 @@ export class BarberiaService {
       throw new NotFoundException(`Barbería ${id} no encontrada.`);
     }
 
-    if (!esGlobal && barberia.responsableId !== authUserId) {
+    if (!esGlobal && !(await this.esAdminActivoDeSede(authUserId, id))) {
       throw new ForbiddenException(
-        'Solo el responsable puede cambiar el estado de esta barbería.',
+        'Solo el administrador activo de esta sede puede cambiar su estado.',
       );
     }
 
@@ -2036,25 +2324,42 @@ export class BarberiaService {
       // admin pueda volver a entrar y crear otra sede (primer acceso). El resto
       // de los vínculos de ámbito sede (BARBERO, etc.) siguen la cascada del
       // esquema y se borran con la sede.
-      const conservarAdmin = this.prisma.usuarioRol.updateMany({
-        where: { barberiaId: id, rol: { nombre: ROL_ADMIN_BARBERIA } },
-        data: { barberiaId: null, estado: 'ACTIVO' },
+      //
+      // Si el admin ya tiene un rol ADMIN_BARBERIA global (barberia_id = NULL),
+      // no se duplica: se elimina el vínculo de ámbito sede (la cascada lo
+      // borraría igual) y se conserva el global. Evita el error de unicidad
+      // (usuario_id, rol_id) cuando el admin ya recuperó el permiso global.
+      await this.prisma.$transaction(async (tx) => {
+        const adminsSede = await tx.usuarioRol.findMany({
+          where: { barberiaId: id, rol: { nombre: ROL_ADMIN_BARBERIA } },
+          select: { id: true, usuarioId: true },
+        });
+        for (const admin of adminsSede) {
+          const globalExistente = await tx.usuarioRol.findFirst({
+            where: {
+              usuarioId: admin.usuarioId,
+              barberiaId: null,
+              rol: { nombre: ROL_ADMIN_BARBERIA },
+            },
+            select: { id: true },
+          });
+          if (globalExistente) {
+            await tx.usuarioRol.delete({ where: { id: admin.id } });
+          } else {
+            await tx.usuarioRol.update({
+              where: { id: admin.id },
+              data: { barberiaId: null, estado: 'ACTIVO' },
+            });
+          }
+        }
+        if (suspendida) {
+          await tx.pago.deleteMany({ where: { barberiaId: id } });
+          await tx.reporte.deleteMany({ where: { barberiaId: id } });
+          await tx.antecedente.deleteMany({ where: { barberiaOrigenId: id } });
+          await tx.reserva.deleteMany({ where: { barberiaId: id } });
+        }
+        await tx.barberia.delete({ where: { id } });
       });
-      if (suspendida) {
-        await this.prisma.$transaction([
-          conservarAdmin,
-          this.prisma.pago.deleteMany({ where: { barberiaId: id } }),
-          this.prisma.reporte.deleteMany({ where: { barberiaId: id } }),
-          this.prisma.antecedente.deleteMany({ where: { barberiaOrigenId: id } }),
-          this.prisma.reserva.deleteMany({ where: { barberiaId: id } }),
-          this.prisma.barberia.delete({ where: { id } }),
-        ]);
-      } else {
-        await this.prisma.$transaction([
-          conservarAdmin,
-          this.prisma.barberia.delete({ where: { id } }),
-        ]);
-      }
     } catch (error: unknown) {
       const code = (error as { code?: string } | null)?.code;
       if (code === 'P2003') {

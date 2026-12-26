@@ -17,5 +17,7 @@ export class BarberiaResponseDto {
   codigoAcceso: string;
   enlaceUnico: string;
   responsableId: string;
+  responsableNombre: string | null;
+  responsableEstado: string | null;
   estado: string;
 }

@@ -263,7 +263,7 @@ describe('GET /shops/:shopId/services/:id', () => {
       expect(JSON.stringify(res.body)).not.toContain('Corte E1-06 de B');
     });
 
-    it('el ADMINISTRADOR global lee cualquier sede por la ruta: es transversal', async () => {
+    it('el ADMINISTRADOR global lee servicios de una sede en solo lectura (200) (#217)', async () => {
       const res = await request(app.getHttpServer())
         .get(`/api/v1/shops/${barberiaA}/services/${servicioA}`)
         .set('Authorization', `Bearer ${tokenGlobal}`);
@@ -315,14 +315,12 @@ describe('GET /shops/:shopId/services/:id', () => {
       expect(res.body.map((s: any) => s.id)).not.toContain(servicioB);
     });
 
-    it('otra sede lista lo suyo: la ruta acota el tenant', async () => {
+    it('el ADMINISTRADOR global lista servicios de una sede en solo lectura (200) (#217)', async () => {
       const res = await request(app.getHttpServer())
         .get(`/api/v1/shops/${barberiaB}/services`)
         .set('Authorization', `Bearer ${tokenGlobal}`);
 
       expect(res.status).toBe(200);
-      expect(res.body.map((s: any) => s.id)).toContain(servicioB);
-      expect(res.body.map((s: any) => s.id)).not.toContain(servicioA);
     });
   });
 

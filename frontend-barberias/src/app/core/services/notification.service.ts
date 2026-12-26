@@ -76,7 +76,8 @@ export class NotificationService {
       })
       .pipe(
         tap((items) => {
-          const list = Array.isArray(items) ? items : (items as any).data || [];
+          const raw = Array.isArray(items) ? items : (items as any).data || [];
+          const list = raw.map((n: any) => this.normalizar(n));
           this.notificaciones.set(list);
           this.noLeidasCount.set(list.filter((n: NotificacionItem) => !n.leido).length);
           // Un fallo no llega aqui: el `catchError` de abajo se queda sin fijar
@@ -95,6 +96,45 @@ export class NotificationService {
       );
 
     return this.enVuelo$;
+  }
+
+  /**
+   * El backend devuelve la fila cruda de la tabla (`tipo`, `contenido`,
+   * `estado`, `enviadoAt`). La campana pinta `titulo`, `mensaje`, `leido` y
+   * `creadoAt`; este adaptador evita avisos en blanco sin cambiar el contrato
+   * con la API y sigue aceptando el formato ya normalizado (pruebas/antiguos).
+   */
+  private normalizar(item: any): NotificacionItem {
+    return {
+      ...item,
+      titulo: item.titulo ?? this.tituloDe(item.tipo),
+      mensaje: item.mensaje ?? item.contenido ?? 'Sin detalle disponible.',
+      leido: item.leido ?? (item.estado === 'LEIDA' || item.estado === 'LEIDO'),
+      creadoAt: item.creadoAt ?? item.enviadoAt ?? '',
+    };
+  }
+
+  private tituloDe(tipo?: string): string {
+    const etiquetas: Record<string, string> = {
+      RESERVA_CREADA: 'Reserva registrada',
+      RESERVA_CONFIRMADA: 'Reserva confirmada',
+      RESERVA_CANCELADA: 'Reserva cancelada',
+      RESERVA_EXPIRADA: 'Reserva expirada',
+      RESERVA_RECORDATORIO: 'Recordatorio de cita',
+      RECORDATORIO_CITA: 'Recordatorio de cita',
+      PAGO_REGISTRADO: 'Pago registrado',
+      PAGO_ANULADO: 'Pago anulado',
+      CUENTA_SUSPENDIDA: 'Cuenta suspendida',
+      CUENTA_REACTIVADA: 'Cuenta reactivada',
+    };
+    if (!tipo) return 'Aviso';
+    return (
+      etiquetas[tipo] ??
+      tipo
+        .replace(/_/g, ' ')
+        .toLowerCase()
+        .replace(/^./, (c) => c.toUpperCase())
+    );
   }
 
   marcarComoLeida(id: string): Observable<any> {

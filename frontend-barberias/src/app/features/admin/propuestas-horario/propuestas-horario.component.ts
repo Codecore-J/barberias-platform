@@ -30,16 +30,16 @@ import { mensajeDeError } from '../../../core/utils/error-message';
   standalone: true,
   imports: [CommonModule, DatePipe, TableModule],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-7xl mx-auto space-y-8 bg-ambient-mesh">
+    <div class="space-y-8 pb-12 max-w-7xl mx-auto">
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
+        <div class="space-y-1">
           <div
             class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1"
           >
             <i class="pi pi-clock"></i>
             <span>Cambios de horario</span>
           </div>
-          <h2 class="text-3xl font-display font-bold text-white">
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">
             Propuestas <span class="gold-gradient-text">pendientes</span>
           </h2>
           <p class="text-sm text-zinc-400">
@@ -52,7 +52,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
           @if (soloLectura()) {
             <span
               id="propuestas-solo-lectura"
-              class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/10 border border-sky-500/30 text-sky-300 flex items-center gap-1.5"
+              class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/5 border border-zinc-700 text-zinc-300 flex items-center gap-1.5"
             >
               <i class="pi pi-eye"></i> Solo lectura
             </span>
@@ -66,6 +66,13 @@ import { mensajeDeError } from '../../../core/utils/error-message';
           </button>
         </div>
       </div>
+
+      @if (soloLectura()) {
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-xs sm:text-sm text-zinc-300 flex items-start gap-3" role="status">
+          <i class="pi pi-eye text-amber-400 text-base mt-0.5 shrink-0" aria-hidden="true"></i>
+          <p class="leading-relaxed">Solo lectura: estás supervisando esta sede como administrador de plataforma.</p>
+        </div>
+      }
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
@@ -91,9 +98,9 @@ import { mensajeDeError } from '../../../core/utils/error-message';
         <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between col-span-2 sm:col-span-1">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Barberos afectados</p>
-            <p class="text-xl sm:text-2xl font-bold text-sky-400 mt-1">{{ barberosAfectados() }}</p>
+            <p class="text-xl sm:text-2xl font-bold text-white mt-1">{{ barberosAfectados() }}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
+          <div class="w-10 h-10 rounded-xl bg-white/5 border border-zinc-700 flex items-center justify-center text-zinc-300">
             <i class="pi pi-user text-lg"></i>
           </div>
         </div>
@@ -106,11 +113,112 @@ import { mensajeDeError } from '../../../core/utils/error-message';
         </div>
       }
 
-      <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl">
+      @if (servicio.isLoading()) {
+        <div class="glass-panel rounded-3xl border border-white/10 p-5 sm:p-6 space-y-4" aria-busy="true">
+          <div class="flex items-center gap-2 text-xs text-zinc-400">
+            <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
+            <span>Cargando propuestas…</span>
+          </div>
+          @for (fila of [1, 2, 3]; track fila) {
+            <div class="rounded-2xl border border-white/5 bg-white/[0.02] p-4 space-y-2">
+              <div class="h-4 w-1/3 rounded bg-white/5"></div>
+              <div class="h-3 w-2/3 rounded bg-white/5"></div>
+            </div>
+          }
+        </div>
+      } @else {
+      <!-- Móvil: una tarjeta por propuesta, con todas las acciones visibles -->
+      <div class="md:hidden space-y-3">
+        @for (propuesta of servicio.propuestas(); track propuesta.id) {
+          <div class="glass-panel rounded-2xl border border-white/10 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-semibold text-zinc-100 break-words">
+                  {{ propuesta.reserva.barbero?.nombre ?? 'Sin barbero asignado' }}
+                </p>
+                <p class="text-[11px] text-zinc-400 mt-0.5">
+                  Cliente: {{ propuesta.reserva.cliente.nombre }}
+                </p>
+              </div>
+              @if (estaExpirada(propuesta)) {
+                <span class="inline-flex shrink-0 items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-rose-400">
+                  <i class="pi pi-times-circle"></i> Vencida
+                </span>
+              }
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="rounded-xl bg-white/[0.03] border border-white/5 p-3">
+                <p class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Horario actual</p>
+                <p class="text-zinc-100 font-medium mt-1">{{ fecha(propuesta.reserva.fechaActual) }}</p>
+                <p class="text-[11px] text-zinc-400">{{ propuesta.reserva.horaInicioActual }} – {{ propuesta.reserva.horaFinActual }}</p>
+              </div>
+              <div class="rounded-xl bg-amber-500/[0.06] border border-amber-500/20 p-3">
+                <p class="text-[10px] uppercase tracking-wider text-amber-300/90 font-semibold">Horario propuesto</p>
+                <p class="text-amber-200 font-semibold mt-1">{{ fecha(propuesta.fechaPropuesta) }}</p>
+                <p class="text-[11px] text-amber-200/80">{{ propuesta.horaInicioPropuesta }} – {{ propuesta.horaFinPropuesta }}</p>
+              </div>
+            </div>
+
+            <div class="text-xs space-y-1">
+              <p class="text-zinc-300"><span class="text-zinc-400">Motivo:</span> {{ propuesta.motivo }}</p>
+              <p class="text-zinc-400">Por {{ propuesta.solicitante.nombre }}</p>
+              <p class="text-zinc-400">
+                Solicitada: {{ propuesta.creadoAt ? (propuesta.creadoAt | date: 'dd MMM yyyy · HH:mm') : '—' }}
+              </p>
+              @if (!estaExpirada(propuesta) && propuesta.expiraAt) {
+                <p class="text-zinc-400">Vence {{ propuesta.expiraAt | date: 'HH:mm' }} · {{ minutosRestantes(propuesta) }} min</p>
+              }
+            </div>
+
+            @if (soloLectura()) {
+              <p class="text-[11px] text-zinc-400 border-t border-white/5 pt-3">Solo lectura</p>
+            } @else {
+              <div class="flex gap-2 border-t border-white/5 pt-3">
+                <button
+                  type="button"
+                  (click)="aprobar(propuesta)"
+                  [disabled]="procesando() || estaExpirada(propuesta)"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5"
+                >
+                  <i class="pi" [ngClass]="servicio.procesandoId() === propuesta.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+                  Aprobar
+                </button>
+                <button
+                  type="button"
+                  (click)="rechazar(propuesta)"
+                  [disabled]="procesando() || estaExpirada(propuesta)"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl font-semibold text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5"
+                >
+                  <i class="pi pi-times"></i>
+                  Rechazar
+                </button>
+              </div>
+            }
+          </div>
+        } @empty {
+          <div class="glass-panel rounded-3xl border border-white/10 p-8 text-center space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <i class="pi pi-check-circle text-xl"></i>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-semibold text-zinc-100">Todo al día · No hay propuestas pendientes</p>
+              <p class="text-xs text-zinc-400">Cuando un cliente proponga otro horario para su cita, aparecerá aquí.</p>
+            </div>
+            <button type="button" (click)="cargar()"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
+              <i class="pi pi-refresh"></i> Refrescar
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Escritorio: tabla -->
+      <div class="hidden md:block glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl">
         <p-table
           [value]="servicio.propuestas()"
           dataKey="id"
-          [loading]="servicio.isLoading()"
+          [loading]="false"
           [paginator]="servicio.propuestas().length > 10"
           [rows]="10"
           [rowsPerPageOptions]="[10, 20, 50]"
@@ -138,7 +246,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
                 <div class="text-[11px] text-zinc-400 mt-0.5">
                   Cliente: {{ propuesta.reserva.cliente.nombre }}
                 </div>
-                <div class="text-[10px] text-zinc-600 font-mono" [title]="propuesta.reservaId">
+                <div class="text-[10px] text-zinc-500 font-mono" [title]="propuesta.reservaId">
                   {{ propuesta.reservaId.slice(0, 8) }}
                 </div>
               </td>
@@ -161,7 +269,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
 
               <td>
                 <span class="text-[11px] text-zinc-300">{{ propuesta.motivo }}</span>
-                <div class="text-[10px] text-zinc-600 mt-0.5">por {{ propuesta.solicitante.nombre }}</div>
+                <div class="text-[10px] text-zinc-500 mt-0.5">por {{ propuesta.solicitante.nombre }}</div>
               </td>
 
               <td>
@@ -173,7 +281,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
                     <i class="pi pi-times-circle"></i> Vencida
                   </span>
                 } @else if (propuesta.expiraAt) {
-                  <div class="text-[10px] text-zinc-500 mt-0.5">
+                  <div class="text-[11px] text-zinc-400 mt-0.5">
                     Vence {{ propuesta.expiraAt | date: 'HH:mm' }} · {{ minutosRestantes(propuesta) }} min
                   </div>
                 }
@@ -181,7 +289,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
 
               <td>
                 @if (soloLectura()) {
-                  <p class="text-right text-[11px] text-zinc-500">Solo lectura</p>
+                  <p class="text-right text-[11px] text-zinc-400">Solo lectura</p>
                 } @else {
                   <div class="flex items-center justify-end gap-2">
                     <button
@@ -211,18 +319,27 @@ import { mensajeDeError } from '../../../core/utils/error-message';
           <ng-template #emptymessage>
             <tr>
               <td colspan="6">
-                <div class="py-14 text-center">
-                  <i class="pi pi-check-circle text-3xl text-emerald-500/70 mb-3 block"></i>
-                  <p class="text-sm font-semibold text-zinc-300">Todo al día · No hay propuestas pendientes</p>
-                  <p class="text-xs text-zinc-500 mt-1">
-                    Cuando un cliente proponga otro horario para su cita, aparecerá aquí.
-                  </p>
+                <div class="py-12 text-center space-y-3">
+                  <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                    <i class="pi pi-check-circle text-xl"></i>
+                  </div>
+                  <div class="space-y-1">
+                    <p class="text-sm font-semibold text-zinc-100">Todo al día · No hay propuestas pendientes</p>
+                    <p class="text-xs text-zinc-400">
+                      Cuando un cliente proponga otro horario para su cita, aparecerá aquí.
+                    </p>
+                  </div>
+                  <button type="button" (click)="cargar()"
+                          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
+                    <i class="pi pi-refresh"></i> Refrescar
+                  </button>
                 </div>
               </td>
             </tr>
           </ng-template>
         </p-table>
       </div>
+      }
     </div>
   `,
   styles: [

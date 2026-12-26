@@ -1,145 +1,517 @@
-import { Component, inject, computed, resource } from '@angular/core';
+import { Component, inject, computed, resource, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
-import { ReservasService } from '../../core/services/reservas.service';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom, finalize } from 'rxjs';
+import { ReservasService, type DisponibilidadSlot, type PropuestaHorarioDto } from '../../core/services/reservas.service';
+import { CatalogoHibridoService } from '../../core/services/catalogo-hibrido.service';
 import type { ReservaCliente } from '../../core/models/turno.model';
+import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
+import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
+import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
+import { ToastService } from '../../shared/ui/toast/toast.service';
+
+/** Detalle mínimo que devuelve `GET /shops/:shopId/appointments/:id`. */
+interface DetalleReservaApi {
+  id: string;
+  barberiaId?: string;
+  barberoId?: string | null;
+  estado?: string;
+}
+
+/** Cita de Mis Citas ya enriquecida con el barbero que la atiende. */
+interface ReservaVista extends ReservaCliente {
+  barberoId: string | null;
+  barberoNombre: string | null;
+}
 
 @Component({
   selector: 'app-mis-reservas',
   standalone: true,
-  imports: [CommonModule, RouterLink, CurrencyPipe, DatePipe],
+  imports: [CommonModule, RouterLink, CurrencyPipe, DatePipe, FormsModule, ModalShellComponent, EmptyStateComponent],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-4xl mx-auto space-y-12 relative bg-obsidian transform-style-3d perspective-1200">
+    <div class="min-h-screen py-8 sm:py-10 px-4 max-w-3xl mx-auto space-y-8 relative">
       <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-30 scale-105" />
-        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/70 to-obsidian/95"></div>
+        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-15" />
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/95 via-obsidian/90 to-obsidian"></div>
       </div>
-      <div class="relative z-10">
-      
-      <!-- Header -->
-      <section class="text-center space-y-4 transform translate-z-12">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-widest shadow-[0_0_20px_rgba(212,175,55,0.2)]">
-          <i class="pi pi-calendar"></i>
-          <span>Tu Agenda Personal</span>
-        </div>
-        <h2 class="text-4xl sm:text-5xl font-display font-extrabold text-white drop-shadow-2xl">
-          Mis <span class="gold-gradient-text">Citas</span>
-        </h2>
-      </section>
 
-      @if (reservasService.isLoading()) {
-        <div class="flex justify-center items-center py-20 transform translate-z-12">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500"></i>
-        </div>
-      }
+      <div class="relative z-10 space-y-8">
+        <!-- Header -->
+        <section class="space-y-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+            <i class="pi pi-calendar"></i>
+            <span>Tu agenda personal</span>
+          </span>
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="space-y-1">
+              <h2 class="text-3xl sm:text-4xl font-display font-extrabold text-white">
+                Mis <span class="gold-gradient-text">Citas</span>
+              </h2>
+              <p class="text-sm text-zinc-300">Revisa tus reservas, cancela una cita o propone otro horario.</p>
+            </div>
+            <a routerLink="/reservas/nueva"
+               class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg inline-flex items-center justify-center gap-2 hover:brightness-110 transition-all">
+              <i class="pi pi-calendar-plus"></i>
+              <span>Nueva cita</span>
+            </a>
+          </div>
+        </section>
 
-      @if (!reservasService.isLoading() && reservas().length === 0) {
-        <div class="glass-panel max-w-md mx-auto text-center p-10 rounded-3xl border border-amber-500/20 transform translate-z-12">
-          <i class="pi pi-calendar-times text-6xl text-zinc-600 mb-6"></i>
-          <h3 class="text-xl font-bold text-white mb-2">No tienes citas agendadas</h3>
-          <p class="text-zinc-400 text-sm mb-8">Parece que es hora de un buen corte. ¿Agendamos?</p>
-          <a routerLink="/reservas/nueva" class="px-8 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-2">
-            <i class="pi pi-calendar-plus"></i> Reservar Ahora
-          </a>
-        </div>
-      }
-
-      @if (!reservasService.isLoading() && reservas().length > 0) {
-        <!-- Timeline 3D -->
-        <div class="relative space-y-8 before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-amber-500/50 before:to-transparent">
-          
-          @for (reserva of reservas(); track reserva.id) {
-            <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active transform-style-3d hover:-translate-y-2 transition-transform duration-500">
-              
-              <!-- Icono del Timeline -->
-              <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-obsidian shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-[0_0_15px_rgba(212,175,55,0.4)] z-10 transform translate-z-24"
-                   [ngClass]="{
-                     'bg-amber-500': reserva.estado === 'PENDIENTE',
-                     'bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.4)]': reserva.estado === 'COMPLETADA',
-                     'bg-red-500 shadow-[0_0_15px_rgba(239,68,68,0.4)]': reserva.estado === 'CANCELADA' || reserva.estado === 'NO_ASISTIO'
-                   }">
-                <i class="pi text-obsidian text-sm"
-                   [ngClass]="{
-                     'pi-clock': reserva.estado === 'PENDIENTE',
-                     'pi-check-circle': reserva.estado === 'COMPLETADA',
-                     'pi-times-circle': reserva.estado === 'CANCELADA' || reserva.estado === 'NO_ASISTIO'
-                   }">
-                </i>
+        @if (cargando()) {
+          <div class="space-y-4" role="status" aria-live="polite">
+            <div class="glass-panel rounded-3xl border border-white/10 p-8 text-center space-y-3">
+              <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
+                <i class="pi pi-spin pi-spinner text-lg" aria-hidden="true"></i>
               </div>
+              <p class="text-sm font-semibold text-zinc-100">Cargando tus citas</p>
+              <p class="text-xs text-zinc-400">Consultando tus reservas y el barbero asignado.</p>
+            </div>
+          </div>
+        }
 
-              <!-- Tarjeta de Reserva -->
-              <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] glass-card p-6 rounded-2xl border transition-all duration-300 hover:shadow-[0_15px_40px_rgba(212,175,55,0.15)] transform translate-z-12 group-hover:rotate-y-2"
-                   [ngClass]="{
-                     'border-amber-500/40': reserva.estado === 'PENDIENTE',
-                     'border-emerald-500/40 opacity-70': reserva.estado === 'COMPLETADA',
-                     'border-red-500/40 opacity-50': reserva.estado === 'CANCELADA' || reserva.estado === 'NO_ASISTIO',
-                     'border-zinc-700/50': !reserva.estado
-                   }">
-                
-                <div class="flex justify-between items-start mb-3">
-                  <div class="space-y-1">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border"
-                          [ngClass]="{
-                            'bg-amber-500/20 text-amber-400 border-amber-500/30': reserva.estado === 'PENDIENTE',
-                            'bg-emerald-500/20 text-emerald-400 border-emerald-500/30': reserva.estado === 'COMPLETADA',
-                            'bg-red-500/20 text-red-400 border-red-500/30': reserva.estado === 'CANCELADA' || reserva.estado === 'NO_ASISTIO'
-                          }">
-                      {{ reserva.estado }}
-                    </span>
-                    <h4 class="text-xl font-bold text-white">{{ reserva.fechaHoraInicio | date:'EEEE d MMM, yyyy' }}</h4>
-                    <p class="text-amber-400 font-bold"><i class="pi pi-clock text-xs mr-1"></i> {{ reserva.fechaHoraInicio | date:'HH:mm' }}</p>
+        @if (!cargando() && errorLista() && reservas().length === 0) {
+          <div class="text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 flex items-start gap-3" role="alert">
+            <i class="pi pi-exclamation-triangle mt-0.5"></i>
+            <span class="flex-1">{{ errorLista() }}</span>
+            <button type="button" (click)="recargar()" class="text-rose-200 hover:text-white underline text-xs font-bold">Reintentar</button>
+          </div>
+        }
+
+        @if (!cargando() && reservas().length === 0 && !errorLista()) {
+          <app-empty-state
+            icono="pi pi-calendar-plus"
+            titulo="No tienes citas agendadas"
+            descripcion="Parece que es hora de un buen corte. ¿Agendamos?"
+            accionLabel="Reservar Ahora"
+            accionIcono="pi pi-calendar-plus"
+            (accion)="router.navigate(['/reservas/nueva'])"
+          />
+        }
+
+        @if (!cargando() && reservas().length > 0) {
+          <div class="space-y-4">
+            @for (reserva of reservas(); track reserva.id) {
+              <article class="glass-card rounded-3xl border border-white/10 p-5 sm:p-6 space-y-5"
+                       [class.opacity-70]="!esVigente(reserva.estado)">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                        [ngClass]="claseEstado(reserva.estado)">
+                    <i class="pi text-[10px]" [ngClass]="iconoEstado(reserva.estado)"></i>
+                    {{ etiquetaEstado(reserva.estado) }}
+                  </span>
+                  <span class="text-xl font-bold text-amber-300 tabular-nums">
+                    {{ reserva.precioTotalHist | currency:'USD':'symbol':'1.0-2' }}
+                  </span>
+                </div>
+
+                <div class="space-y-3">
+                  <div class="flex items-start gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0">
+                      <i class="pi pi-calendar"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Fecha y hora</p>
+                      <p class="text-base sm:text-lg font-bold text-white leading-snug">{{ fechaLarga(reserva.fechaHoraInicio) }}</p>
+                      <p class="text-sm font-bold text-amber-300">
+                        <i class="pi pi-clock text-xs mr-1"></i>{{ reserva.fechaHoraInicio | date:'HH:mm' }} h
+                      </p>
+                    </div>
                   </div>
-                  <div class="text-right">
-                    <span class="text-lg font-bold text-white">{{ reserva.precioTotalHist | currency:'USD':'symbol':'1.0-0' }}</span>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex items-start gap-3 rounded-2xl bg-zinc-900/50 border border-white/5 p-3.5">
+                      <i class="pi pi-shop text-amber-400 mt-0.5"></i>
+                      <div class="min-w-0">
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Barbería</p>
+                        <p class="text-sm font-semibold text-zinc-100 break-words">{{ reserva.barberiaNombre }}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-start gap-3 rounded-2xl bg-zinc-900/50 border border-white/5 p-3.5">
+                      <i class="pi pi-user text-amber-400 mt-0.5"></i>
+                      <div class="min-w-0">
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Barbero</p>
+                        <p class="text-sm font-semibold text-zinc-100">{{ reserva.barberoNombre || 'Sin barbero asignado' }}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="rounded-2xl bg-zinc-900/50 border border-white/5 p-3.5 space-y-2">
+                    <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Servicios</p>
+                    <ul class="space-y-1.5">
+                      @for (detalle of reserva.detalles; track detalle.id) {
+                        <li class="flex items-start justify-between gap-3 text-sm">
+                          <span class="text-zinc-100 flex items-start gap-2 min-w-0">
+                            <i class="pi pi-check text-amber-400 text-[10px] mt-1"></i>
+                            <span class="break-words">
+                              {{ detalle.nombreServicioHist }}
+                              <span class="text-zinc-400 text-xs">· {{ detalle.duracionMinutosHist }} min</span>
+                            </span>
+                          </span>
+                          @if (detalle.precioHistorico != null) {
+                            <span class="text-zinc-300 text-xs font-semibold whitespace-nowrap">
+                              {{ detalle.precioHistorico | currency:'USD':'symbol':'1.0-2' }}
+                            </span>
+                          }
+                        </li>
+                      }
+                    </ul>
                   </div>
                 </div>
 
-                <div class="space-y-2 pt-3 border-t border-zinc-800/50">
-                  <p class="text-xs text-zinc-400 uppercase font-bold tracking-widest">Servicios</p>
-                  <ul class="space-y-1">
-                    @for (detalle of reserva.detalles; track detalle.id) {
-                      <li class="text-sm text-zinc-300 flex items-start gap-2">
-                        <i class="pi pi-check text-amber-500 text-[10px] mt-1"></i>
-                        <span>{{ detalle.nombreServicioHist }} ({{ detalle.duracionMinutosHist }} min)</span>
-                      </li>
-                    }
-                  </ul>
-                </div>
-
-                @if (reserva.estado === 'PENDIENTE') {
-                  <div class="pt-5 mt-2 flex justify-end gap-3 transform translate-z-8">
-                    <button class="px-4 py-2 text-xs font-bold rounded-lg text-red-400 bg-red-500/10 hover:bg-red-500/20 hover:text-red-300 transition-colors">
-                      Cancelar Cita
+                @if (esVigente(reserva.estado)) {
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" (click)="abrirPropuesta(reserva)"
+                            [disabled]="procesandoId() === reserva.id"
+                            class="px-4 py-3 rounded-xl text-sm font-bold text-amber-200 bg-amber-500/10 border border-amber-500/40 hover:bg-amber-500/20 transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
+                      <i class="pi pi-calendar"></i>
+                      <span>Proponer cambio</span>
+                    </button>
+                    <button type="button" (click)="cancelar(reserva)"
+                            [disabled]="procesandoId() === reserva.id"
+                            class="px-4 py-3 rounded-xl text-sm font-bold text-rose-200 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
+                      @if (procesandoId() === reserva.id) {
+                        <i class="pi pi-spin pi-spinner"></i>
+                        <span>Procesando…</span>
+                      } @else {
+                        <i class="pi pi-times-circle"></i>
+                        <span>Cancelar cita</span>
+                      }
                     </button>
                   </div>
                 }
-
-              </div>
-            </div>
-          }
-        </div>
-      }
+              </article>
+            }
+          </div>
+        }
       </div>
+
+      <!-- Modal: proponer un nuevo horario -->
+      <app-modal-shell
+        [visible]="propuestaAbierta()"
+        titulo="Proponer otro horario"
+        subtitulo="La sede revisa tu propuesta y responde."
+        icono="pi pi-calendar"
+        [cerrarBloqueado]="enviandoPropuesta()"
+        (cerrar)="cerrarPropuesta()">
+        @if (reservaPropuesta(); as reserva) {
+          <div class="space-y-5">
+            <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-4 space-y-1">
+              <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Cita actual</p>
+              <p class="text-sm font-bold text-white">{{ fechaLarga(reserva.fechaHoraInicio) }} · {{ reserva.fechaHoraInicio | date:'HH:mm' }} h</p>
+              <p class="text-xs text-zinc-300">
+                {{ reserva.barberiaNombre }}
+                @if (reserva.barberoNombre) {
+                  · {{ reserva.barberoNombre }}
+                }
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <label for="propuesta-fecha" class="block text-xs font-bold uppercase tracking-wider text-amber-300">Nuevo día</label>
+              <input id="propuesta-fecha" type="date" [ngModel]="propuestaFecha()" (ngModelChange)="cambiarFechaPropuesta($event)"
+                     class="w-full bg-zinc-950 border border-amber-500/30 rounded-xl px-4 py-3 text-sm font-bold text-white outline-none focus:border-amber-500 transition-colors" />
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-amber-300">Horarios disponibles</p>
+              @if (cargandoSlotsPropuesta()) {
+                <div class="rounded-2xl border border-white/5 bg-zinc-900/50 px-4 py-6 text-center space-y-2" role="status" aria-live="polite">
+                  <i class="pi pi-spin pi-spinner text-xl text-amber-400" aria-hidden="true"></i>
+                  <p class="text-xs text-zinc-300">Buscando huecos disponibles…</p>
+                </div>
+              } @else if (slotsPropuesta().length === 0) {
+                <div class="rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center space-y-1">
+                  <i class="pi pi-clock text-lg text-amber-400/80" aria-hidden="true"></i>
+                  <p class="text-sm font-semibold text-zinc-100">Sin horarios para ese día</p>
+                  <p class="text-xs text-zinc-400">Elige otra fecha.</p>
+                </div>
+              } @else {
+                <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  @for (slot of slotsPropuesta(); track slot.inicio) {
+                    <button type="button" (click)="slotPropuesta.set(slot.inicio)"
+                            class="py-2.5 rounded-xl text-sm font-bold border transition-colors"
+                            [class.border-amber-500]="slotPropuesta() === slot.inicio"
+                            [class.bg-amber-500/20]="slotPropuesta() === slot.inicio"
+                            [class.text-amber-300]="slotPropuesta() === slot.inicio"
+                            [class.border-zinc-700]="slotPropuesta() !== slot.inicio"
+                            [class.bg-zinc-800/50]="slotPropuesta() !== slot.inicio"
+                            [class.text-zinc-200]="slotPropuesta() !== slot.inicio">
+                      {{ slot.inicio | date:'HH:mm' }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            @if (errorPropuesta()) {
+              <div class="text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl p-3" role="alert">
+                {{ errorPropuesta() }}
+              </div>
+            }
+          </div>
+        }
+        <div modal-footer class="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-zinc-800">
+          <button type="button" (click)="cerrarPropuesta()" [disabled]="enviandoPropuesta()"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-zinc-300 bg-white/5 hover:bg-white/10 transition-colors disabled:opacity-50">
+            Cancelar
+          </button>
+          <button type="button" (click)="enviarPropuesta()" [disabled]="!slotPropuesta() || enviandoPropuesta() || cargandoSlotsPropuesta()"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+            @if (enviandoPropuesta()) {
+              <i class="pi pi-spin pi-spinner"></i>
+              <span>Enviando…</span>
+            } @else {
+              <i class="pi pi-send"></i>
+              <span>Enviar propuesta</span>
+            }
+          </button>
+        </div>
+      </app-modal-shell>
     </div>
-  `
+  `,
 })
 export class MisReservasComponent {
   protected readonly reservasService = inject(ReservasService);
+  private readonly catalogoService = inject(CatalogoHibridoService);
+  private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly toast = inject(ToastService);
+  protected readonly router = inject(Router);
+
+  readonly procesandoId = signal<string | null>(null);
+
+  // Modal de propuesta de horario
+  readonly propuestaAbierta = signal(false);
+  readonly reservaPropuesta = signal<ReservaVista | null>(null);
+  readonly propuestaFecha = signal('');
+  readonly slotsPropuesta = signal<DisponibilidadSlot[]>([]);
+  readonly slotPropuesta = signal<string | null>(null);
+  readonly cargandoSlotsPropuesta = signal(false);
+  readonly enviandoPropuesta = signal(false);
+  readonly errorPropuesta = signal<string | null>(null);
 
   /**
-   * Fase 4 · la lista es una lectura, así que la sirve un `resource` en lugar de
-   * un `.subscribe()` de montaje. El orden se aplica en un `computed` sobre una
-   * COPIA del arreglo: `sort` lo muta, y mutar el valor del recurso rompe la
-   * comparación con el que Angular guardó.
+   * `/appointments/mine` no trae barbo ni barbería: se enriquece cada cita con
+   * el detalle (barberoId) y el nombre del barbero del catálogo de la sede.
    */
   private readonly reservasResource = resource({
-    loader: () => firstValueFrom(this.reservasService.obtenerMisReservas()),
+    loader: async (): Promise<ReservaVista[]> => {
+      const base = await firstValueFrom(this.reservasService.obtenerMisReservas());
+      if (base.length === 0) return [];
+
+      const nombresDeBarbero = new Map<string, string>();
+      try {
+        const categorias = await firstValueFrom(this.catalogoService.cargarCatalogo());
+        for (const categoria of categorias) {
+          for (const servicio of categoria.servicios) {
+            if (servicio.barbero?.id && servicio.barbero?.nombre) {
+              nombresDeBarbero.set(servicio.barbero.id, servicio.barbero.nombre);
+            }
+          }
+        }
+      } catch {
+        // Sin catálogo la cita se sigue mostrando; solo falta el nombre.
+      }
+
+      const detalles = await Promise.all(
+        base.map((reserva) =>
+          firstValueFrom(this.reservasService.obtenerDetalleReserva(reserva.id)).catch(() => null),
+        ),
+      );
+
+      return base.map((reserva, indice) => {
+        const detalle: DetalleReservaApi | null = detalles[indice];
+        const barberoId = detalle?.barberoId ?? null;
+        return {
+          ...reserva,
+          barberoId,
+          barberoNombre: barberoId ? (nombresDeBarbero.get(barberoId) ?? 'Barbero de la sede') : null,
+        };
+      });
+    },
   });
 
-  readonly reservas = computed<ReservaCliente[]>(() =>
+  readonly reservas = computed<ReservaVista[]>(() =>
     [...(this.reservasResource.value() ?? [])].sort(
       (a, b) => new Date(b.fechaHoraInicio).getTime() - new Date(a.fechaHoraInicio).getTime(),
     ),
   );
+
+  readonly cargando = computed(() => this.reservasResource.isLoading());
+  readonly errorLista = computed(() => this.reservasService.error());
+
+  recargar(): void {
+    void this.reservasResource.reload();
+  }
+
+  fechaLarga(iso: string): string {
+    const fecha = new Date(iso);
+    if (Number.isNaN(fecha.getTime())) return '';
+    const texto = new Intl.DateTimeFormat('es-DO', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(fecha);
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
+  esVigente(estado: ReservaVista['estado']): boolean {
+    return estado === 'PENDIENTE' || estado === 'CONFIRMADA';
+  }
+
+  etiquetaEstado(estado: string): string {
+    const etiquetas: Record<string, string> = {
+      PENDIENTE: 'Pendiente',
+      PROPUESTA_PENDIENTE: 'Propuesta enviada',
+      CONFIRMADA: 'Confirmada',
+      COMPLETADA: 'Completada',
+      CANCELADA: 'Cancelada',
+      RECHAZADA: 'Rechazada',
+      EXPIRADA: 'Expirada',
+      NO_ASISTIO: 'No asistió',
+      NO_PRESENTADO: 'No presentado',
+    };
+    return etiquetas[estado] ?? estado;
+  }
+
+  iconoEstado(estado: string): string {
+    if (estado === 'PENDIENTE') return 'pi-clock';
+    if (estado === 'PROPUESTA_PENDIENTE') return 'pi-calendar';
+    if (estado === 'CONFIRMADA' || estado === 'COMPLETADA') return 'pi-check-circle';
+    if (estado === 'CANCELADA' || estado === 'NO_ASISTIO' || estado === 'NO_PRESENTADO' || estado === 'RECHAZADA') return 'pi-times-circle';
+    return 'pi-info-circle';
+  }
+
+  claseEstado(estado: string): string {
+    if (estado === 'PENDIENTE') return 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+    if (estado === 'PROPUESTA_PENDIENTE') return 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+    if (estado === 'CONFIRMADA' || estado === 'COMPLETADA') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+    if (estado === 'CANCELADA' || estado === 'NO_ASISTIO' || estado === 'NO_PRESENTADO' || estado === 'RECHAZADA') return 'bg-rose-500/15 text-rose-300 border-rose-500/40';
+    return 'bg-zinc-700/30 text-zinc-300 border-zinc-600/50';
+  }
+
+  async cancelar(reserva: ReservaVista): Promise<void> {
+    if (this.procesandoId()) return;
+
+    const confirmado = await this.confirmDialog.confirm({
+      titulo: 'Cancelar cita',
+      mensaje: `¿Cancelar tu cita del ${this.fechaLarga(reserva.fechaHoraInicio)} a las ${new Date(reserva.fechaHoraInicio).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit', hour12: false })} en ${reserva.barberiaNombre}?`,
+      textoConfirmar: 'Sí, cancelar',
+      textoCancelar: 'Volver',
+      tono: 'peligro',
+      icono: 'pi pi-calendar-times',
+    });
+    if (!confirmado) return;
+
+    this.procesandoId.set(reserva.id);
+    this.reservasService
+      .cancelarReserva(reserva.id)
+      .pipe(finalize(() => this.procesandoId.set(null)))
+      .subscribe({
+        next: () => {
+          this.toast.success('La cita quedó cancelada.', 'Cita cancelada');
+          this.recargar();
+        },
+        error: () => {
+          this.toast.error(this.reservasService.error() ?? 'No se pudo cancelar la cita.', 'No se pudo cancelar');
+          this.recargar();
+        },
+      });
+  }
+
+  abrirPropuesta(reserva: ReservaVista): void {
+    this.reservaPropuesta.set(reserva);
+    this.propuestaFecha.set(this.hoyLocal());
+    this.slotsPropuesta.set([]);
+    this.slotPropuesta.set(null);
+    this.errorPropuesta.set(null);
+    this.propuestaAbierta.set(true);
+    this.cargarSlotsPropuesta();
+  }
+
+  cerrarPropuesta(): void {
+    if (this.enviandoPropuesta()) return;
+    this.propuestaAbierta.set(false);
+  }
+
+  cambiarFechaPropuesta(fecha: string): void {
+    this.propuestaFecha.set(fecha);
+    this.cargarSlotsPropuesta();
+  }
+
+  private cargarSlotsPropuesta(): void {
+    const reserva = this.reservaPropuesta();
+    const fecha = this.propuestaFecha();
+    if (!reserva || !fecha) return;
+
+    this.slotPropuesta.set(null);
+    this.errorPropuesta.set(null);
+    this.cargandoSlotsPropuesta.set(true);
+
+    const duracion = reserva.detalles.reduce((total, detalle) => total + (detalle.duracionMinutosHist || 0), 0) || 30;
+    this.reservasService
+      .obtenerDisponibilidad(fecha, duracion, reserva.barberoId ?? undefined)
+      .pipe(finalize(() => this.cargandoSlotsPropuesta.set(false)))
+      .subscribe({
+        next: (slots) => {
+          this.slotsPropuesta.set(slots);
+          if (this.reservasService.error()) {
+            this.errorPropuesta.set(this.reservasService.error());
+          }
+        },
+      });
+  }
+
+  enviarPropuesta(): void {
+    const reserva = this.reservaPropuesta();
+    const seleccionado = this.slotPropuesta();
+    if (!reserva || !seleccionado || this.enviandoPropuesta()) return;
+
+    const slot = this.slotsPropuesta().find((item) => item.inicio === seleccionado);
+    if (!slot) return;
+
+    const inicio = new Date(slot.inicio);
+    const fin = new Date(slot.fin);
+    const dto: PropuestaHorarioDto = {
+      fecha: this.aFechaLocal(inicio),
+      horaInicio: this.aHoraLocal(inicio),
+      horaFin: this.aHoraLocal(fin),
+    };
+
+    this.errorPropuesta.set(null);
+    this.enviandoPropuesta.set(true);
+    this.reservasService
+      .proponerHorario(reserva.id, dto)
+      .pipe(finalize(() => this.enviandoPropuesta.set(false)))
+      .subscribe({
+        next: () => {
+          this.toast.success('La sede tiene 10 minutos para responder.', 'Propuesta enviada');
+          this.propuestaAbierta.set(false);
+          this.recargar();
+        },
+        error: () => {
+          const mensaje = this.reservasService.error() ?? 'No se pudo enviar la propuesta.';
+          this.errorPropuesta.set(mensaje);
+          this.toast.error(mensaje, 'No se pudo enviar');
+        },
+      });
+  }
+
+  private hoyLocal(): string {
+    return this.aFechaLocal(new Date());
+  }
+
+  private aFechaLocal(fecha: Date): string {
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+  }
+
+  private aHoraLocal(fecha: Date): string {
+    const horas = String(fecha.getHours()).padStart(2, '0');
+    const minutos = String(fecha.getMinutes()).padStart(2, '0');
+    return `${horas}:${minutos}`;
+  }
 }

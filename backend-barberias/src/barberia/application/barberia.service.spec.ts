@@ -158,6 +158,7 @@ describe('BarberiaService', () => {
               findMany: vi.fn(),
               findUnique: vi.fn(),
               update: vi.fn(),
+              delete: vi.fn(),
             },
             rol: {
               findUnique: vi.fn(),
@@ -169,12 +170,29 @@ describe('BarberiaService', () => {
               findMany: vi.fn(),
               update: vi.fn(),
               // E1-06: `seleccionarBarberiaActiva` admite el vínculo por rol
-              findFirst: vi.fn(),
+              findFirst: vi.fn().mockResolvedValue({ id: 'vinculo-1' }),
               // I-06: revocar el acceso borra el vínculo de la sede.
               deleteMany: vi.fn(),
+              delete: vi.fn(),
             },
             configuracionBarberia: {
               create: vi.fn(),
+            },
+            reserva: {
+              count: vi.fn(),
+              deleteMany: vi.fn(),
+            },
+            pago: {
+              count: vi.fn(),
+              deleteMany: vi.fn(),
+            },
+            reporte: {
+              count: vi.fn(),
+              deleteMany: vi.fn(),
+            },
+            antecedente: {
+              count: vi.fn(),
+              deleteMany: vi.fn(),
             },
             categoriaServicio: {
               createMany: vi.fn().mockResolvedValue({ count: 7 }),
@@ -632,6 +650,76 @@ describe('BarberiaService', () => {
     });
   });
 
+  describe('dual admin-barbero · toggle Equipo', () => {
+    it('quitarRolBarbero borra el vínculo BARBERO y marca la intención false', async () => {
+      vi.mocked(prisma.usuario.findUnique).mockResolvedValue({
+        id: 'miembro-1',
+        nombreCompleto: 'Admin Uno',
+        correo: 'admin@example.com',
+        telefono: '8095554321',
+        estadoCuenta: 'ACTIVO',
+      } as any);
+      vi.mocked(prisma.usuarioRol.findMany).mockResolvedValue([
+        { id: 'rel-admin', estado: 'ACTIVO', rol: { nombre: 'ADMIN_BARBERIA' } },
+        { id: 'rel-barbero', estado: 'ACTIVO', rol: { nombre: 'BARBERO' } },
+      ] as any);
+      vi.mocked(prisma.usuarioRol.delete).mockResolvedValue({} as any);
+      vi.mocked(prisma.usuario.update).mockResolvedValue({} as any);
+
+      const resultado = await service.actualizarPersonal(
+        BARBERIA_A,
+        'miembro-1',
+        { quitarRolBarbero: true },
+        ADMIN_A,
+      );
+
+      expect(prisma.usuarioRol.delete).toHaveBeenCalledWith({
+        where: { id: 'rel-barbero' },
+      });
+      expect(prisma.usuario.update).toHaveBeenCalledWith({
+        where: { id: 'miembro-1' },
+        data: { tambienAtiendeComoBarbero: false, tokenVersion: { increment: 1 } },
+      });
+      expect(resultado.roles).toEqual(['ADMIN_BARBERIA']);
+    });
+
+    it('activar barbero con conservarRolAdministrador crea el vínculo BARBERO y la intención', async () => {
+      vi.mocked(prisma.usuario.findUnique).mockResolvedValue({
+        id: 'miembro-1',
+        nombreCompleto: 'Admin Uno',
+        correo: 'admin@example.com',
+        telefono: '8095554321',
+        estadoCuenta: 'ACTIVO',
+      } as any);
+      vi.mocked(prisma.barberia.findUnique).mockResolvedValue({
+        responsableId: 'otro',
+      } as any);
+      vi.mocked(prisma.usuarioRol.findMany).mockResolvedValue([
+        { id: 'rel-admin', estado: 'ACTIVO', rol: { nombre: 'ADMIN_BARBERIA' } },
+      ] as any);
+      vi.mocked(prisma.rol.findUnique).mockResolvedValue({
+        id: 'rol-barbero',
+        nombre: 'BARBERO',
+      } as any);
+      vi.mocked(prisma.usuarioRol.createMany).mockResolvedValue({ count: 1 } as any);
+      vi.mocked(prisma.usuario.update).mockResolvedValue({} as any);
+
+      const resultado = await service.actualizarPersonal(
+        BARBERIA_A,
+        'miembro-1',
+        { rolNombre: 'BARBERO', conservarRolAdministrador: true },
+        ADMIN_A,
+      );
+
+      expect(prisma.usuarioRol.createMany).toHaveBeenCalled();
+      expect(prisma.usuario.update).toHaveBeenCalledWith({
+        where: { id: 'miembro-1' },
+        data: { tambienAtiendeComoBarbero: true },
+      });
+      expect(resultado.roles).toEqual(['ADMIN_BARBERIA', 'BARBERO']);
+    });
+  });
+
   describe('create · E0-07 y E1-07', () => {
     const responsableId = 'responsable-1';
     const dto = {
@@ -662,6 +750,7 @@ describe('BarberiaService', () => {
       vi.mocked(prisma.usuario.findUnique).mockResolvedValue({
         id: responsableId,
         estadoCuenta: 'ACTIVO',
+        limiteSedes: 2,
       } as any);
       vi.mocked(prisma.barberia.count).mockResolvedValue(0);
       vi.mocked(prisma.usuarioRol.findFirst).mockImplementation(async (args: any) => {
@@ -742,7 +831,7 @@ describe('BarberiaService', () => {
       const error = await capturarError(service.create(responsableId, dto));
 
       expect(error.status).toBe(422);
-      expect(error.codigo).toBe('LIMITE_BARBERIAS');
+      expect(error.codigo).toBe('LIMITE_SEDES');
       expect(prisma.barberia.create).not.toHaveBeenCalled();
     });
 
@@ -800,7 +889,7 @@ describe('BarberiaService', () => {
       const error = await capturarError(service.create(responsableId, dto));
 
       expect(error.status).toBe(422);
-      expect(error.codigo).toBe('LIMITE_BARBERIAS');
+      expect(error.codigo).toBe('LIMITE_SEDES');
       expect(prisma.barberia.create).not.toHaveBeenCalled();
     });
 
@@ -1027,7 +1116,9 @@ describe('BarberiaService', () => {
           'id',
           'logoUrl',
           'nombre',
+          'responsableEstado',
           'responsableId',
+          'responsableNombre',
           'telefono',
           'ubicacion',
         ].sort(),
@@ -1043,6 +1134,7 @@ describe('BarberiaService', () => {
         responsableId: 'res-1',
       };
       (prisma.barberia.findUnique as any).mockResolvedValue(mockBarberia);
+      (prisma.usuarioRol.findFirst as any).mockResolvedValue(null);
 
       await expect(
         service.update('uuid-1', 'other-user', {}, false),
@@ -1545,7 +1637,77 @@ describe('BarberiaService', () => {
       expect(prisma.barberia.findMany).toHaveBeenCalledWith({
         where: { estado: 'ACTIVO' },
         orderBy: { nombre: 'asc' },
+        include: {
+          responsable: { select: { nombreCompleto: true, estadoCuenta: true } },
+          usuarioRoles: {
+            where: { estado: 'ACTIVO', rol: { nombre: 'ADMIN_BARBERIA' } },
+            select: {
+              usuario: { select: { nombreCompleto: true, estadoCuenta: true } },
+            },
+            orderBy: { id: 'asc' },
+            take: 1,
+          },
+        },
       });
+    });
+
+    it('muestra al admin ACTIVO de la sede, no al global que la creó con adminBarberiaId', async () => {
+      (prisma.barberia.findMany as any).mockResolvedValue([
+        {
+          ...mockSede,
+          responsableId: 'global-1',
+          responsable: { nombreCompleto: 'Global Creador', estadoCuenta: 'ACTIVO' },
+          usuarioRoles: [
+            { usuario: { nombreCompleto: 'Admin Real', estadoCuenta: 'ACTIVO' } },
+          ],
+        },
+      ]);
+
+      const result = await service.findAllByResponsable('global-1', ADMINISTRADOR);
+
+      expect((result[0] as any).responsableNombre).toBe('Admin Real');
+      expect((result[0] as any).responsableEstado).toBe('ACTIVO');
+    });
+
+    it('si la sede no tiene ADMIN_BARBERIA activo muestra null (sin administrador)', async () => {
+      (prisma.barberia.findMany as any).mockResolvedValue([
+        {
+          ...mockSede,
+          responsableId: 'global-1',
+          responsable: { nombreCompleto: 'Global Creador', estadoCuenta: 'ACTIVO' },
+          usuarioRoles: [],
+        },
+      ]);
+
+      const result = await service.findAllByResponsable('global-1', ADMINISTRADOR);
+
+      expect((result[0] as any).responsableNombre).toBeNull();
+      expect((result[0] as any).responsableEstado).toBeNull();
+    });
+
+    it('en el flujo normal (el admin crea su sede) muestra el mismo admin de siempre', async () => {
+      (prisma.barberia.findMany as any).mockResolvedValue([
+        {
+          ...mockSede,
+          responsableId: 'admin-sede',
+          responsable: { nombreCompleto: 'Admin Sede', estadoCuenta: 'ACTIVO' },
+          usuarioRoles: [
+            { usuario: { nombreCompleto: 'Admin Sede', estadoCuenta: 'ACTIVO' } },
+          ],
+        },
+      ]);
+
+      const result = await service.findAllByResponsable('admin-sede', {
+        id: 'admin-sede',
+        correo: 'admin.sede@test.com',
+        roles: ['ADMIN_BARBERIA'],
+        rolesDetallados: [
+          { nombre: 'ADMIN_BARBERIA', barberiaId: SEDE, ambito: 'BARBERIA' },
+        ],
+      });
+
+      expect((result[0] as any).responsableNombre).toBe('Admin Sede');
+      expect((result[0] as any).responsableEstado).toBe('ACTIVO');
     });
 
     /**
@@ -1787,6 +1949,7 @@ describe('BarberiaService', () => {
         responsableId: 'otro',
         estado: 'ACTIVO',
       });
+      (prisma.usuarioRol.findFirst as any).mockResolvedValue(null);
 
       await expect(
         service.cambiarEstado('uuid-1', 'res-1', 'INACTIVO', false),
@@ -2060,7 +2223,7 @@ describe('BarberiaService', () => {
       });
     });
 
-    it('debe dejar pasar al ADMINISTRADOR global (regla global) con correo y teléfono', async () => {
+    it('debe dejar pasar al ADMINISTRADOR global (regla global) sin correo ni teléfono (solo lectura)', async () => {
       (prisma.usuarioRol.findMany as any).mockResolvedValue([
         filaRol('admin-1', 'ADMIN_BARBERIA'),
       ]);
@@ -2068,8 +2231,8 @@ describe('BarberiaService', () => {
       const result = await service.findPersonal(BARBERIA_B, ADMINISTRADOR);
 
       expect(result).toHaveLength(1);
-      expect(result[0].correo).toBe('admin-1@test.com');
-      expect(result[0].telefono).toBe('600000000');
+      expect(result[0]).not.toHaveProperty('correo');
+      expect(result[0]).not.toHaveProperty('telefono');
     });
 
     it('debe devolver el personal al BARBERO de esa barbería, sin correo ni teléfono', async () => {
@@ -2782,6 +2945,96 @@ describe('BarberiaService', () => {
       );
       expect(prisma.usuarioRol.create).not.toHaveBeenCalled();
       expect([...resultado.roles].sort()).toEqual(['ADMIN_BARBERIA', 'BARBERO']);
+    });
+  });
+
+  describe('eliminar · conserva admin (rol global previo vs. sin él)', () => {
+    const SEDE_ID = 'sede-qa';
+    const ADMIN_GLOBAL_ID = 'admin-global';
+    const PASSWORD = 'ClaveCorrecta123';
+    const HASH = bcrypt.hashSync(PASSWORD, 10);
+
+    beforeEach(() => {
+      vi.mocked(prisma.barberia.findUnique).mockResolvedValue({
+        id: SEDE_ID,
+        nombre: 'Sede QA',
+        estado: 'ACTIVO',
+      } as any);
+      vi.mocked(prisma.usuario.findUnique).mockResolvedValue({
+        passwordHash: HASH,
+      } as any);
+      // Sin reservas/pagos/reportes/antecedentes asociados.
+      vi.mocked(prisma.reserva.count).mockResolvedValue(0);
+      vi.mocked(prisma.pago.count).mockResolvedValue(0);
+      vi.mocked(prisma.reporte.count).mockResolvedValue(0);
+      vi.mocked(prisma.antecedente.count).mockResolvedValue(0);
+      vi.mocked(prisma.barberia.delete).mockResolvedValue({ id: SEDE_ID } as any);
+      vi.mocked(prisma.usuarioRol.delete).mockResolvedValue({ id: 'vinculo-sede' } as any);
+      vi.mocked(prisma.usuarioRol.update).mockResolvedValue({ id: 'vinculo-sede' } as any);
+    });
+
+    it('sin rol global previo: convierte el vínculo de sede a global', async () => {
+      vi.mocked(prisma.usuarioRol.findMany).mockResolvedValue([
+        { id: 'vinculo-sede', usuarioId: ADMIN_GLOBAL_ID },
+      ] as any);
+      // No existe rol global previo.
+      vi.mocked(prisma.usuarioRol.findFirst).mockResolvedValue(null);
+
+      await service.eliminar(SEDE_ID, ADMIN_GLOBAL_ID, PASSWORD);
+
+      expect(prisma.usuarioRol.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'vinculo-sede' },
+          data: { barberiaId: null, estado: 'ACTIVO' },
+        }),
+      );
+      expect(prisma.usuarioRol.delete).not.toHaveBeenCalled();
+      expect(prisma.barberia.delete).toHaveBeenCalledWith({
+        where: { id: SEDE_ID },
+      });
+    });
+
+    it('con rol global previo: borra el vínculo de sede y conserva el global', async () => {
+      vi.mocked(prisma.usuarioRol.findMany).mockResolvedValue([
+        { id: 'vinculo-sede', usuarioId: ADMIN_GLOBAL_ID },
+      ] as any);
+      // Ya existe un rol global ADMIN_BARBERIA para ese usuario.
+      vi.mocked(prisma.usuarioRol.findFirst).mockResolvedValue({
+        id: 'vinculo-global',
+      } as any);
+
+      await service.eliminar(SEDE_ID, ADMIN_GLOBAL_ID, PASSWORD);
+
+      expect(prisma.usuarioRol.delete).toHaveBeenCalledWith({
+        where: { id: 'vinculo-sede' },
+      });
+      expect(prisma.usuarioRol.update).not.toHaveBeenCalled();
+      expect(prisma.barberia.delete).toHaveBeenCalledWith({
+        where: { id: SEDE_ID },
+      });
+    });
+
+    it('varios admins: cada uno se resuelve según su propio rol global', async () => {
+      vi.mocked(prisma.usuarioRol.findMany).mockResolvedValue([
+        { id: 'vinculo-1', usuarioId: 'admin-1' },
+        { id: 'vinculo-2', usuarioId: 'admin-2' },
+      ] as any);
+      // admin-1 ya tiene global; admin-2 no.
+      vi.mocked(prisma.usuarioRol.findFirst)
+        .mockResolvedValueOnce({ id: 'global-1' } as any)
+        .mockResolvedValueOnce(null);
+
+      await service.eliminar(SEDE_ID, ADMIN_GLOBAL_ID, PASSWORD);
+
+      expect(prisma.usuarioRol.delete).toHaveBeenCalledWith({
+        where: { id: 'vinculo-1' },
+      });
+      expect(prisma.usuarioRol.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'vinculo-2' },
+          data: { barberiaId: null, estado: 'ACTIVO' },
+        }),
+      );
     });
   });
 });

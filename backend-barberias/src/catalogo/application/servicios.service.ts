@@ -3,14 +3,22 @@ import {
   NotFoundException,
   BadRequestException,
   Logger,
+  Optional,
 } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { ESTADOS } from '../../shared/domain/estados.js';
 import {
+  CloudinaryService,
+  TAMANO_MAXIMO_IMAGEN,
+  TIPOS_IMAGEN_PERMITIDOS,
+  type ArchivoSubido,
+} from '../../shared/cloudinary/cloudinary.service.js';
+import { ServiceUnavailableException } from '@nestjs/common';
+import {
   fechaCalendarioISO,
   horaRelojHHMM,
 } from '../../shared/time/tiempo.service.js';
-import { reglaDeNegocio } from '../../shared/errors/d40.errors.js';
+import { reglaDeNegocio, errorDeSolicitud } from '../../shared/errors/d40.errors.js';
 import { CreateServicioDto } from './dto/create-servicio.dto.js';
 import { UpdateServicioDto } from './dto/update-servicio.dto.js';
 import { esAdministradorGlobal } from '../../iam/domain/roles.js';
@@ -20,7 +28,10 @@ import type { UsuarioAutenticado } from '../../iam/domain/jwt.interface.js';
 export class ServiciosService {
   private readonly logger = new Logger(ServiciosService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly cloudinary?: CloudinaryService,
+  ) {}
 
   /** Sin sede no hay consulta: un `where` sin `barberiaId` es una fuga. */
   private static exigirSede(barberiaId: string | undefined | null): string {
@@ -42,11 +53,50 @@ export class ServiciosService {
     return limpio === '' ? null : limpio;
   }
 
+  /**
+   * T-25 · la categoría tiene que existir en el catálogo GLOBAL. Si el id no
+   * está o pertenece a una sede (fila heredada), responde 422
+   * `CATEGORIA_INVALIDA`.
+   */
+  private async exigirCategoriaGlobal(categoriaId: string) {
+    const categoria = await this.prisma.categoriaServicio.findFirst({
+      where: { id: categoriaId, barberiaId: null },
+      select: { id: true, nombre: true, activa: true },
+    });
+
+    if (!categoria) {
+      const heredada = await this.prisma.categoriaServicio.findFirst({
+        where: { id: categoriaId, barberiaId: { not: null } },
+        select: { id: true },
+      });
+
+      throw reglaDeNegocio(
+        'CATEGORIA_INVALIDA',
+        heredada
+          ? 'La categoría indicada pertenece a una sede y no al catálogo global: elige una categoría global para el servicio.'
+          : 'La categoría indicada no existe en el catálogo global: elige una categoría válida para el servicio.',
+        { categoriaId },
+      );
+    }
+
+    if (!categoria.activa) {
+      throw reglaDeNegocio(
+        'CATEGORIA_INACTIVA',
+        `La categoría «${categoria.nombre}» está desactivada: pide al administrador global que la reactive antes de usarla.`,
+        { categoriaId: categoria.id },
+      );
+    }
+
+    return categoria;
+  }
+
   async create(barberiaId: string, dto: CreateServicioDto) {
     const duracion = dto.duracionEstimada ?? dto.duracionMinutos ?? 30;
+    await this.exigirCategoriaGlobal(dto.categoriaId);
     const servicio = await this.prisma.servicio.create({
       data: {
         barberiaId,
+        categoriaId: dto.categoriaId,
         nombre: dto.nombre,
         descripcion: ServiciosService.normalizarDescripcion(dto.descripcion),
         precio: dto.precio,
@@ -106,6 +156,13 @@ export class ServiciosService {
     if (dto.descripcion !== undefined) {
       data['descripcion'] = ServiciosService.normalizarDescripcion(dto.descripcion);
     }
+
+    if (dto.categoriaId !== undefined && dto.categoriaId !== (servicio as { categoriaId?: string }).categoriaId) {
+      await this.exigirCategoriaGlobal(dto.categoriaId);
+      data['categoriaId'] = dto.categoriaId;
+    }
+    // Evita enviar campos que no son columnas (estado se maneja por endpoints).
+    delete data['duracionMinutos'];
 
     return this.prisma.servicio.update({
       where: { id: servicio.id },
@@ -240,5 +297,71 @@ export class ServiciosService {
       `El servicio pertenece a ${combos.length} combo(s) activo(s): ${combos.map((c) => c.nombre).join(', ')}. Desactiva o edita el combo antes de desactivar el servicio.`,
       { combos: combos.map((c) => ({ id: c.id, nombre: c.nombre })) },
     );
+  }
+
+  /**
+   * Imagen opcional del servicio (admin de barbería). Mismo mecanismo que la
+   * foto del barbero: valida tipo y tamaño, borra la anterior y sube la nueva.
+   */
+  async actualizarImagen(
+    barberiaId: string,
+    id: string,
+    archivo: ArchivoSubido | undefined,
+  ) {
+    const sede = ServiciosService.exigirSede(barberiaId);
+
+    if (!archivo?.buffer || archivo.buffer.length === 0) {
+      throw errorDeSolicitud(
+        'IMAGEN_REQUERIDA',
+        'Adjunta la imagen del servicio en el campo «archivo».',
+      );
+    }
+
+    if (!TIPOS_IMAGEN_PERMITIDOS.includes(archivo.mimetype as (typeof TIPOS_IMAGEN_PERMITIDOS)[number])) {
+      throw errorDeSolicitud(
+        'IMAGEN_TIPO_INVALIDO',
+        'La imagen debe ser JPG, PNG o WEBP.',
+      );
+    }
+
+    const tamano = archivo.size || archivo.buffer.length;
+    if (tamano > TAMANO_MAXIMO_IMAGEN) {
+      throw errorDeSolicitud('IMAGEN_DEMASIADO_GRANDE', 'La imagen no puede superar los 2 MB.');
+    }
+
+    const actual = await this.prisma.servicio.findFirst({
+      where: { id, barberiaId: sede },
+      select: { id: true, imagenUrl: true, imagenPublicId: true },
+    });
+
+    if (!actual) {
+      throw new NotFoundException(`Servicio con ID ${id} no encontrado en esta barbería`);
+    }
+
+    if (!this.cloudinary?.configurado()) {
+      throw new ServiceUnavailableException({
+        statusCode: 503,
+        codigo: 'IMAGEN_NO_CONFIGURADA',
+        mensaje:
+          'La subida de imágenes no está disponible: falta CLOUDINARY_URL en el entorno del servidor.',
+      });
+    }
+
+    const publicIdAnterior =
+      actual.imagenPublicId ?? CloudinaryService.publicIdDe(actual.imagenUrl);
+    if (publicIdAnterior) {
+      await this.cloudinary.borrar(publicIdAnterior);
+    }
+
+    const subida = await this.cloudinary.subir(archivo.buffer, `servicios/${sede}`);
+
+    const actualizado = await this.prisma.servicio.update({
+      where: { id: actual.id },
+      data: { imagenUrl: subida.url, imagenPublicId: subida.publicId },
+      select: { id: true, imagenUrl: true, imagenPublicId: true },
+    });
+
+    this.logger.log(`Imagen del servicio actualizada: ${id} (sede: ${sede})`);
+    return actualizado;
   }
 }

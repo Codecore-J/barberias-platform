@@ -26,6 +26,17 @@ interface GrupoDeBarbero {
   servicios: ServicioDeCatalogo[];
 }
 
+/** Resumen que se muestra cuando la reserva ya quedó registrada. */
+interface CitaConfirmada {
+  fecha: string;
+  hora: string;
+  barberia: string;
+  barbero: string | null;
+  servicios: ServicioElegido[];
+  total: number;
+  duracion: number;
+}
+
 /**
  * Asistente de reservas del CLIENTE.
  *
@@ -43,10 +54,11 @@ interface GrupoDeBarbero {
   standalone: true,
   imports: [CommonModule, CurrencyPipe, DatePipe, FormsModule],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-5xl mx-auto space-y-8 bg-ambient-mesh transform-style-3d perspective-1200">
+    <div class="w-full max-w-5xl mx-auto space-y-6 bg-ambient-mesh">
 
       <!-- Stepper Header -->
-      <div class="glass-panel rounded-2xl p-4 sm:p-6 mb-8 border border-amber-500/30 transform translate-z-12">
+      @if (!citaConfirmada()) {
+      <div class="glass-panel rounded-2xl p-4 sm:p-6 border border-amber-500/30">
         <div class="flex items-center justify-between max-w-3xl mx-auto relative">
           <!-- Línea conectora -->
           <div class="absolute top-1/2 left-0 right-0 h-1 bg-zinc-800 -translate-y-1/2 z-0 rounded-full">
@@ -63,7 +75,7 @@ interface GrupoDeBarbero {
                    [class.bg-amber-500]="currentStep() >= step.num"
                    [class.text-zinc-950]="currentStep() >= step.num"
                    [class.bg-zinc-800]="currentStep() < step.num"
-                   [class.text-zinc-500]="currentStep() < step.num"
+                   [class.text-zinc-400]="currentStep() < step.num"
                    [class.shadow-[0_0_20px_rgba(212,175,55,0.4)]]="currentStep() === step.num">
                 @if (currentStep() > step.num) {
                   <i class="pi pi-check"></i>
@@ -73,26 +85,94 @@ interface GrupoDeBarbero {
               </div>
               <span class="text-xs font-bold uppercase tracking-wider hidden sm:block"
                     [class.text-amber-400]="currentStep() === step.num"
-                    [class.text-zinc-500]="currentStep() !== step.num">
+                    [class.text-zinc-400]="currentStep() !== step.num">
                 {{ step.title }}
               </span>
             </div>
           }
         </div>
+        <p class="sm:hidden mt-3 text-center text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          Paso {{ currentStep() }} de {{ steps.length }} · <span class="text-amber-300">{{ steps[currentStep() - 1].title }}</span>
+        </p>
       </div>
+      }
+
+      @if (citaConfirmada()) {
+        <!-- Confirmación: la reserva ya quedó registrada -->
+        <div class="glass-panel max-w-xl mx-auto rounded-3xl p-6 sm:p-8 border border-amber-500/50 shadow-[0_20px_50px_rgba(212,175,55,0.15)] relative overflow-hidden">
+          <div class="absolute -top-20 -right-20 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl"></div>
+          @if (citaConfirmada(); as cita) {
+            <div class="relative z-10 text-center space-y-5">
+              <div class="w-16 h-16 mx-auto rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-300 text-3xl">
+                <i class="pi pi-check-circle" aria-hidden="true"></i>
+              </div>
+              <div class="space-y-1.5">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Reserva registrada</p>
+                <h3 class="text-2xl sm:text-3xl font-display font-bold text-white">¡Tu cita está agendada!</h3>
+                <p class="text-sm text-zinc-300">Te esperamos en {{ cita.barberia }}. La sede confirmará tu cita.</p>
+              </div>
+
+              <div class="text-left rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-4">
+                <div class="flex items-start gap-3">
+                  <i class="pi pi-calendar text-amber-400 mt-0.5"></i>
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Fecha y hora</p>
+                    <p class="text-sm font-bold text-white">{{ cita.fecha }} · {{ cita.hora }} h</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <i class="pi pi-shop text-amber-400 mt-0.5"></i>
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Barbería</p>
+                    <p class="text-sm font-bold text-white">{{ cita.barberia }}</p>
+                  </div>
+                </div>
+                @if (cita.barbero) {
+                  <div class="flex items-start gap-3">
+                    <i class="pi pi-user text-amber-400 mt-0.5"></i>
+                    <div>
+                      <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Barbero</p>
+                      <p class="text-sm font-bold text-white">{{ cita.barbero }}</p>
+                    </div>
+                  </div>
+                }
+                <div class="border-t border-zinc-800 pt-3 space-y-2">
+                  <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Servicios</p>
+                  @for (s of cita.servicios; track s.id) {
+                    <div class="flex justify-between items-start gap-3 text-sm">
+                      <span class="text-zinc-100">{{ s.nombre }} <span class="text-zinc-400 text-xs">· {{ s.duracionMinutos }} min</span></span>
+                      <span class="text-amber-300 font-bold whitespace-nowrap">{{ s.precio | currency:'USD':'symbol':'1.0-2' }}</span>
+                    </div>
+                  }
+                  <div class="flex justify-between items-center border-t border-zinc-800 pt-3">
+                    <span class="text-xs font-bold uppercase tracking-widest text-zinc-300">Total</span>
+                    <span class="text-xl font-bold text-white">{{ cita.total | currency:'USD':'symbol':'1.0-2' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                <button type="button" (click)="irAMisReservas()"
+                        class="flex-1 px-5 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 transition-all flex items-center justify-center gap-2">
+                  <i class="pi pi-calendar"></i>
+                  <span>Ver mis citas</span>
+                </button>
+                <button type="button" (click)="irAlInicio()"
+                        class="flex-1 px-5 py-3 rounded-xl font-bold text-sm text-zinc-200 glass-card border border-white/10 hover:border-amber-500/40 hover:text-amber-300 transition-colors flex items-center justify-center gap-2">
+                  <i class="pi pi-home"></i>
+                  <span>Volver al inicio</span>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
 
       <!-- Contenedor Principal con Transición -->
-      <div class="relative overflow-hidden rounded-3xl transform-style-3d min-h-[60vh]">
+      <div class="relative rounded-3xl min-h-[50vh]">
 
         <!-- PASO 1: Categoría → Barbero → Servicios -->
-        <div class="transition-all duration-500 absolute inset-0 w-full"
-             [class.translate-x-0]="currentStep() === 1"
-             [class.opacity-100]="currentStep() === 1"
-             [class.pointer-events-auto]="currentStep() === 1"
-             [class.-translate-x-full]="currentStep() > 1"
-             [class.translate-x-full]="currentStep() < 1"
-             [class.opacity-0]="currentStep() !== 1"
-             [class.pointer-events-none]="currentStep() !== 1">
+        <div [hidden]="currentStep() !== 1" class="w-full">
 
           <div class="space-y-6">
             <div>
@@ -111,9 +191,12 @@ interface GrupoDeBarbero {
 
             <!-- Cargando catálogo híbrido -->
             @if (catalogoService.cargandoCatalogo() && !modoHibrido()) {
-              <div class="flex flex-col items-center justify-center py-16 gap-3">
-                <i class="pi pi-spin pi-spinner text-4xl text-amber-500/70"></i>
-                <p class="text-xs text-zinc-500">Cargando el catálogo...</p>
+              <div class="glass-panel rounded-3xl border border-white/10 p-8 text-center space-y-3" role="status" aria-live="polite">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
+                  <i class="pi pi-spin pi-spinner text-lg" aria-hidden="true"></i>
+                </div>
+                <p class="text-sm font-semibold text-zinc-100">Cargando el catálogo</p>
+                <p class="text-xs text-zinc-400">Buscando las categorías y servicios de la sede.</p>
               </div>
             }
 
@@ -140,7 +223,7 @@ interface GrupoDeBarbero {
                             [class.text-zinc-300]="categoriaSeleccionadaId() !== categoria.id"
                             [class.bg-zinc-900/60]="categoriaSeleccionadaId() !== categoria.id">
                       {{ categoria.nombre }}
-                      <span class="text-[10px] text-zinc-500 font-medium">({{ categoria.servicios.length }})</span>
+                      <span class="text-[10px] text-zinc-400 font-medium">({{ categoria.servicios.length }})</span>
                     </button>
                   }
                 </div>
@@ -163,7 +246,7 @@ interface GrupoDeBarbero {
                         </span>
                         <span class="min-w-0 flex-1">
                           <span class="block text-sm font-bold text-white truncate">{{ grupo.barberoNombre }}</span>
-                          <span class="block text-[11px] text-zinc-500">
+                          <span class="block text-[11px] text-zinc-400">
                             {{ grupo.servicios.length }} servicio{{ grupo.servicios.length === 1 ? '' : 's' }}
                           </span>
                         </span>
@@ -197,6 +280,13 @@ interface GrupoDeBarbero {
                              [class.opacity-100]="estaElegidoHibrido(servicio.id)"
                              [class.opacity-0]="!estaElegidoHibrido(servicio.id)"></i>
                         </div>
+                        @if (servicio.imagenUrl) {
+                          <img [src]="servicio.imagenUrl" [alt]="servicio.nombre" class="w-10 h-10 rounded-xl object-cover border border-zinc-700 shrink-0" />
+                        } @else {
+                          <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0">
+                            <i class="pi pi-sparkles"></i>
+                          </div>
+                        }
                         <div class="flex-grow min-w-0">
                           <h4 class="font-bold text-white group-hover:text-amber-300 transition-colors truncate">{{ servicio.nombre }}</h4>
                           <p class="text-xs text-zinc-400">{{ servicio.duracionMinutos }} min</p>
@@ -211,17 +301,21 @@ interface GrupoDeBarbero {
               }
 
               @if (!categoriaSeleccionadaId()) {
-                <p class="text-zinc-500 text-sm italic text-center py-6">
+                <p class="text-zinc-400 text-sm italic text-center py-6">
                   Selecciona una categoría para ver los barberos que la ofrecen.
                 </p>
               } @else if (!barberoSeleccionadoId()) {
-                <p class="text-zinc-500 text-sm italic text-center py-6">
+                <p class="text-zinc-400 text-sm italic text-center py-6">
                   Elige un barbero para ver sus servicios.
                 </p>
               }
             } @else if (serviciosService.isLoading()) {
-              <div class="flex justify-center py-16">
-                <i class="pi pi-spin pi-spinner text-4xl text-amber-500/70"></i>
+              <div class="glass-panel rounded-3xl border border-white/10 p-8 text-center space-y-3" role="status" aria-live="polite">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
+                  <i class="pi pi-spin pi-spinner text-lg" aria-hidden="true"></i>
+                </div>
+                <p class="text-sm font-semibold text-zinc-100">Cargando servicios</p>
+                <p class="text-xs text-zinc-400">Trayendo el catálogo disponible de la sede.</p>
               </div>
             } @else {
               <!-- Catálogo heredado (sede sin servicios híbridos) -->
@@ -240,6 +334,13 @@ interface GrupoDeBarbero {
                       <i class="pi pi-check text-xs text-zinc-950" [class.opacity-100]="isSelected(servicio.id)" [class.opacity-0]="!isSelected(servicio.id)"></i>
                     </div>
 
+                    @if (servicio.imagenUrl) {
+                      <img [src]="servicio.imagenUrl" [alt]="servicio.nombre" class="w-10 h-10 rounded-xl object-cover border border-zinc-700 shrink-0" />
+                    } @else {
+                      <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0">
+                        <i class="pi pi-sparkles"></i>
+                      </div>
+                    }
                     <div class="flex-grow">
                       <h4 class="font-bold text-white group-hover:text-amber-300 transition-colors">{{ servicio.nombre }}</h4>
                       <p class="text-xs text-zinc-400">{{ servicio.duracionMinutos }} min</p>
@@ -253,21 +354,18 @@ interface GrupoDeBarbero {
               </div>
 
               @if (serviciosService.servicios().length === 0) {
-                <p class="text-zinc-500 text-center py-10">No hay servicios disponibles en esta barbería.</p>
+                <div class="rounded-2xl border border-dashed border-white/10 px-4 py-10 text-center space-y-2">
+                  <i class="pi pi-briefcase text-2xl text-amber-400/80" aria-hidden="true"></i>
+                  <p class="text-sm font-semibold text-zinc-100">Esta barbería aún no tiene servicios</p>
+                  <p class="text-xs text-zinc-400">Cuando la sede publique su catálogo, aparecerá aquí para reservar.</p>
+                </div>
               }
             }
           </div>
         </div>
 
         <!-- PASO 2: Fecha y Hora -->
-        <div class="transition-all duration-500 absolute inset-0 w-full"
-             [class.translate-x-0]="currentStep() === 2"
-             [class.opacity-100]="currentStep() === 2"
-             [class.pointer-events-auto]="currentStep() === 2"
-             [class.-translate-x-full]="currentStep() > 2"
-             [class.translate-x-full]="currentStep() < 2"
-             [class.opacity-0]="currentStep() !== 2"
-             [class.pointer-events-none]="currentStep() !== 2">
+        <div [hidden]="currentStep() !== 2" class="w-full">
 
           <div class="space-y-8">
             <h3 class="text-2xl font-bold text-white mb-2">Selecciona Fecha y Hora</h3>
@@ -280,10 +378,33 @@ interface GrupoDeBarbero {
                        aria-label="Día de la cita"
                        class="w-full bg-zinc-900/80 border border-amber-500/30 rounded-xl p-4 text-white font-bold outline-none focus:border-amber-500 focus:shadow-[0_0_15px_rgba(212,175,55,0.3)] transition-all">
                 @if (modoHibrido() && grupoSeleccionado(); as grupo) {
-                  <p class="text-xs text-zinc-500">
-                    Disponibilidad de <span class="text-zinc-300 font-semibold">{{ grupo.barberoNombre }}</span>
+                  <p class="text-xs text-zinc-400">
+                    Disponibilidad de <span class="text-zinc-200 font-semibold">{{ grupo.barberoNombre }}</span>
                   </p>
                 }
+
+                <!-- Resumen de lo elegido mientras se busca el horario -->
+                <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-4 space-y-2.5">
+                  <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Tu reserva</p>
+                  <p class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="pi pi-shop text-amber-400 text-xs"></i>{{ tenantService.nombreBarberiaActiva() }}
+                  </p>
+                  @if (modoHibrido() && grupoSeleccionado(); as grupo) {
+                    <p class="text-xs text-zinc-300 flex items-center gap-2">
+                      <i class="pi pi-user text-amber-400 text-xs"></i>{{ grupo.barberoNombre }}
+                    </p>
+                  }
+                  @for (s of serviciosElegidos(); track s.id) {
+                    <p class="text-xs text-zinc-300 flex items-start justify-between gap-3">
+                      <span>{{ s.nombre }} <span class="text-zinc-400">· {{ s.duracionMinutos }} min</span></span>
+                      <span class="text-amber-300 font-bold whitespace-nowrap">{{ s.precio | currency:'USD':'symbol':'1.0-2' }}</span>
+                    </p>
+                  }
+                  <div class="flex items-center justify-between border-t border-white/10 pt-2.5">
+                    <span class="text-xs text-zinc-400">{{ duracionTotal() }} min en total</span>
+                    <span class="text-base font-bold text-amber-300">{{ precioTotal() | currency:'USD':'symbol':'1.0-2' }}</span>
+                  </div>
+                </div>
               </div>
 
               <!-- Slots -->
@@ -291,14 +412,16 @@ interface GrupoDeBarbero {
                 <label class="text-xs font-bold text-amber-400 uppercase tracking-widest">Horarios Disponibles</label>
 
                 @if (reservasService.isLoading()) {
-                  <div class="py-10 text-center">
-                    <i class="pi pi-spin pi-spinner text-3xl text-amber-500"></i>
+                  <div class="rounded-2xl border border-white/5 bg-zinc-900/50 px-4 py-8 text-center space-y-2" role="status" aria-live="polite">
+                    <i class="pi pi-spin pi-spinner text-2xl text-amber-400" aria-hidden="true"></i>
+                    <p class="text-sm font-semibold text-zinc-100">Buscando horarios disponibles</p>
+                    <p class="text-xs text-zinc-400">Consultando la agenda de la fecha elegida.</p>
                   </div>
                 } @else {
                   <div class="grid grid-cols-3 gap-3">
                     @for (slot of slotsDisponibles(); track slot.inicio) {
                       <button (click)="slotSeleccionado.set(slot.inicio)"
-                              class="py-3 rounded-xl text-sm font-bold border transition-all duration-300 hover:scale-105"
+                              class="py-3 rounded-xl text-sm font-bold border transition-colors"
                               [class.border-amber-500]="slotSeleccionado() === slot.inicio"
                               [class.bg-amber-500/20]="slotSeleccionado() === slot.inicio"
                               [class.text-amber-400]="slotSeleccionado() === slot.inicio"
@@ -310,7 +433,11 @@ interface GrupoDeBarbero {
                     }
                   </div>
                   @if (slotsDisponibles().length === 0 && fechaSeleccionada) {
-                    <p class="text-zinc-500 text-sm italic">No hay horarios disponibles para este día.</p>
+                    <div class="rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center space-y-1.5">
+                      <i class="pi pi-clock text-xl text-amber-400/80" aria-hidden="true"></i>
+                      <p class="text-sm font-semibold text-zinc-100">Sin horarios para este día</p>
+                      <p class="text-xs text-zinc-400">Prueba con otra fecha o elige otro barbero.</p>
+                    </div>
                   }
                 }
               </div>
@@ -319,14 +446,7 @@ interface GrupoDeBarbero {
         </div>
 
         <!-- PASO 3: Confirmación -->
-        <div class="transition-all duration-500 absolute inset-0 w-full"
-             [class.translate-x-0]="currentStep() === 3"
-             [class.opacity-100]="currentStep() === 3"
-             [class.pointer-events-auto]="currentStep() === 3"
-             [class.-translate-x-full]="currentStep() > 3"
-             [class.translate-x-full]="currentStep() < 3"
-             [class.opacity-0]="currentStep() !== 3"
-             [class.pointer-events-none]="currentStep() !== 3">
+        <div [hidden]="currentStep() !== 3" class="w-full">
 
           <div class="glass-panel max-w-xl mx-auto rounded-3xl p-8 border border-amber-500/50 shadow-[0_20px_50px_rgba(212,175,55,0.15)] relative overflow-hidden">
             <div class="absolute -top-20 -right-20 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl"></div>
@@ -340,7 +460,17 @@ interface GrupoDeBarbero {
                 </div>
                 <div>
                   <p class="text-xs text-zinc-400 uppercase font-bold">Fecha y Hora</p>
-                  <p class="text-white font-bold">{{ slotSeleccionado() | date:'EEEE d MMMM, yyyy' }} a las {{ slotSeleccionado() | date:'HH:mm' }}</p>
+                  <p class="text-white font-bold">{{ fechaCita() }} a las {{ horaCita() }}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-4 bg-zinc-900/50 p-4 rounded-xl border border-zinc-800">
+                <div class="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 text-xl shrink-0">
+                  <i class="pi pi-shop"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs text-zinc-400 uppercase font-bold">Barbería</p>
+                  <p class="text-white font-bold truncate">{{ tenantService.nombreBarberiaActiva() }}</p>
                 </div>
               </div>
 
@@ -360,7 +490,7 @@ interface GrupoDeBarbero {
                 <p class="text-xs text-zinc-400 uppercase font-bold border-b border-zinc-800 pb-2">Servicios Seleccionados</p>
                 @for (s of serviciosElegidos(); track s.id) {
                   <div class="flex justify-between items-center text-sm">
-                    <span class="text-zinc-200">{{ s.nombre }} <span class="text-zinc-500 text-xs">· {{ s.duracionMinutos }} min</span></span>
+                    <span class="text-zinc-200">{{ s.nombre }} <span class="text-zinc-400 text-xs">· {{ s.duracionMinutos }} min</span></span>
                     <span class="text-amber-400 font-bold">{{ s.precio | currency:'USD':'symbol':'1.0-2' }}</span>
                   </div>
                 }
@@ -368,7 +498,7 @@ interface GrupoDeBarbero {
                   <span class="text-white font-bold uppercase tracking-widest text-xs">Total a Pagar</span>
                   <span class="text-2xl font-bold text-white drop-shadow-md">{{ precioTotal() | currency:'USD':'symbol':'1.0-2' }}</span>
                 </div>
-                <p class="text-[11px] text-zinc-500">
+                <p class="text-[11px] text-zinc-400">
                   Duración estimada: {{ duracionTotal() }} min. El total lo confirma el servidor con el catálogo del barbero.
                 </p>
               </div>
@@ -383,24 +513,26 @@ interface GrupoDeBarbero {
         </div>
 
       </div>
+      }
 
-      <!-- Controles Inferiores Flotantes -->
-      <div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-obsidian to-transparent z-50 pointer-events-none">
-        <div class="max-w-5xl mx-auto flex justify-between pointer-events-auto">
+      <!-- Controles inferiores: fijos para que sigan visibles sin scroll raro -->
+      @if (!citaConfirmada()) {
+      <div class="fixed inset-x-0 bottom-0 z-40 border-t border-amber-500/20 bg-[#0b0b0e]/95 backdrop-blur-md px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(0,0,0,0.45)]">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
 
           <button (click)="prevStep()" [disabled]="currentStep() === 1"
-                  class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-300 glass-card hover:bg-zinc-800 disabled:opacity-0 transition-all flex items-center gap-2">
+                  class="px-4 sm:px-6 py-3 rounded-xl font-bold text-sm text-zinc-300 glass-card hover:bg-zinc-800 disabled:opacity-0 disabled:pointer-events-none transition-all flex items-center gap-2">
             <i class="pi pi-arrow-left"></i> Atrás
           </button>
 
           @if (currentStep() < 3) {
             <button (click)="nextStep()" [disabled]="!canProceed()"
-                    class="px-8 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:scale-105 disabled:opacity-50 disabled:scale-100 disabled:cursor-not-allowed transition-all flex items-center gap-2">
+                    class="px-5 sm:px-8 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2">
               Siguiente <i class="pi pi-arrow-right"></i>
             </button>
           } @else {
             <button (click)="confirmarReserva()" [disabled]="reservasService.isLoading()"
-                    class="px-8 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_0_30px_rgba(212,175,55,0.5)] hover:scale-105 disabled:opacity-50 transition-all flex items-center gap-2">
+                    class="px-5 sm:px-8 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_0_30px_rgba(212,175,55,0.5)] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2">
               @if (reservasService.isLoading()) {
                 <i class="pi pi-spin pi-spinner"></i> Procesando...
               } @else {
@@ -410,6 +542,8 @@ interface GrupoDeBarbero {
           }
         </div>
       </div>
+      <div class="h-24" aria-hidden="true"></div>
+      }
 
     </div>
   `
@@ -438,9 +572,30 @@ export class ReservaWizardComponent implements OnInit {
   selectedServicioIds = signal<Set<string>>(new Set());
 
   // ── Paso 2 ──────────────────────────────────────────────────────────────
-  fechaSeleccionada: string = new Date().toISOString().split('T')[0];
+  fechaSeleccionada: string = this.hoyLocal();
   slotsDisponibles = signal<DisponibilidadSlot[]>([]);
   slotSeleccionado = signal<string | null>(null);
+
+  /** Resumen final tras confirmar la reserva. */
+  readonly citaConfirmada = signal<CitaConfirmada | null>(null);
+
+  readonly fechaCita = computed(() => {
+    const iso = this.slotSeleccionado();
+    if (!iso) return '';
+    const fecha = new Date(iso);
+    const texto = new Intl.DateTimeFormat('es-DO', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(fecha);
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  });
+
+  readonly horaCita = computed(() => {
+    const iso = this.slotSeleccionado();
+    return iso ? this.aHoraLocal(new Date(iso)) : '';
+  });
 
   readonly categorias = computed(() => this.catalogoService.catalogo());
 
@@ -631,12 +786,12 @@ export class ReservaWizardComponent implements OnInit {
     const slot = this.slotsDisponibles().find(s => s.inicio === this.slotSeleccionado());
     if (!slot) return;
 
+    // La fecha y la hora se leen en hora LOCAL del navegador: el backend las
+    // interpreta en la zona de la sede, igual que los huecos que muestra el paso 2.
     const fechaObj = new Date(this.slotSeleccionado()!);
-    const fechaStr = fechaObj.toISOString().split('T')[0];
-    const horaInicioStr = fechaObj.toTimeString().substring(0, 5); // HH:mm
-
-    const fechaFinObj = new Date(slot.fin);
-    const horaFinStr = fechaFinObj.toTimeString().substring(0, 5); // HH:mm
+    const fechaStr = this.aFechaLocal(fechaObj);
+    const horaInicioStr = this.aHoraLocal(fechaObj);
+    const horaFinStr = this.aHoraLocal(new Date(slot.fin));
 
     const base = {
       fecha: fechaStr,
@@ -657,10 +812,46 @@ export class ReservaWizardComponent implements OnInit {
         };
 
     this.reservasService.crearReserva(dto).subscribe({
-      next: () => this.router.navigate(['/']),
+      next: () => {
+        this.citaConfirmada.set({
+          fecha: this.fechaCita(),
+          hora: this.horaCita(),
+          barberia: this.tenantService.nombreBarberiaActiva() ?? '',
+          barbero: this.modoHibrido() ? (this.grupoSeleccionado()?.barberoNombre ?? null) : null,
+          servicios: this.serviciosElegidos(),
+          total: this.precioTotal(),
+          duracion: this.duracionTotal(),
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
       // El error ya queda en `reservasService.error()` y el paso 3 lo pinta:
       // 409 de hueco ocupado, 400 de servicio fuera de catálogo o 403 de sede.
       error: () => undefined,
     });
+  }
+
+  irAMisReservas(): void {
+    void this.router.navigate(['/reservas/mis-reservas']);
+  }
+
+  irAlInicio(): void {
+    void this.router.navigate(['/']);
+  }
+
+  private hoyLocal(): string {
+    return this.aFechaLocal(new Date());
+  }
+
+  private aFechaLocal(fecha: Date): string {
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+  }
+
+  private aHoraLocal(fecha: Date): string {
+    const horas = String(fecha.getHours()).padStart(2, '0');
+    const minutos = String(fecha.getMinutes()).padStart(2, '0');
+    return `${horas}:${minutos}`;
   }
 }

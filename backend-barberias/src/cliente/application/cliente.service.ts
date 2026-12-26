@@ -33,6 +33,12 @@ export class ClienteService {
     barberiaId: string,
     user?: UsuarioAutenticado | null,
   ): 'sede' | 'barbero' {
+    // 26 dic 2026 · el ADMINISTRADOR global supervisa en solo lectura: entra
+    // aunque su rol no esté acotado a la sede.
+    if (user?.roles?.includes(ROL_ADMINISTRADOR)) {
+      return 'sede';
+    }
+
     const roles = (user?.rolesDetallados ?? []).filter((rol) =>
       alcanceCumple(rol, barberiaId),
     );

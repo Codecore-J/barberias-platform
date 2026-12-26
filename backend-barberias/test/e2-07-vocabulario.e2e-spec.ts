@@ -236,6 +236,12 @@ describe('E2-07 · vocabulario: desactivar, liberar, suspender', () => {
       },
     });
 
+    // Categoría global requerida por el DTO de servicio (PR #208).
+    const categoriaGlobal = await prisma.categoriaServicio.create({
+      data: { barberiaId: null, nombre: `Cat E207-${sufijo}`, activa: true },
+    });
+    datos.categoriaId = categoriaGlobal.id;
+
     // Bloqueo de 09:00 a 10:00 locales para el caso de «liberar».
     datos.bloqueo = (
       await prisma.bloqueosAgenda.create({
@@ -269,6 +275,7 @@ describe('E2-07 · vocabulario: desactivar, liberar, suspender', () => {
         await prisma.comboItem.deleteMany({ where: { combo: { barberiaId: datos.sede } } });
         await prisma.combo.deleteMany({ where: { barberiaId: datos.sede } });
         await prisma.servicio.deleteMany({ where: { barberiaId: datos.sede } });
+        if (datos.categoriaId) await prisma.categoriaServicio.deleteMany({ where: { id: datos.categoriaId } });
         await prisma.horario.deleteMany({ where: { barberiaId: datos.sede } });
         await prisma.configuracionBarberia.deleteMany({ where: { barberiaId: datos.sede } });
         await prisma.clienteBarberia.deleteMany({ where: { barberiaId: datos.sede } });
@@ -527,6 +534,7 @@ describe('E2-07 · vocabulario: desactivar, liberar, suspender', () => {
   it('RBAC del catálogo · solo el ADMIN_BARBERIA escribe, global, cliente y barbero no', async () => {
     const nuevoServicio = {
       nombre: 'Servicio del admin de sede E2-07',
+      categoriaId: datos.categoriaId,
       precio: 25,
       duracionEstimada: 30,
     };

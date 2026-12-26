@@ -35,7 +35,7 @@ import { EstadoConexionService } from '../../../core/services/estado-conexion.se
           </div>
           <button
             type="button"
-            class="ml-auto shrink-0 rounded-lg px-1.5 text-zinc-500 transition-colors hover:text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+            class="ml-auto shrink-0 rounded-lg px-1.5 text-zinc-400 transition-colors hover:text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
             aria-label="Ocultar aviso"
             (click)="ocultar()"
           >

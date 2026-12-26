@@ -18,12 +18,12 @@ import { RolesGuard } from '../../iam/infrastructure/roles.guard.js';
 import { JwtAuthGuard } from '../../iam/infrastructure/jwt-auth.guard.js';
 import { VinculoBarberiaGuard } from '../../iam/infrastructure/vinculo-barberia.guard.js';
 import type { UsuarioAutenticado } from '../../iam/domain/jwt.interface.js';
-import { ROL_ADMIN_BARBERIA } from '../../iam/domain/roles.js';
+import { ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR, esAdministradorGlobal } from '../../iam/domain/roles.js';
 import { nombreArchivoCsv } from '../domain/analytics-csv.js';
 
 @Controller('shops/:shopId/analytics')
 @UseGuards(JwtAuthGuard, RolesGuard, VinculoBarberiaGuard)
-@Roles(ROL_ADMIN_BARBERIA)
+@Roles(ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR)
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 
@@ -42,6 +42,7 @@ export class AnalyticsController {
    * CLIENTE; esta comprobación evita que el ADMIN_BARBERIA de otra sede
    * descargue el balance ajeno pasando un `shopId` que no es el suyo.
    */
+  @Roles(ROL_ADMIN_BARBERIA)
   @Get('export')
   // Rate limiting (SEC-02): 10 descargas por minuto. La exportación NO usa el
   // caché de analíticas (serializa a CSV y abre el flujo de respuesta), así que
@@ -70,6 +71,13 @@ export class AnalyticsController {
   }
 
   private verificarAcceso(user: UsuarioAutenticado, shopId: string): void {
+    // 26 dic 2026 · el ADMINISTRADOR global supervisa en solo lectura: entra
+    // por la regla global y no exige vínculo de sede. El ADMIN_BARBERIA de la
+    // sede sigue siendo el dueño de la analítica.
+    if (esAdministradorGlobal(user)) {
+      return;
+    }
+
     // F1 / T-37 · el `barberiaId` nulo NO es comodín. Antes, `|| !rol.barberiaId`
     // hacía que una fila ADMIN_BARBERIA sin sede —el caso corrupto que E1-04
     // describe— abriera las analíticas de CUALQUIER sede. Un rol de ámbito

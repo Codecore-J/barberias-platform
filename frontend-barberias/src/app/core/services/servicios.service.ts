@@ -17,6 +17,9 @@ export interface Servicio {
   barberiaId: string;
   fechaCreacion: string;
   estado?: string;
+  categoriaId?: string;
+  categoria?: { id: string; nombre: string };
+  imagenUrl?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -50,7 +53,6 @@ export class ServiciosService {
   readonly puedeGestionar = computed(() => {
     const rol = this.auth.authState().user?.roles;
     if (!rol || rol.length === 0) return false;
-    if (rol.includes('ADMINISTRADOR')) return true;
     if (rol.includes('ADMIN_BARBERIA')) return true;
     if (rol.includes('BARBERO')) return true;
     return false;
@@ -130,6 +132,9 @@ export class ServiciosService {
       ...s,
       duracionMinutos: s.duracionMinutos ?? s.duracionEstimada ?? 30,
       esCombo: s.esCombo ?? false,
+      categoriaId: s.categoriaId ?? s.categoria?.id,
+      categoria: s.categoria,
+      imagenUrl: s.imagenUrl ?? null,
     };
   }
 
@@ -196,6 +201,7 @@ export class ServiciosService {
       descripcion: descripcion === '' ? null : descripcion,
       precio: Number(dto?.precio),
       duracionEstimada: Number(dto?.duracionEstimada ?? dto?.duracionMinutos ?? 30),
+      categoriaId: dto?.categoriaId,
     };
     if (dto?.margenOperativo !== undefined && dto?.margenOperativo !== null) {
       cuerpo['margenOperativo'] = Number(dto.margenOperativo);
@@ -257,6 +263,27 @@ export class ServiciosService {
       catchError(err => {
         this.isLoading.set(false);
         this.error.set(mensajeDeError(err, 'Error al actualizar servicio'));
+        throw err;
+      }),
+    );
+  }
+
+  /** Imagen opcional del servicio (admin): sube después de guardar el resto. */
+  subirImagenServicio(id: string, archivo: File): Observable<Servicio> {
+    const base = this.serviciosUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+
+    this.isLoading.set(true);
+    const cuerpo = new FormData();
+    cuerpo.append('archivo', archivo);
+
+    return this.http.patch<Servicio>(`${base}/${id}/imagen`, cuerpo).pipe(
+      tap(() => {
+        this.recargarCatalogo();
+      }),
+      catchError(err => {
+        this.isLoading.set(false);
+        this.error.set(mensajeDeError(err, 'No se pudo subir la foto del servicio.'));
         throw err;
       }),
     );

@@ -91,4 +91,12 @@ export class ActualizarPersonalDto {
   @IsOptional()
   @IsIn([...ROLES_PERSONAL_SEDE])
   rolNombre?: RolPersonalSede;
+
+  @IsOptional()
+  @IsBoolean()
+  quitarRolBarbero?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  conservarRolAdministrador?: boolean;
 }

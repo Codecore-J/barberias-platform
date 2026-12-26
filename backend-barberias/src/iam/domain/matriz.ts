@@ -75,6 +75,8 @@ export const RUTA_ACCION: Readonly<Record<string, readonly Accion[]>> = {
   'GET /health,api/v1/health': [],
   'GET /health/liveness,api/v1/health/liveness': [],
   'GET /notificaciones/mis-notificaciones': [],
+  'PATCH /notificaciones/:id/leida': [],
+  'POST /notificaciones/marcar-todas-leidas': [],
   'POST /webhooks/whatsapp/': [],
   'GET /auditoria/': ['plataforma.auditoria.ver'],
   'GET /auditoria/estadisticas': ['plataforma.auditoria.ver'],
@@ -96,6 +98,8 @@ export const RUTA_ACCION: Readonly<Record<string, readonly Accion[]>> = {
   'GET /plataforma/usuarios/:id/auditoria': ['plataforma.auditoria.ver'],
   'GET /plataforma/usuarios/:id/roles': ['plataforma.usuarios.gestionar'],
   'PATCH /plataforma/usuarios/:id/administrador': ['plataforma.usuarios.gestionar'],
+  'PATCH /plataforma/usuarios/:id/limite-sedes': ['plataforma.usuarios.gestionar'],
+  'GET /plataforma/usuarios/:id/tarjeta': ['plataforma.usuarios.gestionar'],
   // F7 / T-72 · eliminación REAL de una cuenta (no es cambio de estado).
   'DELETE /plataforma/usuarios/:id': ['plataforma.usuarios.gestionar'],
   // F7 / T-74 · resumen de solo lectura para el modal de borrado.
@@ -200,6 +204,7 @@ export const RUTA_ACCION: Readonly<Record<string, readonly Accion[]>> = {
   'PATCH /shops/:shopId/services/:id': ['catalogo.servicios.gestionar'],
   'PATCH /shops/:shopId/services/:id/deactivate': ['catalogo.servicios.gestionar'],
   'PATCH /shops/:shopId/services/:id/reactivate': ['catalogo.servicios.gestionar'],
+  'PATCH /shops/:shopId/services/:id/imagen': ['catalogo.servicios.gestionar'],
   'GET /shops/:shopId/combos/': [],
   'POST /shops/:shopId/combos/': ['catalogo.servicios.gestionar'],
   'GET /shops/:shopId/combos/:id': [],

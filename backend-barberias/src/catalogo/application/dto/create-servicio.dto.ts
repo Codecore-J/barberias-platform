@@ -4,12 +4,17 @@ import {
   IsNumber,
   IsPositive,
   IsOptional,
+  IsUUID,
   MaxLength,
   Min,
 } from 'class-validator';
 import { BooleanoEstricto } from '../../../shared/booleano-estricto.decorator.js';
 
 export class CreateServicioDto {
+  @IsUUID()
+  @IsNotEmpty()
+  categoriaId: string;
+
   @IsString()
   @IsNotEmpty()
   nombre: string;

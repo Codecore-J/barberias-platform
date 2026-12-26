@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Patch, Post, Param, Query } from '@nestjs/common';
 import { NotificacionService } from '../application/notificacion.service.js';
 import { CurrentUser } from '../../iam/infrastructure/current-user.decorator.js';
 import { Autenticado } from '../../iam/infrastructure/autenticado.decorator.js';
@@ -29,5 +29,32 @@ export class NotificacionController {
     @Query() paginacion: PaginacionDto,
   ) {
     return this.notificacionService.listarNotificacionesUsuario(user.id, paginacion);
+  }
+
+  /**
+   * POST /notificaciones/marcar-todas-leidas
+   *
+   * Marca como leídas todas las notificaciones PENDIENTE del propio usuario.
+   * Se declara antes de `:id/leida` para que el parámetro de ruta no la capture.
+   */
+  @Autenticado()
+  @Post('marcar-todas-leidas')
+  marcarTodasComoLeidas(@CurrentUser() user: UsuarioAutenticado) {
+    return this.notificacionService.marcarTodasComoLeidas(user.id);
+  }
+
+  /**
+   * PATCH /notificaciones/:id/leida
+   *
+   * Marca una notificación como leída. Solo el dueño puede hacerlo; si la
+   * notificación no existe o es de otro usuario, responde 404.
+   */
+  @Autenticado()
+  @Patch(':id/leida')
+  marcarComoLeida(
+    @Param('id') id: string,
+    @CurrentUser() user: UsuarioAutenticado,
+  ) {
+    return this.notificacionService.marcarComoLeida(id, user.id);
   }
 }

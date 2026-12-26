@@ -22,7 +22,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
   standalone: true,
   imports: [CommonModule, DatePipe],
   template: `
-    <div class="min-h-screen py-10 px-4 max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
+    <div class="w-full max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
       <!-- Header -->
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -90,15 +90,70 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
       <!-- Carga -->
       @if (servicio.isLoading() && servicio.clientes().length === 0) {
-        <div class="flex justify-center items-center py-20">
-          <i class="pi pi-spin pi-spinner text-4xl text-amber-500"></i>
+        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Cargando clientes restringidos</h3>
+          <p class="text-sm text-zinc-400 max-w-md mx-auto">
+            Consultando la lista de la sede. Tarda solo un momento.
+          </p>
         </div>
       }
 
       <!-- Listado -->
       @if (!servicio.isLoading() || servicio.clientes().length > 0) {
         <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl">
-          <div class="overflow-x-auto">
+          @if (servicio.clientes().length > 0) {
+          <!-- Móvil: una tarjeta por cliente, con todos los datos y la acción visible -->
+          <div class="sm:hidden divide-y divide-white/5">
+            @for (fila of servicio.clientes(); track fila.clienteId) {
+              <article class="p-4 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-sm font-bold leading-snug text-white break-words">{{ fila.nombreCompleto }}</h3>
+                    <p class="mt-0.5 text-[11px] text-zinc-300 break-all">{{ fila.correo }}</p>
+                    @if (fila.telefono) {
+                      <p class="mt-0.5 font-mono text-[11px] text-zinc-400">{{ fila.telefono }}</p>
+                    }
+                  </div>
+                  <span
+                    class="shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider"
+                    [ngClass]="
+                      fila.contadorNoPresentado >= 3
+                        ? 'bg-rose-500/10 text-rose-300 border-rose-500/25'
+                        : 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                    "
+                  >
+                    {{ fila.contadorNoPresentado }} {{ fila.contadorNoPresentado === 1 ? 'vez' : 'veces' }}
+                  </span>
+                </div>
+                <div class="rounded-xl border border-white/5 bg-zinc-950/50 p-3">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Motivo</p>
+                  @if (fila.motivoRestriccion) {
+                    <p class="mt-1 text-xs text-zinc-200 break-words">{{ fila.motivoRestriccion }}</p>
+                  } @else {
+                    <p class="mt-1 text-xs italic text-zinc-400">Sin motivo registrado</p>
+                  }
+                  <p class="mt-2 text-[11px] text-zinc-400">
+                    Vinculado desde: {{ fila.vinculadoDesde ? (fila.vinculadoDesde | date: 'dd MMM yyyy') : '—' }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  (click)="reactivar(fila)"
+                  [disabled]="procesandoId() !== null"
+                  class="flex w-full items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110 disabled:opacity-40"
+                >
+                  <i class="pi" [ngClass]="procesandoId() === fila.clienteId ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+                  Reactivar cliente
+                </button>
+              </article>
+            }
+          </div>
+
+          <!-- Escritorio: tabla completa -->
+          <div class="hidden sm:block overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-white/5 bg-zinc-900/60">
@@ -114,16 +169,16 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                   <tr class="hover:bg-white/5 transition-colors">
                     <td class="p-4">
                       <div class="font-bold text-white">{{ fila.nombreCompleto }}</div>
-                      <div class="text-[11px] text-zinc-500">{{ fila.correo }}</div>
+                      <div class="text-[11px] text-zinc-400">{{ fila.correo }}</div>
                       @if (fila.telefono) {
-                        <div class="text-[11px] text-zinc-500 font-mono">{{ fila.telefono }}</div>
+                        <div class="text-[11px] text-zinc-400 font-mono">{{ fila.telefono }}</div>
                       }
                     </td>
                     <td class="p-4">
                       @if (fila.motivoRestriccion) {
                         <p class="text-zinc-300 max-w-[260px]">{{ fila.motivoRestriccion }}</p>
                       } @else {
-                        <p class="text-zinc-600 italic">Sin motivo registrado</p>
+                        <p class="text-zinc-500 italic">Sin motivo registrado</p>
                       }
                     </td>
                     <td class="p-4">
@@ -162,21 +217,28 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
               </tbody>
             </table>
           </div>
-
-          @if (servicio.clientes().length === 0) {
-            <div class="text-center py-20">
-              <i class="pi pi-verified text-5xl text-emerald-500/60 mb-4 block"></i>
-              <p class="text-zinc-300 font-medium">Todos los clientes se encuentran habilitados.</p>
-              <p class="text-xs text-zinc-500 mt-1">
-                Una restricción aparece aquí cuando el contador de inasistencias alcanza el límite de
-                la sede.
+          } @else {
+            <div class="px-6 py-14 text-center space-y-3">
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+                <i class="pi pi-verified text-xl" aria-hidden="true"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white">Todos los clientes están habilitados</h3>
+              <p class="mx-auto max-w-md text-sm text-zinc-400">
+                Una restricción aparece aquí cuando el contador de inasistencias alcanza el límite de la sede.
               </p>
+              <button
+                type="button"
+                (click)="cargar()"
+                class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+              >
+                <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar lista
+              </button>
             </div>
           }
         </div>
       }
 
-      <p class="text-[11px] text-zinc-500 flex items-start gap-2">
+      <p class="text-[11px] text-zinc-400 flex items-start gap-2">
         <i class="pi pi-info-circle mt-0.5 text-amber-400/70"></i>
         <span>
           Reactivar devuelve al cliente el derecho a agendar en esta sede y reinicia su contador.

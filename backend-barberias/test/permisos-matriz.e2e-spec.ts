@@ -68,7 +68,7 @@ const CASOS: Caso[] = [
   { verbo: 'get', ruta: '/shops/{A}/restricted-clients', permitidos: ['ADMIN_BARBERIA', 'ADMINISTRADOR'] },
   { verbo: 'post', ruta: `/shops/{A}/restricted-clients/${randomUUID()}/reactivate`, permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },
   { verbo: 'get', ruta: '/shops/{A}', permitidos: TODOS },
-  { verbo: 'get', ruta: '/shops/{A}/staff', permitidos: ['ADMIN_BARBERIA'] },
+  { verbo: 'get', ruta: '/shops/{A}/staff', permitidos: ['ADMIN_BARBERIA', 'ADMINISTRADOR'] },
   // E2-07: el borrado lógico de la sede pasa a cambio de estado explícito.
   { verbo: 'patch', ruta: '/shops/{B}/status', permitidos: [], sinAdministrador: true, cuerpo: { estado: 'INACTIVO' } },
 
@@ -141,13 +141,14 @@ const CASOS: Caso[] = [
   // T-11 (matriz objetivo): lecturas para todos (vitrina incluida) y escrituras
   // solo del ADMIN_BARBERIA de la sede (`catalogo.servicios.gestionar`). El
   // BARBERO deja de publicar por su cuenta: su vía son las solicitudes de T-12.
-  { verbo: 'get', ruta: '/shops/{A}/services', permitidos: TODOS },
+  // 26 dic 2026 · #217: el ADMINISTRADOR global lee servicios y combos de una sede en solo lectura.
+  { verbo: 'get', ruta: '/shops/{A}/services', permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE', 'ADMINISTRADOR'] },
   { verbo: 'post', ruta: '/shops/{A}/services', permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },
   { verbo: 'get', ruta: `/shops/{A}/services/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE', 'ADMINISTRADOR'] },
   { verbo: 'patch', ruta: `/shops/{A}/services/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },
   { verbo: 'patch', ruta: `/shops/{A}/services/${randomUUID()}/deactivate`, permitidos: ['ADMIN_BARBERIA'] },
   { verbo: 'patch', ruta: `/shops/{A}/services/${randomUUID()}/reactivate`, permitidos: ['ADMIN_BARBERIA'] },
-  { verbo: 'get', ruta: '/shops/{A}/combos', permitidos: TODOS },
+  { verbo: 'get', ruta: '/shops/{A}/combos', permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE', 'ADMINISTRADOR'] },
   { verbo: 'post', ruta: '/shops/{A}/combos', permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },
   { verbo: 'get', ruta: `/shops/{A}/combos/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE', 'ADMINISTRADOR'] },
   { verbo: 'patch', ruta: `/shops/{A}/combos/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },

@@ -99,6 +99,8 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // reinicio de la instancia.
   'GET /health/liveness,api/v1/health/liveness': TODOS,
   'GET /notificaciones/mis-notificaciones': TODOS,
+  'PATCH /notificaciones/:id/leida': TODOS,
+  'POST /notificaciones/marcar-todas-leidas': TODOS,
   // Fase 7 · el webhook de WhatsApp es `@Public` (lo llama un proveedor, no un
   // navegador) y su autenticación es el secreto x-webhook-secret, que el
   // RolesGuard no conoce: por eso la decisión del guard es «deja pasar a los
@@ -112,7 +114,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   'GET /shops/': TODOS,
   'POST /shops/': [ROL_ADMINISTRADOR, ROL_ADMIN_BARBERIA],
   'GET /shops/all': [ROL_ADMINISTRADOR],
-  'GET /shops/:shopId/staff': [ROL_ADMIN_BARBERIA],
+  'GET /shops/:shopId/staff': [ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   'POST /shops/:shopId/staff': [ROL_ADMIN_BARBERIA],
   'PATCH /shops/:shopId/staff/:userId': [ROL_ADMIN_BARBERIA],
   'GET /shops/:shopId': TODOS,
@@ -149,7 +151,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // escribe. La ruta declara su política completa, sin fail-open.
   'PATCH /shops/:shopId/settings/': [ROL_ADMIN_BARBERIA],
   // Paso 10: analíticas operativas y de retención (solo admin de sede / plataforma).
-  'GET /shops/:shopId/analytics/': [ROL_ADMIN_BARBERIA],
+  'GET /shops/:shopId/analytics/': [ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   // Paso 13: descarga CSV del mismo panel. Es el mismo balance financiero, así
   // que la política es idéntica y el guard vuelve a acotar la sede del parámetro.
   'GET /shops/:shopId/analytics/export': [ROL_ADMIN_BARBERIA],
@@ -246,6 +248,11 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // I-05: conceder o retirar el rol GLOBAL de administrador. Es el único que
   // tiene sentido desde plataforma; los de sede se cambian en `.../staff`.
   'PATCH /plataforma/usuarios/:id/administrador': [ROL_ADMINISTRADOR],
+  // Límite de sedes por admin de barbería: otorgar/revocar es exclusivo del
+  // ADMINISTRADOR global.
+  'PATCH /plataforma/usuarios/:id/limite-sedes': [ROL_ADMINISTRADOR],
+  // Tarjeta de cuenta: vista resumida de una cuenta (admin global).
+  'GET /plataforma/usuarios/:id/tarjeta': [ROL_ADMINISTRADOR],
   // F7 / T-72: eliminación REAL de la cuenta. Sustituye al cambio de estado
   // cuando lo que se quiere es que el correo vuelva a estar libre.
   'DELETE /plataforma/usuarios/:id': [ROL_ADMINISTRADOR],
@@ -419,6 +426,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // estado. Desactivar tiene reglas de negocio (422) que el guard no puede ver.
   'PATCH /shops/:shopId/services/:id/deactivate': [ROL_ADMIN_BARBERIA],
   'PATCH /shops/:shopId/services/:id/reactivate': [ROL_ADMIN_BARBERIA],
+  'PATCH /shops/:shopId/services/:id/imagen': [ROL_ADMIN_BARBERIA],
 
   'GET /shops/:shopId/combos/': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE, ROL_ADMINISTRADOR],
   'POST /shops/:shopId/combos/': [ROL_ADMIN_BARBERIA],
@@ -730,6 +738,12 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
       'GET /shops/:shopId/change-requests',
       'GET /shops/:shopId/antecedentes/solicitudes/',
       'GET /shops/:shopId/antecedentes/clientes/',
+      'GET /shops/:shopId/staff',
+      'GET /shops/:shopId/services/',
+      'GET /shops/:shopId/services/:id',
+      'GET /shops/:shopId/combos/',
+      'GET /shops/:shopId/combos/:id',
+      'GET /shops/:shopId/analytics/',
     ];
     for (const clave of lecturas) {
       expect(POLITICA_DECLARADA[clave]).toContain(ROL_ADMINISTRADOR);
@@ -864,7 +878,7 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
   // F7 / T-72 suma el borrado real de una cuenta, T-73 la transferencia de
   // administración de una sede y T-74 su resumen previo: 137. F8 / T-81 suma el
     // KPI de la bandeja en su propia ruta: 140 × 4 = 560.
-    expect(evaluaciones).toBe(568);
+    expect(evaluaciones).toBe(588);
 
     const resumen =
       desviaciones.length > 40
