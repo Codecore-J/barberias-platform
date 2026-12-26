@@ -141,15 +141,16 @@ const CASOS: Caso[] = [
   // T-11 (matriz objetivo): lecturas para todos (vitrina incluida) y escrituras
   // solo del ADMIN_BARBERIA de la sede (`catalogo.servicios.gestionar`). El
   // BARBERO deja de publicar por su cuenta: su vía son las solicitudes de T-12.
-  { verbo: 'get', ruta: '/shops/{A}/services', permitidos: TODOS },
+  // 26 dic 2026 · #214: el ADMINISTRADOR global ya no ve servicios ni combos de una sede.
+  { verbo: 'get', ruta: '/shops/{A}/services', permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE'] },
   { verbo: 'post', ruta: '/shops/{A}/services', permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },
-  { verbo: 'get', ruta: `/shops/{A}/services/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE', 'ADMINISTRADOR'] },
+  { verbo: 'get', ruta: `/shops/{A}/services/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE'] },
   { verbo: 'patch', ruta: `/shops/{A}/services/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },
   { verbo: 'patch', ruta: `/shops/{A}/services/${randomUUID()}/deactivate`, permitidos: ['ADMIN_BARBERIA'] },
   { verbo: 'patch', ruta: `/shops/{A}/services/${randomUUID()}/reactivate`, permitidos: ['ADMIN_BARBERIA'] },
-  { verbo: 'get', ruta: '/shops/{A}/combos', permitidos: TODOS },
+  { verbo: 'get', ruta: '/shops/{A}/combos', permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE'] },
   { verbo: 'post', ruta: '/shops/{A}/combos', permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },
-  { verbo: 'get', ruta: `/shops/{A}/combos/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE', 'ADMINISTRADOR'] },
+  { verbo: 'get', ruta: `/shops/{A}/combos/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA', 'BARBERO', 'CLIENTE'] },
   { verbo: 'patch', ruta: `/shops/{A}/combos/${randomUUID()}`, permitidos: ['ADMIN_BARBERIA'], cuerpo: {} },
   { verbo: 'patch', ruta: `/shops/{A}/combos/${randomUUID()}/deactivate`, permitidos: ['ADMIN_BARBERIA'] },
   { verbo: 'patch', ruta: `/shops/{A}/combos/${randomUUID()}/reactivate`, permitidos: ['ADMIN_BARBERIA'] },
