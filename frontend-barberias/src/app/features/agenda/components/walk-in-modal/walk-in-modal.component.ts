@@ -72,7 +72,7 @@ export interface OpcionServicio {
             [disabled]="enviando()"
             placeholder="Ej. Juan Pérez (sin cuenta)"
             autocomplete="off"
-            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2.5 px-4 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors disabled:opacity-60"
+            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2.5 px-4 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors disabled:opacity-60"
           />
         </div>
 
@@ -164,7 +164,7 @@ export interface OpcionServicio {
             <span class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1 block">Termina</span>
             <div
               class="w-full bg-zinc-950/60 border border-white/5 rounded-xl py-2.5 px-4 text-sm font-mono"
-              [class.text-zinc-500]="!horaFin()"
+              [class.text-zinc-400]="!horaFin()"
               [class.text-zinc-100]="!!horaFin()"
             >
               {{ horaFin() || '—' }}
@@ -206,7 +206,7 @@ export interface OpcionServicio {
           </div>
         }
 
-        <p class="text-[11px] text-zinc-500 leading-relaxed">
+        <p class="text-[11px] text-zinc-400 leading-relaxed">
           El turno se crea en estado pendiente. Cóbralo desde su tarjeta en la agenda para que entre
           en la caja del día.
         </p>

@@ -254,7 +254,7 @@ const SEMANA_POR_DEFECTO = [
                       <div class="space-y-1">
                         <label
                           [for]="'inicio-' + i"
-                          class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                          class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                         >
                           Entrada
                         </label>
@@ -268,7 +268,7 @@ const SEMANA_POR_DEFECTO = [
                       <div class="space-y-1">
                         <label
                           [for]="'fin-' + i"
-                          class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                          class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                         >
                           Salida
                         </label>
@@ -284,7 +284,7 @@ const SEMANA_POR_DEFECTO = [
                     <!-- Descanso -->
                     <div class="lg:col-span-5 space-y-2">
                       <div class="flex items-center justify-between gap-3">
-                        <span class="lg:hidden text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">
+                        <span class="lg:hidden text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">
                           Descanso / almuerzo
                         </span>
                         <button
@@ -309,7 +309,7 @@ const SEMANA_POR_DEFECTO = [
                           <div class="space-y-1">
                             <label
                               [for]="'descanso-inicio-' + i"
-                              class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                              class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                             >
                               Descanso desde
                             </label>
@@ -323,7 +323,7 @@ const SEMANA_POR_DEFECTO = [
                           <div class="space-y-1">
                             <label
                               [for]="'descanso-fin-' + i"
-                              class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                              class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                             >
                               Descanso hasta
                             </label>
@@ -350,7 +350,7 @@ const SEMANA_POR_DEFECTO = [
               }
             </div>
 
-            <p class="text-xs text-zinc-500 flex items-start gap-2 pt-2 border-t border-white/5">
+            <p class="text-xs text-zinc-400 flex items-start gap-2 pt-2 border-t border-white/5">
               <i class="pi pi-info-circle mt-0.5"></i>
               <span>
                 Tu horario nunca puede exceder el de la sede: si abres a las 09:00 y la sede abre a

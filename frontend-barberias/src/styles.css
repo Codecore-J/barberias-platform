@@ -320,8 +320,8 @@ select:-webkit-autofill {
 }
 
 /* Contraste de textos secundarios dentro de tablas (10-11px): zinc-500/600 se leen flojo sobre negro. */
-table .text-zinc-500,
-table .text-zinc-600 {
+table .text-zinc-400,
+table .text-zinc-500 {
   color: #a1a1aa;
 }
 

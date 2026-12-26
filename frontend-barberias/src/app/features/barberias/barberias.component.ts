@@ -129,14 +129,14 @@ interface CamposEditables {
             </div>
           }
           <div class="relative">
-            <i class="pi pi-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+            <i class="pi pi-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
             <input
               type="search"
               [value]="filtro()"
               (input)="filtro.set($any($event.target).value)"
               placeholder="Buscar sede por nombre, ubicación o código…"
               aria-label="Buscar sede"
-              class="w-full bg-zinc-900/60 border border-white/10 rounded-xl pl-11 pr-10 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
+              class="w-full bg-zinc-900/60 border border-white/10 rounded-xl pl-11 pr-10 py-3 text-sm text-white placeholder:text-zinc-400 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
             >
             @if (filtro()) {
               <button
@@ -147,7 +147,7 @@ interface CamposEditables {
               </button>
             }
           </div>
-          <p class="mt-2 text-[11px] text-zinc-500" aria-live="polite">
+          <p class="mt-2 text-[11px] text-zinc-400" aria-live="polite">
             {{ barberiasVisibles().length }} de {{ sedesBaseFiltro().length }} sedes
           </p>
         </section>
@@ -338,7 +338,7 @@ interface CamposEditables {
                 <li class="flex flex-wrap items-center gap-3 py-3">
                   <div class="min-w-0 flex-1">
                     <p class="text-sm font-semibold text-white truncate">{{ sede.nombre }}</p>
-                    <p class="text-xs text-zinc-500 truncate">{{ sede.ubicacion }}</p>
+                    <p class="text-xs text-zinc-400 truncate">{{ sede.ubicacion }}</p>
                   </div>
                   <span class="px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[10px] font-bold uppercase tracking-wider">
                     Suspendida
@@ -421,7 +421,7 @@ interface CamposEditables {
         barberiasVisibles().length === 0
       ) {
         <div class="max-w-xl mx-auto px-4 text-center space-y-3">
-          <i class="pi pi-search text-2xl text-zinc-600"></i>
+          <i class="pi pi-search text-2xl text-zinc-500"></i>
           <p class="text-sm text-zinc-300">Ninguna sede coincide con «{{ filtro() }}».</p>
           <button (click)="filtro.set('')" class="text-xs font-semibold text-amber-400 hover:text-amber-300">
             Limpiar búsqueda
@@ -476,9 +476,9 @@ interface CamposEditables {
               (ngModelChange)="onPasswordEliminacionChange($event)"
               placeholder="Tu contraseña"
               autocomplete="current-password"
-              class="w-full bg-zinc-900/60 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors"
+              class="w-full bg-zinc-900/60 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-zinc-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors"
             />
-            <button type="button" (click)="mostrarPasswordEliminacionSede.set(!mostrarPasswordEliminacionSede())" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300">
+            <button type="button" (click)="mostrarPasswordEliminacionSede.set(!mostrarPasswordEliminacionSede())" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-300">
               <i class="pi" [ngClass]="mostrarPasswordEliminacionSede() ? 'pi-eye-slash' : 'pi-eye'"></i>
             </button>
           </div>
@@ -592,7 +592,7 @@ interface CamposEditables {
                 maxlength="500"
                 [disabled]="guardandoSede()"
                 [attr.aria-invalid]="campoEditInvalido('ubicacion')"
-                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                 placeholder="Calle, número, sector"
               >
               @if (campoEditInvalido('ubicacion')) {
@@ -612,7 +612,7 @@ interface CamposEditables {
                 rows="3"
                 maxlength="1000"
                 [disabled]="guardandoSede()"
-                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors resize-none"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors resize-none"
                 placeholder="Ambiente, servicios destacados, referencias…"
               ></textarea>
             </div>
@@ -632,7 +632,7 @@ interface CamposEditables {
                   (input)="onTelefonoEdicion($event)"
                   [disabled]="guardandoSede()"
                   [attr.aria-invalid]="campoEditInvalido('telefono')"
-                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                   placeholder="8090000000"
                 >
                 @if (campoEditInvalido('telefono')) {
@@ -652,7 +652,7 @@ interface CamposEditables {
                   type="url"
                   maxlength="500"
                   [disabled]="guardandoSede()"
-                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                   placeholder="https://…"
                 >
               </div>
@@ -675,7 +675,7 @@ interface CamposEditables {
                   maxlength="100"
                   [disabled]="guardandoSede()"
                   [attr.aria-invalid]="campoEditInvalido('passwordActual')"
-                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                   placeholder="••••••••"
                 >
                 @if (campoEditInvalido('passwordActual')) {

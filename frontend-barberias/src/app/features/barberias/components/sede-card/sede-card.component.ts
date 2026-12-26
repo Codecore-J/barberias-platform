@@ -97,7 +97,7 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
                   class="pi pi-exclamation-circle"
                   [class.text-rose-400]="estado.estaRestringido"
                   [class.text-amber-400]="!estado.estaRestringido"
-                  [class.text-zinc-500]="estado.contadorNoPresentado === 0"
+                  [class.text-zinc-400]="estado.contadorNoPresentado === 0"
                 ></i>
                 Inasistencias: {{ estado.contadorNoPresentado }} de {{ estado.limiteInasistencias }}
               </p>
@@ -128,7 +128,7 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
         @if (verInvitacion && barberia.codigoAcceso && urlInvitacion) {
           <div class="rounded-2xl border border-amber-500/25 bg-zinc-900/60 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">
+              <span class="text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
                 Código de acceso
               </span>
               <button
@@ -151,7 +151,7 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
                 class="w-16 h-16 rounded-lg bg-white p-1 shrink-0"
               >
               <div class="min-w-0 flex-1 space-y-1">
-                <span class="block text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">
+                <span class="block text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
                   Enlace de invitación
                 </span>
                 <code class="block text-[10px] text-zinc-300 break-all">{{ urlInvitacion }}</code>

@@ -27,7 +27,7 @@ import { ModalShellComponent } from '../../../../shared/ui/modal-shell/modal-she
              [(ngModel)]="codigo"
              maxlength="8"
              placeholder="ABCDEF12"
-             class="w-full text-center tracking-[0.5em] font-mono text-2xl uppercase bg-zinc-950 border-2 border-zinc-700/80 rounded-xl p-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/70 transition-all shadow-inner uppercase-input"
+             class="w-full text-center tracking-[0.5em] font-mono text-2xl uppercase bg-zinc-950 border-2 border-zinc-700/80 rounded-xl p-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/70 transition-all shadow-inner uppercase-input"
              (input)="formatearCodigo($event)">
 
       @if (tenantService.error()) {

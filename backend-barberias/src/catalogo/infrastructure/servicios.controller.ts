@@ -65,7 +65,7 @@ export class ServiciosController {
   }
 
   @Get()
-  @Roles('ADMIN_BARBERIA', 'BARBERO', 'CLIENTE', 'ADMINISTRADOR')
+  @Roles('ADMIN_BARBERIA', 'BARBERO', 'CLIENTE')
   @UseGuards(VinculoBarberiaGuard)
   findAll(
     @CurrentBarberiaId() barberiaId: string,
@@ -75,7 +75,7 @@ export class ServiciosController {
   }
 
   @Get(':id')
-  @Roles('ADMIN_BARBERIA', 'BARBERO', 'CLIENTE', 'ADMINISTRADOR')
+  @Roles('ADMIN_BARBERIA', 'BARBERO', 'CLIENTE')
   @UseGuards(VinculoBarberiaGuard)
   findOne(
     @CurrentBarberiaId() barberiaId: string,

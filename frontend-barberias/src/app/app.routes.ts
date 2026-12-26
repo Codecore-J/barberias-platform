@@ -103,7 +103,7 @@ export const routes: Routes = [
         // les responde 403 en cualquier escritura.
         //
         path: 'admin/servicios',
-        canActivate: [tenantGuard, roleGuard(['ADMIN', 'BARBERO'])],
+        canActivate: [tenantGuard, roleGuard(['ADMIN_BARBERIA', 'BARBERO'])],
         loadComponent: () =>
           import('./features/admin/admin-servicios.component').then((m) => m.AdminServiciosComponent),
       },
@@ -253,9 +253,9 @@ export const routes: Routes = [
         path: 'admin/categorias',
         canActivate: [
           tenantGuard,
-          roleGuard(['ADMIN_BARBERIA', 'ADMINISTRADOR'], {
+          roleGuard(['ADMINISTRADOR'], {
             mensajeAlDenegar:
-              'Las categorías del catálogo las gestiona el administrador de la sede.',
+              'Las categorías del catálogo las gestiona el administrador de la plataforma.',
           }),
         ],
         loadComponent: () =>

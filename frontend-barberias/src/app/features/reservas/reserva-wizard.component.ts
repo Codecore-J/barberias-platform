@@ -75,7 +75,7 @@ interface CitaConfirmada {
                    [class.bg-amber-500]="currentStep() >= step.num"
                    [class.text-zinc-950]="currentStep() >= step.num"
                    [class.bg-zinc-800]="currentStep() < step.num"
-                   [class.text-zinc-500]="currentStep() < step.num"
+                   [class.text-zinc-400]="currentStep() < step.num"
                    [class.shadow-[0_0_20px_rgba(212,175,55,0.4)]]="currentStep() === step.num">
                 @if (currentStep() > step.num) {
                   <i class="pi pi-check"></i>
@@ -85,7 +85,7 @@ interface CitaConfirmada {
               </div>
               <span class="text-xs font-bold uppercase tracking-wider hidden sm:block"
                     [class.text-amber-400]="currentStep() === step.num"
-                    [class.text-zinc-500]="currentStep() !== step.num">
+                    [class.text-zinc-400]="currentStep() !== step.num">
                 {{ step.title }}
               </span>
             </div>
@@ -223,7 +223,7 @@ interface CitaConfirmada {
                             [class.text-zinc-300]="categoriaSeleccionadaId() !== categoria.id"
                             [class.bg-zinc-900/60]="categoriaSeleccionadaId() !== categoria.id">
                       {{ categoria.nombre }}
-                      <span class="text-[10px] text-zinc-500 font-medium">({{ categoria.servicios.length }})</span>
+                      <span class="text-[10px] text-zinc-400 font-medium">({{ categoria.servicios.length }})</span>
                     </button>
                   }
                 </div>
@@ -246,7 +246,7 @@ interface CitaConfirmada {
                         </span>
                         <span class="min-w-0 flex-1">
                           <span class="block text-sm font-bold text-white truncate">{{ grupo.barberoNombre }}</span>
-                          <span class="block text-[11px] text-zinc-500">
+                          <span class="block text-[11px] text-zinc-400">
                             {{ grupo.servicios.length }} servicio{{ grupo.servicios.length === 1 ? '' : 's' }}
                           </span>
                         </span>
@@ -301,11 +301,11 @@ interface CitaConfirmada {
               }
 
               @if (!categoriaSeleccionadaId()) {
-                <p class="text-zinc-500 text-sm italic text-center py-6">
+                <p class="text-zinc-400 text-sm italic text-center py-6">
                   Selecciona una categoría para ver los barberos que la ofrecen.
                 </p>
               } @else if (!barberoSeleccionadoId()) {
-                <p class="text-zinc-500 text-sm italic text-center py-6">
+                <p class="text-zinc-400 text-sm italic text-center py-6">
                   Elige un barbero para ver sus servicios.
                 </p>
               }
@@ -396,7 +396,7 @@ interface CitaConfirmada {
                   }
                   @for (s of serviciosElegidos(); track s.id) {
                     <p class="text-xs text-zinc-300 flex items-start justify-between gap-3">
-                      <span>{{ s.nombre }} <span class="text-zinc-500">· {{ s.duracionMinutos }} min</span></span>
+                      <span>{{ s.nombre }} <span class="text-zinc-400">· {{ s.duracionMinutos }} min</span></span>
                       <span class="text-amber-300 font-bold whitespace-nowrap">{{ s.precio | currency:'USD':'symbol':'1.0-2' }}</span>
                     </p>
                   }
@@ -490,7 +490,7 @@ interface CitaConfirmada {
                 <p class="text-xs text-zinc-400 uppercase font-bold border-b border-zinc-800 pb-2">Servicios Seleccionados</p>
                 @for (s of serviciosElegidos(); track s.id) {
                   <div class="flex justify-between items-center text-sm">
-                    <span class="text-zinc-200">{{ s.nombre }} <span class="text-zinc-500 text-xs">· {{ s.duracionMinutos }} min</span></span>
+                    <span class="text-zinc-200">{{ s.nombre }} <span class="text-zinc-400 text-xs">· {{ s.duracionMinutos }} min</span></span>
                     <span class="text-amber-400 font-bold">{{ s.precio | currency:'USD':'symbol':'1.0-2' }}</span>
                   </div>
                 }

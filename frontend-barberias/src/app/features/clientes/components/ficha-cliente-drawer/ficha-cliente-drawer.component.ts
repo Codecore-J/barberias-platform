@@ -98,13 +98,13 @@ import { ModalOverlayDirective } from '../../../../shared/directives/modal-overl
                 @for (nota of ficha()!.notas; track nota.id) {
                   <div class="bg-zinc-800/40 p-4 rounded-xl border border-zinc-700/50 text-sm text-zinc-300">
                     <p>{{ nota.contenido }}</p>
-                    <p class="text-[10px] text-zinc-500 mt-2 text-right">{{ nota.fechaCreacion | date:'dd MMM yyyy, HH:mm' }}</p>
+                    <p class="text-[10px] text-zinc-400 mt-2 text-right">{{ nota.fechaCreacion | date:'dd MMM yyyy, HH:mm' }}</p>
                   </div>
                 }
                 
                 @if (ficha()!.notas.length === 0) {
                   <div class="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center space-y-2">
-                    <i class="pi pi-book text-xl text-zinc-500" aria-hidden="true"></i>
+                    <i class="pi pi-book text-xl text-zinc-400" aria-hidden="true"></i>
                     <p class="text-sm font-semibold text-zinc-200">Sin anotaciones todavía</p>
                     <p class="text-xs text-zinc-400">Agrega la primera nota con preferencias o alergias del cliente.</p>
                   </div>
@@ -118,7 +118,7 @@ import { ModalOverlayDirective } from '../../../../shared/directives/modal-overl
             <label for="ficha-nueva-nota" class="mb-2 block text-xs font-bold text-zinc-300">Agregar nueva nota (ej. corte preferido, alergias)</label>
             <div class="relative">
               <textarea id="ficha-nueva-nota" [(ngModel)]="nuevaNota" rows="3"
-                        class="w-full resize-none rounded-xl border border-zinc-700 bg-zinc-800 p-3 pr-14 text-sm text-white placeholder-zinc-500 outline-none transition-colors focus:border-amber-500"
+                        class="w-full resize-none rounded-xl border border-zinc-700 bg-zinc-800 p-3 pr-14 text-sm text-white placeholder-zinc-400 outline-none transition-colors focus:border-amber-500"
                         placeholder="Escribe aquí..."></textarea>
               <button type="button" (click)="guardarNota()" [disabled]="!nuevaNota.trim() || isSubmitting()" aria-label="Guardar nota del cliente"
                       class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500 text-zinc-950 transition-colors hover:bg-amber-400 disabled:opacity-50">

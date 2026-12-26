@@ -48,7 +48,7 @@ export class CombosController {
   }
 
   @Get()
-  @Roles('ADMIN_BARBERIA', 'BARBERO', 'CLIENTE', 'ADMINISTRADOR')
+  @Roles('ADMIN_BARBERIA', 'BARBERO', 'CLIENTE')
   @UseGuards(VinculoBarberiaGuard)
   findAll(
     @CurrentBarberiaId() barberiaId: string,
@@ -58,7 +58,7 @@ export class CombosController {
   }
 
   @Get(':id')
-  @Roles('ADMIN_BARBERIA', 'BARBERO', 'CLIENTE', 'ADMINISTRADOR')
+  @Roles('ADMIN_BARBERIA', 'BARBERO', 'CLIENTE')
   @UseGuards(VinculoBarberiaGuard)
   findOne(
     @CurrentBarberiaId() barberiaId: string,

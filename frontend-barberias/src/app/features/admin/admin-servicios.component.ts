@@ -8,11 +8,12 @@ import { TenantService } from '../../core/services/tenant.service';
 import { AuthService } from '../../auth/auth.service';
 import { esAdminDeSede, rolEfectivo, type RolSesion } from '../../core/utils/rol';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
+import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-admin-servicios',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, CurrencyPipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, CurrencyPipe, EmptyStateComponent],
   template: `
     <div class="w-full max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
 
@@ -88,9 +89,9 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
           </div>
 
           <div class="relative w-full sm:w-72">
-            <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+            <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
             <input type="text" [(ngModel)]="busquedaTexto" placeholder="Buscar por nombre o descripción..."
-                   class="w-full bg-zinc-950/80 border border-zinc-700/60 rounded-xl pl-8 pr-4 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors">
+                   class="w-full bg-zinc-950/80 border border-zinc-700/60 rounded-xl pl-8 pr-4 py-1.5 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-amber-500 transition-colors">
           </div>
         </div>
       }
@@ -107,7 +108,7 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
       @if (!showForm()) {
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transform-style-3d">
           @for (servicio of serviciosFiltrados(); track servicio.id) {
-            <div class="glass-card rounded-2xl p-6 relative group transition-colors duration-300 flex flex-col h-full border border-white/5 hover:border-amber-500/30"
+            <div class="glass-card rounded-2xl p-4 sm:p-6 relative group transition-colors duration-300 flex flex-col h-full border border-white/5 hover:border-amber-500/30"
                  [ngClass]="servicio.estado === 'INACTIVO' ? 'opacity-60 saturate-50' : ''">
 
               <div class="flex justify-between items-start mb-3 transform translate-z-12">
@@ -121,12 +122,12 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
                   <div>
                     <h3 class="font-bold text-white leading-tight">{{ servicio.nombre }}</h3>
                     @if (!servicio.esCombo && nombreCategoria(servicio)) {
-                      <span class="text-[10px] uppercase tracking-wider font-bold text-amber-400/90 flex items-center gap-1 mt-0.5">
+                      <span class="text-[10px] uppercase tracking-wider font-bold text-amber-400/90 items-center gap-1 mt-0.5 hidden sm:flex">
                         <i class="pi pi-tag text-[9px]"></i>
                         {{ nombreCategoria(servicio) }}
                       </span>
                     }
-                    <div class="flex items-center gap-2 mt-0.5">
+                    <div class="items-center gap-2 mt-0.5 hidden sm:flex">
                       <span class="text-xs text-zinc-400"><i class="pi pi-clock text-[10px] mr-1"></i>{{ servicio.duracionMinutos }} min</span>
                       @if (servicio.esCombo) {
                         <span class="px-2 py-0.5 rounded text-[9px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">Combo</span>
@@ -140,7 +141,7 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
                 </div>
               </div>
 
-              <p class="text-xs text-zinc-400 line-clamp-2 mb-4 flex-grow transform translate-z-8">
+              <p class="text-xs text-zinc-400 line-clamp-2 mb-4 flex-grow transform translate-z-8 hidden sm:block">
                 {{ servicio.descripcion || 'Sin descripción detallada.' }}
               </p>
 
@@ -153,7 +154,8 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
               </div>
 
               @if (puedeGestionar()) {
-                <div class="flex gap-2 pt-4 border-t border-zinc-800 transform translate-z-12">
+                <!-- Escritorio: acciones en línea -->
+                <div class="hidden sm:flex gap-2 pt-4 border-t border-zinc-800 transform translate-z-12">
                   <button (click)="openForm(servicio)" class="flex-1 py-2 rounded-lg text-xs font-bold text-zinc-300 bg-zinc-800 hover:text-white hover:bg-zinc-700 transition-colors flex justify-center items-center gap-2">
                     <i class="pi pi-pencil"></i> Editar
                   </button>
@@ -166,43 +168,63 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
                     {{ servicio.estado === 'INACTIVO' ? 'Reactivar' : 'Desactivar' }}
                   </button>
                 </div>
+                <!-- Móvil: menú de tres puntos -->
+                <div class="sm:hidden pt-3 border-t border-zinc-800 transform translate-z-12 relative">
+                  <button
+                    type="button"
+                    (click)="menuServicioAbierto.set(menuServicioAbierto() === servicio.id ? null : servicio.id)"
+                    class="w-full py-2 rounded-lg text-xs font-bold text-zinc-300 bg-zinc-800 hover:text-white hover:bg-zinc-700 transition-colors flex justify-center items-center gap-2"
+                    aria-label="Acciones del servicio"
+                  >
+                    <i class="pi pi-ellipsis-v"></i> Acciones
+                  </button>
+                  @if (menuServicioAbierto() === servicio.id) {
+                    <div class="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-zinc-700 bg-zinc-900 shadow-xl z-20 overflow-hidden">
+                      <button
+                        type="button"
+                        (click)="openForm(servicio); menuServicioAbierto.set(null)"
+                        class="w-full px-4 py-3 text-left text-xs font-semibold text-zinc-200 hover:bg-zinc-800 flex items-center gap-2"
+                      >
+                        <i class="pi pi-pencil text-amber-400"></i> Editar
+                      </button>
+                      <button
+                        type="button"
+                        (click)="toggleEstado(servicio); menuServicioAbierto.set(null)"
+                        class="w-full px-4 py-3 text-left text-xs font-semibold flex items-center gap-2"
+                        [ngClass]="servicio.estado === 'INACTIVO' ? 'text-emerald-400 hover:bg-emerald-500/10' : 'text-red-400 hover:bg-red-500/10'"
+                      >
+                        <i [class]="servicio.estado === 'INACTIVO' ? 'pi pi-refresh' : 'pi pi-ban'"></i>
+                        {{ servicio.estado === 'INACTIVO' ? 'Reactivar' : 'Desactivar' }}
+                      </button>
+                    </div>
+                  }
+                </div>
               }
             </div>
           }
         </div>
 
         @if (serviciosFiltrados().length === 0 && !serviciosService.isLoading()) {
-          <div class="col-span-full rounded-3xl border border-white/10 glass-panel px-6 py-14 text-center space-y-3">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/25 bg-amber-500/10 text-amber-400">
-              <i class="pi" [ngClass]="filtroTipo() !== 'TODOS' || busquedaTexto ? 'pi-search' : 'pi-tag'" aria-hidden="true"></i>
-            </div>
-            @if (filtroTipo() !== 'TODOS' || busquedaTexto) {
-              <h3 class="text-lg font-bold text-white">No hay resultados con estos filtros</h3>
-              <p class="mx-auto max-w-md text-sm text-zinc-400">
-                Prueba con otro tipo de servicio o borra la búsqueda para ver todo el catálogo.
-              </p>
-              <button (click)="resetFiltros()" class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20">
-                <i class="pi pi-filter-slash" aria-hidden="true"></i> Limpiar filtros
-              </button>
-            } @else {
-              <h3 class="text-lg font-bold text-white">Este catálogo todavía está vacío</h3>
-              <p class="mx-auto max-w-md text-sm text-zinc-400">
-                @if (puedeGestionar()) {
-                  Crea el primer servicio para que los clientes puedan reservarlo.
-                } @else {
-                  Aún no hay servicios publicados en esta sede.
-                }
-              </p>
-              @if (puedeGestionar()) {
-                <button (click)="openForm()" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110">
-                  <i class="pi pi-plus" aria-hidden="true"></i> Crear primer servicio
-                </button>
-              } @else {
-                <button (click)="serviciosService.cargarServicios(true).subscribe()" class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20">
-                  <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar catálogo
-                </button>
-              }
-            }
+          <div class="col-span-full">
+          @if (filtroTipo() !== 'TODOS' || busquedaTexto) {
+            <app-empty-state
+              icono="pi pi-search"
+              titulo="No hay resultados con estos filtros"
+              descripcion="Prueba con otro tipo de servicio o borra la búsqueda para ver todo el catálogo."
+              accionLabel="Limpiar filtros"
+              accionIcono="pi pi-filter-slash"
+              (accion)="resetFiltros()"
+            />
+          } @else {
+            <app-empty-state
+              [icono]="puedeGestionar() ? 'pi pi-tag' : 'pi pi-inbox'"
+              titulo="Este catálogo todavía está vacío"
+              [descripcion]="puedeGestionar() ? 'Crea el primer servicio para que los clientes puedan reservarlo.' : 'Aún no hay servicios publicados en esta sede.'"
+              [accionLabel]="puedeGestionar() ? 'Crear primer servicio' : 'Actualizar catálogo'"
+              [accionIcono]="puedeGestionar() ? 'pi pi-plus' : 'pi pi-refresh'"
+              (accion)="puedeGestionar() ? openForm() : serviciosService.cargarServicios(true).subscribe()"
+            />
+          }
           </div>
         }
       }
@@ -251,7 +273,7 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
                 <textarea id="servicio-descripcion" formControlName="descripcion" rows="3" maxlength="500"
                           placeholder="Qué incluye el servicio, materiales, recomendaciones..."
                           class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white focus:border-amber-500/50 outline-none resize-y"></textarea>
-                <p class="text-[11px] text-zinc-500">Máximo 500 caracteres.</p>
+                <p class="text-[11px] text-zinc-400">Máximo 500 caracteres.</p>
               </div>
 
               <!-- Imagen opcional (solo servicios) -->
@@ -366,7 +388,7 @@ export class AdminServiciosComponent implements OnInit {
    */
   readonly puedeGestionar = computed(() => {
     const rol = this.userRole();
-    return rol === 'BARBERO' || rol === 'ADMIN_BARBERIA' || rol === 'ADMINISTRADOR';
+    return rol === 'BARBERO' || rol === 'ADMIN_BARBERIA';
   });
 
   /**
@@ -379,6 +401,7 @@ export class AdminServiciosComponent implements OnInit {
   showForm = signal(false);
   isEditing = signal(false);
   editingId = signal<string | null>(null);
+  menuServicioAbierto = signal<string | null>(null);
 
   filtroTipo = signal<'TODOS' | 'SERVICIOS' | 'COMBOS'>('TODOS');
   busquedaTexto = '';

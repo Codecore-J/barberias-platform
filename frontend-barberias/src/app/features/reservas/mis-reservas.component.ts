@@ -1,12 +1,13 @@
 import { Component, inject, computed, resource, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom, finalize } from 'rxjs';
 import { ReservasService, type DisponibilidadSlot, type PropuestaHorarioDto } from '../../core/services/reservas.service';
 import { CatalogoHibridoService } from '../../core/services/catalogo-hibrido.service';
 import type { ReservaCliente } from '../../core/models/turno.model';
 import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
+import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 
@@ -27,7 +28,7 @@ interface ReservaVista extends ReservaCliente {
 @Component({
   selector: 'app-mis-reservas',
   standalone: true,
-  imports: [CommonModule, RouterLink, CurrencyPipe, DatePipe, FormsModule, ModalShellComponent],
+  imports: [CommonModule, RouterLink, CurrencyPipe, DatePipe, FormsModule, ModalShellComponent, EmptyStateComponent],
   template: `
     <div class="min-h-screen py-8 sm:py-10 px-4 max-w-3xl mx-auto space-y-8 relative">
       <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
@@ -78,20 +79,14 @@ interface ReservaVista extends ReservaCliente {
         }
 
         @if (!cargando() && reservas().length === 0 && !errorLista()) {
-          <div class="glass-panel text-center p-8 sm:p-10 rounded-3xl border border-amber-500/20 space-y-4">
-            <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
-              <i class="pi pi-calendar-plus text-3xl text-amber-400"></i>
-            </div>
-            <div class="space-y-1.5">
-              <h3 class="text-xl font-bold text-white">No tienes citas agendadas</h3>
-              <p class="text-zinc-300 text-sm">Parece que es hora de un buen corte. ¿Agendamos?</p>
-            </div>
-            <a routerLink="/reservas/nueva"
-               class="px-7 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:brightness-110 transition-all inline-flex items-center gap-2">
-              <i class="pi pi-calendar-plus"></i>
-              <span>Reservar Ahora</span>
-            </a>
-          </div>
+          <app-empty-state
+            icono="pi pi-calendar-plus"
+            titulo="No tienes citas agendadas"
+            descripcion="Parece que es hora de un buen corte. ¿Agendamos?"
+            accionLabel="Reservar Ahora"
+            accionIcono="pi pi-calendar-plus"
+            (accion)="router.navigate(['/reservas/nueva'])"
+          />
         }
 
         @if (!cargando() && reservas().length > 0) {
@@ -281,6 +276,7 @@ export class MisReservasComponent {
   private readonly catalogoService = inject(CatalogoHibridoService);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toast = inject(ToastService);
+  protected readonly router = inject(Router);
 
   readonly procesandoId = signal<string | null>(null);
 

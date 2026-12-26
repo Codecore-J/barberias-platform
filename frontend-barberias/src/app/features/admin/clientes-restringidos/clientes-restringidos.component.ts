@@ -114,7 +114,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                     <h3 class="text-sm font-bold leading-snug text-white break-words">{{ fila.nombreCompleto }}</h3>
                     <p class="mt-0.5 text-[11px] text-zinc-300 break-all">{{ fila.correo }}</p>
                     @if (fila.telefono) {
-                      <p class="mt-0.5 font-mono text-[11px] text-zinc-500">{{ fila.telefono }}</p>
+                      <p class="mt-0.5 font-mono text-[11px] text-zinc-400">{{ fila.telefono }}</p>
                     }
                   </div>
                   <span
@@ -129,13 +129,13 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                   </span>
                 </div>
                 <div class="rounded-xl border border-white/5 bg-zinc-950/50 p-3">
-                  <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Motivo</p>
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Motivo</p>
                   @if (fila.motivoRestriccion) {
                     <p class="mt-1 text-xs text-zinc-200 break-words">{{ fila.motivoRestriccion }}</p>
                   } @else {
-                    <p class="mt-1 text-xs italic text-zinc-500">Sin motivo registrado</p>
+                    <p class="mt-1 text-xs italic text-zinc-400">Sin motivo registrado</p>
                   }
-                  <p class="mt-2 text-[11px] text-zinc-500">
+                  <p class="mt-2 text-[11px] text-zinc-400">
                     Vinculado desde: {{ fila.vinculadoDesde ? (fila.vinculadoDesde | date: 'dd MMM yyyy') : '—' }}
                   </p>
                 </div>
@@ -169,16 +169,16 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                   <tr class="hover:bg-white/5 transition-colors">
                     <td class="p-4">
                       <div class="font-bold text-white">{{ fila.nombreCompleto }}</div>
-                      <div class="text-[11px] text-zinc-500">{{ fila.correo }}</div>
+                      <div class="text-[11px] text-zinc-400">{{ fila.correo }}</div>
                       @if (fila.telefono) {
-                        <div class="text-[11px] text-zinc-500 font-mono">{{ fila.telefono }}</div>
+                        <div class="text-[11px] text-zinc-400 font-mono">{{ fila.telefono }}</div>
                       }
                     </td>
                     <td class="p-4">
                       @if (fila.motivoRestriccion) {
                         <p class="text-zinc-300 max-w-[260px]">{{ fila.motivoRestriccion }}</p>
                       } @else {
-                        <p class="text-zinc-600 italic">Sin motivo registrado</p>
+                        <p class="text-zinc-500 italic">Sin motivo registrado</p>
                       }
                     </td>
                     <td class="p-4">
@@ -238,7 +238,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
         </div>
       }
 
-      <p class="text-[11px] text-zinc-500 flex items-start gap-2">
+      <p class="text-[11px] text-zinc-400 flex items-start gap-2">
         <i class="pi pi-info-circle mt-0.5 text-amber-400/70"></i>
         <span>
           Reactivar devuelve al cliente el derecho a agendar en esta sede y reinicia su contador.

@@ -73,7 +73,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                   <span class="text-xs text-zinc-400">
                     <i class="pi pi-building mr-1 text-[11px]"></i>{{ solicitud.barberia?.nombre || 'Sede' }}
                   </span>
-                  <span class="text-xs text-zinc-500">{{ solicitud.creadoAt | date:'medium' }}</span>
+                  <span class="text-xs text-zinc-400">{{ solicitud.creadoAt | date:'medium' }}</span>
                 </div>
 
                 <div>

@@ -58,7 +58,7 @@ interface OpcionMetodo {
               </div>
             }
             @for (detalle of reserva().detalles || []; track $index) {
-              <div class="flex items-center justify-between text-xs text-zinc-500">
+              <div class="flex items-center justify-between text-xs text-zinc-400">
                 <span class="flex items-center gap-1.5">
                   <i class="pi pi-circle-fill text-[5px] text-amber-500/60"></i>
                   {{ detalle.nombreServicioHist }}
@@ -94,7 +94,7 @@ interface OpcionMetodo {
                 >
                   <i class="pi {{ opcion.icono }} block text-lg mb-1"></i>
                   <span class="text-xs font-semibold block">{{ opcion.etiqueta }}</span>
-                  <span class="text-[10px] text-zinc-500 block">{{ opcion.detalle }}</span>
+                  <span class="text-[10px] text-zinc-400 block">{{ opcion.detalle }}</span>
                 </button>
               }
             </div>

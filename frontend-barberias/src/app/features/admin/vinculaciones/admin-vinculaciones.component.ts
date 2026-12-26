@@ -116,7 +116,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                     <h3 class="text-sm font-bold leading-snug text-white break-words">{{ fila.nombreCompleto }}</h3>
                     <p class="mt-0.5 text-[11px] text-zinc-300 break-all">{{ fila.correo }}</p>
                     @if (fila.telefono) {
-                      <p class="mt-0.5 font-mono text-[11px] text-zinc-500">{{ fila.telefono }}</p>
+                      <p class="mt-0.5 font-mono text-[11px] text-zinc-400">{{ fila.telefono }}</p>
                     }
                   </div>
                   <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
@@ -125,7 +125,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                 </div>
                 <div class="rounded-xl border border-white/5 bg-zinc-950/50 p-3 space-y-1.5 text-[11px]">
                   <div>
-                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sede solicitada</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Sede solicitada</p>
                     <p class="mt-0.5 font-medium text-zinc-100 break-words">{{ fila.barberiaNombre }}</p>
                   </div>
                   <p class="text-zinc-400">
@@ -172,14 +172,14 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                   <tr class="hover:bg-white/5 transition-colors group">
                     <td class="p-4">
                       <div class="font-bold text-white">{{ fila.nombreCompleto }}</div>
-                      <div class="text-[11px] text-zinc-500">{{ fila.correo }}</div>
+                      <div class="text-[11px] text-zinc-400">{{ fila.correo }}</div>
                       @if (fila.telefono) {
-                        <div class="text-[11px] text-zinc-500 font-mono">{{ fila.telefono }}</div>
+                        <div class="text-[11px] text-zinc-400 font-mono">{{ fila.telefono }}</div>
                       }
                     </td>
                     <td class="p-4">
                       <div class="text-zinc-200 font-medium">{{ fila.barberiaNombre }}</div>
-                      <div class="text-[11px] text-zinc-500 font-mono">{{ fila.barberiaId }}</div>
+                      <div class="text-[11px] text-zinc-400 font-mono">{{ fila.barberiaId }}</div>
                     </td>
                     <td class="p-4">
                       <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25 inline-flex items-center gap-1.5">
@@ -246,10 +246,10 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           <div>
             <label for="vinculacion-motivo-rechazo" class="block text-xs font-semibold text-zinc-400 mb-1.5">Motivo del rechazo</label>
             <textarea id="vinculacion-motivo-rechazo" [(ngModel)]="motivo" rows="3" maxlength="500"
-                      class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors"
+                      class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors"
                       placeholder="Explica por qué no se concede la sexta barbería"></textarea>
             <p class="text-[11px] mt-1.5"
-               [ngClass]="motivoValido() ? 'text-zinc-500' : 'text-rose-400'">
+               [ngClass]="motivoValido() ? 'text-zinc-400' : 'text-rose-400'">
               {{ motivo().trim().length }}/{{ MOTIVO_MINIMO }} caracteres mínimos
             </p>
           </div>

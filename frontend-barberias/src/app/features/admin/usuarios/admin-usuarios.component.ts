@@ -132,7 +132,7 @@ interface TarjetaSede {
             </div>
           </div>
           <p class="text-2xl font-bold text-white mt-2">{{ totalUsuarios() }}</p>
-          <p class="text-[11px] text-zinc-500 mt-1">Cuentas registradas</p>
+          <p class="text-[11px] text-zinc-400 mt-1">Cuentas registradas</p>
         </div>
 
         <div class="glass-panel p-4 rounded-2xl border border-white/5">
@@ -189,7 +189,7 @@ interface TarjetaSede {
         class="glass-panel rounded-2xl border border-white/10 p-4 flex flex-col lg:flex-row lg:items-center gap-3"
       >
         <div class="relative flex-1">
-          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
           <input
             #buscarUsuarios
             [ngModel]="busqueda()"
@@ -212,7 +212,7 @@ interface TarjetaSede {
             data-lpignore="true"
             data-1p-ignore="true"
             placeholder="Buscar usuario…"
-            class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors [&::-webkit-search-cancel-button]:hidden"
+            class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors [&::-webkit-search-cancel-button]:hidden"
           />
         </div>
 
@@ -283,7 +283,7 @@ interface TarjetaSede {
           <div>
             <p class="text-xs text-zinc-400 uppercase tracking-widest mb-1">Sedes donde es admin activo</p>
             @if (tarjetaCuenta().sedesAdminActivas.length === 0) {
-              <p class="text-xs text-zinc-500">Ninguna</p>
+              <p class="text-xs text-zinc-400">Ninguna</p>
             } @else {
               <ul class="text-xs text-white space-y-1">
                 @for (s of tarjetaCuenta().sedesAdminActivas; track s.id) {
@@ -350,10 +350,10 @@ interface TarjetaSede {
                 rows="3"
                 [maxlength]="MOTIVO_MAXIMO"
                 [disabled]="limiteProcesando()"
-                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                 placeholder="Explica por qué se otorga o revoca el permiso"
               ></textarea>
-              <p class="text-[11px] mt-1.5" [ngClass]="limiteMotivoValido() ? 'text-zinc-500' : 'text-rose-400'">
+              <p class="text-[11px] mt-1.5" [ngClass]="limiteMotivoValido() ? 'text-zinc-400' : 'text-rose-400'">
                 Obligatorio · {{ limiteMotivoTexto().trim().length }}/500 caracteres (mín. 10)
               </p>
             </div>
@@ -402,7 +402,7 @@ interface TarjetaSede {
               <span class="font-bold text-white">{{ totalFiltrado() }}</span>
               {{ totalFiltrado() === 1 ? 'cuenta' : 'cuentas' }}
               @if (hayFiltros()) {
-                <span class="text-zinc-500">· filtradas de {{ totalUsuarios() }}</span>
+                <span class="text-zinc-400">· filtradas de {{ totalUsuarios() }}</span>
               }
             </p>
           </div>
@@ -418,7 +418,7 @@ interface TarjetaSede {
                     </h3>
                     <p class="mt-0.5 text-[11px] text-zinc-300 break-all">{{ usuario.correo }}</p>
                     @if (usuario.telefono) {
-                      <p class="mt-0.5 font-mono text-[11px] text-zinc-500">{{ usuario.telefono }}</p>
+                      <p class="mt-0.5 font-mono text-[11px] text-zinc-400">{{ usuario.telefono }}</p>
                     }
                   </div>
                   <span
@@ -441,9 +441,9 @@ interface TarjetaSede {
                       </span>
                     }
                   } @else {
-                    <span class="text-[11px] text-zinc-500">Sin rol</span>
+                    <span class="text-[11px] text-zinc-400">Sin rol</span>
                   }
-                  <span class="ml-auto text-[11px] text-zinc-500">
+                  <span class="ml-auto text-[11px] text-zinc-400">
                     Alta: {{ usuario.fechaRegistro ? (usuario.fechaRegistro | date: 'dd MMM yyyy') : '—' }}
                   </span>
                 </div>
@@ -534,7 +534,7 @@ interface TarjetaSede {
                         {{ usuario.correo }}
                       </div>
                       @if (usuario.telefono) {
-                        <div class="text-[11px] text-zinc-500 font-mono truncate">
+                        <div class="text-[11px] text-zinc-400 font-mono truncate">
                           {{ usuario.telefono }}
                         </div>
                       }
@@ -564,7 +564,7 @@ interface TarjetaSede {
                           }
                         </div>
                       } @else {
-                        <span class="text-zinc-500">—</span>
+                        <span class="text-zinc-400">—</span>
                       }
                     </td>
                     <td class="p-2 sm:p-3 sticky right-0 bg-zinc-950 border-l border-white/5 z-10 group-hover:bg-zinc-900 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.6)]">
@@ -681,15 +681,15 @@ interface TarjetaSede {
 
           @if (totalFiltrado() === 0 && !hayFiltros()) {
             <div class="text-center py-20">
-              <i class="pi pi-inbox text-5xl text-zinc-600 mb-4 block"></i>
+              <i class="pi pi-inbox text-5xl text-zinc-500 mb-4 block"></i>
               <p class="text-zinc-300 font-medium">No hay usuarios para mostrar.</p>
-              <p class="text-xs text-zinc-500 mt-1">
+              <p class="text-xs text-zinc-400 mt-1">
                 La bandeja se llena con cada alta de cuenta en la plataforma.
               </p>
             </div>
           } @else if (hayFiltros()) {
             <div class="text-center py-20">
-              <i class="pi pi-filter-slash text-5xl text-zinc-600 mb-4 block"></i>
+              <i class="pi pi-filter-slash text-5xl text-zinc-500 mb-4 block"></i>
               <p class="text-zinc-300 font-medium">Ningún usuario coincide con los filtros.</p>
               <button
                 (click)="limpiarFiltros()"
@@ -724,7 +724,7 @@ interface TarjetaSede {
                     type="text"
                     maxlength="150"
                     [disabled]="creando()"
-                    class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                    class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                     placeholder="Ana Pérez"
                   />
                 </div>
@@ -742,7 +742,7 @@ interface TarjetaSede {
                     spellcheck="false"
                     maxlength="150"
                     [disabled]="creando()"
-                    class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                    class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                     placeholder="ana@correo.com"
                   />
                 </div>
@@ -759,7 +759,7 @@ interface TarjetaSede {
                     autocomplete="tel-national"
                     maxlength="11"
                     [disabled]="creando()"
-                    class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                    class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                     placeholder="8095550199"
                   />
                   @if (formTelefono().length === 10 && !telefonoValido()) {
@@ -767,7 +767,7 @@ interface TarjetaSede {
                       El teléfono debe empezar por 809, 829 o 849.
                     </p>
                   } @else {
-                    <p class="text-[11px] text-zinc-600 mt-1">
+                    <p class="text-[11px] text-zinc-500 mt-1">
                       Obligatorio · 10 dígitos con prefijo 809, 829 o 849
                     </p>
                   }
@@ -775,7 +775,7 @@ interface TarjetaSede {
 
                 <div>
                   <label for="usuario-cedula" class="block text-xs font-semibold text-zinc-400 mb-1.5">
-                    Cédula <span class="text-zinc-600 font-normal">(opcional)</span>
+                    Cédula <span class="text-zinc-500 font-normal">(opcional)</span>
                   </label>
                   <input
                     id="usuario-cedula"
@@ -786,7 +786,7 @@ interface TarjetaSede {
                     inputmode="numeric"
                     maxlength="11"
                     [disabled]="creando()"
-                    class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                    class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                     placeholder="00112345678"
                   />
                   @if (formCedula().length === 11 && !cedulaValida()) {
@@ -794,7 +794,7 @@ interface TarjetaSede {
                       La cédula no es válida: revisa el dígito verificador.
                     </p>
                   } @else {
-                    <p class="text-[11px] text-zinc-600 mt-1">
+                    <p class="text-[11px] text-zinc-500 mt-1">
                       Opcional · 11 dígitos con dígito verificador válido
                     </p>
                   }
@@ -810,7 +810,7 @@ interface TarjetaSede {
                     autocomplete="new-password"
                     maxlength="72"
                     [disabled]="creando()"
-                    class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                    class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                     placeholder="Mínimo 8, con letra y número"
                   />
                 </div>
@@ -956,12 +956,12 @@ interface TarjetaSede {
                   rows="3"
                   [maxlength]="MOTIVO_MAXIMO"
                   [disabled]="procesando()"
-                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
+                  class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 disabled:opacity-60 transition-colors"
                   placeholder="Explica por qué se suspende o se reactiva esta cuenta"
                 ></textarea>
                 <p
                   class="text-[11px] mt-1.5"
-                  [ngClass]="motivoValido() ? 'text-zinc-500' : 'text-rose-400'"
+                  [ngClass]="motivoValido() ? 'text-zinc-400' : 'text-rose-400'"
                 >
                   Obligatorio · {{ motivoTexto().trim().length }}/{{ MOTIVO_MAXIMO }} caracteres
                 </p>
@@ -1021,9 +1021,9 @@ interface TarjetaSede {
                 </div>
               } @else if (eventos().length === 0) {
                 <div class="text-center py-16">
-                  <i class="pi pi-inbox text-4xl text-zinc-600 mb-3 block"></i>
+                  <i class="pi pi-inbox text-4xl text-zinc-500 mb-3 block"></i>
                   <p class="text-zinc-300 font-medium text-sm">Sin eventos registrados.</p>
-                  <p class="text-xs text-zinc-500 mt-1">
+                  <p class="text-xs text-zinc-400 mt-1">
                     El alta, las suspensiones y las reactivaciones aparecen aquí.
                   </p>
                 </div>
@@ -1042,7 +1042,7 @@ interface TarjetaSede {
                           <p class="text-sm font-bold text-white">
                             {{ etiquetaAccion(evento.accion) }}
                           </p>
-                          <p class="text-[11px] text-zinc-500">
+                          <p class="text-[11px] text-zinc-400">
                             {{ evento.creadoAt ? (evento.creadoAt | date: 'dd MMM yyyy · HH:mm') : '—' }}
                           </p>
                         </div>
@@ -1075,11 +1075,11 @@ interface TarjetaSede {
 
                         @if (evento.motivo) {
                           <p class="text-xs text-zinc-300 mt-2">
-                            <span class="text-zinc-500">Motivo:</span> {{ evento.motivo }}
+                            <span class="text-zinc-400">Motivo:</span> {{ evento.motivo }}
                           </p>
                         }
 
-                        <p class="text-[11px] text-zinc-500 mt-1">
+                        <p class="text-[11px] text-zinc-400 mt-1">
                           @if (evento.actor) {
                             Por {{ evento.actor.nombreCompleto }} · {{ evento.actor.correo }}
                           } @else {
@@ -1167,7 +1167,7 @@ interface TarjetaSede {
 
           <!-- Roles de sede -->
           <div class="space-y-2">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
               Roles de sede
             </p>
 
@@ -1300,7 +1300,7 @@ interface TarjetaSede {
             <div
               class="rounded-2xl border border-zinc-700/60 bg-zinc-800/40 p-4 space-y-1.5 text-xs text-zinc-300"
             >
-              <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                 Se eliminará
               </p>
               <p>
@@ -1352,18 +1352,18 @@ interface TarjetaSede {
                 [type]="mostrarPasswordEliminacion() ? 'text' : 'password'"
                 autocomplete="current-password"
                 [disabled]="eliminando()"
-                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-rose-500 disabled:opacity-60 transition-colors"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500 disabled:opacity-60 transition-colors"
                 placeholder="Tu contraseña"
               />
               <button
                 type="button"
                 (click)="mostrarPasswordEliminacion.set(!mostrarPasswordEliminacion())"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-300"
               >
                 <i class="pi" [ngClass]="mostrarPasswordEliminacion() ? 'pi-eye-slash' : 'pi-eye'"></i>
               </button>
             </div>
-            <p class="text-[11px] text-zinc-500 mt-1.5">Solo se elimina si la contraseña es correcta.</p>
+            <p class="text-[11px] text-zinc-400 mt-1.5">Solo se elimina si la contraseña es correcta.</p>
           </div>
 
           @if (errorEliminacion()) {

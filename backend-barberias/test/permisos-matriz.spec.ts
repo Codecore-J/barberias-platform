@@ -416,9 +416,9 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // escritura aunque `RolesGuard` le conceda acceso por jerarquía (E1-04); de eso
   // se ocupa `OperadorBarberiaGuard`. Las lecturas conservan al CLIENTE porque
   // son la vitrina pública y el wizard.
-  'GET /shops/:shopId/services/': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE, ROL_ADMINISTRADOR],
+  'GET /shops/:shopId/services/': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE],
   'POST /shops/:shopId/services/': [ROL_ADMIN_BARBERIA],
-  'GET /shops/:shopId/services/:id': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE, ROL_ADMINISTRADOR],
+  'GET /shops/:shopId/services/:id': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE],
   'PATCH /shops/:shopId/services/:id': [ROL_ADMIN_BARBERIA],
   // E2-07: el `DELETE` del catálogo se parte en los dos verbos del cambio de
   // estado. Desactivar tiene reglas de negocio (422) que el guard no puede ver.
@@ -426,9 +426,9 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   'PATCH /shops/:shopId/services/:id/reactivate': [ROL_ADMIN_BARBERIA],
   'PATCH /shops/:shopId/services/:id/imagen': [ROL_ADMIN_BARBERIA],
 
-  'GET /shops/:shopId/combos/': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE, ROL_ADMINISTRADOR],
+  'GET /shops/:shopId/combos/': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE],
   'POST /shops/:shopId/combos/': [ROL_ADMIN_BARBERIA],
-  'GET /shops/:shopId/combos/:id': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE, ROL_ADMINISTRADOR],
+  'GET /shops/:shopId/combos/:id': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE],
   'PATCH /shops/:shopId/combos/:id': [ROL_ADMIN_BARBERIA],
   'PATCH /shops/:shopId/combos/:id/deactivate': [ROL_ADMIN_BARBERIA],
   'PATCH /shops/:shopId/combos/:id/reactivate': [ROL_ADMIN_BARBERIA],
