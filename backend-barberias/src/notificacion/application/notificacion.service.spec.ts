@@ -11,7 +11,7 @@ describe('NotificacionService & Processor (T8.1)', () => {
 
   const mockPrismaService = {
     usuario: { findUnique: vi.fn() },
-    notificacion: { create: vi.fn(), update: vi.fn(), findMany: vi.fn() },
+    notificacion: { create: vi.fn(), update: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
     reserva: { findUnique: vi.fn() },
   };
 
@@ -156,6 +156,79 @@ describe('NotificacionService & Processor (T8.1)', () => {
         expect(mockPrismaService.notificacion.findMany).toHaveBeenCalledWith(
           expect.objectContaining({ skip: 0, take: 100 }),
         );
+      });
+    });
+  });
+
+  describe('marcar como leída', () => {
+    const usuarioId = 'uuid-usuario';
+    const otroUsuario = 'uuid-otro';
+
+    it('marca como LEIDA una notificación propia en PENDIENTE', async () => {
+      mockPrismaService.notificacion.findUnique.mockResolvedValue({
+        id: 'uuid-notif',
+        usuarioId,
+        estado: 'PENDIENTE',
+      });
+      mockPrismaService.notificacion.update.mockResolvedValue({
+        id: 'uuid-notif',
+        usuarioId,
+        estado: 'LEIDA',
+      });
+
+      const res = await service.marcarComoLeida('uuid-notif', usuarioId);
+
+      expect(res.estado).toBe('LEIDA');
+      expect(mockPrismaService.notificacion.update).toHaveBeenCalledWith({
+        where: { id: 'uuid-notif' },
+        data: { estado: 'LEIDA' },
+      });
+    });
+
+    it('es idempotente si ya estaba LEIDA (no llama update)', async () => {
+      mockPrismaService.notificacion.findUnique.mockResolvedValue({
+        id: 'uuid-notif',
+        usuarioId,
+        estado: 'LEIDA',
+      });
+
+      const res = await service.marcarComoLeida('uuid-notif', usuarioId);
+
+      expect(res.estado).toBe('LEIDA');
+      expect(mockPrismaService.notificacion.update).not.toHaveBeenCalled();
+    });
+
+    it('lanza NotFoundException si la notificación no existe', async () => {
+      mockPrismaService.notificacion.findUnique.mockResolvedValue(null);
+
+      await expect(service.marcarComoLeida('uuid-inexistente', usuarioId)).rejects.toThrowError(
+        NotFoundException,
+      );
+      expect(mockPrismaService.notificacion.update).not.toHaveBeenCalled();
+    });
+
+    it('lanza NotFoundException si la notificación es de otro usuario (no revela existencia)', async () => {
+      mockPrismaService.notificacion.findUnique.mockResolvedValue({
+        id: 'uuid-notif',
+        usuarioId: otroUsuario,
+        estado: 'PENDIENTE',
+      });
+
+      await expect(service.marcarComoLeida('uuid-notif', usuarioId)).rejects.toThrowError(
+        NotFoundException,
+      );
+      expect(mockPrismaService.notificacion.update).not.toHaveBeenCalled();
+    });
+
+    it('marcarTodasComoLeidas devuelve cuántas se actualizaron', async () => {
+      mockPrismaService.notificacion.updateMany.mockResolvedValue({ count: 3 });
+
+      const res = await service.marcarTodasComoLeidas(usuarioId);
+
+      expect(res).toEqual({ actualizadas: 3 });
+      expect(mockPrismaService.notificacion.updateMany).toHaveBeenCalledWith({
+        where: { usuarioId, estado: 'PENDIENTE' },
+        data: { estado: 'LEIDA' },
       });
     });
   });

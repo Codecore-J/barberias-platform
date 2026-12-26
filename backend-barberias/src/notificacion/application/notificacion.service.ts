@@ -142,4 +142,42 @@ export class NotificacionService {
       take,
     });
   }
+
+  /**
+   * Marca una notificación como leída. Solo el dueño puede hacerlo: si la
+   * notificación no existe o pertenece a otro usuario, se responde 404 (no se
+   * revela que existe). Si ya estaba en estado `LEIDA`, la operación es
+   * idempotente y devuelve la fila sin cambios.
+   */
+  async marcarComoLeida(id: string, usuarioId: string) {
+    const notificacion = await this.prisma.notificacion.findUnique({
+      where: { id },
+    });
+
+    if (!notificacion || notificacion.usuarioId !== usuarioId) {
+      throw new NotFoundException(`Notificación con ID ${id} no encontrada`);
+    }
+
+    if (notificacion.estado === 'LEIDA') {
+      return notificacion;
+    }
+
+    return this.prisma.notificacion.update({
+      where: { id },
+      data: { estado: 'LEIDA' },
+    });
+  }
+
+  /**
+   * Marca como leídas todas las notificaciones PENDIENTE del usuario. Devuelve
+   * cuántas filas se actualizaron.
+   */
+  async marcarTodasComoLeidas(usuarioId: string) {
+    const resultado = await this.prisma.notificacion.updateMany({
+      where: { usuarioId, estado: 'PENDIENTE' },
+      data: { estado: 'LEIDA' },
+    });
+
+    return { actualizadas: resultado.count };
+  }
 }
