@@ -148,12 +148,16 @@ import { AuthService } from '../../../auth/auth.service';
                       Editar
                     </button>
                   }
-                  <button
-                    (click)="abrirModalExcepcion(miembro)"
-                    class="flex-1 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 py-2 rounded-lg transition-colors border border-amber-500/30"
-                  >
-                    <i class="pi pi-calendar-times mr-1"></i> Excepción
-                  </button>
+                  @if (puedeGestionarPersonal()) {
+                    <button
+                      type="button"
+                      (click)="abrirModalExcepcion(miembro)"
+                      [attr.aria-label]="'Registrar excepción de horario para ' + miembro.nombreCompleto"
+                      class="flex-1 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 py-2 rounded-lg transition-colors border border-amber-500/30"
+                    >
+                      <i class="pi pi-calendar-times mr-1"></i> Excepción
+                    </button>
+                  }
                   @if (puedeGestionarPersonal()) {
                     <button
                       type="button"

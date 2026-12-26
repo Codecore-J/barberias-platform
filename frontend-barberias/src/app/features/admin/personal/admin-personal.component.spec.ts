@@ -313,8 +313,18 @@ describe('AdminPersonalComponent', () => {
 });
 
 describe('AdminPersonalComponent - solo lectura global', () => {
+  const miembroLectura: Personal = {
+    id: 'user-1',
+    nombreCompleto: 'Juan Pérez',
+    correo: 'juan@example.com',
+    telefono: '8095551234',
+    estado: 'ACTIVO',
+    estadoSede: 'ACTIVO',
+    roles: ['BARBERO'],
+  };
+
   it('oculta acciones de escritura cuando la cuenta es ADMINISTRADOR global con sede', async () => {
-    const obtenerPersonal = vi.fn(() => of([]));
+    const obtenerPersonal = vi.fn(() => of([miembroLectura]));
     await TestBed.configureTestingModule({
       imports: [AdminPersonalComponent],
       providers: [
@@ -335,10 +345,13 @@ describe('AdminPersonalComponent - solo lectura global', () => {
     expect(component.puedeMostrarBotonInvitar()).toBe(false);
     const buttons = [...fixture.nativeElement.querySelectorAll('button')];
     expect(buttons.some((b: HTMLButtonElement) => b.textContent?.includes('Invitar Miembro'))).toBe(false);
+    expect(buttons.some((b: HTMLButtonElement) => b.textContent?.includes('Excepción'))).toBe(false);
+    expect(buttons.some((b: HTMLButtonElement) => b.textContent?.includes('Editar'))).toBe(false);
+    expect(buttons.some((b: HTMLButtonElement) => b.textContent?.includes('Quitar'))).toBe(false);
   });
 
   it('muestra acciones de escritura para el admin de sede normal', async () => {
-    const obtenerPersonal = vi.fn(() => of([]));
+    const obtenerPersonal = vi.fn(() => of([miembroLectura]));
     await TestBed.configureTestingModule({
       imports: [AdminPersonalComponent],
       providers: [
@@ -357,5 +370,7 @@ describe('AdminPersonalComponent - solo lectura global', () => {
     const component = fixture.componentInstance;
     expect(component.puedeGestionarPersonal()).toBe(true);
     expect(component.puedeMostrarBotonInvitar()).toBe(true);
+    const buttons = [...fixture.nativeElement.querySelectorAll('button')];
+    expect(buttons.some((b: HTMLButtonElement) => b.textContent?.includes('Excepción'))).toBe(true);
   });
 });
