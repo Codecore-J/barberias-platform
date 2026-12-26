@@ -63,7 +63,7 @@ import {
           <span class="block truncate font-display text-xs font-bold uppercase tracking-wider text-zinc-100">
             Imperial Barbers
           </span>
-          <span class="block truncate text-[10px] text-zinc-500">{{ nombreSede() }}</span>
+          <span class="block truncate text-[10px] text-zinc-400">{{ nombreSede() }}</span>
         </span>
       </a>
 
@@ -106,7 +106,7 @@ import {
               <span class="block truncate font-display text-[13px] font-extrabold uppercase tracking-[0.1em] gold-gradient-text">
                 Imperial Barbers
               </span>
-              <span class="block truncate text-[9px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+              <span class="block truncate text-[9px] font-medium uppercase tracking-[0.14em] text-zinc-400">
                 Panel de administración
               </span>
             </span>
@@ -270,7 +270,7 @@ import {
           <i class="pi pi-sliders-h"></i>
           @if (!compacto()) {
             <span class="min-w-0 flex-1 truncate">{{ configuracion().etiqueta }}</span>
-            <i class="pi pi-chevron-right text-[9px] text-zinc-500"></i>
+            <i class="pi pi-chevron-right text-[9px] text-zinc-400"></i>
           }
         </a>
 
@@ -334,7 +334,7 @@ import {
                 <span class="block truncate text-xs font-semibold leading-tight text-zinc-100">
                   {{ nombreUsuario() }}
                 </span>
-                <span class="block truncate text-[10px] text-zinc-500">{{ correoUsuario() }}</span>
+                <span class="block truncate text-[10px] text-zinc-400">{{ correoUsuario() }}</span>
               </span>
             </div>
 
@@ -363,6 +363,36 @@ import {
       </div>
     </aside>
 
+    <!-- BARRA DE NAVEGACIÓN INFERIOR MÓVIL -->
+    <nav
+      class="app-bottom-nav lg:hidden fixed inset-x-0 bottom-0 z-[60] flex items-center justify-around border-t border-amber-500/20 bg-[#0b0b0e]/95 px-2 py-1.5 backdrop-blur-xl"
+      aria-label="Navegación principal"
+    >
+      @for (item of bottomNavItems(); track item.ruta) {
+        <a
+          [routerLink]="item.ruta"
+          routerLinkActive="text-amber-400"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="cerrarDrawer()"
+          class="flex flex-col items-center gap-0.5 px-2 py-1 min-w-[56px] min-h-[44px] justify-center text-zinc-400 transition-colors hover:text-amber-300"
+          [attr.aria-label]="item.etiqueta"
+        >
+          <i [class]="item.icono + ' text-lg'" aria-hidden="true"></i>
+          <span class="text-[9px] font-semibold leading-none">{{ item.etiqueta }}</span>
+        </a>
+      }
+      <button
+        type="button"
+        (click)="toggleDrawer()"
+        class="flex flex-col items-center gap-0.5 px-2 py-1 min-w-[56px] min-h-[44px] justify-center text-zinc-400 transition-colors hover:text-amber-300"
+        aria-label="Más opciones"
+        [attr.aria-expanded]="drawerAbierto()"
+      >
+        <i class="pi pi-ellipsis-h text-lg" aria-hidden="true"></i>
+        <span class="text-[9px] font-semibold leading-none">Más</span>
+      </button>
+    </nav>
+
     <!-- PANEL DE NOTIFICACIONES (una sola instancia, anclada al sidebar) -->
     @if (notificacionesAbierto()) {
       <div
@@ -384,7 +414,7 @@ import {
             <div class="py-5 text-center text-[11px] space-y-1.5" role="status" aria-live="polite">
               <i class="pi pi-spin pi-spinner mb-1.5 block text-xl text-amber-400" aria-hidden="true"></i>
               <p class="font-semibold text-zinc-200">Cargando notificaciones</p>
-              <p class="text-[10px] text-zinc-500">Buscando avisos de la sede…</p>
+              <p class="text-[10px] text-zinc-400">Buscando avisos de la sede…</p>
             </div>
           } @else if (notificacionService.notificaciones().length === 0) {
             <div class="py-5 text-center text-[11px] space-y-2">
@@ -392,7 +422,7 @@ import {
                 <i class="pi pi-bell text-sm" aria-hidden="true"></i>
               </div>
               <p class="font-semibold text-zinc-200">Estás al día</p>
-              <p class="text-[10px] text-zinc-500">Aquí verás avisos de citas, cobros y cambios de estado.</p>
+              <p class="text-[10px] text-zinc-400">Aquí verás avisos de citas, cobros y cambios de estado.</p>
               <button
                 type="button"
                 (click)="recargarNotificaciones()"
@@ -416,7 +446,7 @@ import {
                 <span class="block text-[11px] font-semibold" [ngClass]="item.leido ? 'text-zinc-400' : 'text-amber-300'">
                   {{ item.titulo }}
                 </span>
-                <span class="mt-0.5 block text-[10px]" [ngClass]="item.leido ? 'text-zinc-500' : 'text-zinc-300'">
+                <span class="mt-0.5 block text-[10px]" [ngClass]="item.leido ? 'text-zinc-400' : 'text-zinc-300'">
                   {{ item.mensaje }}
                 </span>
               </button>
@@ -441,6 +471,42 @@ export class AdminShellComponent implements AfterViewChecked {
 
   /** `true` cuando el menú no cabe entero y queda más abajo (pista de scroll). */
   readonly hayMasNav = signal(false);
+
+  /** Navegación inferior móvil: 4-5 destinos por rol + botón "Más" que abre el drawer. */
+  readonly bottomNavItems = computed<{ ruta: string; etiqueta: string; icono: string }[]>(() => {
+    const rol = this.rol();
+    if (rol === 'ADMINISTRADOR') {
+      return [
+        { ruta: '/', etiqueta: 'Inicio', icono: 'pi pi-home' },
+        { ruta: '/barberias', etiqueta: 'Sedes', icono: 'pi pi-building' },
+        { ruta: '/admin/agenda', etiqueta: 'Agenda', icono: 'pi pi-calendar' },
+        { ruta: '/admin/usuarios', etiqueta: 'Usuarios', icono: 'pi pi-id-card' },
+      ];
+    }
+    if (rol === 'ADMIN_BARBERIA') {
+      return [
+        { ruta: '/', etiqueta: 'Inicio', icono: 'pi pi-home' },
+        { ruta: '/admin/agenda', etiqueta: 'Agenda', icono: 'pi pi-calendar' },
+        { ruta: '/admin/servicios', etiqueta: 'Servicios', icono: 'pi pi-list' },
+        { ruta: '/admin/personal', etiqueta: 'Equipo', icono: 'pi pi-users' },
+      ];
+    }
+    if (rol === 'CLIENTE') {
+      return [
+        { ruta: '/', etiqueta: 'Inicio', icono: 'pi pi-home' },
+        { ruta: '/barberias', etiqueta: 'Barberías', icono: 'pi pi-building' },
+        { ruta: '/reservas/mis-reservas', etiqueta: 'Mis citas', icono: 'pi pi-history' },
+        { ruta: '/catalogo', etiqueta: 'Catálogo', icono: 'pi pi-list' },
+      ];
+    }
+    // BARBERO
+    return [
+      { ruta: '/', etiqueta: 'Inicio', icono: 'pi pi-home' },
+      { ruta: '/admin/agenda', etiqueta: 'Agenda', icono: 'pi pi-calendar' },
+      { ruta: '/barbero/servicios', etiqueta: 'Servicios', icono: 'pi pi-briefcase' },
+      { ruta: '/catalogo', etiqueta: 'Catálogo', icono: 'pi pi-shop' },
+    ];
+  });
   @ViewChild('navModulos') private navModulos?: ElementRef<HTMLElement>;
 
   /** En móvil el drawer siempre se abre expandido, aunque el escritorio esté colapsado. */

@@ -298,7 +298,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                           </button>
                         }
                       </div>
-                      <div class="text-xs text-zinc-500 mt-1 flex flex-col gap-1">
+                      <div class="text-xs text-zinc-400 mt-1 flex flex-col gap-1">
                         @for (detalle of turno.detalles; track detalle.id) {
                           <span class="flex items-center gap-1">
                             <i class="pi pi-circle-fill text-[6px] text-amber-500/50"></i>
@@ -416,7 +416,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                         {{ turno.precioTotalHist | currency:'USD':'symbol':'1.0-0' }}
                       </span>
                     </div>
-                    <p class="text-[11px] text-zinc-500 flex items-center gap-1.5">
+                    <p class="text-[11px] text-zinc-400 flex items-center gap-1.5">
                       <i class="pi pi-info-circle"></i>
                       Sin barbero asignado · confirma o cancela el turno
                     </p>
@@ -485,7 +485,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                 </span>
                 <span class="flex-1 min-w-0">
                   <span class="block text-sm font-semibold text-zinc-100 truncate">{{ miembro.nombreCompleto }}</span>
-                  <span class="block text-[10px] text-zinc-500">{{ miembro.roles.join(' · ') }}</span>
+                  <span class="block text-[10px] text-zinc-400">{{ miembro.roles.join(' · ') }}</span>
                 </span>
                 @if (miembro.id === turno.barbero?.id) {
                   <span class="text-[9px] uppercase tracking-wider font-bold text-amber-400">Actual</span>
@@ -495,7 +495,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                 }
               </button>
             } @empty {
-              <p class="text-xs text-zinc-500 text-center py-6">
+              <p class="text-xs text-zinc-400 text-center py-6">
                 No hay barberos activos en esta sede.
               </p>
             }
@@ -622,9 +622,9 @@ export class AdminAgendaComponent {
    * precio NO se teclea a mano.
    */
   private readonly catalogoResource = resource({
-    params: () => ({ barberiaId: this.tenantService.barberiaActivaId() }),
+    params: () => ({ barberiaId: this.tenantService.barberiaActivaId(), esAdminPlataforma: this.esAdminPlataforma() }),
     loader: ({ params }) =>
-      params.barberiaId
+      params.barberiaId && !params.esAdminPlataforma
         ? firstValueFrom(this.serviciosService.cargarServicios())
         : Promise.resolve([] as Servicio[]),
   });
@@ -635,9 +635,9 @@ export class AdminAgendaComponent {
    * se aplanan y el modal se queda con los del barbero elegido.
    */
   private readonly catalogoHibridoResource = resource({
-    params: () => ({ barberiaId: this.tenantService.barberiaActivaId() }),
+    params: () => ({ barberiaId: this.tenantService.barberiaActivaId(), esAdminPlataforma: this.esAdminPlataforma() }),
     loader: ({ params }) =>
-      params.barberiaId
+      params.barberiaId && !params.esAdminPlataforma
         ? firstValueFrom(this.catalogoHibrido.cargarCatalogo()).then((categorias) =>
             categorias.flatMap((categoria) => categoria.servicios),
           )

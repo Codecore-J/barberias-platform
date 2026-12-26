@@ -228,7 +228,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                   </label>
                   <select
                     formControlName="categoriaId"
-                    class="w-full bg-neutral-900 text-white border border-neutral-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
+                    class="w-full bg-zinc-900 text-white border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
                   >
                     <option value="" disabled>Selecciona una categoría</option>
                     @for (categoria of categoriasParaFormulario(); track categoria.id) {
@@ -250,7 +250,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                     type="text"
                     formControlName="nombre"
                     placeholder="Ej. Corte degradado"
-                    class="w-full bg-neutral-900 text-white border border-neutral-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
+                    class="w-full bg-zinc-900 text-white border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
                   />
                   @if (form.get('nombre')?.invalid && form.get('nombre')?.touched) {
                     <p class="text-[11px] text-rose-400 mt-1">
@@ -269,9 +269,9 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                     rows="3"
                     maxlength="500"
                     placeholder="Qué incluye el servicio"
-                    class="w-full bg-neutral-900 text-white border border-neutral-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
+                    class="w-full bg-zinc-900 text-white border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
                   ></textarea>
-                  <p class="text-[11px] text-zinc-500 mt-1">
+                  <p class="text-[11px] text-zinc-400 mt-1">
                     {{ (form.value.descripcion ?? '').length }}/500
                   </p>
                 </div>
@@ -327,7 +327,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                       min="0"
                       step="0.01"
                       placeholder="0.00"
-                      class="w-full bg-neutral-900 text-white border border-neutral-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
+                      class="w-full bg-zinc-900 text-white border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
                     />
                     @if (form.get('precio')?.invalid && form.get('precio')?.touched) {
                       <p class="text-[11px] text-rose-400 mt-1">Indica un precio válido (0 o más).</p>
@@ -344,7 +344,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                       min="5"
                       max="480"
                       step="5"
-                      class="w-full bg-neutral-900 text-white border border-neutral-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
+                      class="w-full bg-zinc-900 text-white border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/60 transition-colors"
                     />
                     @if (form.get('duracionMinutos')?.invalid && form.get('duracionMinutos')?.touched) {
                       <p class="text-[11px] text-rose-400 mt-1">Entre 5 y 480 minutos.</p>

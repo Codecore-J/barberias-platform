@@ -32,7 +32,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
           <div class="text-center space-y-2">
             <h1 class="text-3xl sm:text-4xl font-display font-bold text-white">Registrar <span class="gold-gradient-text">Barbería</span></h1>
             <p class="text-zinc-400 text-sm sm:text-base">Crea tu espacio de trabajo para gestionar servicios y agendamientos.</p>
-            <p class="text-[11px] text-zinc-500">
+            <p class="text-[11px] text-zinc-400">
               La sede quedará a tu nombre como responsable. Para designar a otra persona,
               envía una solicitud de cambio desde la configuración de la sede.
             </p>
@@ -54,7 +54,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                   <i class="pi pi-building absolute left-4 top-1/2 -translate-y-1/2 text-amber-500"></i>
                   <input type="text" formControlName="nombre" placeholder="Ej: The Gentlemen's Barbershop"
                     maxlength="150"
-                    class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                    class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
                 </div>
                 @if (form.get('nombre')?.touched && form.get('nombre')?.invalid) {
                   <p class="text-[11px] text-red-400 pl-1">El nombre debe tener al menos 3 caracteres.</p>
@@ -71,7 +71,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                       required aria-required="true"
                       [attr.aria-invalid]="campoInvalido('telefono')"
                       [attr.aria-describedby]="campoInvalido('telefono') ? 'sede-telefono-error' : null"
-                      class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                      class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
                   </div>
                   @if (campoInvalido('telefono')) {
                     <p id="sede-telefono-error" role="alert" class="text-[11px] text-red-400 pl-1">El teléfono debe tener exactamente 10 dígitos.</p>
@@ -83,7 +83,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                   <div class="relative">
                     <i class="pi pi-info-circle absolute left-4 top-4 text-amber-500"></i>
                     <textarea formControlName="descripcion" rows="2" placeholder="Una breve descripción de tu barbería..."
-                      class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner resize-none"></textarea>
+                      class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner resize-none"></textarea>
                   </div>
                 </div>
               </div>
@@ -147,7 +147,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                     <i class="pi pi-map-marker absolute left-4 top-1/2 -translate-y-1/2 text-amber-500"></i>
                     <input type="text" formControlName="ubicacion" placeholder="Ej: Calle Duarte 12, Santiago"
                       maxlength="500"
-                      class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                      class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
                   </div>
                   @if (form.get('ubicacion')?.touched && form.get('ubicacion')?.invalid) {
                     <p class="text-[11px] text-red-400 pl-1">Indica la ubicación o ciudad de la sede.</p>
@@ -157,7 +157,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                 </div>
               </div>
 
-              <p class="text-[11px] text-zinc-500 pl-1">
+              <p class="text-[11px] text-zinc-400 pl-1">
                 Provincia y municipio se deducen de tu ubicación exacta. Puedes corregirlos aquí,
                 pero la sede se crea con lo que verifica el servidor.
               </p>
@@ -165,12 +165,12 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
               @if (coordenadas(); as coords) {
                 <div class="flex gap-3 pt-1">
                   <div class="space-y-1">
-                    <label for="sede-latitud" class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider pl-1">Latitud</label>
+                    <label for="sede-latitud" class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider pl-1">Latitud</label>
                     <input id="sede-latitud" type="text" readonly [value]="coords.latitud"
                       class="w-32 bg-zinc-900/60 border border-zinc-700/60 rounded-xl py-2 px-3 text-zinc-300 text-sm cursor-default focus:outline-none">
                   </div>
                   <div class="space-y-1">
-                    <label for="sede-longitud" class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider pl-1">Longitud</label>
+                    <label for="sede-longitud" class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider pl-1">Longitud</label>
                     <input id="sede-longitud" type="text" readonly [value]="coords.longitud"
                       class="w-32 bg-zinc-900/60 border border-zinc-700/60 rounded-xl py-2 px-3 text-zinc-300 text-sm cursor-default focus:outline-none">
                   </div>
@@ -180,7 +180,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
               @if (estadoUbicacion() === 'denegada') {
                 <p role="alert" class="text-[11px] text-red-400 pl-1">{{ MENSAJE_PERMISO }}</p>
               } @else if (!coordenadas()) {
-                <p class="text-[11px] text-zinc-500 pl-1">
+                <p class="text-[11px] text-zinc-400 pl-1">
                   Necesitamos las coordenadas para ubicar la sede: la provincia y el municipio se deducen de ellas.
                 </p>
               }
@@ -198,7 +198,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                   <img [src]="previsualizacion() || logoActual() || ''" alt="Vista previa del logo"
                     class="w-20 h-20 rounded-2xl object-cover border border-white/10 bg-zinc-900" />
                 } @else {
-                  <div class="w-20 h-20 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/60 flex items-center justify-center text-zinc-500">
+                  <div class="w-20 h-20 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/60 flex items-center justify-center text-zinc-400">
                     <i class="pi pi-image text-2xl"></i>
                   </div>
                 }
@@ -216,7 +216,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
               @if (errorLogo()) {
                 <p class="text-[11px] text-red-400 pl-1">{{ errorLogo() }}</p>
               }
-              <p class="text-[11px] text-zinc-500 pl-1">JPG, PNG o WEBP, máximo 2 MB. Se sube después de crear la sede.</p>
+              <p class="text-[11px] text-zinc-400 pl-1">JPG, PNG o WEBP, máximo 2 MB. Se sube después de crear la sede.</p>
             </section>
 
             <!-- Sección 4: Administrador (solo plataforma) -->

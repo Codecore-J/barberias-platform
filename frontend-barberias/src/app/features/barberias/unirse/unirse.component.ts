@@ -36,7 +36,7 @@ import { parsearInvitacion } from '../../../core/utils/invitacion.util';
         <p class="text-sm text-zinc-400">{{ mensaje() }}</p>
 
         @if (enlaceUnico(); as enlace) {
-          <p class="text-[11px] text-zinc-500 font-mono break-all">Invitación: {{ enlace }}</p>
+          <p class="text-[11px] text-zinc-400 font-mono break-all">Invitación: {{ enlace }}</p>
         }
 
         @if (estado() !== 'uniendo') {

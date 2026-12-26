@@ -129,7 +129,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
               />
               <span>
                 Solo la sede activa
-                <span class="text-zinc-500">
+                <span class="text-zinc-400">
                   ({{ barberiaActiva()?.nombre ?? 'sin sede' }})
                 </span>
               </span>
@@ -167,7 +167,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
               "
             >
               {{ opcion.etiqueta }}
-              <span class="ml-1 text-[10px] text-zinc-500">{{ contar(opcion.valor) }}</span>
+              <span class="ml-1 text-[10px] text-zinc-400">{{ contar(opcion.valor) }}</span>
             </button>
           }
         </div>
@@ -222,18 +222,18 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                 </div>
                 <div class="rounded-xl border border-white/5 bg-zinc-950/50 p-3 space-y-1.5 text-[11px]">
                   <div>
-                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sede</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Sede</p>
                     <p class="mt-0.5 font-medium text-zinc-100 break-words">{{ fila.barberia?.nombre ?? barberiaActiva()?.nombre ?? '—' }}</p>
                   </div>
                   <p class="text-zinc-400">
                     Solicitado: {{ fila.creadoAt ? (fila.creadoAt | date: 'dd MMM yyyy · HH:mm') : '—' }}
                   </p>
-                  <p class="font-mono text-[10px] text-zinc-500">por {{ corto(fila.solicitadoPor) }}</p>
+                  <p class="font-mono text-[10px] text-zinc-400">por {{ corto(fila.solicitadoPor) }}</p>
                   @if (fila.motivoRechazo) {
                     <p class="text-rose-300/90">Motivo de rechazo: {{ fila.motivoRechazo }}</p>
                   }
                   @if (fila.resueltoAt) {
-                    <p class="text-[10px] text-zinc-500">Resuelta: {{ fila.resueltoAt | date: 'dd MMM yyyy · HH:mm' }}</p>
+                    <p class="text-[10px] text-zinc-400">Resuelta: {{ fila.resueltoAt | date: 'dd MMM yyyy · HH:mm' }}</p>
                   }
                 </div>
                 @if (esGlobal() && !soloLectura() && fila.estado === 'PENDIENTE') {
@@ -257,11 +257,11 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                     </button>
                   </div>
                 } @else if (soloLectura() && fila.estado === 'PENDIENTE') {
-                  <p class="text-[11px] text-zinc-500">Solo lectura</p>
+                  <p class="text-[11px] text-zinc-400">Solo lectura</p>
                 } @else if (fila.estado === 'PENDIENTE') {
-                  <p class="text-[11px] text-zinc-500">Esperando a la plataforma</p>
+                  <p class="text-[11px] text-zinc-400">Esperando a la plataforma</p>
                 } @else {
-                  <p class="text-[11px] text-zinc-500">Resuelta</p>
+                  <p class="text-[11px] text-zinc-400">Resuelta</p>
                 }
               </article>
             }
@@ -295,7 +295,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                           {{ corto(fila.valorNuevo) }}
                         </div>
                       }
-                      <div class="text-[10px] text-zinc-600 font-mono mt-0.5">{{ corto(fila.id) }}</div>
+                      <div class="text-[10px] text-zinc-500 font-mono mt-0.5">{{ corto(fila.id) }}</div>
                     </td>
                     <td class="p-4">
                       <div class="text-zinc-200 font-medium">
@@ -304,7 +304,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                     </td>
                     <td class="p-4 text-zinc-400">
                       <div>{{ fila.creadoAt ? (fila.creadoAt | date: 'dd MMM yyyy · HH:mm') : '—' }}</div>
-                      <div class="text-[10px] text-zinc-600 font-mono mt-0.5" [title]="fila.solicitadoPor">
+                      <div class="text-[10px] text-zinc-500 font-mono mt-0.5" [title]="fila.solicitadoPor">
                         por {{ corto(fila.solicitadoPor) }}
                       </div>
                     </td>
@@ -320,7 +320,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                         <p class="text-[11px] text-rose-300/80 mt-1.5 max-w-[220px]">{{ fila.motivoRechazo }}</p>
                       }
                       @if (fila.resueltoAt) {
-                        <p class="text-[10px] text-zinc-600 mt-1">
+                        <p class="text-[10px] text-zinc-500 mt-1">
                           {{ fila.resueltoAt | date: 'dd MMM yyyy · HH:mm' }}
                         </p>
                       }
@@ -348,13 +348,13 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                           </button>
                         </div>
                       } @else if (soloLectura() && fila.estado === 'PENDIENTE') {
-                        <p class="text-right text-[11px] text-zinc-500">Solo lectura</p>
+                        <p class="text-right text-[11px] text-zinc-400">Solo lectura</p>
                       } @else if (fila.estado === 'PENDIENTE') {
-                        <p class="text-right text-[11px] text-zinc-500">
+                        <p class="text-right text-[11px] text-zinc-400">
                           Esperando a la plataforma
                         </p>
                       } @else {
-                        <p class="text-right text-[11px] text-zinc-500">Resuelta</p>
+                        <p class="text-right text-[11px] text-zinc-400">Resuelta</p>
                       }
                     </td>
                   </tr>
@@ -424,10 +424,10 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
               [(ngModel)]="motivo"
               rows="3"
               maxlength="500"
-              class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 transition-colors"
+              class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors"
               placeholder="Explica por qué no se aprueba el cambio"
             ></textarea>
-            <p class="text-[11px] mt-1.5" [ngClass]="motivoValido() ? 'text-zinc-500' : 'text-rose-400'">
+            <p class="text-[11px] mt-1.5" [ngClass]="motivoValido() ? 'text-zinc-400' : 'text-rose-400'">
               {{ motivoAyuda() }}
             </p>
           </div>

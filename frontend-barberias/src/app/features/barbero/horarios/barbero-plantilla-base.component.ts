@@ -147,12 +147,12 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
                   tengas un horario propio.
                 </p>
               </div>
-              <span class="hidden sm:inline text-[11px] text-zinc-500">Formato 24 h</span>
+              <span class="hidden sm:inline text-[11px] text-zinc-400">Formato 24 h</span>
             </div>
 
             <!-- Cabecera de columnas (solo escritorio) -->
             <div
-              class="hidden md:grid grid-cols-12 gap-4 px-3 text-[11px] font-semibold text-zinc-500 uppercase tracking-wider"
+              class="hidden md:grid grid-cols-12 gap-4 px-3 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider"
             >
               <div class="col-span-5">Día</div>
               <div class="col-span-3">Entrada</div>
@@ -205,7 +205,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
                     <div class="md:col-span-3 space-y-1">
                       <label
                         [for]="'plantilla-inicio-' + i"
-                        class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                        class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                       >
                         Entrada
                       </label>
@@ -221,7 +221,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
                     <div class="md:col-span-4 space-y-1">
                       <label
                         [for]="'plantilla-fin-' + i"
-                        class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                        class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                       >
                         Salida
                       </label>
@@ -255,7 +255,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
             <div
               class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/5"
             >
-              <p class="text-xs text-zinc-500 flex items-start gap-2 max-w-xl">
+              <p class="text-xs text-zinc-400 flex items-start gap-2 max-w-xl">
                 <i class="pi pi-info-circle mt-0.5"></i>
                 <span>
                   La plantilla es tu horario por defecto: ninguna cita puede quedar fuera del
@@ -368,14 +368,14 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
 
             <div>
               <label class="block text-xs font-semibold text-zinc-400 mb-1.5" for="excepcion-motivo">
-                Motivo <span class="text-zinc-500 font-normal">(opcional)</span>
+                Motivo <span class="text-zinc-400 font-normal">(opcional)</span>
               </label>
               <input
                 id="excepcion-motivo"
                 type="text"
                 formControlName="motivo"
                 placeholder="Ej. trámite personal, cita médica..."
-                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-amber-500 transition-colors"
+                class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-500 transition-colors"
               />
             </div>
 

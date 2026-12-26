@@ -216,7 +216,7 @@ interface GrupoDeBarbero {
 
         @if (!serviciosService.isLoading() && serviciosService.servicios().length > 0) {
           <section class="max-w-6xl mx-auto px-4 space-y-5">
-            <p class="text-center text-xs text-zinc-500">
+            <p class="text-center text-xs text-zinc-400">
               Esta sede todavía no organizó su catálogo por categorías; te mostramos su carta de servicios.
             </p>
 

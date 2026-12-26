@@ -78,7 +78,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                 }
               </select>
               @if (clientes().length === 0) {
-                <span class="text-[11px] text-zinc-500">Solo aparecen clientes con una cita ya ocurrida en la sede.</span>
+                <span class="text-[11px] text-zinc-400">Solo aparecen clientes con una cita ya ocurrida en la sede.</span>
               }
             </label>
 

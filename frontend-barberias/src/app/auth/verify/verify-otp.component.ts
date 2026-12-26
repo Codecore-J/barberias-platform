@@ -66,7 +66,7 @@ import { mensajeDeError } from '../../core/utils/error-message';
               <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
                      formControlName="codigo" placeholder="000000"
                      (input)="soloDigitos($event)"
-                     class="w-full text-center tracking-[0.6em] text-2xl font-bold bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-4 px-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
+                     class="w-full text-center tracking-[0.6em] text-2xl font-bold bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-4 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
                      [ngClass]="{'border-red-500/50 focus:ring-red-500/50 focus:border-red-500/50': codigoForm.get('codigo')?.invalid && codigoForm.get('codigo')?.touched}">
             </div>
 
@@ -104,7 +104,7 @@ import { mensajeDeError } from '../../core/utils/error-message';
                   Reenviar código
                 }
               </button>
-              <a routerLink="/auth/login" class="text-zinc-500 hover:text-zinc-300 transition-colors">Cambiar de cuenta</a>
+              <a routerLink="/auth/login" class="text-zinc-400 hover:text-zinc-300 transition-colors">Cambiar de cuenta</a>
             </div>
 
           </form>
@@ -125,7 +125,7 @@ import { mensajeDeError } from '../../core/utils/error-message';
                   </label>
                   <input id="nuevoCorreo" name="nuevoCorreo" type="email" autocomplete="email"
                          formControlName="correo" placeholder="tu@correo.com"
-                         class="w-full text-center text-lg font-bold bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                         class="w-full text-center text-lg font-bold bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
                   @if (contactoForm.get('correo')?.invalid && contactoForm.get('correo')?.touched) {
                     <p class="text-[11px] text-red-400 pl-1">Escribe un correo electrónico válido.</p>
                   }
@@ -149,7 +149,7 @@ import { mensajeDeError } from '../../core/utils/error-message';
             }
           </div>
 
-          <p class="mt-6 text-center text-[11px] text-zinc-600">
+          <p class="mt-6 text-center text-[11px] text-zinc-500">
             ¿No recibes el correo? Revisa la carpeta de spam o vuelve a intentarlo en unos segundos.
           </p>
 

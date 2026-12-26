@@ -246,7 +246,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
                 <div class="text-[11px] text-zinc-400 mt-0.5">
                   Cliente: {{ propuesta.reserva.cliente.nombre }}
                 </div>
-                <div class="text-[10px] text-zinc-600 font-mono" [title]="propuesta.reservaId">
+                <div class="text-[10px] text-zinc-500 font-mono" [title]="propuesta.reservaId">
                   {{ propuesta.reservaId.slice(0, 8) }}
                 </div>
               </td>
@@ -269,7 +269,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
 
               <td>
                 <span class="text-[11px] text-zinc-300">{{ propuesta.motivo }}</span>
-                <div class="text-[10px] text-zinc-600 mt-0.5">por {{ propuesta.solicitante.nombre }}</div>
+                <div class="text-[10px] text-zinc-500 mt-0.5">por {{ propuesta.solicitante.nombre }}</div>
               </td>
 
               <td>
@@ -289,7 +289,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
 
               <td>
                 @if (soloLectura()) {
-                  <p class="text-right text-[11px] text-zinc-500">Solo lectura</p>
+                  <p class="text-right text-[11px] text-zinc-400">Solo lectura</p>
                 } @else {
                   <div class="flex items-center justify-end gap-2">
                     <button

@@ -12,11 +12,12 @@ import { AuthService } from '../../../auth/auth.service';
 
 import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-admin-tickets',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, DatePipe, FormsModule, ModalShellComponent],
+  imports: [CommonModule, CurrencyPipe, DatePipe, FormsModule, ModalShellComponent, EmptyStateComponent],
   template: `
     <div class="w-full max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
       
@@ -81,7 +82,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                 · {{ cajaService.caja()!.fecha }}
                 <!-- T-22 · la fecha es local de la SEDE: se dice en qué zona. -->
                 @if (cajaService.caja()!.zonaHoraria) {
-                  <span class="text-zinc-500">({{ cajaService.caja()!.zonaHoraria }})</span>
+                  <span class="text-zinc-400">({{ cajaService.caja()!.zonaHoraria }})</span>
                 }
               }
             </p>
@@ -103,7 +104,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
         @if (cajaService.cargando() && !cajaService.caja()) {
           <div class="flex flex-col items-center justify-center py-10 gap-2">
             <i class="pi pi-spin pi-spinner text-3xl text-amber-500/70"></i>
-            <p class="text-xs text-zinc-500">Calculando el arqueo del día...</p>
+            <p class="text-xs text-zinc-400">Calculando el arqueo del día...</p>
           </div>
         } @else if (cajaService.caja(); as caja) {
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -256,9 +257,9 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
         <!-- Buscador por texto -->
         <div class="relative w-full sm:w-72">
-          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
           <input type="text" [(ngModel)]="busquedaTexto" placeholder="Buscar por cliente o servicio..."
-                 class="w-full bg-zinc-950/80 border border-zinc-700/60 rounded-xl pl-8 pr-4 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors">
+                 class="w-full bg-zinc-950/80 border border-zinc-700/60 rounded-xl pl-8 pr-4 py-1.5 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-amber-500 transition-colors">
         </div>
       </div>
 
@@ -292,7 +293,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                       {{ pago.registradoAt | date:'dd MMM yyyy' }} · {{ pago.registradoAt | date:'HH:mm' }}
                     </p>
                     @if (pago.cita.fecha) {
-                      <p class="text-[10px] text-zinc-500">Cita {{ pago.cita.fecha }} · {{ pago.cita.horaInicio }}</p>
+                      <p class="text-[10px] text-zinc-400">Cita {{ pago.cita.fecha }} · {{ pago.cita.horaInicio }}</p>
                     }
                   </div>
                   <div class="flex shrink-0 flex-col items-end gap-1">
@@ -305,7 +306,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                         Pagado
                       </span>
                     }
-                    <span class="text-lg font-bold" [ngClass]="pago.estadoPago === 'ANULADO' ? 'text-zinc-500 line-through' : 'text-white'">
+                    <span class="text-lg font-bold" [ngClass]="pago.estadoPago === 'ANULADO' ? 'text-zinc-400 line-through' : 'text-white'">
                       {{ pago.monto | currency:'USD':'symbol':'1.0-0' }}
                     </span>
                   </div>
@@ -318,20 +319,20 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                     </span>
                   }
                   @if (pago.servicios.length === 0) {
-                    <span class="text-[11px] text-zinc-500">Sin detalle de servicios</span>
+                    <span class="text-[11px] text-zinc-400">Sin detalle de servicios</span>
                   }
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 rounded-xl border border-white/5 bg-zinc-950/50 p-3 text-[11px]">
                   <div>
-                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Método</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Método</p>
                     <p class="mt-1 flex items-center gap-1.5 font-semibold text-zinc-200">
                       <i [class]="getIconForMethod(pago.metodoPago)" class="text-amber-400" aria-hidden="true"></i>
                       {{ pago.metodoPago }}
                     </p>
                   </div>
                   <div>
-                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Cobrado por</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Cobrado por</p>
                     <p class="mt-1 text-zinc-200 break-words">{{ pago.registradoPor?.nombreCompleto || 'Sistema' }}</p>
                     @if (pago.estadoPago === 'ANULADO' && pago.anuladoPor) {
                       <p class="mt-0.5 text-[10px] text-rose-400/80">Anuló: {{ pago.anuladoPor.nombreCompleto }}</p>
@@ -346,9 +347,9 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                 }
 
                 @if (soloLectura()) {
-                  <p class="text-[10px] uppercase tracking-wider text-zinc-500">Solo lectura</p>
+                  <p class="text-[10px] uppercase tracking-wider text-zinc-400">Solo lectura</p>
                 } @else if (pago.estadoPago === 'ANULADO') {
-                  <p class="text-[10px] uppercase tracking-wider text-zinc-500">Corregido</p>
+                  <p class="text-[10px] uppercase tracking-wider text-zinc-400">Corregido</p>
                 } @else {
                   <button
                     type="button"
@@ -382,9 +383,9 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                       [ngClass]="pago.estadoPago === 'ANULADO' ? 'bg-rose-950/20' : ''">
                     <td class="p-4">
                       <div class="font-bold text-white">{{ pago.registradoAt | date:'dd MMM yyyy' }}</div>
-                      <div class="text-[11px] text-zinc-500 font-mono">{{ pago.registradoAt | date:'HH:mm' }}</div>
+                      <div class="text-[11px] text-zinc-400 font-mono">{{ pago.registradoAt | date:'HH:mm' }}</div>
                       @if (pago.cita.fecha) {
-                        <div class="text-[10px] text-zinc-600 mt-0.5">
+                        <div class="text-[10px] text-zinc-500 mt-0.5">
                           Cita {{ pago.cita.fecha }} · {{ pago.cita.horaInicio }}
                         </div>
                       }
@@ -405,14 +406,14 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                           </span>
                         }
                         @if (pago.servicios.length === 0) {
-                          <span class="text-[11px] text-zinc-600">Sin detalle de servicios</span>
+                          <span class="text-[11px] text-zinc-500">Sin detalle de servicios</span>
                         }
                       </div>
                     </td>
                     <td class="p-4">
                       <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full inline-flex items-center gap-1.5 border"
                             [ngClass]="pago.estadoPago === 'ANULADO'
-                              ? 'bg-zinc-800/40 text-zinc-500 border-zinc-700/40'
+                              ? 'bg-zinc-800/40 text-zinc-400 border-zinc-700/40'
                               : 'bg-zinc-800/60 text-zinc-200 border-zinc-700'">
                         <i [class]="getIconForMethod(pago.metodoPago)" class="text-amber-400"></i> {{ pago.metodoPago }}
                       </span>
@@ -425,18 +426,18 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                     </td>
                     <td class="p-4 text-right">
                       <span class="text-base font-bold"
-                            [ngClass]="pago.estadoPago === 'ANULADO' ? 'text-zinc-500 line-through' : 'text-white'">
+                            [ngClass]="pago.estadoPago === 'ANULADO' ? 'text-zinc-400 line-through' : 'text-white'">
                         {{ pago.monto | currency:'USD':'symbol':'1.0-0' }}
                       </span>
                       @if (pago.estadoPago === 'ANULADO' && pago.motivoAnulacion) {
-                        <div class="text-[10px] text-zinc-500 italic max-w-[180px] ml-auto">{{ pago.motivoAnulacion }}</div>
+                        <div class="text-[10px] text-zinc-400 italic max-w-[180px] ml-auto">{{ pago.motivoAnulacion }}</div>
                       }
                     </td>
                     <td class="p-4 text-right">
                       @if (soloLectura()) {
-                        <span class="text-[10px] text-zinc-600 uppercase tracking-wider">Solo lectura</span>
+                        <span class="text-[10px] text-zinc-500 uppercase tracking-wider">Solo lectura</span>
                       } @else if (pago.estadoPago === 'ANULADO') {
-                        <span class="text-[10px] text-zinc-600 uppercase tracking-wider">Corregido</span>
+                        <span class="text-[10px] text-zinc-500 uppercase tracking-wider">Corregido</span>
                       } @else {
                         <button (click)="abrirModalAnular(pago)"
                                 title="Anular este cobro (queda auditado con su motivo)"
@@ -451,24 +452,25 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
             </table>
           </div>
           } @else {
-            <div class="px-6 py-14 text-center space-y-3">
-              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/25 bg-amber-500/10 text-amber-400">
-                <i class="pi pi-receipt text-xl" aria-hidden="true"></i>
-              </div>
-              <h3 class="text-lg font-bold text-white">No hay pagos con estos filtros</h3>
-              <p class="mx-auto max-w-md text-sm text-zinc-400">
-                Cambia el método de pago o borra la búsqueda para ver todos los cobros de la sede.
-              </p>
-              @if (filtroMetodo() !== 'TODOS' || busquedaTexto) {
-                <button (click)="resetFiltros()" class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20">
-                  <i class="pi pi-filter-slash" aria-hidden="true"></i> Limpiar filtros
-                </button>
-              } @else {
-                <button (click)="refrescarTodo()" class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20">
-                  <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar historial
-                </button>
-              }
-            </div>
+            @if (filtroMetodo() !== 'TODOS' || busquedaTexto) {
+              <app-empty-state
+                icono="pi pi-receipt"
+                titulo="No hay pagos con estos filtros"
+                descripcion="Cambia el método de pago o borra la búsqueda para ver todos los cobros de la sede."
+                accionLabel="Limpiar filtros"
+                accionIcono="pi pi-filter-slash"
+                (accion)="resetFiltros()"
+              />
+            } @else {
+              <app-empty-state
+                icono="pi pi-receipt"
+                titulo="No hay pagos con estos filtros"
+                descripcion="Cambia el método de pago o borra la búsqueda para ver todos los cobros de la sede."
+                accionLabel="Actualizar historial"
+                accionIcono="pi pi-refresh"
+                (accion)="refrescarTodo()"
+              />
+            }
           }
         </div>
       }
@@ -505,8 +507,8 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                 <label for="pago-motivo-anulacion" class="block text-xs font-semibold text-zinc-400 mb-1.5">Motivo de la anulación (obligatorio)</label>
                 <textarea id="pago-motivo-anulacion" [(ngModel)]="motivoAnulacion" rows="3" maxlength="500"
                           placeholder="Ej.: cobré la reserva equivocada / el cliente pagó con otro medio"
-                          class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-rose-500 transition-colors resize-none"></textarea>
-                <p class="text-[10px] text-zinc-500 mt-1">El motivo queda en el registro de auditoría junto con tu usuario y la fecha.</p>
+                          class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500 transition-colors resize-none"></textarea>
+                <p class="text-[10px] text-zinc-400 mt-1">El motivo queda en el registro de auditoría junto con tu usuario y la fecha.</p>
               </div>
 
               @if (errorAnulacion()) {

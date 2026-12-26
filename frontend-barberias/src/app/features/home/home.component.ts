@@ -230,7 +230,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
                   <h3 class="text-3xl font-display font-bold text-white drop-shadow-md">{{ barberia.nombre }}</h3>
                   <p class="text-sm text-zinc-400 flex items-center gap-2 font-medium">
                     <i class="pi pi-map-marker text-amber-500"></i>{{ barberia.ubicacion }}
-                    <span class="text-zinc-600">&bull;</span>
+                    <span class="text-zinc-500">&bull;</span>
                     <i class="pi pi-phone text-amber-500"></i>{{ barberia.telefono }}
                   </p>
                 </div>
@@ -293,7 +293,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
                        (keyup.enter)="unirse()"
                        [disabled]="uniendo()"
                        placeholder="ABCD1234  ó  https://…/unirse/mi-sede"
-                       class="flex-1 bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3.5 px-4 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner font-mono text-sm">
+                       class="flex-1 bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3.5 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner font-mono text-sm">
                 <button (click)="unirse()"
                         [disabled]="!invitacionPegada.trim() || uniendo()"
                         class="px-6 py-3.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 hover:scale-105 disabled:opacity-40 disabled:hover:scale-100 transition-all flex items-center justify-center gap-2">

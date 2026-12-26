@@ -89,7 +89,7 @@ import { ModalOverlayDirective } from '../../directives/modal-overlay.directive'
               <button
                 type="button"
                 (click)="dialogo.cancelar()"
-                class="text-zinc-500 hover:text-white transition-colors shrink-0"
+                class="text-zinc-400 hover:text-white transition-colors shrink-0"
                 aria-label="Cerrar"
               >
                 <i class="pi pi-times text-xl"></i>
@@ -119,7 +119,7 @@ import { ModalOverlayDirective } from '../../directives/modal-overlay.directive'
                     [(ngModel)]="valor"
                     [placeholder]="entrada.marcador || ''"
                     [class.border-rose-500/60]="error()"
-                    class="w-full rounded-xl bg-black/50 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-amber-500/50 focus:ring-2 focus:ring-amber-500/20 transition-all resize-none"
+                    class="w-full rounded-xl bg-black/50 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-amber-500/50 focus:ring-2 focus:ring-amber-500/20 transition-all resize-none"
                   ></textarea>
                 } @else {
                   <input
@@ -129,7 +129,7 @@ import { ModalOverlayDirective } from '../../directives/modal-overlay.directive'
                     [(ngModel)]="valor"
                     [placeholder]="entrada.marcador || ''"
                     [class.border-rose-500/60]="error()"
-                    class="w-full rounded-xl bg-black/50 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-amber-500/50 focus:ring-2 focus:ring-amber-500/20 transition-all"
+                    class="w-full rounded-xl bg-black/50 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-amber-500/50 focus:ring-2 focus:ring-amber-500/20 transition-all"
                   />
                 }
 

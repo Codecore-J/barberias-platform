@@ -172,7 +172,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                   {{ nivel.orden }}
                 </span>
                 <i class="pi text-xs"
-                   [ngClass]="[nivel.icono, nivel.destacado ? 'text-amber-400' : 'text-zinc-500']"></i>
+                   [ngClass]="[nivel.icono, nivel.destacado ? 'text-amber-400' : 'text-zinc-400']"></i>
                 <span class="text-xs font-semibold text-white truncate">{{ nivel.titulo }}</span>
               </div>
               <p class="text-[11px] leading-relaxed text-zinc-400">{{ nivel.detalle }}</p>
@@ -180,7 +180,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
           }
         </ol>
 
-        <p class="text-[11px] text-zinc-500 flex items-start gap-2 pt-1 border-t border-white/5">
+        <p class="text-[11px] text-zinc-400 flex items-start gap-2 pt-1 border-t border-white/5">
           <i class="pi pi-info-circle mt-0.5"></i>
           <span>
             Una <strong class="text-zinc-300">excepción de sede</strong> por fecha (pestaña
@@ -256,7 +256,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div class="min-w-0">
                     <p class="font-semibold text-white text-sm">{{ propuesta.barberoNombre }}</p>
-                    <p class="text-[11px] text-zinc-500">
+                    <p class="text-[11px] text-zinc-400">
                       Enviada el {{ propuesta.creadoAt | date: 'dd/MM/yyyy HH:mm' }}
                     </p>
                   </div>
@@ -293,7 +293,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                 @if (!soloLectura() && rechazandoId() === propuesta.id) {
                   <div class="space-y-2 pt-2 border-t border-white/5">
                     <label
-                      class="block text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                      class="block text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                       [for]="'motivo-rechazo-' + propuesta.id"
                     >
                       Motivo del rechazo (obligatorio)
@@ -305,7 +305,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                       [value]="motivoDe(propuesta)"
                       (input)="cambiarMotivo(propuesta, $any($event.target).value)"
                       placeholder="Ej. La sede abre a las 10:00: ajusta el martes."
-                      class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-rose-500 transition-colors"
+                      class="w-full bg-zinc-950 border border-zinc-700/60 rounded-xl px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-500 transition-colors"
                     ></textarea>
                     <div class="flex justify-end gap-2">
                       <button
@@ -354,7 +354,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
           </div>
 
           <!-- Cabecera de columnas (solo escritorio) -->
-          <div class="hidden lg:grid grid-cols-12 gap-4 px-3 pb-2 text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
+          <div class="hidden lg:grid grid-cols-12 gap-4 px-3 pb-2 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
             <div class="col-span-4">Día (ISO 1–7)</div>
             <div class="col-span-8">Ventana de atención</div>
           </div>
@@ -394,7 +394,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
 
                       <div class="min-w-0">
                         <p class="font-semibold text-white text-sm">{{ nombreDia(i) }}</p>
-                        <p class="text-[10px] uppercase tracking-wider text-zinc-500">
+                        <p class="text-[10px] uppercase tracking-wider text-zinc-400">
                           ISO {{ dia.get('diaSemana')?.value }}
                         </p>
                       </div>
@@ -411,7 +411,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                       <div class="space-y-1">
                         <label
                           [for]="'apertura-' + i"
-                          class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                          class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                         >
                           Apertura
                         </label>
@@ -425,7 +425,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                       <div class="space-y-1">
                         <label
                           [for]="'cierre-' + i"
-                          class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold"
+                          class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                         >
                           Cierre
                         </label>
@@ -461,7 +461,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
             </p>
           }
 
-          <p class="text-xs text-zinc-500 flex items-start gap-2 pt-2 border-t border-white/5">
+          <p class="text-xs text-zinc-400 flex items-start gap-2 pt-2 border-t border-white/5">
             <i class="pi pi-info-circle mt-0.5"></i>
             <span>
               Los días apagados no ofrecen ninguna cita. Para cerrar una fecha suelta sin tocar la
@@ -487,18 +487,18 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
             </div>
 
             @if (cargandoExcepciones()) {
-              <div class="py-12 text-center text-zinc-500">
+              <div class="py-12 text-center text-zinc-400">
                 <i class="pi pi-spin pi-spinner text-2xl text-amber-400 mb-2 block"></i>
                 Cargando excepciones...
               </div>
             } @else if (excepciones().length === 0) {
-              <div class="py-12 text-center text-zinc-500 space-y-3">
+              <div class="py-12 text-center text-zinc-400 space-y-3">
                 <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto text-zinc-400">
                   <i class="pi pi-calendar-times text-xl"></i>
                 </div>
                 <div>
                   <p class="text-sm font-medium text-zinc-300">No hay excepciones configuradas</p>
-                  <p class="text-xs text-zinc-500 mt-1">Registra días festivos o cierres programados para que los clientes no puedan reservar en esas fechas.</p>
+                  <p class="text-xs text-zinc-400 mt-1">Registra días festivos o cierres programados para que los clientes no puedan reservar en esas fechas.</p>
                 </div>
                 @if (!soloLectura()) {
                   <button (click)="abrirModalExcepcion()"
@@ -537,7 +537,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
               </div>
               <div class="hidden sm:block overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                  <thead class="text-zinc-500 uppercase tracking-wider border-b border-zinc-800">
+                  <thead class="text-zinc-400 uppercase tracking-wider border-b border-zinc-800">
                     <tr>
                       <th class="py-3 px-4">Fecha</th>
                       <th class="py-3 px-4">Tipo</th>
@@ -597,18 +597,18 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
             </div>
 
             @if (cargandoBloqueos()) {
-              <div class="py-12 text-center text-zinc-500">
+              <div class="py-12 text-center text-zinc-400">
                 <i class="pi pi-spin pi-spinner text-2xl text-amber-400 mb-2 block"></i>
                 Cargando bloqueos...
               </div>
             } @else if (bloqueos().length === 0) {
-              <div class="py-12 text-center text-zinc-500 space-y-3">
+              <div class="py-12 text-center text-zinc-400 space-y-3">
                 <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto text-zinc-400">
                   <i class="pi pi-lock text-xl"></i>
                 </div>
                 <div>
                   <p class="text-sm font-medium text-zinc-300">No hay bloqueos activos</p>
-                  <p class="text-xs text-zinc-500 mt-1">Crea bloqueos puntuales para reuniones de equipo, reparaciones o almuerzos imprevistos.</p>
+                  <p class="text-xs text-zinc-400 mt-1">Crea bloqueos puntuales para reuniones de equipo, reparaciones o almuerzos imprevistos.</p>
                 </div>
                 @if (!soloLectura()) {
                   <button (click)="abrirModalBloqueo()"
@@ -652,7 +652,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
               </div>
               <div class="hidden sm:block overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                  <thead class="text-zinc-500 uppercase tracking-wider border-b border-zinc-800">
+                  <thead class="text-zinc-400 uppercase tracking-wider border-b border-zinc-800">
                     <tr>
                       <th class="py-3 px-4">Fecha</th>
                       <th class="py-3 px-4">Horario</th>

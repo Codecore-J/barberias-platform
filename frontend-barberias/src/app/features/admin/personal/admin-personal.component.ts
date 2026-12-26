@@ -15,6 +15,7 @@ import { TenantService } from '../../../core/services/tenant.service';
 import { PATRON_TELEFONO, sanearTelefono } from '../../../core/utils/telefono.util';
 
 import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.component';
+import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 import { RolLabelPipe } from '../../../shared/pipes/rol-label.pipe';
 import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
@@ -23,7 +24,7 @@ import { AuthService } from '../../../auth/auth.service';
 @Component({
   selector: 'app-admin-personal',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalShellComponent, RolLabelPipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalShellComponent, RolLabelPipe, EmptyStateComponent],
   template: `
     <div class="space-y-8 pb-12 animate-fade-in relative z-10">
       <div
@@ -154,24 +155,14 @@ import { AuthService } from '../../../auth/auth.service';
                 </div>
               </div>
             } @empty {
-              <div class="col-span-full py-10 text-center space-y-3">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                  <i class="pi pi-users text-xl"></i>
-                </div>
-                <div class="space-y-1">
-                  <p class="text-base font-bold text-white">No hay personal registrado en esta barbería aún.</p>
-                  <p class="text-sm text-zinc-400">Invita a los barberos y staff de la sede para que aparezcan en la agenda.</p>
-                </div>
-                @if (puedeMostrarBotonInvitar()) {
-                  <button
-                    type="button"
-                    (click)="invitarMiembro()"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all"
-                  >
-                    <i class="pi pi-user-plus"></i> Invitar Miembro
-                  </button>
-                }
-              </div>
+              <app-empty-state
+                icono="pi pi-users"
+                titulo="No hay personal registrado en esta barbería aún"
+                descripcion="Invita a los barberos y staff de la sede para que aparezcan en la agenda."
+                [accionLabel]="puedeMostrarBotonInvitar() ? 'Invitar Miembro' : ''"
+                accionIcono="pi pi-user-plus"
+                (accion)="invitarMiembro()"
+              ></app-empty-state>
             }
           </div>
         }
@@ -444,7 +435,7 @@ import { AuthService } from '../../../auth/auth.service';
                 </label>
                 <p
                   id="personal-invitar-conservar-admin-ayuda"
-                  class="mt-1.5 ml-7 text-[11px] text-zinc-500"
+                  class="mt-1.5 ml-7 text-[11px] text-zinc-400"
                 >
                   @if (avisoCuentaAdmin(); as aviso) {
                     {{ aviso }} Márcala para añadir el rol de barbero sin quitarle el de dueño.
@@ -473,7 +464,7 @@ import { AuthService } from '../../../auth/auth.service';
                 [attr.aria-invalid]="campoInvalido(formularioInvitacion, 'password')"
                 class="w-full bg-zinc-950 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500/60"
               />
-              <p id="personal-invitar-password-ayuda" class="mt-1 text-xs text-zinc-500">
+              <p id="personal-invitar-password-ayuda" class="mt-1 text-xs text-zinc-400">
                 Mínimo 8 caracteres, con al menos una letra y un número. Comparte la clave inicial
                 de forma segura.
               </p>
@@ -523,7 +514,7 @@ import { AuthService } from '../../../auth/auth.service';
                 aria-describedby="personal-editar-nombre-ayuda"
                 class="w-full bg-zinc-950/70 border border-white/10 rounded-xl px-4 py-3 text-zinc-400 cursor-not-allowed"
               />
-              <p id="personal-editar-nombre-ayuda" class="mt-1 text-xs text-zinc-500">
+              <p id="personal-editar-nombre-ayuda" class="mt-1 text-xs text-zinc-400">
                 Este dato pertenece a la cuenta global y no se modifica desde una sede.
               </p>
             </div>
@@ -545,7 +536,7 @@ import { AuthService } from '../../../auth/auth.service';
                   aria-describedby="personal-editar-telefono-ayuda"
                   class="w-full bg-zinc-950/70 border border-white/10 rounded-xl px-4 py-3 text-zinc-400 cursor-not-allowed"
                 />
-                <p id="personal-editar-telefono-ayuda" class="mt-1 text-xs text-zinc-500">
+                <p id="personal-editar-telefono-ayuda" class="mt-1 text-xs text-zinc-400">
                   El teléfono pertenece a la cuenta global y no se modifica desde una sede.
                 </p>
               </div>
