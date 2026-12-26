@@ -902,13 +902,6 @@ export class UsuariosPlataformaService {
       );
     }
 
-    if (crearBarberoTambien && !barberiaId) {
-      throw reglaDeNegocio(
-        'BARBERIA_REQUERIDA',
-        'El rol BARBERO es de ámbito BARBERIA y exige barbería.',
-      );
-    }
-
     if (!esDeSede && barberiaId) {
       throw reglaDeNegocio(
         'BARBERIA_NO_APLICA',
@@ -959,6 +952,7 @@ export class UsuariosPlataformaService {
             passwordHash,
             // D48: el alta nace ACTIVO; suspender es una decisión manual aparte.
             estadoCuenta: 'ACTIVO',
+            tambienAtiendeComoBarbero: crearBarberoTambien,
           },
           select: {
             id: true,
@@ -974,7 +968,7 @@ export class UsuariosPlataformaService {
           data: { usuarioId: usuario.id, rolId: rol.id, barberiaId },
         });
 
-        if (crearBarberoTambien && rolBarbero) {
+        if (crearBarberoTambien && rolBarbero && barberiaId) {
           await tx.usuarioRol.create({
             data: { usuarioId: usuario.id, rolId: rolBarbero.id, barberiaId },
           });

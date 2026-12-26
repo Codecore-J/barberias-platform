@@ -33,6 +33,8 @@ model Usuario {
   limiteSedesOtorgadoPor String? @map("limite_sedes_otorgado_por") @db.Uuid
   limiteSedesOtorgadoAt DateTime? @map("limite_sedes_otorgado_at") @db.Timestamptz
   limiteSedesMotivo  String?   @map("limite_sedes_motivo") @db.VarChar(500)
+  // Intención de atender como BARBERO cuando el admin tenga su primera sede.
+  tambienAtiendeComoBarbero Boolean @default(false) @map("tambien_atiende_como_barbero")
 
   usuarioRoles           UsuarioRol[]
   barberias              Barberia[]                @relation("Responsable")

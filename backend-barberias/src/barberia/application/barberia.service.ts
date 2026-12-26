@@ -501,11 +501,6 @@ export class BarberiaService {
       //    sin administrador operativo hasta que se asigne uno después.
       if (rolAdminBarberia && adminBarberiaId) {
         validarAsignacionRol(rolAdminBarberia, barberia.id);
-        // E0 · antes un `upsert` sobre `uk_usuario_rol_barberia`. Ese `@@unique`
-        // ya no existe (no protegía los roles globales); la unicidad de la sede
-        // la garantiza el índice parcial `uk_usuario_rol_sede`, así que
-        // `skipDuplicates` (INSERT ... ON CONFLICT DO NOTHING) es el equivalente
-        // exacto del viejo `update: {}`.
         await tx.usuarioRol.createMany({
           data: [
             {
@@ -516,6 +511,32 @@ export class BarberiaService {
           ],
           skipDuplicates: true,
         });
+
+        // Intención admin-barbero: si la cuenta tiene la bandera, crear BARBERO
+        // en esta sede automáticamente.
+        const adminUsuario = await tx.usuario.findUnique({
+          where: { id: adminBarberiaId },
+          select: { tambienAtiendeComoBarbero: true },
+        });
+        if (adminUsuario?.tambienAtiendeComoBarbero) {
+          const rolBarbero = await tx.rol.findUnique({
+            where: { nombre: ROL_BARBERO },
+            select: { id: true },
+          });
+          if (rolBarbero) {
+            await tx.usuarioRol.createMany({
+              data: [
+                {
+                  usuarioId: adminBarberiaId,
+                  rolId: rolBarbero.id,
+                  barberiaId: barberia.id,
+                  estado: 'ACTIVO',
+                },
+              ],
+              skipDuplicates: true,
+            });
+          }
+        }
       }
 
       // Nuevo flujo: si quien crea la sede es un ADMIN_BARBERIA sin sede propia,
@@ -536,6 +557,30 @@ export class BarberiaService {
             data: [{ usuarioId: responsableId, rolId: rolAdminBarberia.id, barberiaId: barberia.id }],
             skipDuplicates: true,
           });
+        }
+
+        const respUsuario = await tx.usuario.findUnique({
+          where: { id: responsableId },
+          select: { tambienAtiendeComoBarbero: true },
+        });
+        if (respUsuario?.tambienAtiendeComoBarbero) {
+          const rolBarbero = await tx.rol.findUnique({
+            where: { nombre: ROL_BARBERO },
+            select: { id: true },
+          });
+          if (rolBarbero) {
+            await tx.usuarioRol.createMany({
+              data: [
+                {
+                  usuarioId: responsableId,
+                  rolId: rolBarbero.id,
+                  barberiaId: barberia.id,
+                  estado: 'ACTIVO',
+                },
+              ],
+              skipDuplicates: true,
+            });
+          }
         }
       }
       // 6. Configuración por defecto.
@@ -898,6 +943,32 @@ export class BarberiaService {
             });
             rolesResultantes = [...nombresDeRoles, rol.nombre];
           }
+          if (rol.nombre === ROL_ADMIN_BARBERIA) {
+            const u = await tx.usuario.findUnique({
+              where: { id: usuarioExistente.id },
+              select: { tambienAtiendeComoBarbero: true },
+            });
+            if (u?.tambienAtiendeComoBarbero) {
+              const rb = await tx.rol.findUnique({
+                where: { nombre: ROL_BARBERO },
+                select: { id: true },
+              });
+              if (rb) {
+                await tx.usuarioRol.createMany({
+                  data: [
+                    {
+                      usuarioId: usuarioExistente.id,
+                      rolId: rb.id,
+                      barberiaId,
+                      estado: 'ACTIVO',
+                    },
+                  ],
+                  skipDuplicates: true,
+                });
+              }
+            }
+          }
+
           await this.auditoria.registrarEvento(
             {
               usuarioId: solicitante.id,
@@ -983,6 +1054,32 @@ export class BarberiaService {
             },
           },
         });
+        if (rol.nombre === ROL_ADMIN_BARBERIA) {
+          const u = await tx.usuario.findUnique({
+            where: { id: usuario.id },
+            select: { tambienAtiendeComoBarbero: true },
+          });
+          if (u?.tambienAtiendeComoBarbero) {
+            const rb = await tx.rol.findUnique({
+              where: { nombre: ROL_BARBERO },
+              select: { id: true },
+            });
+            if (rb) {
+              await tx.usuarioRol.createMany({
+                data: [
+                  {
+                    usuarioId: usuario.id,
+                    rolId: rb.id,
+                    barberiaId,
+                    estado: 'ACTIVO',
+                  },
+                ],
+                skipDuplicates: true,
+              });
+            }
+          }
+        }
+
         await this.auditoria.registrarEvento(
           {
             usuarioId: solicitante.id,
