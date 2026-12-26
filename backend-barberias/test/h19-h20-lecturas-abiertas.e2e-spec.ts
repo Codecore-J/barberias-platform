@@ -212,15 +212,14 @@ describe('E1-03 · personal y bloqueos no se abren a otros tenants (H19/H20)', (
       expect(res.body[0].telefono).toBeTruthy();
     });
 
-    it('el ADMINISTRADOR global ya NO recibe el personal: es de la sede (403)', async () => {
-      // Antes: 200 por la jerarquía de E1-04. Ahora `personal.gestionar` es solo
-      // del ADMIN_BARBERIA y el guard no concede nada por jerarquía (T-11).
+    it('el ADMINISTRADOR global recibe el personal en solo lectura (200) sin contacto (#217)', async () => {
       const res = await request(app.getHttpServer())
         .get(`/api/v1/shops/${barberiaB}/staff`)
         .set('Authorization', `Bearer ${tokenGlobal}`);
 
-      expect(res.status).toBe(403);
-      expect(JSON.stringify(res.body)).not.toContain('@h19@test.com');
+      expect(res.status).toBe(200);
+      expect(JSON.stringify(res.body)).not.toContain('correo');
+      expect(JSON.stringify(res.body)).not.toContain('telefono');
     });
 
     it('el BARBERO de esa barbería ya NO recibe el personal (403)', async () => {

@@ -2223,7 +2223,7 @@ describe('BarberiaService', () => {
       });
     });
 
-    it('debe dejar pasar al ADMINISTRADOR global (regla global) con correo y teléfono', async () => {
+    it('debe dejar pasar al ADMINISTRADOR global (regla global) sin correo ni teléfono (solo lectura)', async () => {
       (prisma.usuarioRol.findMany as any).mockResolvedValue([
         filaRol('admin-1', 'ADMIN_BARBERIA'),
       ]);
@@ -2231,8 +2231,8 @@ describe('BarberiaService', () => {
       const result = await service.findPersonal(BARBERIA_B, ADMINISTRADOR);
 
       expect(result).toHaveLength(1);
-      expect(result[0].correo).toBe('admin-1@test.com');
-      expect(result[0].telefono).toBe('600000000');
+      expect(result[0]).not.toHaveProperty('correo');
+      expect(result[0]).not.toHaveProperty('telefono');
     });
 
     it('debe devolver el personal al BARBERO de esa barbería, sin correo ni teléfono', async () => {

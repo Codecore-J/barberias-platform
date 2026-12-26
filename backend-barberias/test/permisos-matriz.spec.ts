@@ -112,7 +112,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   'GET /shops/': TODOS,
   'POST /shops/': [ROL_ADMINISTRADOR, ROL_ADMIN_BARBERIA],
   'GET /shops/all': [ROL_ADMINISTRADOR],
-  'GET /shops/:shopId/staff': [ROL_ADMIN_BARBERIA],
+  'GET /shops/:shopId/staff': [ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   'POST /shops/:shopId/staff': [ROL_ADMIN_BARBERIA],
   'PATCH /shops/:shopId/staff/:userId': [ROL_ADMIN_BARBERIA],
   'GET /shops/:shopId': TODOS,
@@ -149,7 +149,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // escribe. La ruta declara su política completa, sin fail-open.
   'PATCH /shops/:shopId/settings/': [ROL_ADMIN_BARBERIA],
   // Paso 10: analíticas operativas y de retención (solo admin de sede / plataforma).
-  'GET /shops/:shopId/analytics/': [ROL_ADMIN_BARBERIA],
+  'GET /shops/:shopId/analytics/': [ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   // Paso 13: descarga CSV del mismo panel. Es el mismo balance financiero, así
   // que la política es idéntica y el guard vuelve a acotar la sede del parámetro.
   'GET /shops/:shopId/analytics/export': [ROL_ADMIN_BARBERIA],
@@ -416,9 +416,9 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // escritura aunque `RolesGuard` le conceda acceso por jerarquía (E1-04); de eso
   // se ocupa `OperadorBarberiaGuard`. Las lecturas conservan al CLIENTE porque
   // son la vitrina pública y el wizard.
-  'GET /shops/:shopId/services/': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE],
+  'GET /shops/:shopId/services/': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE, ROL_ADMINISTRADOR],
   'POST /shops/:shopId/services/': [ROL_ADMIN_BARBERIA],
-  'GET /shops/:shopId/services/:id': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE],
+  'GET /shops/:shopId/services/:id': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE, ROL_ADMINISTRADOR],
   'PATCH /shops/:shopId/services/:id': [ROL_ADMIN_BARBERIA],
   // E2-07: el `DELETE` del catálogo se parte en los dos verbos del cambio de
   // estado. Desactivar tiene reglas de negocio (422) que el guard no puede ver.
@@ -426,9 +426,9 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   'PATCH /shops/:shopId/services/:id/reactivate': [ROL_ADMIN_BARBERIA],
   'PATCH /shops/:shopId/services/:id/imagen': [ROL_ADMIN_BARBERIA],
 
-  'GET /shops/:shopId/combos/': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE],
+  'GET /shops/:shopId/combos/': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE, ROL_ADMINISTRADOR],
   'POST /shops/:shopId/combos/': [ROL_ADMIN_BARBERIA],
-  'GET /shops/:shopId/combos/:id': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE],
+  'GET /shops/:shopId/combos/:id': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE, ROL_ADMINISTRADOR],
   'PATCH /shops/:shopId/combos/:id': [ROL_ADMIN_BARBERIA],
   'PATCH /shops/:shopId/combos/:id/deactivate': [ROL_ADMIN_BARBERIA],
   'PATCH /shops/:shopId/combos/:id/reactivate': [ROL_ADMIN_BARBERIA],
@@ -736,6 +736,12 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
       'GET /shops/:shopId/change-requests',
       'GET /shops/:shopId/antecedentes/solicitudes/',
       'GET /shops/:shopId/antecedentes/clientes/',
+      'GET /shops/:shopId/staff',
+      'GET /shops/:shopId/services/',
+      'GET /shops/:shopId/services/:id',
+      'GET /shops/:shopId/combos/',
+      'GET /shops/:shopId/combos/:id',
+      'GET /shops/:shopId/analytics/',
     ];
     for (const clave of lecturas) {
       expect(POLITICA_DECLARADA[clave]).toContain(ROL_ADMINISTRADOR);
