@@ -32,6 +32,11 @@ export interface InvitarPersonalRequest {
    * backend AÑADE el vínculo de barbero y conserva el de administrador.
    */
   conservarRolAdministrador?: boolean;
+  /**
+   * Fase 2 · segunda confirmación: si la sede ya tiene administrador activo,
+   * enviar `true` degrada al anterior y crea/activa el nuevo.
+   */
+  reemplazarAdminActual?: boolean;
 }
 
 export interface ActualizarPersonalRequest {

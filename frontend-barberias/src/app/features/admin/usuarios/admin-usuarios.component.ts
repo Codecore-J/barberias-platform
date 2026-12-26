@@ -620,9 +620,26 @@ interface TarjetaSede {
                         <span>
                           {{ mensajeConflicto }}
                           <span class="block mt-1 text-amber-300/80">
-                            Elige otra sede o regulariza el administrador actual antes de crear esta cuenta.
+                            Elige otra sede o confirma el reemplazo del administrador actual.
                           </span>
                         </span>
+                        <div class="mt-2 flex gap-2">
+                          <button
+                            type="button"
+                            (click)="cerrarCreacion()"
+                            class="px-2 py-1 rounded text-[10px] font-medium text-zinc-300 bg-white/5 hover:bg-white/10"
+                          >
+                            Cancelar
+                          </button>
+                          <button
+                            type="button"
+                            (click)="confirmarReemplazoAdmin()"
+                            [disabled]="creando()"
+                            class="px-2 py-1 rounded text-[10px] font-bold text-zinc-950 bg-amber-500 hover:bg-amber-400 disabled:opacity-50"
+                          >
+                            {{ creando() ? 'Reemplazando…' : 'Confirmar reemplazo' }}
+                          </button>
+                        </div>
                       </div>
                     }
                   </div>
@@ -653,7 +670,7 @@ interface TarjetaSede {
               </button>
               <button
                 (click)="confirmarCreacion()"
-                [disabled]="!formularioValido() || creando() || !!conflictoAdminSede()"
+                [disabled]="!formularioValido() || creando() || (!!conflictoAdminSede() && !reemplazandoAdmin())"
                 class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-40 transition-all flex items-center justify-center gap-2"
               >
                 <i class="pi" [ngClass]="creando() ? 'pi-spin pi-spinner' : 'pi-user-plus'"></i>
@@ -1640,6 +1657,7 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
    * rol, porque el conflicto pertenece a esa combinación concreta.
    */
   readonly conflictoAdminSede = signal<AdminActualSede | null>(null);
+  readonly reemplazandoAdmin = signal(false);
   readonly barberias = signal<BarberiaOpcion[]>([]);
   readonly cargandoBarberias = signal(false);
   readonly errorBarberias = signal<string | null>(null);
@@ -1894,7 +1912,11 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
   confirmarCreacion(): void {
     // Con un dueño ya identificado el envío está bloqueado: repetirlo solo
     // generaría el mismo 409.
-    if (!this.formularioValido() || this.creando() || this.conflictoAdminSede()) {
+    if (
+      !this.formularioValido() ||
+      this.creando() ||
+      (this.conflictoAdminSede() && !this.reemplazandoAdmin())
+    ) {
       return;
     }
 
@@ -1911,6 +1933,7 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
       rolNombre: this.formRol(),
       ...(cedula ? { cedula } : {}),
       ...(requiereSede ? { barberiaId: this.formBarberiaId() } : {}),
+      ...(this.reemplazandoAdmin() ? { reemplazarAdminActual: true } : {}),
     };
 
     this.creando.set(true);
@@ -1919,6 +1942,8 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
     this.service.crearUsuario(dto).subscribe({
       next: (usuario) => {
         this.creando.set(false);
+        this.conflictoAdminSede.set(null);
+        this.reemplazandoAdmin.set(false);
         this.creacionAbierta.set(false);
         this.avisar(
           `Cuenta creada: ${usuario.nombreCompleto} (${usuario.roles.join(', ') || usuario.estadoCuenta}).`,
@@ -1933,9 +1958,16 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
         // Fase 2 · la sede ya tenía dueño: se identifica y se bloquea el envío.
         if (codigoDeError(err) === 'SEDE_YA_TIENE_ADMIN') {
           this.conflictoAdminSede.set(adminActualDe(err));
+          this.reemplazandoAdmin.set(false);
         }
       },
     });
+  }
+
+  confirmarReemplazoAdmin(): void {
+    if (this.creando()) return;
+    this.reemplazandoAdmin.set(true);
+    this.confirmarCreacion();
   }
 
   private cargarBarberias(): void {

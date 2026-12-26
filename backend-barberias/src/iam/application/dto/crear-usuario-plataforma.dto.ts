@@ -6,6 +6,7 @@ import {
   normalizarTelefonoRD,
 } from '../../../shared/identidad.validator.js';
 import {
+  IsBoolean,
   IsEmail,
   IsIn,
   IsNotEmpty,
@@ -101,4 +102,13 @@ export class CrearUsuarioPlataformaDto {
   @IsOptional()
   @IsUUID()
   barberiaId?: string;
+
+  /**
+   * Fase 2 · segunda confirmación: si la sede ya tiene administrador activo,
+   * enviar `true` degrada al anterior (vínculo INACTIVO, cuenta intacta) y
+   * crea/activa el nuevo.
+   */
+  @IsOptional()
+  @IsBoolean()
+  reemplazarAdminActual?: boolean;
 }

@@ -93,6 +93,8 @@ export interface CrearUsuarioRequest {
   rolNombre: RolPlataforma;
   /** Obligatorio para ADMIN_BARBERIA y BARBERO; prohibido para roles GLOBAL. */
   barberiaId?: string;
+  /** Segunda confirmación: reemplaza al admin activo de la sede. */
+  reemplazarAdminActual?: boolean;
 }
 
 /**
