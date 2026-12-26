@@ -64,7 +64,7 @@ describe('AdminPersonalComponent', () => {
         },
         {
           provide: AuthService,
-          useValue: { authState: signal({ user: { roles: ['ADMINISTRADOR'] }, isAuthenticated: true }) },
+          useValue: { authState: signal({ user: { roles: ['ADMIN_BARBERIA'] }, isAuthenticated: true }) },
         },
         { provide: ToastService, useValue: { success, error, warning, info: vi.fn() } },
         { provide: HorariosService, useValue: { agregarExcepcionBarbero: vi.fn(() => of({})) } },

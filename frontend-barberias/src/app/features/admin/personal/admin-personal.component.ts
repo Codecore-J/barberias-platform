@@ -125,7 +125,7 @@ import { AuthService } from '../../../auth/auth.service';
                   </div>
                 </div>
 
-                @if (miembro.roles.includes('ADMIN_BARBERIA')) {
+                @if (miembro.roles.includes('ADMIN_BARBERIA') && puedeGestionarPersonal()) {
                   <label class="flex items-center gap-2 text-xs text-zinc-300 mt-2">
                     <input
                       type="checkbox"
@@ -624,7 +624,7 @@ export class AdminPersonalComponent implements OnInit {
 
   readonly puedeGestionarPersonal = computed(() => {
     const roles = this.authService.authState().user?.roles ?? [];
-    return roles.includes('ADMINISTRADOR') || roles.includes('ADMIN_BARBERIA');
+    return roles.includes('ADMIN_BARBERIA');
   });
 
   private readonly fb = inject(FormBuilder);
@@ -711,8 +711,8 @@ export class AdminPersonalComponent implements OnInit {
   // Nueva propiedad para botón de invitar - admin global siempre puede invitar
   readonly puedeMostrarBotonInvitar = computed(() => {
     const roles = this.authService.authState().user?.roles ?? [];
-    // ADMINISTRADOR global y ADMIN_BARBERIA pueden invitar personal
-    return roles.includes('ADMINISTRADOR') || roles.includes('ADMIN_BARBERIA');
+    // Solo el ADMIN_BARBERIA de la sede invita personal; el global supervisa en solo lectura.
+    return roles.includes('ADMIN_BARBERIA');
   });
 
   ngOnInit() {

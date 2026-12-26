@@ -49,17 +49,18 @@ describe('AnalyticsController', () => {
     await expect(controller.getAnalytics('shop-1', {} as any, user as any)).rejects.toBeInstanceOf(ForbiddenException);
   });
 
-  // T-11 · Antes: «permite a ADMINISTRADOR global» (esperaba 200 y las fechas
-  // propagadas). Ahora: espera 403. Por qué: la analítica de sede es
-  // `caja.ver_y_cerrar` (ADMIN_BARBERIA del vínculo exacto); el administrador
-  // global quedó fuera de la operación de sede y su lectura de red vive en
-  // `PlataformaAnalyticsController` (`GET /analytics/plataforma/hoy`).
-  it('rechaza a ADMINISTRADOR global con 403 (fuera de la operación de sede)', async () => {
+  // 26 dic 2026 · el ADMINISTRADOR global supervisa la analítica de sede en
+  // solo lectura (GET abierto); la escritura (export) sigue siendo solo del
+  // ADMIN_BARBERIA de la sede.
+  it('permite a ADMINISTRADOR global en solo lectura', async () => {
     const user = { roles: [ROL_ADMINISTRADOR], rolesDetallados: [] };
-    await expect(
-      controller.getAnalytics('shop-1', { desde: '2026-10-01', hasta: '2026-10-31' } as any, user as any),
-    ).rejects.toBeInstanceOf(ForbiddenException);
-    expect(service.getShopAnalytics).not.toHaveBeenCalled();
+    const result = await controller.getAnalytics(
+      'shop-1',
+      { desde: '2026-10-01', hasta: '2026-10-31' } as any,
+      user as any,
+    );
+    expect(result).toEqual({ ok: true });
+    expect(service.getShopAnalytics).toHaveBeenCalledWith('shop-1', '2026-10-01', '2026-10-31');
   });
 
   describe('exportCsv', () => {

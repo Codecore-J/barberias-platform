@@ -1411,13 +1411,16 @@ export class BarberiaService {
    * administrador. Un BARBERO recibe el resto de campos sin esos dos.
    */
   async findPersonal(barberiaId: string, usuario: UsuarioAutenticado) {
-    const esGlobal = !!usuario && this.esAdministrador(usuario);
-    const esAdmin =
-      esGlobal ||
-      (!!usuario &&
-        this.tieneAlgunRolEnBarberia(barberiaId, usuario, ['ADMIN_BARBERIA']));
+    const esAdminDeSede =
+      !!usuario &&
+      this.tieneAlgunRolEnBarberia(barberiaId, usuario, ['ADMIN_BARBERIA']);
+    // 26 dic 2026 · el ADMINISTRADOR global entra en modo solo lectura: puede
+    // leer el listado, pero NO ve el contacto (correo/teléfono), igual que un
+    // BARBERO. Solo el ADMIN_BARBERIA real de la sede ve esos datos.
+    const esAdmin = esAdminDeSede;
     const puedeLeer =
-      esAdmin ||
+      esAdminDeSede ||
+      (!!usuario && this.esAdministrador(usuario)) ||
       (!!usuario &&
         this.tieneAlgunRolEnBarberia(barberiaId, usuario, ['BARBERO']));
 

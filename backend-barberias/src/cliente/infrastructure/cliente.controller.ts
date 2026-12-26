@@ -13,7 +13,7 @@ export class ClienteController {
   // `ADMIN` no existe en el catálogo de roles: quien lo tuviera no podría
   // autenticarse nunca. El ADMIN_BARBERIA de la sede es quien gestiona a sus
   // clientes, así que es el rol que corresponde aquí.
-  @Roles('BARBERO', 'ADMIN_BARBERIA')
+  @Roles('BARBERO', 'ADMIN_BARBERIA', 'ADMINISTRADOR')
   obtenerFicha(
     @Param('id', ParseUUIDPipe) clienteId: string,
     // Fase 5 (Punto 5.3): la sede sale de la ruta, nunca de una cabecera.
