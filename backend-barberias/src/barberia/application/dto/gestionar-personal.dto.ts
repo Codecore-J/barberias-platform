@@ -59,6 +59,16 @@ export class InvitarPersonalDto {
   @IsOptional()
   @IsBoolean()
   conservarRolAdministrador?: boolean;
+
+  /**
+   * Fase 2 · segunda confirmación: si la sede ya tiene un administrador activo,
+   * la primera invitación responde 409 `SEDE_YA_TIENE_ADMIN`. Reenviarla con
+   * este flag en `true` degrada al administrador anterior (vínculo INACTIVO,
+   * cuenta intacta) y crea/activa el nuevo.
+   */
+  @IsOptional()
+  @IsBoolean()
+  reemplazarAdminActual?: boolean;
 }
 
 /**

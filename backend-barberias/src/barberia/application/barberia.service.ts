@@ -888,10 +888,33 @@ export class BarberiaService {
             );
           }
 
-          // Fase 1 · 1.1: nombrar un segundo administrador se rechaza igual que
-          // en el alta de plataforma, venga por la puerta que venga.
+          // Fase 2 · segunda confirmación: con el flag se degrada al admin
+          // anterior (vínculo INACTIVO) y se promueve al existente; sin él se
+          // mantiene el 409 `SEDE_YA_TIENE_ADMIN` para pedir confirmación.
           if (rol.nombre === ROL_ADMIN_BARBERIA) {
-            await asegurarSedeSinAdmin(tx, barberiaId, usuarioExistente.id);
+            if (dto.reemplazarAdminActual === true) {
+              const adminAnterior = await tx.usuarioRol.findFirst({
+                where: {
+                  barberiaId,
+                  estado: 'ACTIVO',
+                  rol: { nombre: ROL_ADMIN_BARBERIA },
+                  usuarioId: { not: usuarioExistente.id },
+                },
+                select: { id: true },
+              });
+              if (adminAnterior) {
+                await tx.usuarioRol.update({
+                  where: { id: adminAnterior.id },
+                  data: { estado: 'INACTIVO' },
+                });
+              }
+              await tx.barberia.update({
+                where: { id: barberiaId },
+                data: { responsableId: usuarioExistente.id },
+              });
+            } else {
+              await asegurarSedeSinAdmin(tx, barberiaId, usuarioExistente.id);
+            }
           }
 
           // Fase 1 · 1.2: invitar como BARBERO a quien administra la sede
@@ -1018,12 +1041,28 @@ export class BarberiaService {
             `El rol ${dto.rolNombre} no existe en el catálogo.`,
           );
 
-        // Fase 3 · la comprobación también cubre la cuenta NUEVA. Antes solo se
-        // hacía al reutilizar una cuenta existente, así que invitar a un correo
-        // desconocido como ADMIN_BARBERIA creaba el segundo dueño sin resistencia
-        // (hallazgo de la suite E2E).
+        // Fase 3 · la comprobación también cubre la cuenta NUEVA. Con el flag
+        // de segunda confirmación se degrada al admin anterior y se crea el
+        // nuevo; sin él se mantiene el 409 `SEDE_YA_TIENE_ADMIN`.
         if (rol.nombre === ROL_ADMIN_BARBERIA) {
-          await asegurarSedeSinAdmin(tx, barberiaId);
+          if (dto.reemplazarAdminActual === true) {
+            const adminAnterior = await tx.usuarioRol.findFirst({
+              where: {
+                barberiaId,
+                estado: 'ACTIVO',
+                rol: { nombre: ROL_ADMIN_BARBERIA },
+              },
+              select: { id: true },
+            });
+            if (adminAnterior) {
+              await tx.usuarioRol.update({
+                where: { id: adminAnterior.id },
+                data: { estado: 'INACTIVO' },
+              });
+            }
+          } else {
+            await asegurarSedeSinAdmin(tx, barberiaId);
+          }
         }
 
         const telefonoExistente = await tx.usuario.findFirst({
@@ -1064,6 +1103,13 @@ export class BarberiaService {
             },
           },
         });
+        if (rol.nombre === ROL_ADMIN_BARBERIA && dto.reemplazarAdminActual === true) {
+          await tx.barberia.update({
+            where: { id: barberiaId },
+            data: { responsableId: usuario.id },
+          });
+        }
+
         if (rol.nombre === ROL_ADMIN_BARBERIA) {
           const u = await tx.usuario.findUnique({
             where: { id: usuario.id },
@@ -1089,7 +1135,6 @@ export class BarberiaService {
             }
           }
         }
-
         await this.auditoria.registrarEvento(
           {
             usuarioId: solicitante.id,

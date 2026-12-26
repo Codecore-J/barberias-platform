@@ -485,7 +485,31 @@ import { AuthService } from '../../../auth/auth.service';
                 de forma segura.
               </p>
             </div>
-            @if (errorPersonal()) {
+            @if (adminConflictoSede(); as adminConflicto) {
+              <div role="alert" class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm space-y-2">
+                <p>
+                  Esta sede ya cuenta con el administrador {{ adminConflicto.correo }}
+                  ({{ adminConflicto.nombreCompleto }}). ¿Quieres reemplazarlo?
+                </p>
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    (click)="cerrarFormularioPersonal()"
+                    class="flex-1 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-white/5 hover:bg-white/10"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    (click)="confirmarReemplazoAdmin()"
+                    [disabled]="guardandoPersonal()"
+                    class="flex-1 py-2 rounded-lg text-xs font-bold text-zinc-950 bg-amber-500 hover:bg-amber-400 disabled:opacity-50"
+                  >
+                    {{ guardandoPersonal() ? 'Reemplazando…' : 'Confirmar reemplazo' }}
+                  </button>
+                </div>
+              </div>
+            } @else if (errorPersonal()) {
               <p role="alert" class="text-sm text-rose-300">{{ errorPersonal() }}</p>
             }
             <div modal-footer class="flex gap-3 pt-4 border-t border-white/5">
@@ -665,6 +689,8 @@ export class AdminPersonalComponent implements OnInit {
   modoFormulario = signal<'invitar' | 'editar'>('invitar');
   guardandoPersonal = signal(false);
   errorPersonal = signal<string | null>(null);
+  adminConflictoSede = signal<{ id: string; correo: string; nombreCompleto: string } | null>(null);
+  reemplazandoAdmin = signal(false);
   miembroSeleccionado = signal<Personal | null>(null);
   /** Aviso de que el correo escrito ya administra esta sede. */
   avisoCuentaAdmin = signal<string | null>(null);
@@ -882,6 +908,8 @@ export class AdminPersonalComponent implements OnInit {
     this.formularioPersonalAbierto.set(false);
     this.miembroSeleccionado.set(null);
     this.errorPersonal.set(null);
+    this.adminConflictoSede.set(null);
+    this.reemplazandoAdmin.set(false);
   }
 
   guardarInvitacion(): void {
@@ -906,12 +934,17 @@ export class AdminPersonalComponent implements OnInit {
       ...(resto.rolNombre === 'BARBERO'
         ? { conservarRolAdministrador: conservarRolAdministrador === true }
         : {}),
+      ...(this.reemplazandoAdmin()
+        ? { reemplazarAdminActual: true }
+        : {}),
     };
     this.guardandoPersonal.set(true);
     this.errorPersonal.set(null);
     this.personalService.invitarMiembro(dto).subscribe({
       next: (miembro) => {
         this.guardandoPersonal.set(false);
+        this.adminConflictoSede.set(null);
+        this.reemplazandoAdmin.set(false);
         this.personal.update((actual) => [...actual, miembro]);
         this.cerrarFormularioPersonal();
         this.toast.success(
@@ -946,15 +979,21 @@ export class AdminPersonalComponent implements OnInit {
 
     if (codigo === 'SEDE_YA_TIENE_ADMIN') {
       const admin = adminActualDe(err);
+      this.adminConflictoSede.set(admin);
       const mensaje = admin
-        ? `Esta sede ya cuenta con el administrador ${admin.correo} (${admin.nombreCompleto}). No se puede asignar un segundo dueño.`
+        ? `Esta sede ya cuenta con el administrador ${admin.correo} (${admin.nombreCompleto}). ¿Quieres reemplazarlo?`
         : mensajeDeError(err, 'La sede ya tiene un administrador activo.');
       this.errorPersonal.set(mensaje);
-      this.toast.error(mensaje, 'Sede con administrador');
       return;
     }
 
     this.manejarErrorPersonal(err, 'No se pudo crear el miembro.');
+  }
+
+  confirmarReemplazoAdmin(): void {
+    if (this.guardandoPersonal()) return;
+    this.reemplazandoAdmin.set(true);
+    this.guardarInvitacion();
   }
 
   guardarEdicionPersonal(): void {

@@ -940,7 +940,17 @@ export class UsuariosPlataformaService {
         // no tiene sentido hashear la contraseña ni abrir el alta, y así la
         // cuenta no llega a existir cuando se rechaza (nada de huérfanos).
         if (rol.nombre === ROL_ADMIN_BARBERIA && barberiaId) {
-          await asegurarSedeSinAdmin(tx, barberiaId);
+          if (dto.reemplazarAdminActual === true) {
+            const adminAnterior = await tx.usuarioRol.findFirst({
+              where: { barberiaId, estado: 'ACTIVO', rol: { nombre: ROL_ADMIN_BARBERIA } },
+              select: { id: true },
+            });
+            if (adminAnterior) {
+              await tx.usuarioRol.update({ where: { id: adminAnterior.id }, data: { estado: 'INACTIVO' } });
+            }
+          } else {
+            await asegurarSedeSinAdmin(tx, barberiaId);
+          }
         }
 
         const usuario = await tx.usuario.create({
@@ -967,6 +977,10 @@ export class UsuariosPlataformaService {
         await tx.usuarioRol.create({
           data: { usuarioId: usuario.id, rolId: rol.id, barberiaId },
         });
+
+        if (rol.nombre === ROL_ADMIN_BARBERIA && barberiaId && dto.reemplazarAdminActual === true) {
+          await tx.barberia.update({ where: { id: barberiaId }, data: { responsableId: usuario.id } });
+        }
 
         if (crearBarberoTambien && rolBarbero && barberiaId) {
           await tx.usuarioRol.create({
