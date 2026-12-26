@@ -20,12 +20,13 @@ import {
 } from '../../core/services/catalogo-hibrido.service';
 import { TenantService } from '../../core/services/tenant.service';
 import { AuthService } from '../../auth/auth.service';
+import { VistaAdminService } from '../../core/services/vista-admin.service';
 import { FichaClienteDrawerComponent } from '../clientes/components/ficha-cliente-drawer/ficha-cliente-drawer.component';
 import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
 import { CobroModalComponent } from './components/cobro-modal/cobro-modal.component';
 import { WalkInModalComponent } from './components/walk-in-modal/walk-in-modal.component';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
-import { rolEfectivo } from '../../core/utils/rol';
+import { rolEfectivo, esCuentaDualAdminBarbero } from '../../core/utils/rol';
 import { puedeAbrirFichaDeCliente } from './agenda-ficha';
 
 @Component({
@@ -562,6 +563,7 @@ export class AdminAgendaComponent {
   private readonly catalogoHibrido = inject(CatalogoHibridoService);
   protected readonly tenantService = inject(TenantService);
   protected readonly authService = inject(AuthService);
+  protected readonly vistaAdmin = inject(VistaAdminService);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
   private readonly destroyRef = inject(DestroyRef);
@@ -664,10 +666,16 @@ export class AdminAgendaComponent {
     ),
   );
 
-  /** T-18 · ¿la sesión es de un barbero raso (no de la sede)? */
-  protected readonly esSoloBarbero = computed(
-    () => rolEfectivo(this.authService.authState().user?.roles) === 'BARBERO',
-  );
+  /** T-18 · ¿la sesión es de un barbero raso (no de la sede)?
+   * Para una cuenta dual ADMIN_BARBERIA + BARBERO, el selector "Atender clientes"
+   * (vista='barbero') la convierte en barbero raso: solo ve su propia columna. */
+  protected readonly esSoloBarbero = computed(() => {
+    const roles = this.authService.authState().user?.roles;
+    if (esCuentaDualAdminBarbero(roles) && this.vistaAdmin.vista() === 'barbero') {
+      return true;
+    }
+    return rolEfectivo(roles) === 'BARBERO';
+  });
 
   /** ADMINISTRADOR global sin rol de sede: no tiene `personal.gestionar`. */
   protected readonly esAdminPlataforma = computed(() => {
