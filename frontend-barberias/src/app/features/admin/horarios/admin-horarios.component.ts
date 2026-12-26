@@ -542,7 +542,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                       <th class="py-3 px-4">Fecha</th>
                       <th class="py-3 px-4">Tipo</th>
                       <th class="py-3 px-4">Horario</th>
-                      <th class="py-3 px-4">Motivo / Descripción</th>
+                      <th class="py-3 px-4 hidden xl:table-cell">Motivo / Descripción</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-zinc-800/60 text-zinc-300">
@@ -569,7 +569,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                             <span class="text-zinc-400">Todo el día</span>
                           }
                         </td>
-                        <td class="py-3.5 px-4 text-zinc-400">
+                        <td class="py-3.5 px-4 text-zinc-400 hidden xl:table-cell">
                           {{ exc.motivo || 'Sin descripción' }}
                         </td>
                       </tr>
@@ -656,8 +656,8 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                     <tr>
                       <th class="py-3 px-4">Fecha</th>
                       <th class="py-3 px-4">Horario</th>
-                      <th class="py-3 px-4">Motivo</th>
-                      <th class="py-3 px-4">Liberación Auto</th>
+                      <th class="py-3 px-4 hidden xl:table-cell">Motivo</th>
+                      <th class="py-3 px-4 hidden xl:table-cell">Liberación Auto</th>
                       <th class="py-3 px-4 text-right">Acción</th>
                     </tr>
                   </thead>
@@ -673,10 +673,10 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                             {{ formatearHora(b.horaInicio) }} - {{ formatearHora(b.horaFin) }}
                           </span>
                         </td>
-                        <td class="py-3.5 px-4 text-zinc-300">
+                        <td class="py-3.5 px-4 text-zinc-300 hidden xl:table-cell">
                           {{ b.motivo || 'Bloqueo manual' }}
                         </td>
-                        <td class="py-3.5 px-4">
+                        <td class="py-3.5 px-4 hidden xl:table-cell">
                           @if (b.jobId) {
                             <span class="inline-flex items-center gap-1 text-[11px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                               <i class="pi pi-bolt text-[9px]"></i> BullMQ Auto

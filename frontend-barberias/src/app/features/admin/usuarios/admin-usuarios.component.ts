@@ -512,7 +512,7 @@ interface TarjetaSede {
                   <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[110px]">
                     Estado
                   </th>
-                  <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[120px]">
+                  <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[120px] hidden xl:table-cell">
                     Fecha de Registro
                   </th>
                   <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[160px]">
@@ -534,7 +534,7 @@ interface TarjetaSede {
                         {{ usuario.correo }}
                       </div>
                       @if (usuario.telefono) {
-                        <div class="text-[11px] text-zinc-400 font-mono truncate">
+                        <div class="text-[11px] text-zinc-400 font-mono truncate hidden xl:block">
                           {{ usuario.telefono }}
                         </div>
                       }
@@ -548,7 +548,7 @@ interface TarjetaSede {
                         {{ etiquetaEstado(usuario.estadoCuenta) }}
                       </span>
                     </td>
-                    <td class="p-3 text-zinc-400 whitespace-nowrap">
+                    <td class="p-3 text-zinc-400 whitespace-nowrap hidden xl:table-cell">
                       {{ usuario.fechaRegistro ? (usuario.fechaRegistro | date: 'dd MMM yyyy') : '—' }}
                     </td>
                     <td class="p-3">
