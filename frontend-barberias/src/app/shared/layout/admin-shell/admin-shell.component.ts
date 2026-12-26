@@ -16,6 +16,7 @@ import { AuthService } from '../../../auth/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TenantService } from '../../../core/services/tenant.service';
 import { ETIQUETA_ROL, RolSesion, rolEfectivo, esCuentaDualAdminBarbero } from '../../../core/utils/rol.js';
+import { VistaAdminService } from '../../../core/services/vista-admin.service';
 import {
   gruposVisiblesPara,
   type GrupoNav,
@@ -549,9 +550,8 @@ export class AdminShellComponent implements AfterViewChecked {
   readonly compacto = computed(() => this.colapsado() && !this.drawerAbierto());
 
   /** Vista elegida por una cuenta dual ADMIN_BARBERIA + BARBERO. */
-  readonly vista = signal<'admin' | 'barbero'>(
-    localStorage.getItem('vista_admin_barbero') === 'barbero' ? 'barbero' : 'admin',
-  );
+  readonly vistaAdmin = inject(VistaAdminService);
+  readonly vista = this.vistaAdmin.vista;
 
   readonly esCuentaDual = computed(() =>
     esCuentaDualAdminBarbero(this.authService.authState().user?.roles),
@@ -688,12 +688,7 @@ export class AdminShellComponent implements AfterViewChecked {
   }
 
   cambiarVista(vista: 'admin' | 'barbero'): void {
-    this.vista.set(vista);
-    try {
-      localStorage.setItem('vista_admin_barbero', vista);
-    } catch {
-      /* ignore */
-    }
+    this.vistaAdmin.set(vista);
   }
 
   /**

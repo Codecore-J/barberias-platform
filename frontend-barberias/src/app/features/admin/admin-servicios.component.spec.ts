@@ -50,7 +50,7 @@ describe('AdminServiciosComponent · descripción del servicio (T-22)', () => {
         provideHttpClientTesting(),
         { provide: ServiciosService, useValue: servicios },
         { provide: CatalogoHibridoService, useValue: { categorias: signal([]), cargarCategorias: vi.fn(() => of([])) } },
-        { provide: TenantService, useValue: { nombreBarberiaActiva: () => 'Sede QA' } },
+        { provide: TenantService, useValue: { nombreBarberiaActiva: () => 'Sede QA', tieneBarberiaActiva: () => true, barberiaActivaId: () => 'sede-qa' } },
         {
           provide: AuthService,
           useValue: { authState: signal({ user: { roles: ['ADMIN_BARBERIA'] } }) },

@@ -465,8 +465,11 @@ export class AdminServiciosComponent implements OnInit {
 
   ngOnInit() {
     // E2-07: el panel necesita ver combos e inactivos para poder reactivarlos.
-    this.serviciosService.cargarServicios(true).subscribe();
-    this.catalogoService.cargarCategorias().subscribe();
+    // No se piden categorías/combos/servicios si no hay sede activa (evita 403 sobre sedes borradas).
+    if (this.tenantService.tieneBarberiaActiva()) {
+      this.serviciosService.cargarServicios(true).subscribe();
+      this.catalogoService.cargarCategorias().subscribe();
+    }
 
     // Si se activa/desactiva esCombo, reiniciar serviciosComboIds
     this.form.get('esCombo')?.valueChanges.subscribe(isCombo => {

@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, AfterViewInit, computed, inject, signal, ViewChild, ElementRef } from '@angular/core';
 import { UsuariosService } from '../../core/services/usuarios.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -131,9 +131,24 @@ interface CamposEditables {
           <div class="relative">
             <i class="pi pi-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
             <input
+              #buscarSedes
               type="search"
               [value]="filtro()"
-              (input)="filtro.set($any($event.target).value)"
+              (input)="alCambiarFiltro($event)"
+              (focus)="programarDescarteAutofillFiltro()"
+              (click)="programarDescarteAutofillFiltro()"
+              (beforeinput)="marcarEscrituraFiltro()"
+              (paste)="marcarEscrituraFiltro()"
+              (cut)="marcarEscrituraFiltro()"
+              (compositionstart)="marcarEscrituraFiltro()"
+              id="buscar-sedes-plataforma"
+              name="q-buscar-sedes"
+              autocomplete="one-time-code"
+              inputmode="search"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              data-lpignore="true"
               placeholder="Buscar sede por nombre, ubicación o código…"
               aria-label="Buscar sede"
               class="w-full bg-zinc-900/60 border border-white/10 rounded-xl pl-11 pr-10 py-3 text-sm text-white placeholder:text-zinc-400 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
@@ -751,7 +766,7 @@ interface CamposEditables {
     </div>
   `
 })
-export class BarberiasComponent implements OnInit {
+export class BarberiasComponent implements OnInit, AfterViewInit {
   protected readonly tenantService = inject(TenantService);
   protected readonly authService = inject(AuthService);
   protected readonly miEstado = inject(MiEstadoService);
@@ -812,6 +827,12 @@ export class BarberiasComponent implements OnInit {
 
   showVincularModal = signal(false);
 
+  /** Buscador de sedes: protección contra autofill del navegador (igual que usuarios). */
+  @ViewChild('buscarSedes') private buscarSedesInput?: ElementRef<HTMLInputElement>;
+  private intencionEscrituraFiltro = false;
+  private intencionEscrituraFiltroTimer?: ReturnType<typeof setTimeout>;
+  private temporizadoresAutofillFiltro: ReturnType<typeof setTimeout>[] = [];
+
   /**
    * P3 · sede cuyo `PATCH /select` está en vuelo. Bloquea el botón para que no
    * se pulse dos veces ni se navegue antes de que el backend fije el contexto.
@@ -863,6 +884,46 @@ export class BarberiasComponent implements OnInit {
     this.filtro.set('');
   }
 
+  marcarEscrituraFiltro(): void {
+    this.intencionEscrituraFiltro = true;
+    if (this.intencionEscrituraFiltroTimer) clearTimeout(this.intencionEscrituraFiltroTimer);
+    this.intencionEscrituraFiltroTimer = setTimeout(() => {
+      this.intencionEscrituraFiltro = false;
+      this.intencionEscrituraFiltroTimer = undefined;
+    }, 250);
+  }
+
+  programarDescarteAutofillFiltro(): void {
+    for (const retraso of [50, 300]) {
+      this.temporizadoresAutofillFiltro.push(
+        setTimeout(() => this.descartarAutofillFiltro(), retraso),
+      );
+    }
+  }
+
+  private descartarAutofillFiltro(): void {
+    if (this.intencionEscrituraFiltro) return;
+    const input = this.buscarSedesInput?.nativeElement;
+    if (input && input.value !== this.filtro()) {
+      input.value = this.filtro();
+    }
+  }
+
+  alCambiarFiltro(event: Event): void {
+    const valor = (event.target as HTMLInputElement).value;
+    const vieneDelUsuario = this.intencionEscrituraFiltro;
+    this.intencionEscrituraFiltro = false;
+    if (this.intencionEscrituraFiltroTimer) {
+      clearTimeout(this.intencionEscrituraFiltroTimer);
+      this.intencionEscrituraFiltroTimer = undefined;
+    }
+    if (!vieneDelUsuario) {
+      this.descartarAutofillFiltro();
+      return;
+    }
+    this.filtro.set(valor);
+  }
+
   private normalizar(texto: string): string {
     return texto
       .normalize('NFD')
@@ -882,6 +943,7 @@ export class BarberiasComponent implements OnInit {
   readonly verificandoPasswordEliminacion = signal(false);
   private passwordVerifyTimerEliminacion: ReturnType<typeof setTimeout> | null = null;
   private passwordVerifySeqEliminacion = 0;
+  private passwordVerifySubEliminacion: { unsubscribe(): void } | null = null;
   readonly nombreConfirmacionEliminacion = this.password;
   readonly mostrarPasswordEliminacionSede = signal(false);
   readonly eliminandoSede = signal(false);
@@ -896,6 +958,14 @@ export class BarberiasComponent implements OnInit {
    * `GET /shops/all`, el inventario completo, y solo la ve el superadmin.
    */
   readonly sedesSuspendidas = signal<BarberiaResumen[]>([]);
+
+  ngAfterViewInit(): void {
+    for (const retraso of [0, 250, 600, 1200]) {
+      this.temporizadoresAutofillFiltro.push(
+        setTimeout(() => this.descartarAutofillFiltro(), retraso),
+      );
+    }
+  }
 
   ngOnInit() {
     // El inventario completo no depende del listado de activas: se pide a la
@@ -1284,6 +1354,8 @@ export class BarberiasComponent implements OnInit {
 
   abrirEliminacion(barberia: BarberiaResumen): void {
     this.passwordVerifySeqEliminacion += 1;
+    this.passwordVerifySubEliminacion?.unsubscribe();
+    this.passwordVerifySubEliminacion = null;
     this.errorEliminacion.set(null);
     this.password.set('');
     this.passwordValida.set(false);
@@ -1298,6 +1370,8 @@ export class BarberiasComponent implements OnInit {
   cerrarEliminacion(): void {
     if (this.eliminandoSede()) return;
     this.passwordVerifySeqEliminacion += 1;
+    this.passwordVerifySubEliminacion?.unsubscribe();
+    this.passwordVerifySubEliminacion = null;
     this.barberiaAEliminar.set(null);
     this.password.set('');
     this.passwordValida.set(false);
@@ -1318,6 +1392,8 @@ export class BarberiasComponent implements OnInit {
       clearTimeout(this.passwordVerifyTimerEliminacion);
       this.passwordVerifyTimerEliminacion = null;
     }
+    this.passwordVerifySubEliminacion?.unsubscribe();
+    this.passwordVerifySubEliminacion = null;
     const recortado = valor.trim();
     if (recortado.length === 0) {
       this.verificandoPasswordEliminacion.set(false);
@@ -1325,9 +1401,8 @@ export class BarberiasComponent implements OnInit {
     }
     this.verificandoPasswordEliminacion.set(true);
     this.passwordVerifyTimerEliminacion = setTimeout(() => {
-      this.authService.verifyPassword(recortado).subscribe({
+      this.passwordVerifySubEliminacion = this.authService.verifyPassword(recortado).subscribe({
         next: () => {
-          // Una respuesta vieja no puede validar la contraseña nueva.
           if (seq !== this.passwordVerifySeqEliminacion) return;
           this.passwordValida.set(true);
           this.verificandoPasswordEliminacion.set(false);
@@ -1355,6 +1430,10 @@ export class BarberiasComponent implements OnInit {
         this.barberiaAEliminar.set(null);
         this.password.set('');
         this.tenantService.purgarBarberia(objetivo.id);
+        this.filtro.set('');
+        this.filtroEstadoSedes.set('activas');
+        const inputBusqueda = this.buscarSedesInput?.nativeElement;
+        if (inputBusqueda) inputBusqueda.value = '';
         this.avisar(`Sede «${objetivo.nombre}» eliminada definitivamente.`);
         this.tenantService
           .cargarBarberias({ autoSeleccionar: !this.esSuperadmin(), forzarRecarga: true })
