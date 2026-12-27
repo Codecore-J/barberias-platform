@@ -208,11 +208,11 @@ const SONDA_LIMITE_MS = 90_000;
                   <div class="space-y-1.5">
                     <label for="recoveryEmail" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Correo Electrónico</label>
                     <input id="recoveryEmail" type="email" name="correo" autocomplete="email" formControlName="correo" placeholder="tu@correo.com"
-                           class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors shadow-inner text-sm">
+                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm">
                   </div>
 
                   <button type="submit" [disabled]="forgotForm.invalid || isRecoveryLoading()"
-                          class="w-full py-3.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-md hover:shadow-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer mt-2">
+                          class="btn btn-primary btn-acceso w-full py-3.5 text-sm uppercase tracking-[0.3em] font-sans">
                     @if (isRecoveryLoading()) {
                       <i class="pi pi-spin pi-spinner"></i> Enviando...
                     } @else {
@@ -231,7 +231,7 @@ const SONDA_LIMITE_MS = 90_000;
                   <div class="space-y-1.5">
                     <label for="recoveryToken" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Token de Recuperación</label>
                     <input id="recoveryToken" type="text" name="token" autocomplete="one-time-code" formControlName="token" placeholder="Pega el token aquí"
-                           class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors shadow-inner text-sm font-mono">
+                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm font-mono">
                     <!--
                       T-28 · el validador exige 10 caracteres y el botón se
                       deshabilita sin decir por qué: el usuario con un token
@@ -252,7 +252,7 @@ const SONDA_LIMITE_MS = 90_000;
                   <div class="space-y-1.5">
                     <label for="recoveryNewPassword" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Nueva Contraseña (mín. 8 caracteres)</label>
                     <input id="recoveryNewPassword" type="password" name="newPassword" autocomplete="new-password" formControlName="newPassword" placeholder="••••••••"
-                           class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors shadow-inner text-sm">
+                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm">
                   </div>
 
                   <button type="submit" [disabled]="resetForm.invalid || isRecoveryLoading()"

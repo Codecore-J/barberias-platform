@@ -5,6 +5,7 @@ import type { Observable } from 'rxjs';
 import type { SendOtpResponseDto } from '../interfaces/auth.interface';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
+import { BackgroundRotatorComponent, FondoRotativo } from '../background-rotator.component';
 import { PARAM_RETURN_URL, returnUrlSeguro } from '../../core/utils/return-url.util';
 import { mensajeDeError } from '../../core/utils/error-message';
 
@@ -29,131 +30,147 @@ import { mensajeDeError } from '../../core/utils/error-message';
 @Component({
   selector: 'app-verify-otp',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, BackgroundRotatorComponent],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-obsidian px-4 py-8 sm:py-12 perspective-1200 overflow-x-hidden relative">
+    <div class="relative min-h-screen bg-[#0d0c0b] text-[#ece4d4] font-sans">
 
-      <!-- Mismo fondo que login y registro para una identidad única -->
-      <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-40 scale-105" />
-        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/80 via-obsidian/60 to-obsidian/95"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
+      <!-- Fondo difuminado para móvil (<820px) -->
+      <div class="absolute inset-0 min-[820px]:hidden">
+        <app-background-rotator [fondos]="fondos" class="block absolute inset-0"></app-background-rotator>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#0d0c0b]/80 to-[#0d0c0b]/95"></div>
+        <div class="absolute inset-0 backdrop-blur-sm"></div>
       </div>
 
-      <div class="relative z-10 my-auto w-full max-w-md transform-style-3d animate-fade-in-up">
+      <div class="relative z-10 grid min-h-screen min-[820px]:grid-cols-2">
 
-        <div class="card p-6 sm:p-8 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl ring-1 ring-amber-500/20">
+        <!-- Panel de marca (izquierda) -->
+        <section class="hidden min-[820px]:relative min-[820px]:flex min-[820px]:flex-col min-[820px]:justify-between min-[820px]:p-14 overflow-hidden">
+          <app-background-rotator [fondos]="fondos" class="block absolute inset-0"></app-background-rotator>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0d0c0b]/95 via-[#0d0c0b]/40 to-[#0d0c0b]/20"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#0d0c0b]/30"></div>
 
-          <div class="text-center space-y-2 mb-6 sm:mb-8">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-3 sm:mb-4">
-              <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center">
-                <i class="pi pi-envelope text-amber-400 text-2xl"></i>
-              </div>
+          <div class="relative z-10">
+            <div class="inline-flex items-center justify-center w-20 h-20 border border-[#c9a35a]/70 bg-[#0d0c0b]/95">
+              <span class="font-display text-3xl text-[#c9a35a] tracking-widest">IB</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-wide">VERIFICA TU <span class="gold-gradient-text">CORREO</span></h1>
-            <p class="text-zinc-400 text-sm">
-              Ingresa el código de 6 dígitos que enviamos por correo
-              @if (authService.authState().user?.correo; as correo) {
-                <span class="block text-amber-300 font-semibold mt-1 break-all">{{ correo }}</span>
-              }
+          </div>
+
+          <div class="relative z-10 space-y-4">
+            <h1 class="font-display text-6xl leading-none text-[#f1d89a]">Imperial Barbers</h1>
+            <p class="font-display italic text-lg text-[#ece4d4]/90 max-w-md">
+              Verifica tu correo y entra.
             </p>
           </div>
 
-          <form [formGroup]="codigoForm" (ngSubmit)="verificar()" class="space-y-5">
+          <div class="relative z-10">
+            <p class="uppercase tracking-[0.35em] text-xs text-[#8d8170]">
+              Acceso reservado · Est. 2026
+            </p>
+          </div>
+        </section>
+
+        <!-- Panel de acceso (derecha) -->
+        <section class="flex items-center justify-center px-6 py-10 min-[820px]:px-16">
+          <div class="w-full max-w-md space-y-8">
 
             <div class="space-y-2">
-              <label for="codigo" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Código de verificación</label>
-              <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
-                     formControlName="codigo" placeholder="000000"
-                     (input)="soloDigitos($event)"
-                     class="w-full text-center tracking-[0.6em] text-2xl font-bold bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-4 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
-                     [ngClass]="{'border-red-500/50 focus:ring-red-500/50 focus:border-red-500/50': codigoForm.get('codigo')?.invalid && codigoForm.get('codigo')?.touched}">
+              <p class="uppercase tracking-[0.35em] text-xs text-[#8d8170]">Verificación</p>
+              <h2 class="font-display text-4xl text-[#f1d89a]">Verificar correo</h2>
+              <p class="font-display italic text-sm text-[#8d8170]">
+                Ingresa el código de 6 dígitos que enviamos por correo
+                @if (authService.authState().user?.correo; as correo) {
+                  <span class="block text-[#c9a35a] font-semibold mt-1 break-all">{{ correo }}</span>
+                }
+              </p>
             </div>
 
-            @if (error()) {
-              <div class="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl p-3 flex items-center gap-2">
-                <i class="pi pi-exclamation-circle text-lg"></i> {{ error() }}
-              </div>
-            }
+            <form [formGroup]="codigoForm" (ngSubmit)="verificar()" novalidate class="space-y-6">
 
-            @if (aviso()) {
-              <div class="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 flex items-center gap-2">
-                <i class="pi pi-check-circle text-lg"></i> {{ aviso() }}
+              <div class="space-y-2 group">
+                <label for="codigo" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Código de verificación</label>
+                <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                       formControlName="codigo" placeholder="000000"
+                       (input)="soloDigitos($event)"
+                       class="w-full text-center tracking-[0.6em] text-2xl font-bold bg-transparent border-0 border-b border-[#3a3329] py-4 px-0 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
               </div>
-            }
 
-            <div class="pt-1">
+              @if (error()) {
+                <p class="font-display italic text-sm text-[#d08a74]">{{ error() }}</p>
+              }
+
+              @if (aviso()) {
+                <p class="font-display italic text-sm text-emerald-400">{{ aviso() }}</p>
+              }
+
               <button type="submit" [disabled]="codigoForm.invalid || verificando()"
-                      class="w-full py-4 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_10px_30px_rgba(212,175,55,0.3)] hover:shadow-[0_15px_40px_rgba(212,175,55,0.5)] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
+                      class="btn btn-primary btn-acceso w-full py-3.5 text-sm uppercase tracking-[0.3em] font-sans">
                 @if (verificando()) {
-                  <i class="pi pi-spin pi-spinner text-lg"></i> Verificando...
+                  <i class="pi pi-spin pi-spinner mr-2"></i> Verificando...
                 } @else {
-                  Verificar <i class="pi pi-check"></i>
+                  Verificar <i class="pi pi-check ml-2"></i>
                 }
               </button>
-            </div>
 
-            <div class="flex items-center justify-between pt-1 text-xs">
-              <button type="button" (click)="enviar()" [disabled]="!puedeReenviar()"
-                      class="text-amber-400 font-bold hover:text-amber-300 disabled:text-zinc-600 disabled:cursor-not-allowed hover:underline underline-offset-4 transition-colors">
-                @if (enviando()) {
-                  <span><i class="pi pi-spin pi-spinner"></i> Enviando...</span>
-                } @else if (segundosRestantes() > 0) {
-                  Reenviar en {{ segundosRestantes() }} s
-                } @else {
-                  Reenviar código
-                }
-              </button>
-              <a routerLink="/auth/login" class="text-zinc-400 hover:text-zinc-300 transition-colors">Cambiar de cuenta</a>
-            </div>
-
-          </form>
-
-          <!-- T-21 · corrección del correo: sale de la cuenta zombie sin salir de la pantalla -->
-          <div class="mt-5 border-t border-zinc-800/80 pt-4">
-            @if (!mostrandoCambio()) {
-              <button type="button" (click)="abrirCambio()"
-                      class="w-full text-xs text-zinc-400 hover:text-amber-300 transition-colors underline-offset-4 hover:underline">
-                ¿Te equivocaste de correo?
-                <span class="font-bold text-amber-400">Cambiar correo electrónico</span>
-              </button>
-            } @else {
-              <form id="cambio-contacto-form" [formGroup]="contactoForm" (ngSubmit)="guardarContacto()" class="space-y-3">
-                <div class="space-y-2">
-                  <label for="nuevoCorreo" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">
-                    Nuevo correo electrónico
-                  </label>
-                  <input id="nuevoCorreo" name="nuevoCorreo" type="email" autocomplete="email"
-                         formControlName="correo" placeholder="tu@correo.com"
-                         class="w-full text-center text-lg font-bold bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
-                  @if (contactoForm.get('correo')?.invalid && contactoForm.get('correo')?.touched) {
-                    <p class="text-[11px] text-red-400 pl-1">Escribe un correo electrónico válido.</p>
+              <div class="flex items-center justify-between text-xs">
+                <button type="button" (click)="enviar()" [disabled]="!puedeReenviar()"
+                        class="text-[#c9a35a] hover:text-[#f1d89a] disabled:text-[#8d8170] disabled:cursor-not-allowed transition-colors">
+                  @if (enviando()) {
+                    <span><i class="pi pi-spin pi-spinner"></i> Enviando...</span>
+                  } @else if (segundosRestantes() > 0) {
+                    Reenviar en {{ segundosRestantes() }} s
+                  } @else {
+                    Reenviar código
                   }
-                </div>
+                </button>
+                <a routerLink="/auth/login" class="text-[#8d8170] hover:text-[#ece4d4] transition-colors">Cambiar de cuenta</a>
+              </div>
 
-                <div class="flex gap-2">
-                  <button type="submit" [disabled]="contactoForm.invalid || cambiando()"
-                          class="flex-1 py-3 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
-                    @if (cambiando()) {
-                      <i class="pi pi-spin pi-spinner"></i> Actualizando...
-                    } @else {
-                      Guardar y enviar código
+            </form>
+
+            <!-- Cambio de correo -->
+            <div class="border-t border-[#3a3329] pt-4">
+              @if (!mostrandoCambio()) {
+                <button type="button" (click)="abrirCambio()"
+                        class="w-full text-xs text-[#8d8170] hover:text-[#c9a35a] transition-colors underline-offset-4 hover:underline">
+                  ¿Te equivocaste de correo?
+                  <span class="font-bold text-[#c9a35a]">Cambiar correo electrónico</span>
+                </button>
+              } @else {
+                <form id="cambio-contacto-form" [formGroup]="contactoForm" (ngSubmit)="guardarContacto()" novalidate class="space-y-4">
+                  <div class="space-y-2 group">
+                    <label for="nuevoCorreo" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Nuevo correo electrónico</label>
+                    <input id="nuevoCorreo" name="nuevoCorreo" type="email" autocomplete="email"
+                           formControlName="correo" placeholder="tu@correo.com"
+                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                    @if (contactoForm.get('correo')?.invalid && contactoForm.get('correo')?.touched) {
+                      <p class="font-display italic text-xs text-[#d08a74]">Escribe un correo electrónico válido.</p>
                     }
-                  </button>
-                  <button type="button" (click)="cancelarCambio()" [disabled]="cambiando()"
-                          class="px-4 py-3 rounded-xl font-bold text-xs text-zinc-300 bg-zinc-800/80 hover:bg-zinc-700/80 disabled:opacity-50 transition-colors">
-                    Cancelar
-                  </button>
-                </div>
-              </form>
-            }
+                  </div>
+
+                  <div class="flex gap-2">
+                    <button type="submit" [disabled]="contactoForm.invalid || cambiando()"
+                            class="flex-1 py-3 rounded-xl font-bold text-xs text-[#0a0a0c] gold-gradient-bg disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+                      @if (cambiando()) {
+                        <i class="pi pi-spin pi-spinner"></i> Actualizando...
+                      } @else {
+                        Guardar y enviar código
+                      }
+                    </button>
+                    <button type="button" (click)="cancelarCambio()" [disabled]="cambiando()"
+                            class="px-4 py-3 rounded-xl font-bold text-xs text-[#ece4d4] border border-[#3a3329] hover:border-[#c9a35a] disabled:opacity-50 transition-colors">
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              }
+            </div>
+
+            <p class="text-center text-[11px] text-[#8d8170]">
+              ¿No recibes el correo? Revisa la carpeta de spam o vuelve a intentarlo en unos segundos.
+            </p>
+
           </div>
-
-          <p class="mt-6 text-center text-[11px] text-zinc-500">
-            ¿No recibes el correo? Revisa la carpeta de spam o vuelve a intentarlo en unos segundos.
-          </p>
-
-        </div>
+        </section>
       </div>
     </div>
   `,
@@ -191,6 +208,13 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
   readonly segundosRestantes = signal(0);
   /** T-21 · el formulario de corrección del correo está desplegado. */
   readonly mostrandoCambio = signal(false);
+
+  readonly fondos: FondoRotativo[] = [
+    { src: 'img/fondo-sillon.webp', srcset: 'img/fondo-sillon-768.webp 768w, img/fondo-sillon.webp 1392w' },
+    { src: 'img/fondo-estacion.webp', srcset: 'img/fondo-estacion-768.webp 768w, img/fondo-estacion.webp 1392w' },
+    { src: 'img/fondo-herramientas.webp', srcset: 'img/fondo-herramientas-768.webp 768w, img/fondo-herramientas.webp 1392w' },
+    { src: 'img/fondo-hero.webp', srcset: 'img/fondo-hero-768.webp 768w, img/fondo-hero.webp 1392w' },
+  ];
   readonly cambiando = signal(false);
 
   /** El reenvío solo se habilita cuando no hay nada en vuelo y el temporizador llegó a cero. */
