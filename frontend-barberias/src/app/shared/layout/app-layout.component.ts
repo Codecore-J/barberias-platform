@@ -579,6 +579,43 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
           </div>
         }
       </header>
+
+      <!-- Barra inferior móvil (solo <640 px) para clientes -->
+      <nav class="mobile-bottom-bar sm:hidden" aria-label="Navegación principal">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+           class="mobile-bottom-bar__item" aria-label="Inicio">
+          <i class="pi pi-home" aria-hidden="true"></i>
+          <span>Inicio</span>
+        </a>
+        <a routerLink="/barberias" routerLinkActive="active"
+           class="mobile-bottom-bar__item" aria-label="Barberías">
+          <i class="pi pi-building" aria-hidden="true"></i>
+          <span>Barberías</span>
+        </a>
+        <a routerLink="/reservas/nueva" routerLinkActive="active"
+           class="mobile-bottom-bar__item" aria-label="Reservar">
+          <i class="pi pi-calendar-plus" aria-hidden="true"></i>
+          <span>Reservar</span>
+        </a>
+        <a routerLink="/reservas/mis-reservas" routerLinkActive="active"
+           class="mobile-bottom-bar__item" aria-label="Mis reservas">
+          <i class="pi pi-history" aria-hidden="true"></i>
+          <span>Mis citas</span>
+        </a>
+        <button type="button" (click)="toggleNotifications()" class="mobile-bottom-bar__item"
+                [attr.aria-label]="'Notificaciones' + (notificationService.noLeidasCount() > 0 ? ': ' + notificationService.noLeidasCount() + ' sin leer' : '')"
+                [attr.aria-expanded]="notificationsDropdownOpen()">
+          <span class="relative">
+            <i class="pi pi-bell" aria-hidden="true"></i>
+            @if (notificationService.noLeidasCount() > 0) {
+              <span class="absolute -right-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-amber-500 px-1 text-[9px] font-extrabold text-zinc-950">
+                {{ notificationService.noLeidasCount() }}
+              </span>
+            }
+          </span>
+          <span>Alertas</span>
+        </button>
+      </nav>
       }
 
       <!--

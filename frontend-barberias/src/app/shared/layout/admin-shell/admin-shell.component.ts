@@ -411,7 +411,7 @@ import {
 
     <!-- BARRA DE NAVEGACIÓN INFERIOR MÓVIL -->
     <nav
-      class="app-bottom-nav lg:hidden fixed inset-x-0 bottom-0 z-[60] flex items-center justify-around border-t border-amber-500/20 bg-[#0b0b0e]/95 px-2 py-1.5 backdrop-blur-xl"
+      class="mobile-bottom-bar app-bottom-nav sm:hidden fixed inset-x-0 bottom-0 z-[60] flex items-center justify-around border-t border-amber-500/20 bg-[#0b0b0e]/95 px-2 py-1.5 backdrop-blur-xl"
       aria-label="Navegación principal"
     >
       @for (item of bottomNavItems(); track item.ruta) {
@@ -595,34 +595,26 @@ export class AdminShellComponent implements AfterViewChecked {
     const rol = this.rol();
     if (rol === 'ADMINISTRADOR') {
       return [
-        { ruta: '/', etiqueta: 'Inicio', icono: 'pi pi-home' },
-        { ruta: '/barberias', etiqueta: 'Sedes', icono: 'pi pi-building' },
-        { ruta: '/admin/agenda', etiqueta: 'Agenda', icono: 'pi pi-calendar' },
+        { ruta: '/barberias', etiqueta: 'Barberías', icono: 'pi pi-building' },
         { ruta: '/admin/usuarios', etiqueta: 'Usuarios', icono: 'pi pi-id-card' },
+        { ruta: '/admin/tickets', etiqueta: 'Tickets', icono: 'pi pi-receipt' },
+        { ruta: '/admin/analiticas', etiqueta: 'Analíticas', icono: 'pi pi-chart-bar' },
       ];
     }
     if (rol === 'ADMIN_BARBERIA') {
       return [
-        { ruta: '/', etiqueta: 'Inicio', icono: 'pi pi-home' },
         { ruta: '/admin/agenda', etiqueta: 'Agenda', icono: 'pi pi-calendar' },
         { ruta: '/admin/servicios', etiqueta: 'Servicios', icono: 'pi pi-list' },
-        { ruta: '/admin/personal', etiqueta: 'Equipo', icono: 'pi pi-users' },
-      ];
-    }
-    if (rol === 'CLIENTE') {
-      return [
-        { ruta: '/', etiqueta: 'Inicio', icono: 'pi pi-home' },
-        { ruta: '/barberias', etiqueta: 'Barberías', icono: 'pi pi-building' },
-        { ruta: '/reservas/mis-reservas', etiqueta: 'Mis citas', icono: 'pi pi-history' },
-        { ruta: '/catalogo', etiqueta: 'Catálogo', icono: 'pi pi-list' },
+        { ruta: '/admin/horarios', etiqueta: 'Horarios', icono: 'pi pi-clock' },
+        { ruta: '/admin/tickets', etiqueta: 'Tickets', icono: 'pi pi-receipt' },
       ];
     }
     // BARBERO
     return [
-      { ruta: '/', etiqueta: 'Inicio', icono: 'pi pi-home' },
       { ruta: '/admin/agenda', etiqueta: 'Agenda', icono: 'pi pi-calendar' },
       { ruta: '/barbero/servicios', etiqueta: 'Servicios', icono: 'pi pi-briefcase' },
-      { ruta: '/catalogo', etiqueta: 'Catálogo', icono: 'pi pi-shop' },
+      { ruta: '/barbero/horarios', etiqueta: 'Horario', icono: 'pi pi-clock' },
+      { ruta: '/barbero/antecedentes', etiqueta: 'Antecedentes', icono: 'pi pi-shield' },
     ];
   });
   @ViewChild('navModulos') private navModulos?: ElementRef<HTMLElement>;

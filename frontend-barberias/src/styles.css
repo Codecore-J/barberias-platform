@@ -554,7 +554,9 @@ select:-webkit-autofill {
   .app-sidebar,
   .sidebar-backdrop,
   .app-sidebar .sidebar-nav-card,
-  .panel-opciones {
+  .panel-opciones,
+  .mobile-bottom-bar,
+  .mobile-bottom-bar__item {
     animation: none;
     transition: none;
   }
