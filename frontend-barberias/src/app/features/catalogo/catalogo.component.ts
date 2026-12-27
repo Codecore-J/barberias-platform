@@ -124,8 +124,8 @@ interface GrupoDeBarbero {
                 class="w-full flex items-center gap-3 sm:gap-4 p-4 sm:p-5 text-left hover:bg-white/[0.03] transition-colors"
                 [attr.aria-expanded]="estaAbierta(categoria.id)"
               >
-                <div
-                  class="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
+                                  <div
+                  class="w-11 h-11 rounded-full border flex items-center justify-center shrink-0"
                   [class.bg-amber-500/15]="estaAbierta(categoria.id)"
                   [class.border-amber-500/40]="estaAbierta(categoria.id)"
                   [class.text-amber-400]="estaAbierta(categoria.id)"
@@ -137,7 +137,7 @@ interface GrupoDeBarbero {
                 </div>
 
                 <div class="flex-1 min-w-0">
-                  <h3 class="text-base sm:text-lg font-bold text-white break-words">{{ categoria.nombre }}</h3>
+                  <h3 class="text-base sm:text-lg font-bold text-white line-clamp-2 break-words">{{ categoria.nombre }}</h3>
                   <p class="text-xs text-zinc-400 line-clamp-1">
                     {{ categoria.descripcion || 'Servicios de esta categoría' }}
                   </p>

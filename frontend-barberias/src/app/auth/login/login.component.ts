@@ -10,7 +10,6 @@ import { mensajeDeError } from '../../core/utils/error-message';
 import { API_URL } from '../../core/constants/api.constants';
 
 import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
-import { FondoRotativoComponent } from '../../shared/ui/fondo-rotativo/fondo-rotativo.component';
 
 /**
  * T-26 · a partir de aquí la espera deja de parecer un cuelgue.
@@ -38,36 +37,36 @@ const SONDA_LIMITE_MS = 90_000;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent, FondoRotativoComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-obsidian px-4 py-8 sm:py-10 perspective-1200 overflow-x-hidden relative">
+    <div class="min-h-screen grid lg:grid-cols-2 bg-surface-1">
 
-      <!-- Fondo: barbería real en rotación suave con overlay cinematográfico -->
-      <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <app-fondo-rotativo [opacidad]="0.48" />
-        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/80 via-obsidian/60 to-obsidian/95"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
+      <!-- Columna izquierda: foto de la barbería (solo escritorio) -->
+      <div class="relative hidden lg:block overflow-hidden">
+        <img src="img/barberia-hero.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/30"></div>
+        <div class="relative z-10 h-full flex flex-col justify-end p-12">
+          <img src="img/brand/logo-512.png" alt="Imperial Barbers" class="h-20 w-20 object-contain mb-6" />
+          <h1 class="font-display text-4xl font-bold text-white">Imperial Barbers</h1>
+          <p class="font-display text-xl text-amber-200 mt-2">Tu estilo, nuestra firma.</p>
+        </div>
       </div>
 
-      <div class="relative z-10 my-auto w-full max-w-md transform-style-3d animate-fade-in-up">
-        
-        <!-- Tarjeta de Login -->
-        <div class="card card-hover p-6 sm:p-10 rounded-3xl transform translate-z-12 transition-all duration-500">
-          
-          <div class="text-center space-y-2 mb-8 sm:mb-10 transform translate-z-8">
-            <h1 class="sr-only">Imperial Barbers</h1>
-            <img
-              src="img/brand/logo-512.png"
-              alt="Imperial Barbers"
-              width="512"
-              height="512"
-              class="mx-auto mb-3 sm:mb-4 h-28 w-28 sm:h-32 sm:w-32 object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.65)]"
-            />
-            <p class="text-zinc-400 text-sm">Bienvenido de vuelta. Ingresa a tu cuenta.</p>
+      <!-- Columna derecha: formulario sobre superficie sólida -->
+      <div class="flex items-center justify-center px-6 py-10">
+        <div class="w-full max-w-md space-y-6">
+          <div class="lg:hidden text-center">
+            <img src="img/brand/logo-512.png" alt="Imperial Barbers" class="mx-auto h-20 w-20 object-contain" />
           </div>
 
+          <div class="card border border-border-subtle p-8 space-y-6">
+            <div class="space-y-1">
+              <h2 class="text-2xl font-display font-bold text-white">Bienvenido de vuelta</h2>
+              <p class="text-sm text-zinc-400">Ingresa a tu cuenta para continuar.</p>
+            </div>
+
           @if (!showRecoveryModal()) {
-          <form id="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="space-y-6 transform translate-z-12">
+          <form id="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="space-y-6 ">
             
             <div class="space-y-2">
               <label for="correo" class="field-label">Correo Electrónico</label>
@@ -170,7 +169,7 @@ const SONDA_LIMITE_MS = 90_000;
             es false en el build de producción, de modo que el bloque ni se crea.
           -->
           @if (esModoDesarrollo) {
-            <div class="mt-6 pt-5 border-t border-zinc-800/80 text-center transform translate-z-8">
+            <div class="mt-6 pt-5 border-t border-zinc-800/80 text-center ">
               <p class="text-[11px] font-semibold text-zinc-400 uppercase tracking-widest mb-2.5">Acceso Rápido Demo</p>
               <div class="flex flex-wrap items-center justify-center gap-2">
                 <button type="button" (click)="fillDemo('cliente@demo.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
@@ -186,16 +185,17 @@ const SONDA_LIMITE_MS = 90_000;
             </div>
           }
 
-          <div class="mt-6 text-center transform translate-z-8">
-            <p class="text-zinc-400 text-sm">
-              ¿No tienes una cuenta? 
+          <div class="text-center">
+            <p class="text-sm text-zinc-400">
+              ¿No tienes una cuenta?
               <a routerLink="/auth/register" [queryParams]="queryParamsDelRetorno" class="text-amber-400 font-bold hover:text-amber-300 hover:underline underline-offset-4 ml-1 transition-colors">
                 Regístrate aquí
               </a>
             </p>
           </div>
-
         </div>
+      </div>
+    </div>
 
         <!-- Modal de Recuperación de Contraseña (SEC-01) -->
         <app-modal-shell
@@ -292,9 +292,6 @@ const SONDA_LIMITE_MS = 90_000;
               }
           }
         </app-modal-shell>
-
-      </div>
-    </div>
   `,
   styles: [`
     .animate-fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }

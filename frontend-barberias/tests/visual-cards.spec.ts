@@ -1,0 +1,100 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const CLIENTE_EMAIL = process.env.E2E_CLIENTE_EMAIL ?? 'fernandolora386@gmail.com';
+const DUAL_EMAIL = process.env.E2E_DUAL_EMAIL ?? 'daniel123@gmail.com';
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'alexjime386@gmail.com';
+const PASSWORD = process.env.E2E_PASSWORD ?? 'Vaquu123-';
+
+const VIEWPORTS = [
+  { width: 360, height: 900 },
+  { width: 390, height: 900 },
+  { width: 768, height: 900 },
+  { width: 1280, height: 900 },
+];
+
+const RUTAS_POR_ROL: Record<string, string[]> = {
+  cliente: ['/', '/barberias'],
+  dual: ['/', '/barberias', '/admin/agenda', '/admin/servicios', '/admin/horarios', '/admin/tickets', '/catalogo'],
+  admin: ['/', '/barberias', '/admin/usuarios', '/admin/vinculaciones', '/admin/analiticas'],
+};
+
+async function login(page: Page, email: string, password: string): Promise<void> {
+  await page.goto('/auth/login');
+  await page.locator('#correo').fill(email);
+  await page.locator('#password').fill(password);
+  await page.getByRole('button', { name: 'Iniciar Sesión' }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith('/auth/login'), { timeout: 45_000 });
+}
+
+async function revisarTarjetas(page: Page, ruta: string): Promise<void> {
+  await page.goto(ruta, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1500);
+
+  const tarjetas = page.locator('.card:visible');
+  const total = await tarjetas.count();
+  for (let i = 0; i < total; i++) {
+    const tarjeta = tarjetas.nth(i);
+    const box = await tarjeta.boundingBox();
+    if (!box) continue;
+
+    // Padding simétrico (efectivo).
+    const paddings = await tarjeta.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { left: parseFloat(cs.paddingLeft), right: parseFloat(cs.paddingRight) };
+    });
+    expect(
+      Math.abs(paddings.left - paddings.right),
+      `padding asimétrico en ${ruta}: ${paddings.left} vs ${paddings.right}`,
+    ).toBeLessThanOrEqual(2);
+
+    // Ningún icono/sello/avatar/título/botón se sale del rectángulo de la tarjeta.
+    const desbordes = await tarjeta.evaluate((el) => {
+      const cardRect = el.getBoundingClientRect();
+      const nodos = Array.from(
+        el.querySelectorAll('i, img, button, h1, h2, h3, h4, h5, h6, .badge, .chip, svg'),
+      );
+      const malos: string[] = [];
+      for (const nodo of nodos) {
+        if ((nodo as HTMLElement).closest('.fondo-rotativo')) continue;
+        const r = (nodo as HTMLElement).getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        const esAvatar = (nodo as HTMLElement).classList.contains('rounded-full') ||
+          (nodo as HTMLElement).className.includes('avatar');
+        const toleranciaY = esAvatar ? 40 : 1;
+        const saleX = r.left < cardRect.left - 1 || r.right > cardRect.right + 1;
+        const saleY = r.top < cardRect.top - toleranciaY || r.bottom > cardRect.bottom + toleranciaY;
+        if (saleX || saleY) {
+          malos.push(`${nodo.tagName}.${(nodo as HTMLElement).className} -> ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} (card ${Math.round(cardRect.left)},${Math.round(cardRect.top)} ${Math.round(cardRect.width)}x${Math.round(cardRect.height)})`);
+        }
+      }
+      return malos;
+    });
+    expect(desbordes, `elementos fuera de la tarjeta en ${ruta}: ${desbordes.join(' | ')}`).toEqual([]);
+  }
+}
+
+test.describe('tarjetas visuales por rol y ancho', () => {
+  for (const viewport of VIEWPORTS) {
+    test(`roles @ ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+
+      // Cliente
+      await login(page, CLIENTE_EMAIL, PASSWORD);
+      for (const ruta of RUTAS_POR_ROL.cliente) {
+        await revisarTarjetas(page, ruta);
+      }
+
+      // Dual (admin de barbería + barbero)
+      await login(page, DUAL_EMAIL, PASSWORD);
+      for (const ruta of RUTAS_POR_ROL.dual) {
+        await revisarTarjetas(page, ruta);
+      }
+
+      // Administrador global
+      await login(page, ADMIN_EMAIL, PASSWORD);
+      for (const ruta of RUTAS_POR_ROL.admin) {
+        await revisarTarjetas(page, ruta);
+      }
+    });
+  }
+});

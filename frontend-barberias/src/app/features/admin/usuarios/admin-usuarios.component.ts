@@ -141,6 +141,7 @@ interface TarjetaSede {
           </div>
           <p class="text-2xl font-bold text-white mt-2">{{ totalUsuarios() }}</p>
           <p class="text-[11px] text-zinc-400 mt-1">Cuentas registradas</p>
+          <div class="mt-2 h-1.5 rounded-full bg-transparent" aria-hidden="true"></div>
         </div>
 
         <div class="card p-4 rounded-2xl border border-white/5">
@@ -184,7 +185,7 @@ interface TarjetaSede {
           <div class="mt-2 space-y-1.5">
             @for (fila of distribucionRoles(); track fila.rol) {
               <div class="flex items-center justify-between text-xs">
-                <span class="text-zinc-400 truncate">{{ fila.rol | rolLabel }}</span>
+                <span class="text-zinc-400 break-words min-w-0">{{ fila.rol | rolLabel }}</span>
                 <span class="font-bold text-zinc-100 ml-2">{{ fila.total }}</span>
               </div>
             }
