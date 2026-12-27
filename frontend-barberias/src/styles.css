@@ -1146,16 +1146,19 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
   * { animation: none !important; transition: none !important; }
 }
 
-/* Marco Imperial: marco trabajado con doble filete y esquinas ornamentadas. */
+
+/* Marco Imperial: marco ornamental reutilizable. */
 .marco-imperial {
   position: relative;
-  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  border-radius: 20px;
   padding: 5px;
   background:
-    linear-gradient(135deg, rgba(212, 175, 55, 0.55), rgba(212, 175, 55, 0.12) 50%, rgba(212, 175, 55, 0.55)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
     linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-  background-blend-mode: normal;
-  box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.7);
+  background-size: 128px 128px, auto;
+  background-repeat: repeat, no-repeat;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.55), 0 24px 60px -20px rgba(0, 0, 0, 0.75);
+  overflow: visible;
 }
 
 .marco-imperial::before,
@@ -1165,32 +1168,31 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
   width: 28px;
   height: 28px;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
   background-repeat: no-repeat;
   background-size: 28px 28px;
 }
 
 .marco-imperial::before {
-  top: 4px;
-  left: 4px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.4'/%3E%3Cpolygon points='2,2 7,2 2,7' fill='%23d4af37'/%3E%3Crect x='0.5' y='0.5' width='5' height='5' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1'/%3E%3C/svg%3E");
+  top: 6px;
+  left: 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.6'/%3E%3Cpolygon points='2,2 8,2 2,8' fill='%23d4af37'/%3E%3Crect x='0' y='0' width='6' height='6' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1.2'/%3E%3C/svg%3E");
 }
 
 .marco-imperial::after {
-  bottom: 4px;
-  right: 4px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.4'/%3E%3Cpolygon points='2,2 7,2 2,7' fill='%23d4af37'/%3E%3Crect x='0.5' y='0.5' width='5' height='5' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1'/%3E%3C/svg%3E");
+  bottom: 6px;
+  right: 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.6'/%3E%3Cpolygon points='2,2 8,2 2,8' fill='%23d4af37'/%3E%3Crect x='0' y='0' width='6' height='6' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1.2'/%3E%3C/svg%3E");
   transform: rotate(180deg);
 }
 
 .marco-imperial__inner {
   position: relative;
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-  background-blend-mode: overlay;
-  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 14px;
+  background: rgba(12, 12, 14, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.28);
   padding: 2rem;
   overflow: visible;
 }
@@ -1202,22 +1204,22 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
   width: 28px;
   height: 28px;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
   background-repeat: no-repeat;
   background-size: 28px 28px;
 }
 
 .marco-imperial__inner::before {
-  top: 2px;
-  right: 2px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.4'/%3E%3Cpolygon points='2,2 7,2 2,7' fill='%23d4af37'/%3E%3Crect x='0.5' y='0.5' width='5' height='5' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1'/%3E%3C/svg%3E");
+  top: 4px;
+  right: 4px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.6'/%3E%3Cpolygon points='2,2 8,2 2,8' fill='%23d4af37'/%3E%3Crect x='0' y='0' width='6' height='6' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1.2'/%3E%3C/svg%3E");
   transform: rotate(90deg);
 }
 
 .marco-imperial__inner::after {
-  bottom: 2px;
-  left: 2px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.4'/%3E%3Cpolygon points='2,2 7,2 2,7' fill='%23d4af37'/%3E%3Crect x='0.5' y='0.5' width='5' height='5' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1'/%3E%3C/svg%3E");
+  bottom: 4px;
+  left: 4px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.6'/%3E%3Cpolygon points='2,2 8,2 2,8' fill='%23d4af37'/%3E%3Crect x='0' y='0' width='6' height='6' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1.2'/%3E%3C/svg%3E");
   transform: rotate(270deg);
 }
 

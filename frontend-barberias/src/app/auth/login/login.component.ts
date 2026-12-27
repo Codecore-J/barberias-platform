@@ -50,7 +50,7 @@ const SONDA_LIMITE_MS = 90_000;
         <div class="w-full max-w-[440px]">
           <div class="marco-imperial">
             <div class="h-1 w-full bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
-            <div class="marco-imperial__inner bg-zinc-900/60 backdrop-blur-xl">
+            <div class="marco-imperial__inner">
               <div class="text-center space-y-2">
                 <img src="img/brand/logo-512.png" alt="Imperial Barbers" class="mx-auto h-16 w-16 object-contain mb-2" />
                 <h1 class="font-display text-3xl font-bold text-white">Bienvenido de vuelta</h1>
