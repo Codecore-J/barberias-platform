@@ -59,7 +59,7 @@ const SONDA_LIMITE_MS = 90_000;
 
           <div class="relative z-10">
             <div class="inline-flex items-center justify-center w-20 h-20 border border-[#c9a35a]/70 bg-[#0d0c0b]/95">
-              <span class="font-display text-3xl text-[#c9a35a] tracking-widest">IB</span>
+              <img src="img/brand/logo-256.png" alt="Imperial Barbers" class="w-12 h-12 object-contain" />
             </div>
           </div>
 
@@ -118,7 +118,7 @@ const SONDA_LIMITE_MS = 90_000;
                   <span>Mantener la sesión</span>
                 </label>
                 <button type="button" (click)="openRecoveryModal()" class="text-[#c9a35a] hover:text-[#f1d89a] transition-colors">
-                  Recuperar acceso
+                  ¿Olvidaste tu contraseña?
                 </button>
               </div>
 
@@ -129,7 +129,7 @@ const SONDA_LIMITE_MS = 90_000;
               @if (servidorDespertando()) {
                 <p id="aviso-servidor-despertando" data-testid="aviso-servidor" role="status" aria-live="polite"
                    class="text-[11px] text-[#f1d89a]/80 border border-[#3a3329] rounded-md p-3">
-                  Despertando el servidor, puede tardar hasta 60 segundos.
+                  Despertando el servidor, puede tardar hasta 60 segundos. Por favor espera.
                 </p>
               }
               @if (servidorNoDisponible()) {

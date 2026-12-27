@@ -18,6 +18,7 @@ import type { MiEstado } from '../../core/services/mi-estado.service';
 import { rolEfectivo, type RolSesion } from '../../core/utils/rol';
 import { VincularModalComponent } from './components/vincular-modal/vincular-modal.component';
 import { SedeCardComponent } from './components/sede-card/sede-card.component';
+import { BackgroundRotatorComponent, FondoRotativo } from '../../auth/background-rotator.component';
 
 import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
 
@@ -43,10 +44,17 @@ interface CamposEditables {
     ReactiveFormsModule,
     VincularModalComponent,
     SedeCardComponent,
+    BackgroundRotatorComponent,
     ModalShellComponent,
   ],
   template: `
-    <div class="space-y-8 sm:space-y-10 pb-4 bg-ambient-mesh">
+    <div class="relative min-h-screen space-y-8 sm:space-y-10 pb-4">
+      <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <app-background-rotator [fondos]="fondosBarberias" [showIndicators]="true" class="block absolute inset-0"></app-background-rotator>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0d0c0b]/92 via-[#0d0c0b]/55 to-[#0d0c0b]/30"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
+      </div>
+      <div class="relative z-10 space-y-8 sm:space-y-10">
       
       <!-- Título de la sección -->
       <section class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -63,11 +71,12 @@ interface CamposEditables {
             </span>
           }
 
-          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">
+          <h2 class="font-display text-3xl sm:text-4xl text-[#f1d89a] relative">
+            <span class="block w-12 h-px bg-[#c9a35a] mb-3"></span>
             @if (esSuperadmin()) {
-              Sedes de la <span class="gold-gradient-text">Plataforma</span>
+              Sedes de la <span class="bg-gradient-to-r from-[#c9a35a] via-[#f1d89a] to-[#c9a35a] bg-clip-text text-transparent">Plataforma</span>
             } @else {
-              Tus <span class="gold-gradient-text">Barberías</span>
+              Tus <span class="bg-gradient-to-r from-[#c9a35a] via-[#f1d89a] to-[#c9a35a] bg-clip-text text-transparent">Barberías</span>
             }
           </h2>
 
@@ -827,6 +836,12 @@ interface CamposEditables {
   `
 })
 export class BarberiasComponent implements OnInit, AfterViewInit {
+  readonly fondosBarberias: FondoRotativo[] = [
+    { src: "img/fondo-sillon.webp", srcset: "img/fondo-sillon-768.webp 768w, img/fondo-sillon.webp 1392w", tint: "rgba(201,163,90,0.12)" },
+    { src: "img/fondo-estacion.webp", srcset: "img/fondo-estacion-768.webp 768w, img/fondo-estacion.webp 1392w", tint: "rgba(201,163,90,0.10)" },
+    { src: "img/fondo-herramientas.webp", srcset: "img/fondo-herramientas-768.webp 768w, img/fondo-herramientas.webp 1392w", tint: "rgba(201,163,90,0.10)" },
+    { src: "img/fondo-hero.webp", srcset: "img/fondo-hero-768.webp 768w, img/fondo-hero.webp 1392w", tint: "rgba(201,163,90,0.14)" },
+  ];
   protected readonly tenantService = inject(TenantService);
   protected readonly authService = inject(AuthService);
   protected readonly miEstado = inject(MiEstadoService);

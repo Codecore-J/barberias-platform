@@ -32,7 +32,7 @@ import { BackgroundRotatorComponent, FondoRotativo } from '../background-rotator
 
           <div class="relative z-10">
             <div class="inline-flex items-center justify-center w-20 h-20 border border-[#c9a35a]/70 bg-[#0d0c0b]/95">
-              <span class="font-display text-3xl text-[#c9a35a] tracking-widest">IB</span>
+              <img src="img/brand/logo-256.png" alt="Imperial Barbers" class="w-12 h-12 object-contain" />
             </div>
           </div>
 
