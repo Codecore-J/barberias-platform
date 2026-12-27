@@ -101,8 +101,8 @@ import {
       aria-label="Opciones del panel"
     >
       <!-- Encabezado: marca + colapsar -->
-      <div class="sidebar-brand relative flex items-center gap-2 border-b border-amber-500/20 px-3 py-4" [class.pr-7]="!compacto()">
-        <a routerLink="/" class="flex min-w-0 flex-1 items-center gap-2" aria-label="Imperial Barbers, ir al inicio">
+      <div class="sidebar-brand relative flex items-center gap-2 border-b border-amber-500/20 px-3 py-4" [class.pr-11]="!compacto()">
+        <a routerLink="/" class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden" aria-label="Imperial Barbers, ir al inicio">
           <img
             src="img/brand/logo-256.png"
             alt=""
@@ -113,7 +113,10 @@ import {
             [class.h-11]="!compacto()"
           />
           @if (!compacto()) {
-            <span class="min-w-0 truncate text-[9px] font-medium uppercase leading-tight tracking-[0.08em] text-zinc-400">
+            <span
+              class="marca-sidebar-texto block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap truncate text-[8px] font-medium uppercase leading-tight tracking-[0.04em] text-zinc-400"
+              title="Panel de administración"
+            >
               Panel de administración
             </span>
           }
