@@ -72,10 +72,13 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
           <!-- ROL: CLIENTE -->
           @if (userRole() === 'CLIENTE') {
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(212,175,55,0.2)] transition-all duration-500 transform translate-z-12">
-              <i class="pi pi-crown text-amber-400"></i>
-              <span>Plataforma de Barberías Premium</span>
-            </div>
+            <img
+              src="img/brand/logo-256.png"
+              alt="Imperial Barbers"
+              width="256"
+              height="246"
+              class="mx-auto h-24 sm:h-28 w-auto drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)] transform translate-z-12"
+            />
 
             <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight text-white leading-[1.1] transform translate-z-24 drop-shadow-2xl">
               La Experiencia Suprema en

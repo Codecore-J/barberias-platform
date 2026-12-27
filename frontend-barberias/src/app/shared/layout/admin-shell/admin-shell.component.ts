@@ -54,18 +54,15 @@ import {
         <i class="pi pi-bars text-sm"></i>
       </button>
 
-      <a routerLink="/" class="flex min-w-0 flex-1 items-center gap-2">
-        <span
-          class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-amber-400 to-amber-700 text-zinc-950"
-        >
-          <i class="pi pi-sparkles text-xs"></i>
-        </span>
-        <span class="min-w-0">
-          <span class="block truncate font-display text-xs font-bold uppercase tracking-wider text-zinc-100">
-            Imperial Barbers
-          </span>
-          <span class="block truncate text-[10px] text-zinc-400">{{ nombreSede() }}</span>
-        </span>
+      <a routerLink="/" class="flex min-w-0 flex-1 items-center gap-2" aria-label="Imperial Barbers, ir al inicio">
+        <img
+          src="img/brand/logo-256.png"
+          alt=""
+          width="256"
+          height="246"
+          class="h-9 w-auto shrink-0 drop-shadow-[0_3px_10px_rgba(0,0,0,0.55)]"
+        />
+        <span class="min-w-0 truncate text-[10px] font-medium text-zinc-400">{{ nombreSede() }}</span>
       </a>
 
       @if (esCuentaDual()) {
@@ -105,22 +102,19 @@ import {
     >
       <!-- Encabezado: marca + colapsar -->
       <div class="sidebar-brand relative flex items-center gap-2 border-b border-amber-500/20 px-3 py-4">
-        <a routerLink="/" class="flex min-w-0 flex-1 items-center gap-2.5" aria-label="Ir al inicio">
-          <span
-            class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-lg shadow-amber-500/20"
-          >
-            <span class="grid h-full w-full place-items-center rounded-[10px] bg-[#0d0d11]">
-              <i class="pi pi-sparkles text-sm text-amber-400"></i>
-            </span>
-          </span>
+        <a routerLink="/" class="flex min-w-0 flex-1 items-center gap-2" aria-label="Imperial Barbers, ir al inicio">
+          <img
+            src="img/brand/logo-256.png"
+            alt=""
+            width="256"
+            height="246"
+            class="w-auto shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)]"
+            [class.h-9]="compacto()"
+            [class.h-11]="!compacto()"
+          />
           @if (!compacto()) {
-            <span class="min-w-0">
-              <span class="block truncate font-display text-[13px] font-extrabold uppercase tracking-[0.1em] gold-gradient-text">
-                Imperial Barbers
-              </span>
-              <span class="block truncate text-[9px] font-medium uppercase tracking-[0.14em] text-zinc-400">
-                Panel de administración
-              </span>
+            <span class="min-w-0 truncate text-[9px] font-medium uppercase leading-tight tracking-[0.12em] text-zinc-400">
+              Panel de administración
             </span>
           }
         </a>
