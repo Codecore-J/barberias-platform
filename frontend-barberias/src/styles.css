@@ -819,13 +819,13 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
 .btn-xl { min-height: var(--control-h-xl); padding: 0 2rem; font-size: 1.0625rem; }
 
 .btn-primary {
-  background: var(--accent);
+  background: linear-gradient(135deg, #d4af37 0%, #f59e0b 100%);
   color: #0a0a0c;
-  border-color: var(--accent);
+  border-color: #d4af37;
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+  background: linear-gradient(135deg, #d4af37 0%, #f59e0b 100%);
+  border-color: #f59e0b;
   box-shadow: var(--shadow-glow);
   transform: translateY(-1px);
 }

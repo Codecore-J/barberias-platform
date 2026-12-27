@@ -121,3 +121,17 @@ test.describe('tarjetas visuales por rol y ancho', () => {
     });
   }
 });
+
+test('botón primario usa el dorado vivo del botón Agendar Cita', async ({ page }) => {
+  await page.goto('/auth/login');
+  await page.waitForTimeout(500);
+  const primaryBg = await page.locator('.btn-primary').first().evaluate((el) => getComputedStyle(el).backgroundImage);
+
+  await login(page, CLIENTE_EMAIL, PASSWORD);
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  const agendar = page.getByRole('link', { name: 'Agendar Cita Ahora' }).first();
+  const agendarBg = await agendar.evaluate((el) => getComputedStyle(el).backgroundImage);
+
+  expect(primaryBg, 'el botón primario debe usar el mismo dorado vivo que Agendar Cita').toBe(agendarBg);
+});

@@ -39,10 +39,10 @@ const SONDA_LIMITE_MS = 90_000;
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent],
   template: `
-    <div class="min-h-screen grid lg:grid-cols-2 bg-surface-1">
+    <div class="min-h-screen lg:h-screen grid lg:grid-cols-2 bg-surface-1">
 
       <!-- Columna izquierda: foto de la barbería (solo escritorio) -->
-      <div class="relative hidden lg:block overflow-hidden">
+      <div class="relative hidden lg:block h-full overflow-hidden">
         <img src="img/barberia-hero.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/30"></div>
         <div class="relative z-10 h-full flex flex-col justify-end p-12">
@@ -53,7 +53,7 @@ const SONDA_LIMITE_MS = 90_000;
       </div>
 
       <!-- Columna derecha: formulario sobre superficie sólida -->
-      <div class="flex items-center justify-center px-6 py-10">
+      <div class="flex items-center justify-center h-full px-6 py-10">
         <div class="w-full max-w-md space-y-6">
           <div class="lg:hidden text-center">
             <img src="img/brand/logo-512.png" alt="Imperial Barbers" class="mx-auto h-20 w-20 object-contain" />
