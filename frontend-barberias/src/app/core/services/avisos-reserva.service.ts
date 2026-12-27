@@ -259,8 +259,8 @@ export class AvisosReservaService {
 
     const opciones = {
       body: cuerpo,
-      icon: '/favicon.ico',
-      badge: '/favicon.ico',
+      icon: '/img/brand/icon-192.png',
+      badge: '/img/brand/favicon-32.png',
       tag: 'reserva-pendiente',
       renotify: true,
       data: { url: '/admin/agenda' },

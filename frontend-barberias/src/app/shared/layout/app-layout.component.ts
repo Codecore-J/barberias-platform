@@ -44,20 +44,14 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
         <nav class="glass-panel rounded-2xl px-3 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between gap-2 border border-amber-500/20 shadow-2xl backdrop-blur-xl">
           
           <!-- BRAND / LOGO -->
-          <a routerLink="/" class="flex min-w-0 items-center gap-2 sm:gap-3 group rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950" aria-label="Imperial Barbers, ir al inicio">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform duration-300">
-              <div class="w-full h-full bg-[#0d0d11] rounded-[10px] flex items-center justify-center">
-                <i class="pi pi-sparkles text-amber-400 text-base sm:text-lg group-hover:rotate-12 transition-transform duration-300"></i>
-              </div>
-            </div>
-            <div class="flex min-w-0 flex-col">
-              <span class="font-display font-extrabold text-[13px] sm:text-lg tracking-wide sm:tracking-wider gold-gradient-text uppercase whitespace-nowrap">
-                Imperial Barbers
-              </span>
-              <span class="hidden sm:block text-[10px] text-zinc-400 font-medium tracking-widest uppercase -mt-1">
-                Luxury & Precision
-              </span>
-            </div>
+          <a routerLink="/" class="flex min-w-0 items-center rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950" aria-label="Imperial Barbers, ir al inicio">
+            <img
+              src="img/brand/logo-256.png"
+              alt=""
+              width="256"
+              height="246"
+              class="h-10 sm:h-11 w-auto shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)] group-hover:scale-105 transition-transform duration-300"
+            />
           </a>
 
           <!-- BADGE DE BARBERÍA ACTIVA (CENTRO) -->

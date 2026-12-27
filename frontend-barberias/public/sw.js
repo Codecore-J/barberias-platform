@@ -22,8 +22,8 @@ self.addEventListener('push', (event) => {
   const titulo = datos.titulo || 'Imperial Barbers';
   const opciones = {
     body: datos.cuerpo || datos.body || 'Tienes un aviso nuevo.',
-    icon: datos.icon || '/favicon.ico',
-    badge: datos.badge || '/favicon.ico',
+    icon: datos.icon || '/img/brand/icon-192.png',
+    badge: datos.badge || '/img/brand/favicon-32.png',
     tag: datos.tipo ? `aviso-${datos.tipo}` : 'aviso-reserva',
     renotify: true,
     vibrate: [120, 60, 120],
