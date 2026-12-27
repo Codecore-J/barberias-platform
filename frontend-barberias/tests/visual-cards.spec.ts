@@ -183,3 +183,41 @@ test('botón primario usa el dorado vivo del botón Agendar Cita', async ({ page
 
   expect(primaryBg, 'el botón primario debe usar el mismo dorado vivo que Agendar Cita').toBe(agendarBg);
 });
+
+test('botón Vincular con Código en cabecera de Tus Barberías', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await login(page, CLIENTE_EMAIL, PASSWORD);
+  await page.goto('/barberias', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(2000);
+
+  const btn = page.getByRole('button', { name: 'Vincular con código' }).first();
+  const box = await btn.boundingBox();
+  expect(box, 'botón Vincular con Código debe existir').not.toBeNull();
+  // Dentro de los primeros 200 px de alto.
+  expect(box!.y + box!.height, 'el botón debe estar en la cabecera (primeros 200px)').toBeLessThanOrEqual(200);
+  // Borde derecho a menos de 40 px del borde derecho del contenedor de contenido.
+  const contenedor = page.locator('.max-w-6xl').first();
+  const cbox = await contenedor.boundingBox();
+  expect(cbox).not.toBeNull();
+  const distancia = cbox!.x + cbox!.width - (box!.x + box!.width);
+  expect(distancia, 'el botón debe estar alineado a la derecha del contenedor').toBeLessThan(40);
+
+  // Ningún botón de acción suelto por debajo de la rejilla de tarjetas.
+  const botonesSueltos = await page.evaluate(() => {
+    const tarjetas = Array.from(document.querySelectorAll('app-sede-card'));
+    if (tarjetas.length === 0) return [];
+    const lastCard = tarjetas[tarjetas.length - 1];
+    const cardBottom = lastCard.getBoundingClientRect().bottom;
+    const malos: string[] = [];
+    for (const btn of Array.from(document.querySelectorAll('button'))) {
+      const text = (btn.textContent || '').trim();
+      if (!/vincular|crear mi barber/i.test(text)) continue;
+      const r = btn.getBoundingClientRect();
+      if (r.top > cardBottom + 8) {
+        malos.push(`${text} @ top ${Math.round(r.top)} (debajo de la rejilla)`);
+      }
+    }
+    return malos;
+  });
+  expect(botonesSueltos, 'no debe haber botón de acción suelto debajo de la rejilla').toEqual([]);
+});

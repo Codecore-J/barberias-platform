@@ -83,19 +83,33 @@ interface CamposEditables {
           </p>
         </div>
 
-        <!-- Nuevo flujo: el admin global ya no crea sedes; el admin de barberia crea la suya si no tiene. -->
-        @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
-          <button
-            type="button"
-            routerLink="/barberias/nueva"
-            class="shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 transition-all hover:brightness-110"
-            aria-label="Crear mi barbería"
-            title="Crear mi barbería"
-          >
-            <i class="pi pi-plus" aria-hidden="true"></i>
-            <span >Crear mi Barbería</span>
-          </button>
-        }
+        <div class="flex items-center gap-3 shrink-0">
+          @if (userRole() === 'CLIENTE' && tenantService.barberiasVinculadas().length > 0) {
+            <button
+              type="button"
+              (click)="showVincularModal.set(true)"
+              class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-5 py-2.5 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
+              aria-label="Vincular con código"
+              title="Vincular con código"
+            >
+              <i class="pi pi-link" aria-hidden="true"></i>
+              <span >Vincular con Código</span>
+            </button>
+          }
+          <!-- Nuevo flujo: el admin global ya no crea sedes; el admin de barberia crea la suya si no tiene. -->
+          @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
+            <button
+              type="button"
+              routerLink="/barberias/nueva"
+              class="shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 transition-all hover:brightness-110"
+              aria-label="Crear mi barbería"
+              title="Crear mi barbería"
+            >
+              <i class="pi pi-plus" aria-hidden="true"></i>
+              <span >Crear mi Barbería</span>
+            </button>
+          }
+        </div>
       </section>
 
       <!--
@@ -465,24 +479,6 @@ interface CamposEditables {
               </button>
             }
           </div>
-        </div>
-      }
-
-      <!-- Acciones de Grid (Cuando ya hay barberías) -->
-      @if (!tenantService.isLoading() && tenantService.barberiasVinculadas().length > 0) {
-        <div class="max-w-6xl mx-auto px-4 pt-6 flex flex-wrap justify-center gap-4">
-          @if (userRole() === 'CLIENTE') {
-            <button
-              type="button"
-              (click)="showVincularModal.set(true)"
-              class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-6 py-3 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
-              aria-label="Vincular con código"
-              title="Vincular con código"
-            >
-              <i class="pi pi-link" aria-hidden="true"></i>
-              <span >Vincular con Código</span>
-            </button>
-          }
         </div>
       }
 
