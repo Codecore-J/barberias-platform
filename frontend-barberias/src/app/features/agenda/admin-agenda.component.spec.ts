@@ -10,6 +10,7 @@ import { CatalogoHibridoService } from '../../core/services/catalogo-hibrido.ser
 import { TenantService } from '../../core/services/tenant.service';
 import { AuthService } from '../../auth/auth.service';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
+import { AvisosReservaService } from '../../core/services/avisos-reserva.service';
 
 /**
  * QA prod 22-dic-2026 · ADMINISTRADOR global en `/admin/agenda`:
@@ -52,6 +53,10 @@ describe('AdminAgendaComponent · equipo según rol (QA prod)', () => {
         },
         { provide: AuthService, useValue: { authState: signal({ user: { roles } }) } },
         { provide: ConfirmDialogService, useValue: {} },
+        {
+          provide: AvisosReservaService,
+          useValue: { avisoTick: signal(0), pendientes: signal(0) },
+        },
       ],
     });
     TestBed.overrideComponent(AdminAgendaComponent, {

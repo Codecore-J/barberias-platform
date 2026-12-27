@@ -89,10 +89,11 @@ import { ModalOverlayDirective } from '../../directives/modal-overlay.directive'
               <button
                 type="button"
                 (click)="dialogo.cancelar()"
-                class="text-zinc-400 hover:text-white transition-colors shrink-0"
+                class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
                 aria-label="Cerrar"
+                title="Cerrar"
               >
-                <i class="pi pi-times text-xl"></i>
+                <i class="pi pi-times text-xl" aria-hidden="true"></i>
               </button>
             </div>
 
@@ -146,8 +147,9 @@ import { ModalOverlayDirective } from '../../directives/modal-overlay.directive'
               <button
                 type="button"
                 (click)="dialogo.cancelar()"
-                class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-zinc-300 bg-white/5 border border-white/10 hover:bg-white/10 hover:text-white transition-colors"
+                class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-zinc-300 bg-white/5 border border-white/10 hover:bg-white/10 hover:text-white transition-colors flex items-center justify-center gap-2"
               >
+                <i class="pi pi-times" aria-hidden="true"></i>
                 {{ d.textoCancelar }}
               </button>
               <button
@@ -160,6 +162,7 @@ import { ModalOverlayDirective } from '../../directives/modal-overlay.directive'
                     : 'text-zinc-950 gold-gradient-bg hover:brightness-110 shadow-[0_4px_16px_rgba(212,175,55,0.25)]'
                 "
               >
+                <i [class]="d.tono === 'peligro' ? 'pi pi-trash' : 'pi pi-check'" aria-hidden="true"></i>
                 {{ d.textoConfirmar }}
               </button>
             </div>

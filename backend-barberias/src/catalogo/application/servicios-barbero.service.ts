@@ -18,7 +18,7 @@ import {
   TIPOS_IMAGEN_PERMITIDOS,
   type ArchivoSubido,
 } from '../../shared/cloudinary/cloudinary.service.js';
-import { ROL_BARBERO } from '../../iam/domain/roles.js';
+import { ROL_ADMIN_BARBERIA, ROL_BARBERO } from '../../iam/domain/roles.js';
 import { UpdateServicioBarberoDto } from './dto/update-servicio-barbero.dto.js';
 
 /**
@@ -187,6 +187,11 @@ export class ServiciosBarberoService {
    */
   async listarMios(barberiaId: string, barberoId: string) {
     const sede = ServiciosBarberoService.exigirSede(barberiaId);
+
+    // Cuenta dual ADMIN_BARBERIA + BARBERO: lo que ya declaró en "Administrar
+    // sede" se reutiliza aquí como espejo (mismos precios y duración) sin pedir
+    // que lo cree otra vez. Solo actúa si esta cuenta es admin de la sede.
+    await this.sincronizarEspejosDeSede(sede, barberoId);
 
     return this.prisma.servicioBarbero.findMany({
       where: { barberoId, barberiaId: sede },
@@ -367,8 +372,163 @@ export class ServiciosBarberoService {
    * caen todos sus servicios (aunque estén `activo = true`): desactivar la
    * categoría es la forma de retirar la sección entera del catálogo.
    */
+  /**
+   * Reutiliza los servicios del catálogo de la sede para las cuentas duales
+   * ADMIN_BARBERIA + BARBERO de esa misma sede.
+   *
+   * Mantiene un único espejo por servicio (`servicio_id`), actualizando precio,
+   * duración, nombre, descripción, foto y estado. Si ya existía un servicio
+   * propio con el mismo nombre/categoría, se enlaza en lugar de duplicarlo.
+   */
+  private async sincronizarEspejosDeSede(barberiaId: string, soloBarberoId?: string) {
+    const usuarioRol: any = (this.prisma as any).usuarioRol;
+    const servicio: any = (this.prisma as any).servicio;
+    const servicioBarbero: any = (this.prisma as any).servicioBarbero;
+    if (
+      typeof usuarioRol?.findMany !== 'function' ||
+      typeof servicio?.findMany !== 'function' ||
+      typeof servicioBarbero?.findMany !== 'function'
+    ) {
+      return;
+    }
+
+    try {
+      const admins = await usuarioRol.findMany({
+        where: {
+          barberiaId,
+          estado: 'ACTIVO',
+          rol: { nombre: ROL_ADMIN_BARBERIA },
+          ...(soloBarberoId ? { usuarioId: soloBarberoId } : {}),
+        },
+        select: { usuarioId: true },
+      });
+      if (!admins || admins.length === 0) return;
+
+      const idsAdmins = admins.map((a: { usuarioId: string }) => a.usuarioId);
+      const barberos = await usuarioRol.findMany({
+        where: {
+          barberiaId,
+          estado: 'ACTIVO',
+          usuarioId: { in: idsAdmins },
+          rol: { nombre: ROL_BARBERO },
+        },
+        select: { usuarioId: true },
+      });
+      if (!barberos || barberos.length === 0) return;
+
+      const servicios = await servicio.findMany({
+        where: { barberiaId, categoriaId: { not: null } },
+        select: {
+          id: true,
+          categoriaId: true,
+          nombre: true,
+          descripcion: true,
+          imagenUrl: true,
+          imagenPublicId: true,
+          precio: true,
+          duracionEstimada: true,
+          estado: true,
+        },
+      });
+      if (!servicios || servicios.length === 0) return;
+
+      for (const barbero of barberos as { usuarioId: string }[]) {
+        const existentes = await servicioBarbero.findMany({
+          where: { barberoId: barbero.usuarioId, barberiaId },
+          select: {
+            id: true,
+            servicioId: true,
+            categoriaId: true,
+            nombrePersonalizado: true,
+            activo: true,
+            precio: true,
+            duracionMinutos: true,
+          },
+        });
+
+        for (const origen of servicios as any[]) {
+          const activo = origen.estado === 'ACTIVO';
+          const porOrigen = existentes.find((e: any) => e.servicioId === origen.id);
+          if (porOrigen) {
+            const cambio =
+              Number(porOrigen.precio) !== Number(origen.precio) ||
+              porOrigen.duracionMinutos !== origen.duracionEstimada ||
+              porOrigen.activo !== activo ||
+              porOrigen.nombrePersonalizado !== origen.nombre ||
+              porOrigen.categoriaId !== origen.categoriaId;
+            if (cambio) {
+              await servicioBarbero
+                .update({
+                  where: { id: porOrigen.id },
+                  data: {
+                    categoriaId: origen.categoriaId,
+                    nombrePersonalizado: origen.nombre,
+                    descripcion: origen.descripcion,
+                    imagenUrl: origen.imagenUrl,
+                    imagenPublicId: origen.imagenPublicId,
+                    precio: origen.precio,
+                    duracionMinutos: origen.duracionEstimada,
+                    activo,
+                  },
+                })
+                .catch(() => undefined);
+            }
+            continue;
+          }
+
+          const porNombre = existentes.find(
+            (e: any) =>
+              !e.servicioId &&
+              e.categoriaId === origen.categoriaId &&
+              String(e.nombrePersonalizado).toLowerCase() ===
+                String(origen.nombre).toLowerCase(),
+          );
+          if (porNombre) {
+            await servicioBarbero
+              .update({ where: { id: porNombre.id }, data: { servicioId: origen.id } })
+              .catch(() => undefined);
+            continue;
+          }
+
+          try {
+            await servicioBarbero.create({
+              data: {
+                servicioId: origen.id,
+                categoriaId: origen.categoriaId,
+                barberoId: barbero.usuarioId,
+                barberiaId,
+                nombrePersonalizado: origen.nombre,
+                descripcion: origen.descripcion,
+                imagenUrl: origen.imagenUrl,
+                imagenPublicId: origen.imagenPublicId,
+                precio: origen.precio,
+                duracionMinutos: origen.duracionEstimada,
+                activo,
+              },
+            });
+          } catch {
+            // Otro request lo creó antes o choca con un nombre ya existente:
+            // no se duplica y el catálogo sigue respondiendo.
+          }
+        }
+      }
+    } catch (error) {
+      // Un fallo del espejo no puede tumbar la vitrina ni "Mis servicios".
+      this.logger.warn(
+        `No se pudieron reutilizar los servicios de sede: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
+
   async catalogoAnidado(barberiaId: string) {
     const sede = ServiciosBarberoService.exigirSede(barberiaId);
+
+    // Antes de pintar la vitrina, materializa los servicios que el admin dual
+    // ya declaró en el catálogo de la sede para que también aparezcan en la
+    // vista híbrida (sin duplicar los que ya existan).
+    await this.sincronizarEspejosDeSede(sede);
 
     const categorias = await this.prisma.categoriaServicio.findMany({
       where: { barberiaId: null, activa: true },

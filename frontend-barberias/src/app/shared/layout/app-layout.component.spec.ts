@@ -7,6 +7,8 @@ import { AppLayoutComponent } from './app-layout.component';
 import { AuthService } from '../../auth/auth.service';
 import { TenantService } from '../../core/services/tenant.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { AvisosReservaService } from '../../core/services/avisos-reserva.service';
+import { RefrescoService } from '../../core/services/refresco.service';
 
 /**
  * Revisión visual Fase 9 · la cabecera móvil del cliente no puede dejar
@@ -41,6 +43,20 @@ describe('AppLayoutComponent · cabecera móvil accesible', () => {
         { provide: AuthService, useValue: auth },
         { provide: TenantService, useValue: tenant },
         { provide: NotificationService, useValue: notificaciones },
+        {
+          provide: AvisosReservaService,
+          useValue: {
+            pendientes: signal(0),
+            permiso: signal('default'),
+            avisoTick: signal(0),
+            iniciar: vi.fn(),
+            detener: vi.fn(),
+          },
+        },
+        {
+          provide: RefrescoService,
+          useValue: { iniciar: vi.fn(), detener: vi.fn(), tick: signal(0) },
+        },
       ],
     });
 

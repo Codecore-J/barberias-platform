@@ -85,10 +85,15 @@ interface CamposEditables {
 
         <!-- Nuevo flujo: el admin global ya no crea sedes; el admin de barberia crea la suya si no tiene. -->
         @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
-          <button routerLink="/barberias/nueva"
-                  class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 hover:brightness-110 transition-all flex items-center justify-center gap-2 shrink-0">
-            <i class="pi pi-plus"></i>
-            <span>Crear mi Barbería</span>
+          <button
+            type="button"
+            routerLink="/barberias/nueva"
+            class="btn-icono shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 transition-all hover:brightness-110"
+            aria-label="Crear mi barbería"
+            title="Crear mi barbería"
+          >
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Crear mi Barbería</span>
           </button>
         }
       </section>
@@ -121,9 +126,15 @@ interface CamposEditables {
                 Todas
               </button>
               @if (filtroEstadoSedes() !== 'activas' || filtro()) {
-                <button type="button" (click)="limpiarFiltroSedes()"
-                        class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-zinc-400 hover:text-amber-400 transition-colors flex items-center gap-1">
-                  <i class="pi pi-times text-[10px]"></i> Limpiar
+                <button
+                  type="button"
+                  (click)="limpiarFiltroSedes()"
+                  class="btn-icono rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-400 transition-colors hover:text-amber-400"
+                  aria-label="Limpiar filtros de sedes"
+                  title="Limpiar filtros"
+                >
+                  <i class="pi pi-times" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Limpiar</span>
                 </button>
               }
             </div>
@@ -275,11 +286,17 @@ interface CamposEditables {
                 ADMIN_BARBERIA responsable de ESA sede —el PATCH responde 403
                 a cualquier otro, así que el botón no se ofrece en falso—.
               -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
               @if (puedeEditar(barberia)) {
-                <button (click)="abrirEdicion(barberia)"
-                        class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 bg-white/5 border border-white/10 hover:border-amber-500/50 hover:text-amber-300 transition-colors flex items-center justify-center gap-2">
-                  <i class="pi pi-pencil"></i>
-                  <span>Editar datos de la sede</span>
+                <button
+                  type="button"
+                  (click)="abrirEdicion(barberia)"
+                  class="btn-icono rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-amber-500/50 hover:text-amber-300"
+                  aria-label="Editar datos de la sede"
+                  title="Editar datos de la sede"
+                >
+                  <i class="pi pi-pencil" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Editar datos de la sede</span>
                 </button>
               }
 
@@ -289,39 +306,60 @@ interface CamposEditables {
                 @Roles('ADMINISTRADOR') pero ninguna pantalla lo consumía.
               -->
               @if (esSuperadmin()) {
-                <button (click)="alternarEstadoSede(barberia)"
-                        class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2"
-                        [ngClass]="barberia.estado === 'ACTIVO'
-                          ? 'text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20'
-                          : 'text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20'">
-                  <i [class]="barberia.estado === 'ACTIVO' ? 'pi pi-lock' : 'pi pi-lock-open'"></i>
-                  <span>{{ barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede' }}</span>
+                <button
+                  type="button"
+                  (click)="alternarEstadoSede(barberia)"
+                  class="btn-icono rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors"
+                  [ngClass]="barberia.estado === 'ACTIVO'
+                    ? 'text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20'
+                    : 'text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20'"
+                  [attr.aria-label]="barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede'"
+                  [title]="barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede'"
+                >
+                  <i [class]="barberia.estado === 'ACTIVO' ? 'pi pi-lock' : 'pi pi-lock-open'" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">{{ barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede' }}</span>
                 </button>
               }
 
               @if (esSuperadmin()) {
-                <button (click)="abrirTransferencia(barberia)"
-                        class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors flex items-center justify-center gap-2">
-                  <i class="pi pi-arrow-right-arrow-left"></i>
-                  <span>Transferir administración</span>
+                <button
+                  type="button"
+                  (click)="abrirTransferencia(barberia)"
+                  class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                  aria-label="Transferir administración"
+                  title="Transferir administración"
+                >
+                  <i class="pi pi-arrow-right-arrow-left" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Transferir administración</span>
                 </button>
               }
 
               @if (esSuperadmin()) {
-                <button (click)="abrirEliminacion(barberia)"
-                        class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-colors flex items-center justify-center gap-2">
-                  <i class="pi pi-trash"></i>
-                  <span>Eliminar definitivamente</span>
+                <button
+                  type="button"
+                  (click)="abrirEliminacion(barberia)"
+                  class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
+                  aria-label="Eliminar definitivamente la sede"
+                  title="Eliminar definitivamente"
+                >
+                  <i class="pi pi-trash" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Eliminar definitivamente</span>
                 </button>
               }
 
               @if (puedeDesvincularse(barberia.id)) {
-                <button (click)="abrirDesvinculacion(barberia)"
-                        class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-colors flex items-center justify-center gap-2">
-                  <i class="pi pi-sign-out"></i>
-                  <span>Desvincularme de esta Barbería</span>
+                <button
+                  type="button"
+                  (click)="abrirDesvinculacion(barberia)"
+                  class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
+                  aria-label="Desvincularme de esta barbería"
+                  title="Desvincularme de esta barbería"
+                >
+                  <i class="pi pi-sign-out" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Desvincularme de esta Barbería</span>
                 </button>
               }
+            </div>
             </app-sede-card>
           }
         </section>
@@ -402,14 +440,28 @@ interface CamposEditables {
           }
           <div class="flex justify-center gap-4 pt-4">
             @if (userRole() === 'CLIENTE') {
-              <button (click)="showVincularModal.set(true)" class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:brightness-110 transition-all flex items-center gap-2">
-                <i class="pi pi-link"></i>Vincular con Código
+              <button
+                type="button"
+                (click)="showVincularModal.set(true)"
+                class="btn-icono rounded-xl px-6 py-3 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110"
+                aria-label="Vincular con código"
+                title="Vincular con código"
+              >
+                <i class="pi pi-link" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Vincular con Código</span>
               </button>
             }
             <!-- Nuevo flujo: el admin de barberia crea su sede si no tiene. -->
             @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
-              <button routerLink="/barberias/nueva" class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-200 glass-card hover:text-amber-400 transition-colors flex items-center">
-                <i class="pi pi-plus mr-2"></i>Crear mi Barbería
+              <button
+                type="button"
+                routerLink="/barberias/nueva"
+                class="btn-icono rounded-xl px-6 py-3 text-sm font-bold text-zinc-200 glass-card transition-colors hover:text-amber-400"
+                aria-label="Crear mi barbería"
+                title="Crear mi barbería"
+              >
+                <i class="pi pi-plus" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Crear mi Barbería</span>
               </button>
             }
           </div>
@@ -420,10 +472,15 @@ interface CamposEditables {
       @if (!tenantService.isLoading() && tenantService.barberiasVinculadas().length > 0) {
         <div class="max-w-6xl mx-auto px-4 pt-6 flex flex-wrap justify-center gap-4">
           @if (userRole() === 'CLIENTE') {
-            <button (click)="showVincularModal.set(true)" 
-                    class="px-6 py-3 rounded-xl font-bold text-sm text-amber-200 bg-amber-500/10 border border-amber-500/40 hover:bg-amber-500/20 transition-colors flex items-center gap-2">
-              <i class="pi pi-link"></i>
-              <span>Vincular con Código</span>
+            <button
+              type="button"
+              (click)="showVincularModal.set(true)"
+              class="btn-icono rounded-xl border border-amber-500/40 bg-amber-500/10 px-6 py-3 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
+              aria-label="Vincular con código"
+              title="Vincular con código"
+            >
+              <i class="pi pi-link" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Vincular con Código</span>
             </button>
           }
         </div>
@@ -438,8 +495,15 @@ interface CamposEditables {
         <div class="max-w-xl mx-auto px-4 text-center space-y-3">
           <i class="pi pi-search text-2xl text-zinc-500"></i>
           <p class="text-sm text-zinc-300">Ninguna sede coincide con «{{ filtro() }}».</p>
-          <button (click)="filtro.set('')" class="text-xs font-semibold text-amber-400 hover:text-amber-300">
-            Limpiar búsqueda
+          <button
+            type="button"
+            (click)="filtro.set('')"
+            class="btn-icono rounded-lg px-3 py-1.5 text-xs font-semibold text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
+            aria-label="Limpiar búsqueda"
+            title="Limpiar búsqueda"
+          >
+            <i class="pi pi-times" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Limpiar búsqueda</span>
           </button>
         </div>
       }

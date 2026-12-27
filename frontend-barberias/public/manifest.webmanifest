@@ -1,0 +1,20 @@
+{
+  "name": "Imperial Barbers — Gestión y Citas",
+  "short_name": "Imperial Barbers",
+  "description": "Reserva citas y gestiona tu barbería desde el móvil.",
+  "lang": "es-DO",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#0b0b0e",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon",
+      "purpose": "any"
+    }
+  ]
+}

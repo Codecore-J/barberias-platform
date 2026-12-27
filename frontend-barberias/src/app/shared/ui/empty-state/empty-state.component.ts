@@ -26,12 +26,14 @@ import { CommonModule } from '@angular/common';
         <button
           type="button"
           (click)="accion.emit()"
-          class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-2"
+          class="btn-icono rounded-xl px-6 py-3 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-transform hover:scale-105"
+          [attr.aria-label]="accionLabel()"
+          [title]="accionLabel()"
         >
           @if (accionIcono()) {
-            <i [class]="accionIcono()"></i>
+            <i [class]="accionIcono()" aria-hidden="true"></i>
           }
-          {{ accionLabel() }}
+          <span class="btn-icono__texto">{{ accionLabel() }}</span>
         </button>
       }
     </div>

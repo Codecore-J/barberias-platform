@@ -45,9 +45,15 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           </p>
         </div>
 
-        <button (click)="cargar()"
-                class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2">
-          <i class="pi pi-refresh" [class.pi-spin]="service.isLoading()"></i> Refrescar
+        <button
+          type="button"
+          (click)="cargar()"
+          class="btn-icono px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] transition-all hover:brightness-110 sm:text-sm"
+          aria-label="Refrescar vinculaciones pendientes"
+          title="Refrescar vinculaciones"
+        >
+          <i class="pi pi-refresh" [class.pi-spin]="service.isLoading()" aria-hidden="true"></i>
+          <span class="btn-icono__texto">Refrescar</span>
         </button>
       </div>
 
@@ -191,14 +197,27 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                     </td>
                     <td class="p-4">
                       <div class="flex items-center justify-end gap-2">
-                        <button (click)="aprobar(fila)" [disabled]="procesandoId() !== null"
-                                class="px-3.5 py-2 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-40 transition-all flex items-center gap-1.5">
-                          <i class="pi" [ngClass]="procesandoId() === fila.vinculacionId ? 'pi-spin pi-spinner' : 'pi-check'"></i>
-                          Aprobar
+                        <button
+                          type="button"
+                          (click)="aprobar(fila)"
+                          [disabled]="procesandoId() !== null"
+                          class="btn-icono rounded-xl px-3.5 py-2 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110 disabled:opacity-40"
+                          [attr.aria-label]="'Aprobar vinculación de ' + fila.nombreCompleto"
+                          title="Aprobar vinculación"
+                        >
+                          <i class="pi" [ngClass]="procesandoId() === fila.vinculacionId ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">Aprobar</span>
                         </button>
-                        <button (click)="abrirRechazo(fila)" [disabled]="procesandoId() !== null"
-                                class="px-3.5 py-2 rounded-xl font-semibold text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 disabled:opacity-40 transition-all flex items-center gap-1.5">
-                          <i class="pi pi-times"></i> Rechazar
+                        <button
+                          type="button"
+                          (click)="abrirRechazo(fila)"
+                          [disabled]="procesandoId() !== null"
+                          class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 transition-all hover:bg-rose-500/20 disabled:opacity-40"
+                          [attr.aria-label]="'Rechazar vinculación de ' + fila.nombreCompleto"
+                          title="Rechazar vinculación"
+                        >
+                          <i class="pi pi-times" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">Rechazar</span>
                         </button>
                       </div>
                     </td>
@@ -219,9 +238,12 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
               <button
                 type="button"
                 (click)="cargar()"
-                class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                aria-label="Actualizar bandeja de vinculaciones"
+                title="Actualizar bandeja"
               >
-                <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar bandeja
+                <i class="pi pi-refresh" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Actualizar bandeja</span>
               </button>
             </div>
           }

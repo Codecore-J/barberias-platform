@@ -51,9 +51,12 @@ import { AuthService } from '../../../auth/auth.service';
           <button
             type="button"
             (click)="invitarMiembro()"
-            class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_5px_20px_rgba(212,175,55,0.2)] hover:brightness-110 transition-all flex items-center gap-2"
+            class="btn-icono px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_5px_20px_rgba(212,175,55,0.2)] transition-all hover:brightness-110"
+            aria-label="Invitar miembro"
+            title="Invitar miembro"
           >
-            <i class="pi pi-user-plus"></i> Invitar Miembro
+            <i class="pi pi-user-plus" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Invitar Miembro</span>
           </button>
         }
       </div>
@@ -137,15 +140,17 @@ import { AuthService } from '../../../auth/auth.service';
                   </label>
                 }
 
-                <div class="mt-auto pt-4 flex gap-2 border-t border-white/5">
+                <div class="mt-auto pt-4 flex justify-end gap-2 border-t border-white/5">
                   @if (puedeGestionarPersonal()) {
                     <button
                       type="button"
                       (click)="editarMiembro(miembro)"
                       [attr.aria-label]="'Editar datos de ' + miembro.nombreCompleto"
-                      class="flex-1 text-xs font-medium bg-white/5 hover:bg-white/10 text-white py-2 rounded-lg transition-colors"
+                      [title]="'Editar datos de ' + miembro.nombreCompleto"
+                      class="btn-icono rounded-lg bg-white/5 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-white/10"
                     >
-                      Editar
+                      <i class="pi pi-pencil" aria-hidden="true"></i>
+                      <span class="btn-icono__texto">Editar</span>
                     </button>
                   }
                   @if (puedeGestionarPersonal()) {
@@ -153,9 +158,11 @@ import { AuthService } from '../../../auth/auth.service';
                       type="button"
                       (click)="abrirModalExcepcion(miembro)"
                       [attr.aria-label]="'Registrar excepción de horario para ' + miembro.nombreCompleto"
-                      class="flex-1 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 py-2 rounded-lg transition-colors border border-amber-500/30"
+                      [title]="'Registrar excepción de horario para ' + miembro.nombreCompleto"
+                      class="btn-icono rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-400 transition-colors hover:bg-amber-500/20"
                     >
-                      <i class="pi pi-calendar-times mr-1"></i> Excepción
+                      <i class="pi pi-calendar-times" aria-hidden="true"></i>
+                      <span class="btn-icono__texto">Excepción</span>
                     </button>
                   }
                   @if (puedeGestionarPersonal()) {
@@ -163,9 +170,11 @@ import { AuthService } from '../../../auth/auth.service';
                       type="button"
                       (click)="eliminarMiembro(miembro)"
                       [attr.aria-label]="'Desactivar a ' + miembro.nombreCompleto + ' en esta sede'"
-                      class="px-3 flex items-center justify-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-red-300 bg-white/5 hover:bg-red-400/10 rounded-lg transition-colors"
+                      [title]="'Desactivar a ' + miembro.nombreCompleto + ' en esta sede'"
+                      class="btn-icono rounded-lg bg-white/5 px-3 py-2 text-xs font-medium text-zinc-300 transition-colors hover:bg-red-400/10 hover:text-red-300"
                     >
-                      <i class="pi pi-user-minus"></i> Quitar
+                      <i class="pi pi-user-minus" aria-hidden="true"></i>
+                      <span class="btn-icono__texto">Quitar</span>
                     </button>
                   }
                 </div>

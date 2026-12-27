@@ -83,6 +83,7 @@ model Usuario {
   // T-27 · solicitudes de servicio: quién las pidió y quién las resolvió.
   solicitudesServicioPropias  SolicitudServicioBarbero[] @relation("SolicitudServicioDeBarbero")
   solicitudesServicioResueltas SolicitudServicioBarbero[] @relation("SolicitudServicioResueltaPor")
+  suscripcionesPush      SuscripcionPush[]
 
   @@map("usuarios")
 }
@@ -306,6 +307,9 @@ model Servicio {
   categoria             CategoriaServicio?      @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
   comboItems            ComboItem[]
   participanteServicios ParticipanteServicio[]
+  // V3 · espejo del catálogo del barbero cuando el ADMIN_BARBERIA también
+  // atiende clientes: un mismo servicio declarado en la sede se reutiliza.
+  servicioBarbero       ServicioBarbero?       @relation("ServicioOrigenBarbero")
   // E4-02/D22: suscripciones de lista de espera que piden este servicio.
   listaEsperas          ListaEspera[]
 
@@ -365,6 +369,9 @@ model CategoriaServicio {
 /// de ella porque guardan su snapshot en `participante_servicios`.
 model ServicioBarbero {
   id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  // V3 · si esta fila es el espejo de un servicio declarado por el admin en
+  // el catálogo de la sede, apunta a su origen para no duplicar ni desincronizar.
+  servicioId          String?  @unique @map("servicio_id") @db.Uuid
   categoriaId         String   @map("categoria_id") @db.Uuid
   barberoId           String   @map("barbero_id") @db.Uuid
   // T-20 (23 nov 2026): la categoría pasó a ser global, así que ya no identifica
@@ -394,6 +401,7 @@ model ServicioBarbero {
   categoria CategoriaServicio @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
   barbero   Usuario           @relation("ServiciosDeBarbero", fields: [barberoId], references: [id], onDelete: Cascade)
   barberia  Barberia          @relation("ServiciosBarberoDeSede", fields: [barberiaId], references: [id], onDelete: Cascade)
+  servicio  Servicio?         @relation("ServicioOrigenBarbero", fields: [servicioId], references: [id], onDelete: SetNull)
 
   // V3 fase 4 · snapshot de las reservas creadas con este servicio: la otra
   // mitad del vínculo opcional de `participante_servicios`.
@@ -1143,4 +1151,24 @@ model RespaldoEliminacion {
   @@index([usuarioId], name: "idx_respaldo_eliminacion_usuario")
   @@index([eliminadoAt], name: "idx_respaldo_eliminacion_at")
   @@map("respaldo_eliminacion")
+}
+
+/// Push real (Web Push / VAPID) · suscripción de un navegador o PWA del usuario.
+///
+/// Una cuenta puede tener varias suscripciones (móvil, escritorio, PWA
+/// instalada). `endpoint` es único: si el mismo navegador vuelve a suscribirse
+/// (o cambia de usuario), se actualiza la fila en lugar de duplicarla.
+model SuscripcionPush {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId      String   @map("usuario_id") @db.Uuid
+  endpoint       String   @unique @db.Text
+  p256dh         String   @db.VarChar(255)
+  auth           String   @db.VarChar(255)
+  creadoEn       DateTime @default(now()) @map("creado_en") @db.Timestamptz
+  actualizadoEn  DateTime @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId], name: "idx_suscripciones_push_usuario")
+  @@map("suscripciones_push")
 }

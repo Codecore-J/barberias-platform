@@ -1,7 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, tap, catchError, of, throwError } from 'rxjs';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { Observable, tap, catchError, of, throwError, map } from 'rxjs';
 import { API_URL } from '../constants/api.constants.js';
+import { SILENCIAR_TOAST } from '../interceptors/error.interceptor.js';
 import { TenantService } from './tenant.service.js';
 import { AuthService } from '../../auth/auth.service.js';
 import { rolEfectivo } from '../utils/rol.js';
@@ -193,6 +194,28 @@ export class ReservasService {
         return of([]);
       })
     );
+  }
+
+  /**
+   * Contador de reservas pendientes de la sede activa. Solo para staff: el
+   * CLIENTE no pide un endpoint que le respondería 403.
+   */
+  contarReservasPendientes(): Observable<number> {
+    const roles = this.auth.authState().user?.roles ?? [];
+    const esStaff = roles.some((r) =>
+      ['ADMINISTRADOR', 'ADMIN_BARBERIA', 'BARBERO'].includes(r),
+    );
+    const base = this.appointmentsUrl;
+    if (!esStaff || !base) return of(0);
+
+    return this.http
+      .get<{ pendientes?: number }>(`${base}/pending-count`, {
+        context: new HttpContext().set(SILENCIAR_TOAST, true),
+      })
+      .pipe(
+        map((res) => Number(res?.pendientes ?? 0)),
+        catchError(() => of(0)),
+      );
   }
 
   /**

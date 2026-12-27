@@ -74,7 +74,16 @@ interface ReservaVista extends ReservaCliente {
           <div class="text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 flex items-start gap-3" role="alert">
             <i class="pi pi-exclamation-triangle mt-0.5"></i>
             <span class="flex-1">{{ errorLista() }}</span>
-            <button type="button" (click)="recargar()" class="text-rose-200 hover:text-white underline text-xs font-bold">Reintentar</button>
+            <button
+              type="button"
+              (click)="recargar()"
+              class="btn-icono rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/20 hover:text-white"
+              aria-label="Reintentar cargar mis citas"
+              title="Reintentar"
+            >
+              <i class="pi pi-refresh" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Reintentar</span>
+            </button>
           </div>
         }
 
@@ -161,21 +170,31 @@ interface ReservaVista extends ReservaCliente {
 
                 @if (esVigente(reserva.estado)) {
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button type="button" (click)="abrirPropuesta(reserva)"
-                            [disabled]="procesandoId() === reserva.id"
-                            class="px-4 py-3 rounded-xl text-sm font-bold text-amber-200 bg-amber-500/10 border border-amber-500/40 hover:bg-amber-500/20 transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
-                      <i class="pi pi-calendar"></i>
-                      <span>Proponer cambio</span>
+                    <button
+                      type="button"
+                      (click)="abrirPropuesta(reserva)"
+                      [disabled]="procesandoId() === reserva.id"
+                      class="btn-icono rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20 disabled:opacity-50"
+                      aria-label="Proponer cambio de horario"
+                      title="Proponer cambio"
+                    >
+                      <i class="pi pi-calendar" aria-hidden="true"></i>
+                      <span class="btn-icono__texto">Proponer cambio</span>
                     </button>
-                    <button type="button" (click)="cancelar(reserva)"
-                            [disabled]="procesandoId() === reserva.id"
-                            class="px-4 py-3 rounded-xl text-sm font-bold text-rose-200 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
+                    <button
+                      type="button"
+                      (click)="cancelar(reserva)"
+                      [disabled]="procesandoId() === reserva.id"
+                      class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-200 transition-colors hover:bg-rose-500/20 disabled:opacity-50"
+                      aria-label="Cancelar cita"
+                      title="Cancelar cita"
+                    >
                       @if (procesandoId() === reserva.id) {
-                        <i class="pi pi-spin pi-spinner"></i>
-                        <span>Procesando…</span>
+                        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                        <span class="btn-icono__texto">Procesando…</span>
                       } @else {
-                        <i class="pi pi-times-circle"></i>
-                        <span>Cancelar cita</span>
+                        <i class="pi pi-times-circle" aria-hidden="true"></i>
+                        <span class="btn-icono__texto">Cancelar cita</span>
                       }
                     </button>
                   </div>

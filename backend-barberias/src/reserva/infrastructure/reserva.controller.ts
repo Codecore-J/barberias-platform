@@ -51,6 +51,20 @@ export class ReservaController {
    * respuesta sigue siendo el mismo array: quien no manda los parámetros no ve
    * cambiar el contrato, solo el tamaño máximo.
    */
+  /**
+   * GET /shops/:shopId/appointments/pending-count
+   * Contador de reservas que esperan decisión de la sede. El BARBERO raso
+   * solo cuenta las suyas; la sede ve todas.
+   */
+  @Get('pending-count')
+  @Roles('ADMIN_BARBERIA', 'BARBERO', 'ADMINISTRADOR')
+  contarPendientes(
+    @CurrentBarberiaId() barberiaId: string,
+    @CurrentUser() user: UsuarioAutenticado,
+  ) {
+    return this.reservaService.contarReservasPendientes(barberiaId, user);
+  }
+
   @Roles('CLIENTE')
   @Get('mine')
   obtenerMisReservas(

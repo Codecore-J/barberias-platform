@@ -60,9 +60,12 @@ import { mensajeDeError } from '../../../core/utils/error-message';
           <button
             type="button"
             (click)="cargar()"
-            class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2"
+            class="btn-icono px-5 py-2.5 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] transition-all hover:brightness-110 sm:text-sm"
+            aria-label="Refrescar propuestas"
+            title="Refrescar propuestas"
           >
-            <i class="pi pi-refresh" [class.pi-spin]="servicio.isLoading()"></i> Refrescar
+            <i class="pi pi-refresh" [class.pi-spin]="servicio.isLoading()" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Refrescar</span>
           </button>
         </div>
       </div>
@@ -205,9 +208,15 @@ import { mensajeDeError } from '../../../core/utils/error-message';
               <p class="text-sm font-semibold text-zinc-100">Todo al día · No hay propuestas pendientes</p>
               <p class="text-xs text-zinc-400">Cuando un cliente proponga otro horario para su cita, aparecerá aquí.</p>
             </div>
-            <button type="button" (click)="cargar()"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
-              <i class="pi pi-refresh"></i> Refrescar
+            <button
+              type="button"
+              (click)="cargar()"
+              class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-400 transition-all hover:bg-amber-500/20"
+              aria-label="Refrescar propuestas"
+              title="Refrescar propuestas"
+            >
+              <i class="pi pi-refresh" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Refrescar</span>
             </button>
           </div>
         }
@@ -296,19 +305,23 @@ import { mensajeDeError } from '../../../core/utils/error-message';
                       type="button"
                       (click)="aprobar(propuesta)"
                       [disabled]="procesando() || estaExpirada(propuesta)"
-                      class="px-3.5 py-2 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5"
+                      class="btn-icono rounded-xl px-3.5 py-2 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-label="Aprobar propuesta de horario"
+                      title="Aprobar propuesta"
                     >
-                      <i class="pi" [ngClass]="servicio.procesandoId() === propuesta.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
-                      Aprobar
+                      <i class="pi" [ngClass]="servicio.procesandoId() === propuesta.id ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+                      <span class="btn-icono__texto">Aprobar</span>
                     </button>
                     <button
                       type="button"
                       (click)="rechazar(propuesta)"
                       [disabled]="procesando() || estaExpirada(propuesta)"
-                      class="px-3.5 py-2 rounded-xl font-semibold text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5"
+                      class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 transition-all hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-label="Rechazar propuesta de horario"
+                      title="Rechazar propuesta"
                     >
-                      <i class="pi pi-times"></i>
-                      Rechazar
+                      <i class="pi pi-times" aria-hidden="true"></i>
+                      <span class="btn-icono__texto">Rechazar</span>
                     </button>
                   </div>
                 }

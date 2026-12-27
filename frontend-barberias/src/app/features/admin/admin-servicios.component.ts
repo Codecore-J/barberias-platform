@@ -35,8 +35,15 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
           </p>
         </div>
         @if (puedeGestionar()) {
-          <button (click)="openForm()" class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110 flex items-center gap-2">
-            <i class="pi pi-plus" aria-hidden="true"></i> Nuevo Servicio
+          <button
+            type="button"
+            (click)="openForm()"
+            class="btn-icono px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110"
+            aria-label="Nuevo servicio"
+            title="Nuevo servicio"
+          >
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Nuevo Servicio</span>
           </button>
         }
       </div>
@@ -63,6 +70,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
                     [ngClass]="filtroTipo() === 'TODOS'
                       ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
                       : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 border border-transparent'">
+              <i class="pi pi-th-large text-[10px]" aria-hidden="true"></i>
               <span>Todos</span>
               <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-zinc-800 text-zinc-300">{{ serviciosService.servicios().length }}</span>
             </button>
@@ -155,17 +163,29 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
 
               @if (puedeGestionar()) {
                 <!-- Escritorio: acciones en línea -->
-                <div class="hidden sm:flex gap-2 pt-4 border-t border-zinc-800 transform translate-z-12">
-                  <button (click)="openForm(servicio)" class="flex-1 py-2 rounded-lg text-xs font-bold text-zinc-300 bg-zinc-800 hover:text-white hover:bg-zinc-700 transition-colors flex justify-center items-center gap-2">
-                    <i class="pi pi-pencil"></i> Editar
+                <div class="hidden sm:flex justify-end gap-2 pt-4 border-t border-zinc-800 transform translate-z-12">
+                  <button
+                    type="button"
+                    (click)="openForm(servicio)"
+                    class="btn-icono rounded-lg bg-zinc-800 px-4 py-2 text-xs font-bold text-zinc-300 transition-colors hover:bg-zinc-700 hover:text-white"
+                    [attr.aria-label]="'Editar ' + servicio.nombre"
+                    [title]="'Editar ' + servicio.nombre"
+                  >
+                    <i class="pi pi-pencil" aria-hidden="true"></i>
+                    <span class="btn-icono__texto">Editar</span>
                   </button>
-                  <button (click)="toggleEstado(servicio)"
-                          class="px-4 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5"
-                          [ngClass]="servicio.estado === 'INACTIVO'
-                            ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300'
-                            : 'bg-red-500/10 text-red-400 hover:bg-red-500/20 hover:text-red-300'">
-                    <i [class]="servicio.estado === 'INACTIVO' ? 'pi pi-refresh' : 'pi pi-ban'"></i>
-                    {{ servicio.estado === 'INACTIVO' ? 'Reactivar' : 'Desactivar' }}
+                  <button
+                    type="button"
+                    (click)="toggleEstado(servicio)"
+                    class="btn-icono rounded-lg px-4 py-2 text-xs font-bold transition-colors"
+                    [ngClass]="servicio.estado === 'INACTIVO'
+                      ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300'
+                      : 'bg-red-500/10 text-red-400 hover:bg-red-500/20 hover:text-red-300'"
+                    [attr.aria-label]="(servicio.estado === 'INACTIVO' ? 'Reactivar ' : 'Desactivar ') + servicio.nombre"
+                    [title]="(servicio.estado === 'INACTIVO' ? 'Reactivar ' : 'Desactivar ') + servicio.nombre"
+                  >
+                    <i [class]="servicio.estado === 'INACTIVO' ? 'pi pi-refresh' : 'pi pi-ban'" aria-hidden="true"></i>
+                    <span class="btn-icono__texto">{{ servicio.estado === 'INACTIVO' ? 'Reactivar' : 'Desactivar' }}</span>
                   </button>
                 </div>
                 <!-- Móvil: menú de tres puntos -->
@@ -290,7 +310,16 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
                       <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" (change)="elegirArchivo($event)" />
                     </label>
                     @if (archivoSeleccionado()) {
-                      <button type="button" (click)="quitarArchivo()" class="text-xs text-zinc-400 hover:text-white underline">Quitar</button>
+                      <button
+                        type="button"
+                        (click)="quitarArchivo()"
+                        class="btn-icono rounded-lg px-2.5 py-1.5 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                        aria-label="Quitar foto seleccionada"
+                        title="Quitar foto"
+                      >
+                        <i class="pi pi-times" aria-hidden="true"></i>
+                        <span class="btn-icono__texto">Quitar</span>
+                      </button>
                     }
                   </div>
                   @if (errorFoto()) {

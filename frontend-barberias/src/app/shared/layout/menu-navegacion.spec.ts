@@ -44,6 +44,7 @@ describe('Menú de navegación por rol (T-91)', () => {
       '/admin/agenda',
       '/admin/servicios',
       '/admin/personal',
+      '/admin/horarios',
       '/admin/analiticas',
       '/admin/propuestas-horario',
       '/admin/tickets',
@@ -57,6 +58,7 @@ describe('Menú de navegación por rol (T-91)', () => {
     expect(rutas('BARBERO')).toEqual([
       '/admin/agenda',
       '/barbero/servicios',
+      '/barbero/horarios',
       '/admin/servicios',
       '/catalogo',
       '/barbero/antecedentes',

@@ -21,6 +21,7 @@ import {
 import { TenantService } from '../../core/services/tenant.service';
 import { AuthService } from '../../auth/auth.service';
 import { VistaAdminService } from '../../core/services/vista-admin.service';
+import { AvisosReservaService } from '../../core/services/avisos-reserva.service';
 import { FichaClienteDrawerComponent } from '../clientes/components/ficha-cliente-drawer/ficha-cliente-drawer.component';
 import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
 import { CobroModalComponent } from './components/cobro-modal/cobro-modal.component';
@@ -60,22 +61,35 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           
           <div class="flex flex-wrap items-center gap-3">
             @if (authService.authState().user?.roles?.includes('ADMIN_BARBERIA')) {
-            <button (click)="mostrarModalWalkIn.set(true)" 
-                    class="px-4 py-2 rounded-xl flex items-center gap-2 font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all">
-              <i class="pi pi-user-plus"></i> Walk-In
+            <button
+              type="button"
+              (click)="mostrarModalWalkIn.set(true)"
+              class="btn-icono rounded-xl px-4 py-2 text-xs font-bold text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] transition-all hover:brightness-110 sm:text-sm"
+              aria-label="Registrar Walk-In"
+              title="Registrar Walk-In"
+            >
+              <i class="pi pi-user-plus" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Walk-In</span>
             </button>
             }
 
             <!-- NAVEGACIÓN RÁPIDA DE FECHA -->
             <div class="flex items-center bg-zinc-900/90 border border-zinc-700/70 rounded-xl p-1 shadow-lg">
-              <button (click)="cambiarDia(-1)" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-amber-400 hover:bg-zinc-800 transition-colors" title="Día anterior">
-                <i class="pi pi-chevron-left text-xs"></i>
+              <button type="button" (click)="cambiarDia(-1)" class="grid h-8 w-8 place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-amber-400" title="Día anterior" aria-label="Día anterior">
+                <i class="pi pi-chevron-left text-xs" aria-hidden="true"></i>
               </button>
-              <button (click)="irAHoy()" class="px-2.5 py-1 text-xs font-semibold text-amber-400 hover:bg-zinc-800 rounded-md transition-colors">
-                Hoy
+              <button
+                type="button"
+                (click)="irAHoy()"
+                class="btn-icono rounded-md px-2.5 py-1 text-xs font-semibold text-amber-400 transition-colors hover:bg-zinc-800"
+                aria-label="Ir a hoy"
+                title="Ir a hoy"
+              >
+                <i class="pi pi-calendar" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Hoy</span>
               </button>
-              <button (click)="cambiarDia(1)" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-amber-400 hover:bg-zinc-800 transition-colors" title="Día siguiente">
-                <i class="pi pi-chevron-right text-xs"></i>
+              <button type="button" (click)="cambiarDia(1)" class="grid h-8 w-8 place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-amber-400" title="Día siguiente" aria-label="Día siguiente">
+                <i class="pi pi-chevron-right text-xs" aria-hidden="true"></i>
               </button>
               
               <div class="h-5 w-[1px] bg-zinc-700 mx-1"></div>
@@ -158,8 +172,8 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
         <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm flex items-start gap-2 relative z-10">
           <i class="pi pi-exclamation-triangle mt-0.5"></i>
           <span class="flex-1">{{ errorAccion() }}</span>
-          <button (click)="errorAccion.set(null)" class="text-rose-300 hover:text-white transition-colors">
-            <i class="pi pi-times"></i>
+          <button type="button" (click)="errorAccion.set(null)" class="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-rose-300 transition-colors hover:bg-rose-500/20 hover:text-white" aria-label="Cerrar aviso" title="Cerrar aviso">
+            <i class="pi pi-times" aria-hidden="true"></i>
           </button>
         </div>
       }
@@ -169,8 +183,8 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
         <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm flex items-start gap-2 relative z-10" role="alert">
           <i class="pi pi-exclamation-triangle mt-0.5"></i>
           <span class="flex-1">{{ errorCarga() }}</span>
-          <button (click)="recargar()" class="text-rose-300 hover:text-white transition-colors" title="Reintentar">
-            <i class="pi pi-refresh"></i>
+          <button type="button" (click)="recargar()" class="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-rose-300 transition-colors hover:bg-rose-500/20 hover:text-white" title="Reintentar" aria-label="Reintentar cargar la agenda">
+            <i class="pi pi-refresh" aria-hidden="true"></i>
           </button>
         </div>
       }
@@ -312,11 +326,16 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                     <!-- Acciones Rápidas del Turno -->
                     <div class="flex flex-wrap items-center justify-end gap-2 pt-2 mt-2 border-t border-white/5">
                       @if (esPendiente(turno.estado) && puedeGestionarSede()) {
-                        <button (click)="confirmarTurno(turno)"
-                                [disabled]="procesandoId() === turno.id"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-1.5">
-                          <i class="pi" [ngClass]="procesandoId() === turno.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
-                          Confirmar
+                        <button
+                          type="button"
+                          (click)="confirmarTurno(turno)"
+                          [disabled]="procesandoId() === turno.id"
+                          class="btn-icono rounded-lg px-3 py-1.5 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                          aria-label="Confirmar turno"
+                          title="Confirmar turno"
+                        >
+                          <i class="pi" [ngClass]="procesandoId() === turno.id ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">Confirmar</span>
                         </button>
                       }
 
@@ -329,9 +348,15 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                         botón sigue al estado que el backend acepta.
                       -->
                       @if (turno.estado === 'CONFIRMADA') {
-                        <button (click)="iniciarCobro(turno)"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all flex items-center gap-1.5">
-                          <i class="pi pi-wallet"></i> Cobrar
+                        <button
+                          type="button"
+                          (click)="iniciarCobro(turno)"
+                          class="btn-icono rounded-lg px-3 py-1.5 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110"
+                          [attr.aria-label]="'Cobrar turno de ' + turno.cliente.nombre"
+                          title="Cobrar turno"
+                        >
+                          <i class="pi pi-wallet" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">Cobrar</span>
                         </button>
                       }
 
@@ -339,8 +364,15 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                            (la sede RECHAZA una PENDIENTE); antes el botón aparecía en
                            PENDIENTE y el backend lo aceptaba desde cualquier estado. -->
                       @if (turno.estado === 'CONFIRMADA' && puedeMarcarInasistencia()) {
-                        <button (click)="marcarInasistencia(turno.id)" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors">
-                          No Asistió
+                        <button
+                          type="button"
+                          (click)="marcarInasistencia(turno.id)"
+                          class="btn-icono rounded-lg bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-400 transition-colors hover:bg-red-500/20"
+                          [attr.aria-label]="'Marcar como no asistió el turno de ' + turno.cliente.nombre"
+                          title="No Asistió"
+                        >
+                          <i class="pi pi-user-minus" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">No Asistió</span>
                         </button>
                       }
 
@@ -348,19 +380,30 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                            la cita: el modal elige un barbero de la sede y el backend revalida
                            que esté libre en ese rango. -->
                       @if (puedeAsignar(turno) && puedeGestionarSede()) {
-                        <button (click)="abrirAsignacion(turno)"
-                                [disabled]="procesandoId() === turno.id"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white/5 text-zinc-200 border border-zinc-700 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
-                          <i class="pi pi-user-edit"></i>
-                          {{ turno.barbero ? 'Reasignar' : 'Asignar Barbero' }}
+                        <button
+                          type="button"
+                          (click)="abrirAsignacion(turno)"
+                          [disabled]="procesandoId() === turno.id"
+                          class="btn-icono rounded-lg border border-zinc-700 bg-white/5 px-3 py-1.5 text-xs font-bold text-zinc-200 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+                          [attr.aria-label]="turno.barbero ? 'Reasignar barbero' : 'Asignar barbero'"
+                          [title]="turno.barbero ? 'Reasignar barbero' : 'Asignar barbero'"
+                        >
+                          <i class="pi pi-user-edit" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">{{ turno.barbero ? 'Reasignar' : 'Asignar Barbero' }}</span>
                         </button>
                       }
 
                       @if (puedeCancelar(turno.estado) && puedeGestionarSede()) {
-                        <button (click)="cancelarTurno(turno)"
-                                [disabled]="procesandoId() === turno.id"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 border border-zinc-700 hover:border-rose-500/40 hover:text-rose-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
-                          <i class="pi pi-times"></i> Cancelar
+                        <button
+                          type="button"
+                          (click)="cancelarTurno(turno)"
+                          [disabled]="procesandoId() === turno.id"
+                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-300 transition-colors hover:border-rose-500/40 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-50"
+                          aria-label="Cancelar turno"
+                          title="Cancelar turno"
+                        >
+                          <i class="pi pi-times" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">Cancelar</span>
                         </button>
                       }
                     </div>
@@ -378,9 +421,12 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                       <button
                         type="button"
                         (click)="mostrarModalWalkIn.set(true)"
-                        class="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                        class="btn-icono mt-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                        aria-label="Registrar Walk-In"
+                        title="Registrar Walk-In"
                       >
-                        <i class="pi pi-plus" aria-hidden="true"></i> Registrar Walk-In
+                        <i class="pi pi-plus" aria-hidden="true"></i>
+                        <span class="btn-icono__texto">Registrar Walk-In</span>
                       </button>
                     }
                   </div>
@@ -424,30 +470,46 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
 
                     <div class="flex flex-wrap items-center justify-end gap-2 pt-2 mt-1 border-t border-white/5">
                       @if (esPendiente(turno.estado) && puedeGestionarSede()) {
-                        <button (click)="confirmarTurno(turno)"
-                                [disabled]="procesandoId() === turno.id"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-1.5">
-                          <i class="pi" [ngClass]="procesandoId() === turno.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
-                          Confirmar
+                        <button
+                          type="button"
+                          (click)="confirmarTurno(turno)"
+                          [disabled]="procesandoId() === turno.id"
+                          class="btn-icono rounded-lg px-3 py-1.5 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                          aria-label="Confirmar turno"
+                          title="Confirmar turno"
+                        >
+                          <i class="pi" [ngClass]="procesandoId() === turno.id ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">Confirmar</span>
                         </button>
                       }
                       <!-- V3 · el turno «Sin Asignar» ya se puede resolver sin cancelar y recrear
                            la cita: el modal elige un barbero de la sede y el backend revalida
                            que esté libre en ese rango. -->
                       @if (puedeAsignar(turno) && puedeGestionarSede()) {
-                        <button (click)="abrirAsignacion(turno)"
-                                [disabled]="procesandoId() === turno.id"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white/5 text-zinc-200 border border-zinc-700 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
-                          <i class="pi pi-user-edit"></i>
-                          {{ turno.barbero ? 'Reasignar' : 'Asignar Barbero' }}
+                        <button
+                          type="button"
+                          (click)="abrirAsignacion(turno)"
+                          [disabled]="procesandoId() === turno.id"
+                          class="btn-icono rounded-lg border border-zinc-700 bg-white/5 px-3 py-1.5 text-xs font-bold text-zinc-200 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+                          [attr.aria-label]="turno.barbero ? 'Reasignar barbero' : 'Asignar barbero'"
+                          [title]="turno.barbero ? 'Reasignar barbero' : 'Asignar barbero'"
+                        >
+                          <i class="pi pi-user-edit" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">{{ turno.barbero ? 'Reasignar' : 'Asignar Barbero' }}</span>
                         </button>
                       }
 
                       @if (puedeCancelar(turno.estado) && puedeGestionarSede()) {
-                        <button (click)="cancelarTurno(turno)"
-                                [disabled]="procesandoId() === turno.id"
-                                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 border border-zinc-700 hover:border-rose-500/40 hover:text-rose-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
-                          <i class="pi pi-times"></i> Cancelar
+                        <button
+                          type="button"
+                          (click)="cancelarTurno(turno)"
+                          [disabled]="procesandoId() === turno.id"
+                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-300 transition-colors hover:border-rose-500/40 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-50"
+                          aria-label="Cancelar turno"
+                          title="Cancelar turno"
+                        >
+                          <i class="pi pi-times" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">Cancelar</span>
                         </button>
                       }
                     </div>
@@ -564,6 +626,7 @@ export class AdminAgendaComponent {
   protected readonly tenantService = inject(TenantService);
   protected readonly authService = inject(AuthService);
   protected readonly vistaAdmin = inject(VistaAdminService);
+  private readonly avisos = inject(AvisosReservaService);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
   private readonly destroyRef = inject(DestroyRef);
@@ -588,6 +651,8 @@ export class AdminAgendaComponent {
     params: () => ({
       fecha: this.fechaFiltro(),
       barberiaId: this.tenantService.barberiaActivaId(),
+      // Al llegar una reserva nueva el sondeo sube el tick y la agenda recarga.
+      aviso: this.avisos.avisoTick(),
     }),
     loader: ({ params }) =>
       params.barberiaId && params.fecha

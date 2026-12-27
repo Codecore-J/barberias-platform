@@ -98,23 +98,38 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
         }
         @if (!soloLectura()) {
         @if (tabActiva() === 'semanal') {
-          <button (click)="guardarHorarios()"
-                  [disabled]="guardando()"
-                  class="px-6 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_5px_20px_rgba(212,175,55,0.2)] hover:shadow-[0_10px_30px_rgba(212,175,55,0.4)] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2">
-            <i class="pi" [ngClass]="guardando() ? 'pi-spin pi-spinner' : 'pi-save'"></i>
-            <span>{{ guardando() ? 'Guardando...' : 'Guardar Horario Semanal' }}</span>
+          <button
+            type="button"
+            (click)="guardarHorarios()"
+            [disabled]="guardando()"
+            class="btn-icono rounded-xl px-6 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-[0_5px_20px_rgba(212,175,55,0.2)] transition-all hover:shadow-[0_10px_30px_rgba(212,175,55,0.4)] disabled:cursor-not-allowed disabled:opacity-50"
+            [attr.aria-label]="guardando() ? 'Guardando horario semanal' : 'Guardar horario semanal'"
+            [title]="guardando() ? 'Guardando...' : 'Guardar horario semanal'"
+          >
+            <i class="pi" [ngClass]="guardando() ? 'pi-spin pi-spinner' : 'pi-save'" aria-hidden="true"></i>
+            <span class="btn-icono__texto">{{ guardando() ? 'Guardando...' : 'Guardar Horario Semanal' }}</span>
           </button>
         } @else if (tabActiva() === 'excepciones') {
-          <button (click)="abrirModalExcepcion()"
-                  class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_5px_20px_rgba(212,175,55,0.2)] hover:shadow-[0_10px_30px_rgba(212,175,55,0.4)] transition-all flex items-center gap-2">
-            <i class="pi pi-plus"></i>
-            <span>Nueva Excepción</span>
+          <button
+            type="button"
+            (click)="abrirModalExcepcion()"
+            class="btn-icono rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-[0_5px_20px_rgba(212,175,55,0.2)] transition-all hover:shadow-[0_10px_30px_rgba(212,175,55,0.4)]"
+            aria-label="Nueva excepción de horario"
+            title="Nueva excepción"
+          >
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Nueva Excepción</span>
           </button>
         } @else if (tabActiva() === 'bloqueos') {
-          <button (click)="abrirModalBloqueo()"
-                  class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_5px_20px_rgba(212,175,55,0.2)] hover:shadow-[0_10px_30px_rgba(212,175,55,0.4)] transition-all flex items-center gap-2">
-            <i class="pi pi-lock"></i>
-            <span>Crear Bloqueo Temporal</span>
+          <button
+            type="button"
+            (click)="abrirModalBloqueo()"
+            class="btn-icono rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-[0_5px_20px_rgba(212,175,55,0.2)] transition-all hover:shadow-[0_10px_30px_rgba(212,175,55,0.4)]"
+            aria-label="Crear bloqueo temporal"
+            title="Crear bloqueo temporal"
+          >
+            <i class="pi pi-lock" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Crear Bloqueo Temporal</span>
           </button>
         }
         }
@@ -481,8 +496,15 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                 <h3 class="text-base font-semibold text-white">Días Excepcionales Registrados</h3>
                 <p class="text-xs text-zinc-400">Feriados nacionales, festividades o días con jornada reducida.</p>
               </div>
-              <button (click)="cargarExcepciones()" class="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1">
-                <i class="pi pi-refresh" [ngClass]="cargandoExcepciones() ? 'pi-spin' : ''"></i> Actualizar
+              <button
+                type="button"
+                (click)="cargarExcepciones()"
+                class="btn-icono rounded-lg px-2.5 py-1.5 text-xs text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
+                aria-label="Actualizar excepciones"
+                title="Actualizar excepciones"
+              >
+                <i class="pi pi-refresh" [ngClass]="cargandoExcepciones() ? 'pi-spin' : ''" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Actualizar</span>
               </button>
             </div>
 
@@ -501,9 +523,15 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                   <p class="text-xs text-zinc-400 mt-1">Registra días festivos o cierres programados para que los clientes no puedan reservar en esas fechas.</p>
                 </div>
                 @if (!soloLectura()) {
-                  <button (click)="abrirModalExcepcion()"
-                          class="px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
-                    + Registrar Primera Excepción
+                  <button
+                    type="button"
+                    (click)="abrirModalExcepcion()"
+                    class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-400 transition-all hover:bg-amber-500/20"
+                    aria-label="Registrar primera excepción"
+                    title="Registrar primera excepción"
+                  >
+                    <i class="pi pi-plus" aria-hidden="true"></i>
+                    <span class="btn-icono__texto">+ Registrar Primera Excepción</span>
                   </button>
                 }
               </div>
@@ -591,8 +619,15 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                 <h3 class="text-base font-semibold text-white">Bloqueos Temporales Activos</h3>
                 <p class="text-xs text-zinc-400">Franjas horarias bloqueadas temporalmente para evitar reservas automáticas.</p>
               </div>
-              <button (click)="cargarBloqueos()" class="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1">
-                <i class="pi pi-refresh" [ngClass]="cargandoBloqueos() ? 'pi-spin' : ''"></i> Actualizar
+              <button
+                type="button"
+                (click)="cargarBloqueos()"
+                class="btn-icono rounded-lg px-2.5 py-1.5 text-xs text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
+                aria-label="Actualizar bloqueos"
+                title="Actualizar bloqueos"
+              >
+                <i class="pi pi-refresh" [ngClass]="cargandoBloqueos() ? 'pi-spin' : ''" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Actualizar</span>
               </button>
             </div>
 
@@ -611,9 +646,15 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                   <p class="text-xs text-zinc-400 mt-1">Crea bloqueos puntuales para reuniones de equipo, reparaciones o almuerzos imprevistos.</p>
                 </div>
                 @if (!soloLectura()) {
-                  <button (click)="abrirModalBloqueo()"
-                          class="px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
-                    + Crear Bloqueo de Franja
+                  <button
+                    type="button"
+                    (click)="abrirModalBloqueo()"
+                    class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-400 transition-all hover:bg-amber-500/20"
+                    aria-label="Crear bloqueo de franja"
+                    title="Crear bloqueo de franja"
+                  >
+                    <i class="pi pi-plus" aria-hidden="true"></i>
+                    <span class="btn-icono__texto">+ Crear Bloqueo de Franja</span>
                   </button>
                 }
               </div>
@@ -689,10 +730,15 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                           @if (soloLectura()) {
                             <span class="text-[11px] text-zinc-400 uppercase tracking-wider">Solo lectura</span>
                           } @else {
-                            <button (click)="eliminarBloqueo(b.id)"
-                                    class="p-1.5 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 transition-all"
-                                    title="Eliminar bloqueo">
-                              <i class="pi pi-trash text-sm"></i>
+                            <button
+                              type="button"
+                              (click)="eliminarBloqueo(b.id)"
+                              class="btn-icono rounded-lg border border-transparent p-1.5 text-rose-400 transition-all hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300"
+                              aria-label="Eliminar bloqueo"
+                              title="Eliminar bloqueo"
+                            >
+                              <i class="pi pi-trash" aria-hidden="true"></i>
+                              <span class="btn-icono__texto">Eliminar</span>
                             </button>
                           }
                         </td>

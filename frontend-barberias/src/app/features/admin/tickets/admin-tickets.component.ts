@@ -42,17 +42,28 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
             </span>
           }
           @if (isAdministradorGlobal() && !soloLectura()) {
-            <button (click)="abrirModalPurga()" 
-                    class="px-4 py-2.5 rounded-xl font-semibold text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all flex items-center gap-2">
-              <i class="pi pi-shield"></i> Purgar Auditoría
+            <button
+              type="button"
+              (click)="abrirModalPurga()"
+              class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-all hover:bg-rose-500/20"
+              aria-label="Purgar auditoría"
+              title="Purgar auditoría"
+            >
+              <i class="pi pi-shield" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Purgar Auditoría</span>
             </button>
           }
 
-          <button (click)="refrescarTodo()"
-                  [disabled]="refrescando()"
-                  class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2">
-            <i class="pi pi-refresh" [class.pi-spin]="refrescando()"></i>
-            {{ refrescando() ? 'Actualizando...' : 'Refrescar' }}
+          <button
+            type="button"
+            (click)="refrescarTodo()"
+            [disabled]="refrescando()"
+            class="btn-icono px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+            [attr.aria-label]="refrescando() ? 'Actualizando...' : 'Refrescar'"
+            [title]="refrescando() ? 'Actualizando...' : 'Refrescar'"
+          >
+            <i class="pi pi-refresh" [class.pi-spin]="refrescando()" aria-hidden="true"></i>
+            <span class="btn-icono__texto">{{ refrescando() ? 'Actualizando...' : 'Refrescar' }}</span>
           </button>
         </div>
       </div>
@@ -171,11 +182,15 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
                 </span>
               </p>
               <button
+                type="button"
                 (click)="abrirModalCierre()"
                 [disabled]="cajaService.cerrando()"
-                class="px-5 py-2.5 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 whitespace-nowrap"
+                class="btn-icono whitespace-nowrap rounded-xl px-5 py-2.5 text-xs font-bold text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                aria-label="Ejecutar cierre de caja"
+                title="Ejecutar cierre de caja"
               >
-                <i class="pi pi-lock"></i> Ejecutar Cierre de Caja
+                <i class="pi pi-lock" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Ejecutar Cierre de Caja</span>
               </button>
             }
           </div>
@@ -185,7 +200,16 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
           <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-300 flex items-start gap-2" role="alert">
             <i class="pi pi-exclamation-triangle mt-0.5"></i>
             <span class="flex-1">{{ cajaService.error() }}</span>
-            <button (click)="cargarCaja()" class="underline text-rose-200">Reintentar</button>
+            <button
+              type="button"
+              (click)="cargarCaja()"
+              class="btn-icono rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-200 hover:bg-rose-500/20 hover:text-white"
+              aria-label="Reintentar cargar la caja"
+              title="Reintentar"
+            >
+              <i class="pi pi-refresh" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Reintentar</span>
+            </button>
           </div>
         }
       </section>
@@ -439,10 +463,15 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
                       } @else if (pago.estadoPago === 'ANULADO') {
                         <span class="text-[10px] text-zinc-500 uppercase tracking-wider">Corregido</span>
                       } @else {
-                        <button (click)="abrirModalAnular(pago)"
-                                title="Anular este cobro (queda auditado con su motivo)"
-                                class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all inline-flex items-center gap-1.5">
-                          <i class="pi pi-ban"></i> Anular
+                        <button
+                          type="button"
+                          (click)="abrirModalAnular(pago)"
+                          title="Anular este cobro (queda auditado con su motivo)"
+                          aria-label="Anular este cobro"
+                          class="btn-icono rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-[11px] font-bold text-rose-400 transition-all hover:bg-rose-500/20"
+                        >
+                          <i class="pi pi-ban" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">Anular</span>
                         </button>
                       }
                     </td>

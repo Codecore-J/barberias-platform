@@ -51,6 +51,8 @@ export const THROTTLER_TTL_MS = 60000;
 export const THROTTLER_LIMITE_POR_DEFECTO = 120;
 
 import { DivisionesModule } from './divisiones/divisiones.module.js';
+import { SincronizacionController } from './sincronizacion/sincronizacion.controller.js';
+import { SincronizacionService } from './sincronizacion/sincronizacion.service.js';
 
 @Module({
   imports: [
@@ -112,9 +114,10 @@ import { DivisionesModule } from './divisiones/divisiones.module.js';
     // mientras tanto esas rutas responden 404.
     AnalyticsModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, SincronizacionController],
   providers: [
     AppService,
+    SincronizacionService,
     // Observabilidad · todo error 5xx (y cualquier excepción no HTTP) viaja a
     // Sentry con la ruta y el usuario del token. Sin SENTRY_DSN el interceptor
     // no hace nada y la respuesta al cliente es idéntica.

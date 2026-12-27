@@ -1,6 +1,10 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../../auth/auth.service.js';
+import { ServiciosService } from '../../../core/services/servicios.service.js';
+import { esCuentaDualAdminBarbero } from '../../../core/utils/rol.js';
 import {
   CatalogoHibridoService,
   CategoriaServicio,
@@ -23,7 +27,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
 @Component({
   selector: 'app-barbero-servicios',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, CurrencyPipe, ModalShellComponent],
+  imports: [CommonModule, ReactiveFormsModule, CurrencyPipe, ModalShellComponent, RouterLink],
   template: `
     <div class="space-y-8 pb-12 max-w-6xl mx-auto">
       <!-- Cabecera -->
@@ -32,23 +36,46 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
           <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
             Mis <span class="gold-gradient-text">Servicios</span>
           </h2>
-          <p class="text-sm text-zinc-400">
-            Pide lo que ofreces en {{ tenantService.nombreBarberiaActiva() }} con tu propio precio y
-            duración; la sede lo aprueba y entonces aparece en el catálogo.
-          </p>
+          @if (esCuentaDual()) {
+            <p class="text-sm text-zinc-400">
+              Reutilizas los servicios y combos que ya declaraste en Administrar sede para
+              {{ tenantService.nombreBarberiaActiva() }}, con su mismo precio y duración.
+            </p>
+          } @else {
+            <p class="text-sm text-zinc-400">
+              Pide lo que ofreces en {{ tenantService.nombreBarberiaActiva() }} con tu propio precio y
+              duración; la sede lo aprueba y entonces aparece en el catálogo.
+            </p>
+          }
         </div>
 
-        <button
-          (click)="abrirFormulario()"
-          [disabled]="categoriasActivas().length === 0"
-          class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:-translate-y-0.5 transition-transform flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-        >
-          <i class="pi pi-plus"></i> Nuevo Servicio
-        </button>
+        @if (esCuentaDual()) {
+          <a
+            routerLink="/admin/servicios"
+            class="btn-icono rounded-xl border border-amber-500/40 bg-amber-500/10 px-5 py-2.5 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
+            aria-label="Gestionar servicios en Administrar sede"
+            title="Gestionar en Administrar sede"
+          >
+            <i class="pi pi-sliders-h" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Gestionar en Administrar sede</span>
+          </a>
+        } @else {
+          <button
+            type="button"
+            (click)="abrirFormulario()"
+            [disabled]="categoriasActivas().length === 0"
+            class="btn-icono rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+            aria-label="Nuevo servicio"
+            title="Nuevo servicio"
+          >
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Nuevo Servicio</span>
+          </button>
+        }
       </div>
 
       <!-- Sin categorías: el barbero no puede publicar todavía -->
-      @if (!catalogoService.cargandoCategorias() && categoriasActivas().length === 0) {
+      @if (!esCuentaDual() && !catalogoService.cargandoCategorias() && categoriasActivas().length === 0) {
         <div
           class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 flex items-start gap-3"
           role="alert"
@@ -83,8 +110,15 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
         >
           <i class="pi pi-exclamation-triangle mt-0.5"></i>
           <span class="flex-1">{{ catalogoService.errorMisServicios() }}</span>
-          <button (click)="recargar()" class="text-rose-200 hover:text-white underline text-xs">
-            Reintentar
+          <button
+            type="button"
+            (click)="recargar()"
+            class="btn-icono rounded-lg px-2.5 py-1.5 text-xs text-rose-200 hover:bg-rose-500/20 hover:text-white"
+            aria-label="Reintentar cargar mis servicios"
+            title="Reintentar"
+          >
+            <i class="pi pi-refresh" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Reintentar</span>
           </button>
         </div>
       }
@@ -106,7 +140,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
             }
           </div>
         </div>
-      } @else if (catalogoService.misServicios().length === 0) {
+      } @else if (esCuentaDual() ? serviciosSede().length === 0 : catalogoService.misServicios().length === 0) {
         <!-- Estado vacío -->
         <div class="glass-panel rounded-3xl border border-white/5 py-14 px-6 text-center space-y-4">
           <div
@@ -115,19 +149,109 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
             <i class="pi pi-briefcase"></i>
           </div>
           <div class="space-y-1">
-            <h3 class="text-lg font-bold text-white">Aún no publicaste servicios</h3>
-            <p class="text-sm text-zinc-400 max-w-md mx-auto">
-              Crea tu primer servicio para que los clientes lo vean en el catálogo de la sede, con tu
-              precio y tu duración.
-            </p>
+            @if (esCuentaDual()) {
+              <h3 class="text-lg font-bold text-white">Aún no hay servicios en Administrar sede</h3>
+              <p class="text-sm text-zinc-400 max-w-md mx-auto">
+                Decláralos una sola vez en Administrar sede y aparecerán aquí automáticamente con su
+                precio y duración, sin volver a crearlos.
+              </p>
+            } @else {
+              <h3 class="text-lg font-bold text-white">Aún no publicaste servicios</h3>
+              <p class="text-sm text-zinc-400 max-w-md mx-auto">
+                Crea tu primer servicio para que los clientes lo vean en el catálogo de la sede, con tu
+                precio y tu duración.
+              </p>
+            }
           </div>
-          @if (categoriasActivas().length > 0) {
-            <button
-              (click)="abrirFormulario()"
-              class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:brightness-110 transition-all inline-flex items-center gap-2"
+          @if (esCuentaDual()) {
+            <a
+              routerLink="/admin/servicios"
+              class="btn-icono rounded-xl border border-amber-500/40 bg-amber-500/10 px-6 py-3 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
+              aria-label="Ir a Administrar sede"
+              title="Ir a Administrar sede"
             >
-              <i class="pi pi-plus"></i> Pedir mi primer servicio
+              <i class="pi pi-sliders-h" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Ir a Administrar sede</span>
+            </a>
+          } @else if (categoriasActivas().length > 0) {
+            <button
+              type="button"
+              (click)="abrirFormulario()"
+              class="btn-icono rounded-xl px-6 py-3 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110"
+              aria-label="Pedir mi primer servicio"
+              title="Pedir mi primer servicio"
+            >
+              <i class="pi pi-plus" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Pedir mi primer servicio</span>
             </button>
+          }
+        </div>
+      } @else if (esCuentaDual()) {
+        <!-- Cuenta dual: mismos servicios y combos declarados en Administrar sede -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          @for (servicio of serviciosSede(); track servicio.id) {
+            <div
+              class="glass-card rounded-2xl p-5 flex flex-col gap-3 border border-amber-500/20"
+              [class.opacity-60]="servicio.estado === 'INACTIVO'"
+            >
+              <div class="flex justify-between items-start gap-3">
+                <div class="min-w-0">
+                  <span
+                    class="text-[10px] uppercase tracking-wider font-bold text-amber-400/90 flex items-center gap-1"
+                  >
+                    <i class="pi pi-tag text-[9px]"></i>
+                    {{ servicio.categoria?.nombre || (servicio.esCombo ? 'Combo de la sede' : 'Servicio de la sede') }}
+                  </span>
+                  <h3 class="text-white font-bold leading-tight mt-1 truncate" [title]="servicio.nombre">
+                    {{ servicio.nombre }}
+                  </h3>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-lg font-bold text-amber-400 tabular-nums">
+                    {{ servicio.precio | currency: 'USD' : 'symbol' : '1.0-2' }}
+                  </p>
+                  <p class="text-[11px] text-zinc-400">
+                    <i class="pi pi-clock text-[9px] mr-1"></i>{{ servicio.duracionMinutos }} min
+                  </p>
+                </div>
+              </div>
+
+              @if (servicio.esCombo) {
+                <span class="inline-flex w-fit items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                  <i class="pi pi-star text-[9px]"></i> Combo
+                </span>
+              }
+
+              @if (servicio.imagenUrl) {
+                <img
+                  [src]="servicio.imagenUrl"
+                  [alt]="'Foto de ' + servicio.nombre"
+                  class="w-full h-36 object-cover rounded-xl border border-white/10"
+                  loading="lazy"
+                />
+              }
+              @if (servicio.descripcion) {
+                <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2" [title]="servicio.descripcion">
+                  {{ servicio.descripcion }}
+                </p>
+              }
+
+              <div class="flex items-center justify-between pt-3 mt-auto border-t border-white/5">
+                <span
+                  class="text-xs font-semibold"
+                  [ngClass]="servicio.estado === 'INACTIVO' ? 'text-zinc-400' : 'text-emerald-300'"
+                >
+                  <i class="pi pi-check-circle mr-1 text-[10px]"></i>
+                  {{ servicio.estado === 'INACTIVO' ? 'Inactivo' : 'Activo' }}
+                </span>
+                <a
+                  routerLink="/admin/servicios"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold text-amber-200 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors flex items-center gap-1.5"
+                >
+                  <i class="pi pi-pencil"></i> Editar en sede
+                </a>
+              </div>
+            </div>
           }
         </div>
       } @else {
@@ -201,10 +325,14 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                 </button>
 
                 <button
+                  type="button"
                   (click)="abrirFormulario(servicio)"
-                  class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-300 bg-zinc-800 hover:text-white hover:bg-zinc-700 transition-colors flex items-center gap-1.5"
+                  class="btn-icono rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-300 transition-colors hover:bg-zinc-700 hover:text-white"
+                  [attr.aria-label]="'Editar ' + servicio.nombrePersonalizado"
+                  [title]="'Editar ' + servicio.nombrePersonalizado"
                 >
-                  <i class="pi pi-pencil"></i> Editar
+                  <i class="pi pi-pencil" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Editar</span>
                 </button>
               </div>
             </div>
@@ -305,9 +433,12 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                       <button
                         type="button"
                         (click)="quitarArchivo()"
-                        class="text-xs text-zinc-400 hover:text-white underline"
+                        class="btn-icono rounded-lg px-2.5 py-1.5 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                        aria-label="Quitar foto seleccionada"
+                        title="Quitar foto"
                       >
-                        Quitar
+                        <i class="pi pi-times" aria-hidden="true"></i>
+                        <span class="btn-icono__texto">Quitar</span>
                       </button>
                     }
                   </div>
@@ -381,7 +512,15 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
 export class BarberoServiciosComponent implements OnInit {
   protected readonly catalogoService = inject(CatalogoHibridoService);
   protected readonly tenantService = inject(TenantService);
+  protected readonly serviciosService = inject(ServiciosService);
+  private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
+
+  /** ADMIN_BARBERIA + BARBERO: reutiliza el catálogo ya declarado en la sede. */
+  readonly esCuentaDual = computed(() =>
+    esCuentaDualAdminBarbero(this.auth.authState().user?.roles),
+  );
+  readonly serviciosSede = computed(() => this.serviciosService.servicios());
 
   readonly modalAbierto = signal(false);
   readonly editandoId = signal<string | null>(null);
@@ -390,8 +529,10 @@ export class BarberoServiciosComponent implements OnInit {
   /** Categoría actual del servicio en edición, aunque esté inactiva. */
   private readonly categoriaEnEdicion = signal<CategoriaServicio | null>(null);
 
-  readonly cargando = computed(
-    () => this.catalogoService.cargandoMisServicios() || this.catalogoService.cargandoCategorias(),
+  readonly cargando = computed(() =>
+    this.esCuentaDual()
+      ? this.serviciosService.isLoading()
+      : this.catalogoService.cargandoMisServicios() || this.catalogoService.cargandoCategorias(),
   );
 
   readonly categoriasActivas = computed(() =>
@@ -431,11 +572,17 @@ export class BarberoServiciosComponent implements OnInit {
   }
 
   recargar(): void {
+    if (this.esCuentaDual()) {
+      // Servicios + combos de la sede en una sola petición lógica.
+      this.serviciosService.cargarServicios(true).subscribe();
+      return;
+    }
     this.catalogoService.cargarCategorias().subscribe();
     this.catalogoService.cargarMisServicios().subscribe();
   }
 
   abrirFormulario(servicio?: ServicioBarbero): void {
+    if (this.esCuentaDual()) return;
     if (servicio) {
       this.editandoId.set(servicio.id);
       const categoria =

@@ -1,7 +1,8 @@
 import { ApplicationConfig, LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeEsDo from '@angular/common/locales/es-DO';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withRouterConfig, RouteReuseStrategy } from '@angular/router';
+import { RefrescoRouteReuseStrategy } from './core/services/refresco-route-reuse.strategy.js';
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './auth/auth.interceptor';
@@ -64,7 +65,11 @@ export const appConfig: ApplicationConfig = {
   providers: [
     { provide: LOCALE_ID, useValue: 'es-DO' },
     provideZonelessChangeDetection(),
-    provideRouter(routes),
+    // `onSameUrlNavigation: 'reload'` permite al refresco automático reactivar
+    // la ruta actual sin recargar la página; la estrategia decide cuándo
+    // reutilizar el componente y cuándo crearlo de nuevo.
+    provideRouter(routes, withRouterConfig({ onSameUrlNavigation: 'reload' })),
+    { provide: RouteReuseStrategy, useClass: RefrescoRouteReuseStrategy },
     // El orden importa poco funcionalmente, pero `errorInterceptor` va después
     // de `authInterceptor` para que el 401 ya haya cerrado la sesión cuando
     // el manejador global decida si anuncia el error (los 401 se silencian).

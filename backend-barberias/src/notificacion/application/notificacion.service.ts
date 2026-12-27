@@ -13,6 +13,7 @@ import {
   resolverPaginacion,
   type Paginacion,
 } from '../../shared/paginacion/paginacion.js';
+import { PushService } from './push.service.js';
 
 export interface ProgramarRecordatorioPayload {
   usuarioId: string;
@@ -32,6 +33,7 @@ export class NotificacionService {
     private readonly prisma: PrismaService,
     @InjectQueue('notificaciones') private readonly notificacionesQueue: Queue,
     @Optional() private readonly tiempo: TiempoService = new TiempoService(),
+    @Optional() private readonly push?: PushService,
   ) {}
 
   /**
@@ -74,6 +76,29 @@ export class NotificacionService {
     );
 
     this.logger.log(`Notificación ${notificacion.id} (${dto.tipo}) encolada para usuario ${dto.usuarioId}`);
+
+    // Push real (Web Push): no bloquea el alta de la reserva ni el encolado
+    // del correo. Si el navegador no está suscrito o faltan claves VAPID, no
+    // hace nada y el sondeo con la app abierta sigue cubriendo el aviso.
+    if (this.push) {
+      const titulo = this.push.tituloDe(dto.tipo);
+      const url = this.push.urlDe(dto.tipo);
+      void this.push
+        .enviarAUsuario(dto.usuarioId, {
+          titulo,
+          cuerpo: dto.contenido,
+          tipo: dto.tipo,
+          url,
+        })
+        .catch((error) =>
+          this.logger.warn(
+            `No se pudo enviar el push de ${dto.tipo}: ${
+              error instanceof Error ? error.message : String(error)
+            }`,
+          ),
+        );
+    }
+
     return notificacion;
   }
 
