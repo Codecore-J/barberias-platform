@@ -10,6 +10,7 @@ import { mensajeDeError } from '../../core/utils/error-message';
 import { API_URL } from '../../core/constants/api.constants';
 
 import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
+import { BackgroundRotatorComponent, FondoRotativo } from '../background-rotator.component';
 
 /**
  * T-26 · a partir de aquí la espera deja de parecer un cuelgue.
@@ -37,161 +38,145 @@ const SONDA_LIMITE_MS = 90_000;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent, BackgroundRotatorComponent],
   template: `
-    <div class="relative min-h-screen overflow-hidden bg-surface-0">
+    <div class="relative min-h-screen bg-[#0d0c0b] text-[#ece4d4] font-sans">
 
-      <!-- Fondo a pantalla completa -->
-      <img src="img/barberia-hero.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/35"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)]"></div>
+      <!-- Fondo difuminado para móvil (<820px) -->
+      <div class="absolute inset-0 min-[820px]:hidden">
+        <app-background-rotator [fondos]="fondos" class="block absolute inset-0"></app-background-rotator>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#0d0c0b]/80 to-[#0d0c0b]/95"></div>
+        <div class="absolute inset-0 backdrop-blur-sm"></div>
+      </div>
 
-      <div class="relative z-10 min-h-screen flex items-center justify-center px-4 py-10">
-        <div class="w-full max-w-[440px]">
-          <div class="marco-imperial">
-            <div class="h-1 w-full bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
-            <div class="marco-imperial__inner">
-              <div class="text-center space-y-2">
-                <img src="img/brand/logo-512.png" alt="Imperial Barbers" class="mx-auto h-16 w-16 object-contain mb-2" />
-                <h1 class="font-display text-3xl font-bold text-white">Bienvenido de vuelta</h1>
-                <p class="text-sm text-zinc-300 font-sans">Ingresa a tu cuenta para continuar.</p>
-              </div>
+      <div class="relative z-10 grid min-h-screen min-[820px]:grid-cols-2">
 
-              <div class="space-y-6">
+        <!-- Panel de marca (izquierda) -->
+        <section class="hidden min-[820px]:relative min-[820px]:flex min-[820px]:flex-col min-[820px]:justify-between min-[820px]:p-14 overflow-hidden">
+          <app-background-rotator [fondos]="fondos" class="block absolute inset-0"></app-background-rotator>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0d0c0b]/95 via-[#0d0c0b]/40 to-[#0d0c0b]/20"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#0d0c0b]/30"></div>
 
-          @if (!showRecoveryModal()) {
-          <form id="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="space-y-6 ">
-            
-            <div class="space-y-2">
-              <label for="correo" class="field-label">Correo Electrónico</label>
-              <div class="relative group">
-                <i class="pi pi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
-                <input id="correo" name="correo" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" formControlName="correo" placeholder="tu@correo.com"
-                       class="input w-full pl-12">
-              </div>
+          <div class="relative z-10">
+            <div class="inline-flex items-center justify-center w-20 h-20 border border-[#c9a35a]/70 bg-[#0d0c0b]/95">
+              <span class="font-display text-3xl text-[#c9a35a] tracking-widest">IB</span>
             </div>
+          </div>
 
-            <div class="space-y-2">
-              <label for="password" class="field-label">Contraseña</label>
-              <div class="relative group">
-                <i class="pi pi-lock absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
-                <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" formControlName="password" placeholder="••••••••"
-                       class="input w-full pl-12 pr-12">
-                <button type="button" (click)="togglePassword()" aria-label="Mostrar u ocultar contraseña" class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-amber-400 focus:outline-none">
-                  <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-end -mt-1">
-              <button type="button" (click)="openRecoveryModal()" class="text-xs text-amber-400/90 hover:text-amber-300 hover:underline underline-offset-2 transition-colors cursor-pointer">
-                ¿Olvidaste tu contraseña?
-              </button>
-            </div>
-
-            @if (authService.authState().error) {
-              <div class="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl p-3 animate-shake flex items-center gap-2">
-                <i class="pi pi-exclamation-circle"></i> {{ authService.authState().error }}
-              </div>
-            }
-
-            <button type="submit" [disabled]="authService.authState().isLoading || servidorDespertando() || servidorNoDisponible()"
-                    class="btn btn-primary btn-lg w-full">
-              @if (authService.authState().isLoading) {
-                <i class="pi pi-spin pi-spinner text-lg"></i> Ingresando...
-              } @else {
-                Iniciar Sesión <i class="pi pi-arrow-right"></i>
-              }
-            </button>
-
-            <!--
-              T-26 · cold start de Render Free: el botón ya se bloquea y dice
-              «Ingresando…», pero a los pocos segundos eso parece un cuelgue. Se
-              explica qué está pasando para que nadie recargue ni pulse de nuevo.
-            -->
-            <!--
-              F8 / T-83 · el backend de Render Free tarda hasta 60 s en despertar.
-              Se dice antes de que el usuario pulse, y el envío queda bloqueado
-              mientras el banner esté visible.
-            -->
-            @if (servidorDespertando()) {
-              <p id="aviso-servidor-despertando"
-                 data-testid="aviso-servidor"
-                 role="status" aria-live="polite"
-                 class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 flex items-start gap-2">
-                <i class="pi pi-spin pi-spinner mt-0.5"></i>
-                <span>
-                  Despertando el servidor, puede tardar hasta 60 segundos. Por favor espera.
-                </span>
-              </p>
-            }
-
-            @if (servidorNoDisponible()) {
-              <p id="aviso-servidor-no-disponible"
-                 role="alert"
-                 class="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl p-3 flex flex-col gap-2">
-                <span><i class="pi pi-exclamation-triangle mr-1"></i>El servidor no está disponible. Intenta de nuevo en unos minutos.</span>
-                <button type="button" (click)="reintentarConexion()"
-                        class="btn-icono self-start rounded-lg px-3 py-1.5 text-[11px] font-bold text-rose-200 bg-rose-500/20 hover:bg-rose-500/30 transition-colors cursor-pointer"
-                        aria-label="Reintentar conexión" title="Reintentar conexión">
-                  <i class="pi pi-refresh" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Reintentar</span>
-                </button>
-              </p>
-            }
-
-            @if (esperaProlongada()) {
-              <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 flex items-start gap-2"
-                 role="status" aria-live="polite">
-                <i class="pi pi-clock mt-0.5"></i>
-                <span>
-                  El servidor está despertando (la primera carga tras un rato inactivo puede
-                  tardar hasta un minuto). No cierres esta página: el inicio de sesión sigue
-                  en curso.
-                </span>
-              </p>
-            }
-            
-          </form>
-          }
-
-          <!--
-            Acceso Rápido Demo · SOLO desarrollo.
-            Estas cuentas las crea prisma/seed-demo-users.ts, que por E0-07 solo
-            corre con APP_ENV=dev: en producción no existen, así que pintar los
-            botones allí solo ofrecía credenciales que devuelven 401. isDevMode()
-            es false en el build de producción, de modo que el bloque ni se crea.
-          -->
-          @if (esModoDesarrollo) {
-            <div class="mt-6 pt-5 border-t border-zinc-800/80 text-center ">
-              <p class="text-[11px] font-semibold text-zinc-400 uppercase tracking-widest mb-2.5">Acceso Rápido Demo</p>
-              <div class="flex flex-wrap items-center justify-center gap-2">
-                <button type="button" (click)="fillDemo('cliente@demo.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
-                  <i class="pi pi-user text-[11px]" aria-hidden="true"></i>Cliente
-                </button>
-                <button type="button" (click)="fillDemo('barbero@demo.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
-                  <i class="pi pi-briefcase text-[11px]" aria-hidden="true"></i>Barbero
-                </button>
-                <button type="button" (click)="fillDemo('admin@demo.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-400 border border-zinc-700/60 hover:border-amber-500/40 transition-colors cursor-pointer">
-                  <i class="pi pi-shield text-[11px]" aria-hidden="true"></i>Admin
-                </button>
-              </div>
-            </div>
-          }
-
-          <div class="text-center">
-            <p class="text-sm text-zinc-400">
-              ¿No tienes una cuenta?
-              <a routerLink="/auth/register" [queryParams]="queryParamsDelRetorno" class="text-amber-400 font-bold hover:text-amber-300 hover:underline underline-offset-4 ml-1 transition-colors">
-                Regístrate aquí
-              </a>
+          <div class="relative z-10 space-y-4">
+            <h1 class="font-display text-6xl leading-none text-[#f1d89a]">Imperial Barbers</h1>
+            <p class="font-display italic text-lg text-[#ece4d4]/90 max-w-md">
+              Un lugar con historia, criterio y oficio.
             </p>
           </div>
-        </div>
+
+          <div class="relative z-10">
+            <p class="uppercase tracking-[0.35em] text-xs text-[#8d8170]">
+              Acceso reservado · Est. 2026
+            </p>
+          </div>
+        </section>
+
+        <!-- Panel de acceso (derecha) -->
+        <section class="flex items-center justify-center px-6 py-10 min-[820px]:px-16">
+          <div class="w-full max-w-md space-y-10">
+
+            <div class="space-y-2">
+              <p class="uppercase tracking-[0.35em] text-xs text-[#8d8170]">Acceso</p>
+              <h2 class="font-display text-4xl text-[#f1d89a]">Bienvenido de vuelta</h2>
+              <p class="font-display italic text-sm text-[#8d8170]">Ingresa a tu cuenta para continuar.</p>
+            </div>
+
+            @if (!showRecoveryModal()) {
+            <form id="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="space-y-7">
+
+              <div class="space-y-2 group">
+                <label for="correo" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Correo electrónico</label>
+                <div class="relative">
+                  <input id="correo" name="correo" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"
+                         formControlName="correo" placeholder="tu@correo.com"
+                         class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                </div>
+              </div>
+
+              <div class="space-y-2 group">
+                <label for="password" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Contraseña</label>
+                <div class="relative">
+                  <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password"
+                         formControlName="password" placeholder="••••••••"
+                         class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 pr-10 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                  <button type="button" (click)="showPassword.set(!showPassword())" aria-label="Mostrar u ocultar contraseña"
+                          class="absolute right-0 top-1/2 -translate-y-1/2 text-[#8d8170] hover:text-[#c9a35a] focus:outline-none">
+                    <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-xs">
+                <label class="flex items-center gap-2 text-[#8d8170] cursor-pointer">
+                  <input type="checkbox" class="accent-[#c9a35a]" />
+                  <span>Mantener la sesión</span>
+                </label>
+                <button type="button" (click)="openRecoveryModal()" class="text-[#c9a35a] hover:text-[#f1d89a] transition-colors">
+                  Recuperar acceso
+                </button>
+              </div>
+
+              @if (authService.authState().error) {
+                <p class="font-display italic text-sm text-[#d08a74]">{{ authService.authState().error }}</p>
+              }
+
+              @if (servidorDespertando()) {
+                <p id="aviso-servidor-despertando" data-testid="aviso-servidor" role="status" aria-live="polite"
+                   class="text-[11px] text-[#f1d89a]/80 border border-[#3a3329] rounded-md p-3">
+                  Despertando el servidor, puede tardar hasta 60 segundos.
+                </p>
+              }
+              @if (servidorNoDisponible()) {
+                <p id="aviso-servidor-no-disponible" role="alert" class="text-[11px] text-[#d08a74] border border-[#3a3329] rounded-md p-3 flex flex-col gap-2">
+                  <span>El servidor no está disponible. Intenta de nuevo en unos minutos.</span>
+                  <button type="button" (click)="reintentarConexion()" class="self-start text-[11px] uppercase tracking-widest text-[#c9a35a] hover:text-[#f1d89a]">Reintentar</button>
+                </p>
+              }
+              @if (esperaProlongada()) {
+                <p class="text-[11px] text-[#f1d89a]/80 border border-[#3a3329] rounded-md p-3" role="status" aria-live="polite">
+                  El servidor está despertando. No cierres esta página.
+                </p>
+              }
+
+              <button type="submit"
+                      [disabled]="authService.authState().isLoading || servidorDespertando() || servidorNoDisponible()"
+                      class="btn btn-primary btn-acceso w-full py-3.5 text-sm uppercase tracking-[0.3em] font-sans">
+                @if (authService.authState().isLoading) {
+                  <i class="pi pi-spin pi-spinner mr-2"></i> Ingresando...
+                } @else {
+                  Iniciar sesión <i class="pi pi-arrow-right ml-2"></i>
+                }
+              </button>
+
+              @if (esModoDesarrollo) {
+                <div class="pt-4 border-t border-[#3a3329] text-center">
+                  <p class="text-[10px] uppercase tracking-widest text-[#8d8170] mb-2">Acceso rápido demo</p>
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" (click)="fillDemo('cliente@demo.com')" class="px-3 py-1.5 text-xs border border-[#3a3329] text-[#ece4d4] hover:border-[#c9a35a] hover:text-[#c9a35a] transition-colors">Cliente</button>
+                    <button type="button" (click)="fillDemo('barbero@demo.com')" class="px-3 py-1.5 text-xs border border-[#3a3329] text-[#ece4d4] hover:border-[#c9a35a] hover:text-[#c9a35a] transition-colors">Barbero</button>
+                    <button type="button" (click)="fillDemo('admin@demo.com')" class="px-3 py-1.5 text-xs border border-[#3a3329] text-[#ece4d4] hover:border-[#c9a35a] hover:text-[#c9a35a] transition-colors">Admin</button>
+                  </div>
+                </div>
+              }
+
+              <div class="text-center space-y-3 pt-2">
+                <p class="text-sm text-[#8d8170]">
+                  ¿No tienes una cuenta?
+                  <a routerLink="/auth/register" [queryParams]="queryParamsDelRetorno" class="text-[#c9a35a] hover:text-[#f1d89a] ml-1">Solicitar acceso</a>
+                </p>
+              </div>
+            </form>
+            }
+            </div>
+        </section>
       </div>
     </div>
-  </div>
-</div>
 
         <!-- Modal de Recuperación de Contraseña (SEC-01) -->
         <app-modal-shell
@@ -330,6 +315,13 @@ export class LoginComponent {
    * mostrarlas en producción ofrecía credenciales que siempre daban 401.
    */
   readonly esModoDesarrollo = isDevMode();
+
+  readonly fondos: FondoRotativo[] = [
+    { src: 'img/fondo-sillon.webp', srcset: 'img/fondo-sillon-768.webp 768w, img/fondo-sillon.webp 1392w' },
+    { src: 'img/fondo-estacion.webp', srcset: 'img/fondo-estacion-768.webp 768w, img/fondo-estacion.webp 1392w' },
+    { src: 'img/fondo-herramientas.webp', srcset: 'img/fondo-herramientas-768.webp 768w, img/fondo-herramientas.webp 1392w' },
+    { src: 'img/fondo-hero.webp', srcset: 'img/fondo-hero-768.webp 768w, img/fondo-hero.webp 1392w' },
+  ];
 
   showPassword = signal(false);
   showRecoveryModal = signal(false);
