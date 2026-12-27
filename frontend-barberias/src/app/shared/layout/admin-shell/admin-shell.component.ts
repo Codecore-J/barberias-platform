@@ -219,7 +219,7 @@ import {
 
       <!-- Navegación principal: cada grupo es una tarjeta con borde visible -->
       <div class="relative flex min-h-0 flex-1 flex-col">
-      <nav #navModulos class="nav-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-2.5 py-3 pb-12" aria-label="Módulos" (scroll)="alHacerScrollNav()">
+      <nav #navModulos class="nav-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-2.5 py-3" style="padding-bottom: 24px" aria-label="Módulos" (scroll)="alHacerScrollNav()">
         @for (grupo of grupos(); track grupo.titulo) {
           <section class="sidebar-nav-card">
             @if (!compacto()) {
@@ -253,7 +253,7 @@ import {
       </nav>
         @if (!compacto() && hayMasNav()) {
           <div
-            class="flex h-12 items-center justify-center bg-[#0b0b0e]"
+            class="flex h-12 items-center justify-center bg-[#0b0b0e] mt-2"
             aria-hidden="true"
           >
             <span class="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-amber-300/90">
