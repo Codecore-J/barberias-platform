@@ -14,13 +14,13 @@ import {
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../auth/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AvisosReservaService } from '../../../core/services/avisos-reserva.service';
 import { TenantService } from '../../../core/services/tenant.service';
 import { ETIQUETA_ROL, RolSesion, rolEfectivo, esCuentaDualAdminBarbero } from '../../../core/utils/rol.js';
 import { VistaAdminService } from '../../../core/services/vista-admin.service';
 import {
   gruposVisiblesPara,
   type GrupoNav,
-  type ItemNav,
 } from '../menu-navegacion.js';
 
 /**
@@ -90,7 +90,7 @@ import {
     <!-- FONDO OSCURECIDO DEL DRAWER -->
     @if (drawerAbierto()) {
       <div
-        class="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm lg:hidden"
+        class="sidebar-backdrop fixed inset-0 z-[55] bg-black/70 backdrop-blur-sm lg:hidden"
         (click)="cerrarDrawer()"
         aria-hidden="true"
       ></div>
@@ -101,10 +101,10 @@ import {
       class="app-sidebar"
       [class.colapsado]="compacto()"
       [class.abierta-movil]="drawerAbierto()"
-      aria-label="Navegación del panel"
+      aria-label="Opciones del panel"
     >
       <!-- Encabezado: marca + colapsar -->
-      <div class="relative flex items-center gap-2 border-b border-zinc-800/70 px-3 py-4">
+      <div class="sidebar-brand relative flex items-center gap-2 border-b border-amber-500/20 px-3 py-4">
         <a routerLink="/" class="flex min-w-0 flex-1 items-center gap-2.5" aria-label="Ir al inicio">
           <span
             class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-lg shadow-amber-500/20"
@@ -133,26 +133,27 @@ import {
         <button
           type="button"
           (click)="toggleColapsado()"
-          class="absolute -right-3 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-amber-500/30 bg-[#121215] text-zinc-400 shadow-lg transition-colors hover:border-amber-500/60 hover:text-amber-400 focus:outline-none lg:flex"
-          [attr.aria-label]="compacto() ? 'Expandir la barra lateral' : 'Colapsar la barra lateral'"
+          class="sidebar-collapse-btn absolute -right-4 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-500/50 bg-[#141418] text-amber-300 shadow-[0_6px_20px_rgba(0,0,0,0.55)] transition-all duration-300 hover:scale-105 hover:border-amber-400 hover:bg-amber-500/15 hover:text-amber-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 lg:flex"
+          [attr.aria-label]="compacto() ? 'Expandir el panel de opciones' : 'Ocultar el panel de opciones'"
           [attr.aria-expanded]="!compacto()"
-          [title]="compacto() ? 'Expandir' : 'Colapsar'"
+          [title]="compacto() ? 'Expandir opciones' : 'Ocultar opciones'"
         >
-          <i class="text-[9px]" [class]="compacto() ? 'pi pi-angle-double-right' : 'pi pi-angle-double-left'"></i>
+          <i class="text-[11px] font-bold" [class]="compacto() ? 'pi pi-angle-double-right' : 'pi pi-angle-double-left'"></i>
         </button>
 
         <button
           type="button"
           (click)="cerrarDrawer()"
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-700/60 text-zinc-400 transition-colors hover:text-amber-400 focus:outline-none lg:hidden"
-          aria-label="Cerrar menú"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-amber-500/35 bg-amber-500/10 text-amber-300 shadow-md transition-all duration-300 hover:border-amber-400 hover:bg-amber-500/20 hover:text-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 lg:hidden"
+          aria-label="Cerrar panel de opciones"
+          title="Cerrar"
         >
-          <i class="pi pi-times text-xs"></i>
+          <i class="pi pi-times text-sm font-bold"></i>
         </button>
       </div>
 
       <!-- Contexto de sede (tenant) -->
-      <div class="border-b border-zinc-800/70 px-3 py-3">
+      <div class="border-b border-amber-500/15 px-3 py-3">
         @if (compacto()) {
           <a
             routerLink="/barberias"
@@ -163,7 +164,7 @@ import {
             <i class="pi pi-shop text-xs"></i>
           </a>
         } @else {
-          <div class="rounded-xl border border-amber-500/20 bg-gradient-to-br from-zinc-900/80 to-zinc-900/40 px-3 py-2.5 shadow-sm">
+          <div class="sidebar-card rounded-xl border border-amber-500/35 bg-gradient-to-br from-zinc-900/90 to-zinc-900/50 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
             <!-- Cabecera: indicador de estado + etiqueta -->
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
@@ -193,22 +194,30 @@ import {
                 <button
                   type="button"
                   (click)="cambiarVista('admin')"
-                  class="flex-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors"
+                  class="btn-icono flex-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors"
                   [class.bg-amber-500/20]="vista() === 'admin'"
                   [class.text-amber-300]="vista() === 'admin'"
                   [class.text-zinc-400]="vista() !== 'admin'"
+                  [attr.aria-pressed]="vista() === 'admin'"
+                  aria-label="Administrar sede"
+                  title="Administrar sede"
                 >
-                  Administrar sede
+                  <i class="pi pi-briefcase" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Administrar sede</span>
                 </button>
                 <button
                   type="button"
                   (click)="cambiarVista('barbero')"
-                  class="flex-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors"
+                  class="btn-icono flex-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors"
                   [class.bg-amber-500/20]="vista() === 'barbero'"
                   [class.text-amber-300]="vista() === 'barbero'"
                   [class.text-zinc-400]="vista() !== 'barbero'"
+                  [attr.aria-pressed]="vista() === 'barbero'"
+                  aria-label="Atender clientes"
+                  title="Atender clientes"
                 >
-                  Atender clientes
+                  <i class="pi pi-user" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Atender clientes</span>
                 </button>
               </div>
             }
@@ -218,20 +227,23 @@ import {
               <a
                 routerLink="/barberias"
                 (click)="cerrarDrawer()"
-                class="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-amber-400 transition-colors hover:border-amber-500/50 hover:bg-amber-500/20 hover:text-amber-300 focus:outline-none"
+                class="btn-icono flex-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-amber-400 transition-colors hover:border-amber-500/50 hover:bg-amber-500/20 hover:text-amber-300 focus:outline-none"
+                [attr.aria-label]="haySedeActiva() ? 'Cambiar de sede' : 'Elegir sede'"
+                [title]="haySedeActiva() ? 'Cambiar de sede' : 'Elegir sede'"
               >
-                <i class="pi pi-arrow-right-arrow-left text-[10px]"></i>
-                {{ haySedeActiva() ? 'Cambiar' : 'Elegir sede' }}
+                <i class="pi pi-arrow-right-arrow-left text-[10px]" aria-hidden="true"></i>
+                <span class="btn-icono__texto">{{ haySedeActiva() ? 'Cambiar' : 'Elegir sede' }}</span>
               </a>
               @if (esAdministrador() && haySedeActiva()) {
                 <button
                   type="button"
                   (click)="salirDeSede()"
-                  class="flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-400 transition-colors hover:border-rose-500/50 hover:bg-rose-500/20 hover:text-rose-300 focus:outline-none"
+                  class="btn-icono rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-400 transition-colors hover:border-rose-500/50 hover:bg-rose-500/20 hover:text-rose-300 focus:outline-none"
+                  aria-label="Salir de la sede y volver a la vista global"
                   title="Salir de la sede y volver a la vista global"
                 >
-                  <i class="pi pi-sign-out text-[10px]"></i>
-                  Salir de la sede
+                  <i class="pi pi-sign-out text-[10px]" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Salir de la sede</span>
                 </button>
               }
             </div>
@@ -239,13 +251,13 @@ import {
         }
       </div>
 
-      <!-- Navegación principal -->
+      <!-- Navegación principal: cada grupo es una tarjeta con borde visible -->
       <div class="relative flex min-h-0 flex-1 flex-col">
-      <nav #navModulos class="nav-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-2 py-3" aria-label="Módulos" (scroll)="alHacerScrollNav()">
+      <nav #navModulos class="nav-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-2.5 py-3" aria-label="Módulos" (scroll)="alHacerScrollNav()">
         @for (grupo of grupos(); track grupo.titulo) {
-          <div>
+          <section class="sidebar-nav-card rounded-xl border border-zinc-700/70 bg-zinc-900/55 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
             @if (!compacto()) {
-              <p class="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              <p class="px-2 pb-1.5 pt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-300/80">
                 {{ grupo.titulo }}
               </p>
             }
@@ -270,7 +282,7 @@ import {
                 </li>
               }
             </ul>
-          </div>
+          </section>
         }
       </nav>
         @if (!compacto() && hayMasNav()) {
@@ -286,30 +298,31 @@ import {
         }
       </div>
 
-      <!-- Pie: notificaciones, gobernanza de sede y perfil -->
-      <div class="space-y-2 border-t border-zinc-800/70 px-2 py-3">
-        @if (!compacto()) {
-          <p class="px-2 pb-0.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            {{ tituloAjustes() }}
-          </p>
+      <!-- Pie: notificaciones y perfil (los horarios ya viven en el menú) -->
+      <div class="sidebar-footer space-y-2 border-t border-amber-500/20 bg-zinc-900/35 px-2.5 py-3">
+        @if (avisos.pendientes() > 0) {
+          <a
+            routerLink="/admin/agenda"
+            (click)="cerrarDrawer()"
+            class="nav-item nav-pendientes w-full"
+            [class.justify-center]="compacto()"
+            [attr.aria-label]="'Reservas pendientes: ' + avisos.pendientes()"
+            [title]="compacto() ? avisos.pendientes() + ' reservas pendientes' : ''"
+          >
+            <span class="relative">
+              <i class="pi pi-clock"></i>
+              <span
+                class="absolute -right-1.5 -top-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-amber-500 px-0.5 text-[8px] font-extrabold text-zinc-950"
+              >
+                {{ avisos.pendientes() }}
+              </span>
+            </span>
+            @if (!compacto()) {
+              <span class="min-w-0 flex-1 text-left">Reservas pendientes</span>
+              <span class="text-[10px] font-bold text-amber-400">{{ avisos.pendientes() }}</span>
+            }
+          </a>
         }
-
-        <a
-          [routerLink]="configuracion().ruta"
-          routerLinkActive="activo"
-          [routerLinkActiveOptions]="{ exact: true }"
-          (click)="cerrarDrawer()"
-          class="nav-item nav-config"
-          [class.justify-center]="compacto()"
-          [attr.aria-label]="configuracion().etiqueta"
-          [title]="compacto() ? configuracion().etiqueta : ''"
-        >
-          <i class="pi pi-sliders-h"></i>
-          @if (!compacto()) {
-            <span class="min-w-0 flex-1 truncate">{{ configuracion().etiqueta }}</span>
-            <i class="pi pi-chevron-right text-[9px] text-zinc-400"></i>
-          }
-        </a>
 
         <button
           type="button"
@@ -341,7 +354,7 @@ import {
         </button>
 
         <!-- Tarjeta del usuario autenticado -->
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900/80 p-2">
+        <div class="sidebar-user-card rounded-xl border border-zinc-600/70 bg-zinc-900/90 p-2 shadow-[0_6px_18px_rgba(0,0,0,0.3)]">
           @if (compacto()) {
             <div class="flex flex-col items-center gap-2">
               <span
@@ -390,10 +403,12 @@ import {
             <button
               type="button"
               (click)="salir()"
-              class="mt-2 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] font-medium text-rose-400 transition-colors hover:bg-rose-950/30 hover:text-rose-300 focus:outline-none"
+              class="btn-icono mt-2 rounded-lg px-2 py-1.5 text-[11px] font-medium text-rose-400 transition-colors hover:bg-rose-950/30 hover:text-rose-300 focus:outline-none"
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
             >
-              <i class="pi pi-sign-out text-[10px]"></i>
-              Cerrar sesión
+              <i class="pi pi-sign-out text-[10px]" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Cerrar sesión</span>
             </button>
           }
         </div>
@@ -414,7 +429,16 @@ import {
           class="flex flex-col items-center gap-0.5 px-2 py-1 min-w-[56px] min-h-[44px] justify-center text-zinc-400 transition-colors hover:text-amber-300"
           [attr.aria-label]="item.etiqueta"
         >
-          <i [class]="item.icono + ' text-lg'" aria-hidden="true"></i>
+          <span class="relative">
+            <i [class]="item.icono + ' text-lg'" aria-hidden="true"></i>
+            @if (item.ruta === '/admin/agenda' && avisos.pendientes() > 0) {
+              <span
+                class="absolute -right-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-amber-500 px-1 text-[9px] font-extrabold text-zinc-950"
+              >
+                {{ avisos.pendientes() }}
+              </span>
+            }
+          </span>
           <span class="text-[9px] font-semibold leading-none">{{ item.etiqueta }}</span>
         </a>
       }
@@ -434,18 +458,77 @@ import {
     @if (notificacionesAbierto()) {
       <div
         data-notif
-        class="panel-solid fixed right-4 top-20 z-[80] w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-amber-500/25 p-3 shadow-2xl lg:bottom-40 lg:left-3 lg:right-auto lg:top-auto lg:w-72"
+        class="panel-solid panel-opciones fixed right-4 top-20 z-[80] w-[min(20rem,calc(100vw-2rem))] rounded-2xl border-2 border-amber-500/40 p-3 shadow-2xl lg:bottom-40 lg:left-3 lg:right-auto lg:top-auto lg:w-72"
       >
-        <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+        <div class="flex items-center justify-between gap-2 border-b border-zinc-700/70 pb-2">
           <span class="font-display text-xs font-semibold text-zinc-200">Notificaciones</span>
-          <button
-            type="button"
-            (click)="marcarTodasComoLeidas()"
-            class="text-[10px] font-medium text-amber-400 hover:text-amber-300"
-          >
-            Marcar todo leído
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="marcarTodasComoLeidas()"
+              class="btn-icono rounded-lg px-1.5 py-1 text-[10px] font-medium text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
+              aria-label="Marcar todas las notificaciones como leídas"
+              title="Marcar todo leído"
+            >
+              <i class="pi pi-check-double" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Marcar todo leído</span>
+            </button>
+            <button
+              type="button"
+              (click)="notificacionesAbierto.set(false)"
+              class="grid h-6 w-6 place-items-center rounded-lg border border-zinc-600/70 text-zinc-400 transition-colors hover:border-amber-500/50 hover:text-amber-300"
+              aria-label="Cerrar notificaciones"
+              title="Cerrar"
+            >
+              <i class="pi pi-times text-[10px]"></i>
+            </button>
+          </div>
         </div>
+        @if (avisos.pendientes() > 0) {
+          <a
+            routerLink="/admin/agenda"
+            (click)="notificacionesAbierto.set(false)"
+            class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/15 px-2.5 py-2 text-[11px] font-semibold text-amber-300 transition-colors hover:bg-amber-500/25"
+          >
+            <span class="flex items-center gap-1.5">
+              <i class="pi pi-clock text-[10px]" aria-hidden="true"></i>
+              Reservas pendientes
+            </span>
+            <span class="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-extrabold text-zinc-950">
+              {{ avisos.pendientes() }}
+            </span>
+          </a>
+        }
+        <button
+          type="button"
+          (click)="avisos.activarAvisos()"
+          class="btn-icono mt-2 rounded-lg border border-zinc-700/60 bg-zinc-900/80 px-2 py-1.5 text-[10px] font-semibold text-zinc-300 transition-colors hover:border-amber-500/40 hover:text-amber-300"
+          [attr.aria-label]="avisos.permiso() === 'granted'
+            ? 'Avisos y sonido activados'
+            : avisos.permiso() === 'denied'
+              ? 'Avisos bloqueados en el navegador'
+              : 'Activar avisos y sonido'"
+          [title]="avisos.permiso() === 'granted'
+            ? 'Avisos y sonido activados'
+            : avisos.permiso() === 'denied'
+              ? 'Avisos bloqueados en el navegador'
+              : 'Activar avisos y sonido'"
+        >
+          <i
+            class="pi pi-bell"
+            [class.text-emerald-400]="avisos.permiso() === 'granted'"
+            aria-hidden="true"
+          ></i>
+          <span class="btn-icono__texto">
+            @if (avisos.permiso() === 'granted') {
+              Avisos y sonido activados
+            } @else if (avisos.permiso() === 'denied') {
+              Avisos bloqueados en el navegador
+            } @else {
+              Activar avisos y sonido
+            }
+          </span>
+        </button>
         <div class="mt-2 max-h-64 space-y-1.5 overflow-y-auto">
           @if (cargandoNotificaciones()) {
             <div class="py-5 text-center text-[11px] space-y-1.5" role="status" aria-live="polite">
@@ -463,9 +546,12 @@ import {
               <button
                 type="button"
                 (click)="recargarNotificaciones()"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                class="btn-icono rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                aria-label="Actualizar notificaciones"
+                title="Actualizar notificaciones"
               >
-                <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar
+                <i class="pi pi-refresh" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Actualizar</span>
               </button>
             </div>
           } @else {
@@ -499,6 +585,7 @@ export class AdminShellComponent implements AfterViewChecked {
   protected readonly tenantService = inject(TenantService);
   private readonly router = inject(Router);
   protected readonly notificacionService = inject(NotificationService);
+  protected readonly avisos = inject(AvisosReservaService);
 
   /** Colapso compartido con `app-layout`, que ajusta el margen del contenido. */
   readonly colapsado = model(false);
@@ -594,25 +681,6 @@ export class AdminShellComponent implements AfterViewChecked {
    * solo se decide qué se pinta.
    */
   readonly grupos = computed<GrupoNav[]>(() => gruposVisiblesPara(this.rol()));
-
-  /**
-   * T-14 · el ancla de gobernanza del pie.
-   *
-   * Antes, «Configuración» convivía con el catálogo y podía terminar apuntando
-   * al hub de sedes (`/barberias/nueva`) en vez de a los ajustes de la sede
-   * activa. Ahora es un enlace único y explícito: horarios de la sede para los
-   * administradores, plantilla horaria propia para el barbero.
-   */
-  /** Evita repetir el título del grupo de gobernanza (el pie es otra sección). */
-  readonly tituloAjustes = computed(() =>
-    this.rol() === 'BARBERO' ? 'Ajustes personales' : 'Ajustes de la sede',
-  );
-
-  readonly configuracion = computed<ItemNav>(() =>
-    this.rol() === 'BARBERO'
-      ? { ruta: '/barbero/horarios', etiqueta: 'Configuración', icono: 'pi pi-sliders-h' }
-      : { ruta: '/admin/horarios', etiqueta: 'Configuración de sede', icono: 'pi pi-sliders-h' },
-  );
 
   readonly iniciales = computed(() => {
     const nombre = this.nombreUsuario().trim();

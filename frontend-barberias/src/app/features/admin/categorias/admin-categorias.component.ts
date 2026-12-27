@@ -54,10 +54,14 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
 
         @if (puedeGestionar()) {
           <button
+            type="button"
             (click)="abrirFormulario()"
-            class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:brightness-110 transition-all flex items-center gap-2"
+            class="btn-icono px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110"
+            aria-label="Nueva categoría"
+            title="Nueva categoría"
           >
-            <i class="pi pi-plus"></i> Nueva Categoría
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Nueva Categoría</span>
           </button>
         } @else {
           <span
@@ -90,8 +94,15 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
         >
           <i class="pi pi-exclamation-triangle mt-0.5"></i>
           <span class="flex-1">{{ catalogoService.errorCategorias() }}</span>
-          <button (click)="recargar()" class="text-rose-200 hover:text-white underline text-xs">
-            Reintentar
+          <button
+            type="button"
+            (click)="recargar()"
+            class="btn-icono rounded-lg px-2.5 py-1.5 text-xs text-rose-200 hover:bg-rose-500/20 hover:text-white"
+            aria-label="Reintentar cargar categorías"
+            title="Reintentar"
+          >
+            <i class="pi pi-refresh" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Reintentar</span>
           </button>
         </div>
       }
@@ -257,20 +268,27 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
                       <td class="px-5 py-4">
                         <div class="flex items-center justify-end gap-2">
                           <button
+                            type="button"
                             (click)="abrirFormulario(categoria)"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-300 bg-zinc-800 hover:text-white hover:bg-zinc-700 transition-colors flex items-center gap-1.5"
+                            class="btn-icono rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-300 transition-colors hover:bg-zinc-700 hover:text-white"
+                            [attr.aria-label]="'Editar ' + categoria.nombre"
+                            [title]="'Editar ' + categoria.nombre"
                           >
-                            <i class="pi pi-pencil"></i> Editar
+                            <i class="pi pi-pencil" aria-hidden="true"></i>
+                            <span class="btn-icono__texto">Editar</span>
                           </button>
                           <button
+                            type="button"
                             (click)="alternarEstado(categoria)"
                             [disabled]="procesandoId() === categoria.id"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="btn-icono rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                             [ngClass]="
                               categoria.activa
                                 ? 'bg-rose-500/10 text-rose-400 hover:bg-rose-500/20'
                                 : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
                             "
+                            [attr.aria-label]="(categoria.activa ? 'Desactivar ' : 'Reactivar ') + categoria.nombre"
+                            [title]="(categoria.activa ? 'Desactivar ' : 'Reactivar ') + categoria.nombre"
                           >
                             <i
                               class="pi"
@@ -281,21 +299,26 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
                                     ? 'pi-ban'
                                     : 'pi-refresh'
                               "
+                              aria-hidden="true"
                             ></i>
-                            {{ categoria.activa ? 'Desactivar' : 'Reactivar' }}
+                            <span class="btn-icono__texto">{{ categoria.activa ? 'Desactivar' : 'Reactivar' }}</span>
                           </button>
                           <button
+                            type="button"
                             (click)="eliminar(categoria)"
                             [disabled]="eliminandoId() === categoria.id"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="btn-icono rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-400 transition-colors hover:bg-rose-500/10 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
+                            [attr.aria-label]="'Eliminar ' + categoria.nombre"
+                            [title]="'Eliminar ' + categoria.nombre"
                           >
                             <i
                               class="pi"
                               [ngClass]="
                                 eliminandoId() === categoria.id ? 'pi-spin pi-spinner' : 'pi-trash'
                               "
+                              aria-hidden="true"
                             ></i>
-                            Eliminar
+                            <span class="btn-icono__texto">Eliminar</span>
                           </button>
                         </div>
                       </td>
@@ -317,11 +340,15 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
                             {{ bloqueoBorrado()!.servicios }} servicio(s).
                           </span>
                           <button
+                            type="button"
                             (click)="desactivarEnSuLugar()"
                             [disabled]="procesandoId() === categoria.id"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="btn-icono rounded-lg bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-300 transition-colors hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                            [attr.aria-label]="'Desactivar ' + bloqueoBorrado()!.nombre + ' en su lugar'"
+                            [title]="'Desactivar ' + bloqueoBorrado()!.nombre + ' en su lugar'"
                           >
-                            <i class="pi pi-ban"></i> Desactivar en su lugar
+                            <i class="pi pi-ban" aria-hidden="true"></i>
+                            <span class="btn-icono__texto">Desactivar en su lugar</span>
                           </button>
                         </div>
                       </td>

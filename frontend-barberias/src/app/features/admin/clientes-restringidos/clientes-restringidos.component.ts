@@ -41,10 +41,14 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
         </div>
 
         <button
+          type="button"
           (click)="cargar()"
-          class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2"
+          class="btn-icono px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] transition-all hover:brightness-110 sm:text-sm"
+          aria-label="Refrescar clientes restringidos"
+          title="Refrescar lista"
         >
-          <i class="pi pi-refresh" [class.pi-spin]="servicio.isLoading()"></i> Refrescar
+          <i class="pi pi-refresh" [class.pi-spin]="servicio.isLoading()" aria-hidden="true"></i>
+          <span class="btn-icono__texto">Refrescar</span>
         </button>
       </div>
 
@@ -200,15 +204,19 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                     <td class="p-4">
                       <div class="flex justify-end">
                         <button
+                          type="button"
                           (click)="reactivar(fila)"
                           [disabled]="procesandoId() !== null"
-                          class="px-3.5 py-2 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-40 transition-all flex items-center gap-1.5"
+                          class="btn-icono rounded-xl px-3.5 py-2 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110 disabled:opacity-40"
+                          [attr.aria-label]="'Reactivar a ' + fila.nombreCompleto"
+                          title="Reactivar cliente"
                         >
                           <i
                             class="pi"
                             [ngClass]="procesandoId() === fila.clienteId ? 'pi-spin pi-spinner' : 'pi-check'"
+                            aria-hidden="true"
                           ></i>
-                          Reactivar
+                          <span class="btn-icono__texto">Reactivar</span>
                         </button>
                       </div>
                     </td>
@@ -229,9 +237,12 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
               <button
                 type="button"
                 (click)="cargar()"
-                class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                aria-label="Actualizar lista de clientes restringidos"
+                title="Actualizar lista"
               >
-                <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar lista
+                <i class="pi pi-refresh" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Actualizar lista</span>
               </button>
             </div>
           }

@@ -6,8 +6,8 @@
  * ruta). Los identificadores se copian tal cual, sin renombrar ni derivar, y su
  * orden en `RUTA_ACCION` es el de la tabla del documento.
  *
- * `RUTA_ACCION` cubre las 138 rutas del inventario (`POLITICA_DECLARADA` en
- * `test/permisos-matriz.spec.ts`): 79 con al menos una acción y 59 con `[]`
+ * `RUTA_ACCION` cubre las 152 rutas del inventario (`POLITICA_DECLARADA` en
+ * `test/permisos-matriz.spec.ts`): 84 con al menos una acción y 68 con `[]`
  * porque la matriz no las cubre —41 fuera de su alcance y las 12 brechas de
  * `RUTAS_BRECHA_MATRIZ`. El tipo `Accion` hace que un identificador inventado
  * no compile: el mapa no puede desviarse de la matriz por una errata.
@@ -77,6 +77,12 @@ export const RUTA_ACCION: Readonly<Record<string, readonly Accion[]>> = {
   'GET /notificaciones/mis-notificaciones': [],
   'PATCH /notificaciones/:id/leida': [],
   'POST /notificaciones/marcar-todas-leidas': [],
+  // Aviso de reservas · push del propio usuario y firma de refresco: fuera de
+  // las 30 acciones de dominio (autoservicio del token).
+  'GET /notificaciones/push/clave-publica': [],
+  'POST /notificaciones/push/suscribir': [],
+  'POST /notificaciones/push/desuscribir': [],
+  'GET /sincronizacion/revision': [],
   'POST /webhooks/whatsapp/': [],
   'GET /auditoria/': ['plataforma.auditoria.ver'],
   'GET /auditoria/estadisticas': ['plataforma.auditoria.ver'],
@@ -154,6 +160,7 @@ export const RUTA_ACCION: Readonly<Record<string, readonly Accion[]>> = {
   'POST /shops/:shopId/appointments/walk-in-pago': ['walkin.crear'],
   'POST /shops/:shopId/appointments/quote': [],
   'GET /shops/:shopId/appointments/mine': [],
+  'GET /shops/:shopId/appointments/pending-count': [],
   'GET /shops/:shopId/appointments/:id': [],
   'POST /shops/:shopId/appointments/:id/no-show': ['cita.estado.marcar'],
   'POST /shops/:shopId/appointments/:id/accept': ['cita.estado.marcar'],

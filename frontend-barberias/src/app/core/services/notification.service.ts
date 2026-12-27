@@ -24,6 +24,8 @@ export class NotificationService {
   readonly notificaciones = signal<NotificacionItem[]>([]);
   readonly noLeidasCount = signal<number>(0);
   readonly isLoading = signal<boolean>(false);
+  /** `true` tras la primera carga correcta; un fallo de red no lo fija. */
+  readonly sincronizado = signal<boolean>(false);
 
   /**
    * Fase 2b · instante en que se resolvió la última carga (`0` = nunca).
@@ -83,6 +85,7 @@ export class NotificationService {
           // Un fallo no llega aqui: el `catchError` de abajo se queda sin fijar
           // la vigencia, y el siguiente `asegurarCargadas` vuelve a intentarlo.
           this.ultimaCarga = Date.now();
+          this.sincronizado.set(true);
           this.isLoading.set(false);
         }),
         catchError(() => {
@@ -117,6 +120,8 @@ export class NotificationService {
   private tituloDe(tipo?: string): string {
     const etiquetas: Record<string, string> = {
       RESERVA_CREADA: 'Reserva registrada',
+      RESERVA_PENDIENTE: 'Nueva reserva pendiente',
+      RESERVA_ASIGNADA: 'Cita asignada',
       RESERVA_CONFIRMADA: 'Reserva confirmada',
       RESERVA_CANCELADA: 'Reserva cancelada',
       RESERVA_EXPIRADA: 'Reserva expirada',

@@ -43,14 +43,26 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
               <i class="pi pi-eye"></i> Solo lectura
             </span>
           }
-          <button type="button" (click)="cargar()"
-                  class="px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-2">
-            <i class="pi pi-refresh" [ngClass]="cargando() ? 'pi-spin' : ''"></i> Actualizar
+          <button
+            type="button"
+            (click)="cargar()"
+            class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-400 transition-all hover:bg-amber-500/20"
+            aria-label="Actualizar antecedentes"
+            title="Actualizar antecedentes"
+          >
+            <i class="pi pi-refresh" [ngClass]="cargando() ? 'pi-spin' : ''" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Actualizar</span>
           </button>
           @if (!soloLectura()) {
-            <button type="button" (click)="formularioAbierto.set(!formularioAbierto())"
-                    class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all flex items-center gap-2">
-              <i class="pi pi-plus"></i> Solicitar antecedente
+            <button
+              type="button"
+              (click)="formularioAbierto.set(!formularioAbierto())"
+              class="btn-icono rounded-xl px-4 py-2 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110"
+              aria-label="Solicitar antecedente"
+              title="Solicitar antecedente"
+            >
+              <i class="pi pi-plus" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Solicitar antecedente</span>
             </button>
           }
         </div>
@@ -136,9 +148,15 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
             <h3 class="text-xl font-bold text-white">Todo al día · No hay antecedentes pendientes</h3>
             <p class="text-zinc-400 text-sm">Cuando pidas un antecedente, su estado aparecerá aquí.</p>
           </div>
-          <button type="button" (click)="cargar()"
-                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
-            <i class="pi pi-refresh"></i> Actualizar lista
+          <button
+            type="button"
+            (click)="cargar()"
+            class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-5 py-2.5 text-xs font-bold text-amber-400 transition-all hover:bg-amber-500/20"
+            aria-label="Actualizar antecedentes"
+            title="Actualizar lista"
+          >
+            <i class="pi pi-refresh" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Actualizar lista</span>
           </button>
         </div>
       } @else {

@@ -1264,9 +1264,116 @@ export class ReservaService {
           : EVENTOS_RESERVA.CREADA,
         creada.id,
       );
+      // Aviso a la sede: una solicitud MANUAL nace PENDIENTE y su responsable
+      // (y el barbero asignado) tienen que enterarse sin abrir la campana.
+      if (creada.estado === ESTADOS.PENDIENTE && !opciones.operadorDeSede) {
+        void this.avisarReservaPendiente(creada, barberiaId, clienteId);
+      }
     }
 
     return creada;
+  }
+
+  /**
+   * Cuenta las reservas que esperan decisión de la sede. El ADMIN_BARBERIA y
+   * el ADMINISTRADOR ven toda la sede; el BARBERO raso solo lo asignado a él,
+   * con el mismo criterio de alcance que `obtenerAgendaDiaria` (T-18).
+   */
+  async contarReservasPendientes(barberiaId: string, user: UsuarioAutenticado) {
+    if (!barberiaId) {
+      throw new BadRequestException('ID de barbería es requerido');
+    }
+
+    const rolesEnBarberia = (user.rolesDetallados?.filter(
+      (r) => alcanceCumple(r, barberiaId),
+    ) || []).filter((r) =>
+      [ROL_ADMINISTRADOR, ROL_ADMIN_BARBERIA, ROL_BARBERO].includes(r.nombre),
+    );
+
+    if (rolesEnBarberia.length === 0) {
+      throw new ForbiddenException('No tienes acceso a la agenda de esta barbería.');
+    }
+
+    const esSoloBarbero =
+      rolesEnBarberia.some((rol) => rol.nombre === ROL_BARBERO) &&
+      !rolesEnBarberia.some(
+        (rol) => rol.nombre === ROL_ADMIN_BARBERIA || rol.nombre === ROL_ADMINISTRADOR,
+      );
+
+    const pendientes = await this.prisma.reserva.count({
+      where: {
+        barberiaId,
+        estado: { in: [ESTADOS.PENDIENTE, ESTADOS.PROPUESTA_PENDIENTE] },
+        ...(esSoloBarbero ? { barberoId: user.id } : {}),
+      },
+    });
+
+    return { pendientes };
+  }
+
+  /**
+   * Avisa a los ADMIN_BARBERIA de la sede y al barbero asignado de que acaba
+   * de entrar una solicitud pendiente. Best-effort: si la consulta o el
+   * encolado fallan, la reserva ya creada sigue siendo válida.
+   */
+  private async avisarReservaPendiente(
+    reserva: {
+      id: string;
+      fechaCita: Date;
+      horaInicio: Date;
+      barberoId: string | null;
+    },
+    barberiaId: string,
+    clienteId: string,
+  ): Promise<void> {
+    if (!this.notificacionService) return;
+
+    try {
+      const [cliente, admins] = await Promise.all([
+        this.prisma.usuario.findUnique({
+          where: { id: clienteId },
+          select: { nombreCompleto: true },
+        }),
+        this.prisma.usuarioRol.findMany({
+          where: {
+            barberiaId,
+            estado: 'ACTIVO',
+            rol: { nombre: ROL_ADMIN_BARBERIA },
+          },
+          select: { usuarioId: true },
+          distinct: ['usuarioId'],
+        }),
+      ]);
+
+      const destinatarios = new Set<string>(admins.map((a) => a.usuarioId));
+      if (reserva.barberoId) destinatarios.add(reserva.barberoId);
+      if (destinatarios.size === 0) return;
+
+      const nombreCliente = cliente?.nombreCompleto?.trim() || 'Un cliente';
+      const contenido = `Nueva reserva pendiente de ${nombreCliente} para el ${this.fechaISO(
+        reserva.fechaCita,
+      )} a las ${this.horaHHMM(reserva.horaInicio)}. Revísala en la agenda.`;
+
+      for (const usuarioId of destinatarios) {
+        this.notificacionService
+          .enviarNotificacion({
+            usuarioId,
+            tipo: 'RESERVA_PENDIENTE',
+            contenido,
+          })
+          .catch((err: Error) =>
+            this.logger.warn(
+              `No se pudo avisar de la reserva pendiente ${reserva.id} a ${usuarioId}: ${err.message}`,
+            ),
+          );
+      }
+    } catch (error) {
+      this.logger.warn(
+        `No se pudo preparar el aviso de la reserva pendiente ${reserva.id}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
   }
 
   async obtenerDetalleReserva(barberiaId: string, reservaId: string, user: UsuarioAutenticado) {

@@ -81,6 +81,10 @@ const BORRADOS_AUTORIZADOS: Record<string, string> = {
     'La rejilla semanal de la sede se guarda como SUSTITUCIÓN completa: se borra la rejilla de esa sede y se insertan las filas nuevas dentro de la MISMA transacción, así que no se pierde ningún estado observable ni hay ventana en que la sede quede sin horario. No es el estado de una entidad, es el conjunto entero.',
   'horario/application/horario.service.ts:horarioBarbero.deleteMany':
     'Mismo caso en la rejilla del barbero (`configureBarberSchedules`): se reemplaza el horario completo del barbero en esa sede dentro de una transacción, y las filas nuevas entran a continuación. Sustitución, no borrado con pérdida.',
+  'sincronizacion/sincronizacion.service.ts:cache.delete':
+    'Es la caché EN MEMORIA de la firma de sincronización (Map.delete), igual que `tenant.service.ts:delete`: olvida una entrada para recalcularla cuando vence el TTL. No toca datos de dominio ni la base de datos.',
+  'notificacion/application/push.service.ts:suscripcionPush.deleteMany':
+    'Limpieza de suscripciones PUSH caducadas o revocadas (404/410 del servicio de push) y baja del propio endpoint: no representa el estado de una entidad de negocio, es la retirada del token de notificación que el navegador ya invalidó o el usuario dio de baja.',
   'auditoria/application/auditoria.service.ts:auditoria.deleteMany':
     'Purga por RETENCIÓN (T8.2): el rastro de auditoría no se desactiva, CADUCA. Se eliminan los registros anteriores a la fecha de corte (365 días por defecto) desde un job cron. Es la única forma de que el log no crezca sin límite y no representa un cambio de estado de ninguna entidad.',
   'reserva/application/reserva.service.ts:antecedente.deleteMany':

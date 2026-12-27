@@ -28,9 +28,15 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Solicitudes de <span class="gold-gradient-text">antecedentes</span></h2>
           <p class="text-sm text-zinc-400">Pendientes de todas las sedes. Aprobar publica el antecedente; denegar exige motivo.</p>
         </div>
-        <button (click)="cargar()"
-                class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2">
-          <i class="pi pi-refresh" [ngClass]="cargando() ? 'pi-spin' : ''"></i> Actualizar
+        <button
+          type="button"
+          (click)="cargar()"
+          class="btn-icono px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] transition-all hover:brightness-110 sm:text-sm"
+          aria-label="Actualizar solicitudes de antecedentes"
+          title="Actualizar solicitudes"
+        >
+          <i class="pi pi-refresh" [ngClass]="cargando() ? 'pi-spin' : ''" aria-hidden="true"></i>
+          <span class="btn-icono__texto">Actualizar</span>
         </button>
       </div>
 
@@ -52,9 +58,12 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           <button
             type="button"
             (click)="cargar()"
-            class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+            class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+            aria-label="Actualizar bandeja de antecedentes"
+            title="Actualizar bandeja"
           >
-            <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar bandeja
+            <i class="pi pi-refresh" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Actualizar bandeja</span>
           </button>
         </div>
       } @else {
@@ -96,14 +105,28 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                 }
               </div>
 
-              <div class="flex flex-col gap-2.5 w-full md:w-44 shrink-0">
-                <button (click)="aprobar(solicitud)" [disabled]="procesando() === solicitud.id"
-                        class="w-full px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all">
-                  <i class="pi" [ngClass]="procesando() === solicitud.id ? 'pi-spin pi-spinner' : 'pi-check'"></i> Aprobar
+              <div class="flex flex-col gap-2.5 w-full shrink-0 md:w-44 md:items-end">
+                <button
+                  type="button"
+                  (click)="aprobar(solicitud)"
+                  [disabled]="procesando() === solicitud.id"
+                  class="btn-icono w-full rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-5 py-2.5 text-xs font-bold text-emerald-400 transition-all hover:bg-emerald-500/25 sm:text-sm"
+                  aria-label="Aprobar solicitud de antecedente"
+                  title="Aprobar solicitud"
+                >
+                  <i class="pi" [ngClass]="procesando() === solicitud.id ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Aprobar</span>
                 </button>
-                <button (click)="denegar(solicitud)" [disabled]="procesando() === solicitud.id"
-                        class="w-full px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-rose-500/10 text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 transition-all">
-                  <i class="pi pi-times"></i> Denegar
+                <button
+                  type="button"
+                  (click)="denegar(solicitud)"
+                  [disabled]="procesando() === solicitud.id"
+                  class="btn-icono w-full rounded-xl border border-rose-500/30 bg-rose-500/10 px-5 py-2.5 text-xs font-bold text-rose-400 transition-all hover:bg-rose-500/20 sm:text-sm"
+                  aria-label="Denegar solicitud de antecedente"
+                  title="Denegar solicitud"
+                >
+                  <i class="pi pi-times" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Denegar</span>
                 </button>
               </div>
             </div>

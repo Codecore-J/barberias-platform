@@ -96,15 +96,24 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                   <i class="pi pi-map-marker text-amber-400"></i>
                   <h2 class="text-sm font-bold text-white uppercase tracking-wider">Ubicación</h2>
                 </div>
-                <button type="button" data-testid="usar-ubicacion" (click)="usarMiUbicacion()"
+                <button
+                  type="button"
+                  data-testid="usar-ubicacion"
+                  (click)="usarMiUbicacion()"
                   [disabled]="estadoUbicacion() === 'obteniendo'"
-                  class="px-4 py-2 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg shadow-[0_10px_30px_rgba(212,175,55,0.25)] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+                  class="btn-icono rounded-xl px-4 py-2 text-xs font-bold text-zinc-950 gold-gradient-bg shadow-[0_10px_30px_rgba(212,175,55,0.25)] transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                  [attr.aria-label]="estadoUbicacion() === 'obteniendo' ? 'Obteniendo ubicación' : coordenadas() ? 'Actualizar ubicación' : 'Usar mi ubicación'"
+                  [title]="estadoUbicacion() === 'obteniendo' ? 'Obteniendo...' : coordenadas() ? 'Actualizar ubicación' : 'Usar mi ubicación'"
+                >
                   @if (estadoUbicacion() === 'obteniendo') {
-                    <i class="pi pi-spin pi-spinner text-sm"></i> Obteniendo...
+                    <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                    <span class="btn-icono__texto">Obteniendo...</span>
                   } @else if (coordenadas()) {
-                    <i class="pi pi-refresh text-sm"></i> Actualizar ubicación
+                    <i class="pi pi-refresh" aria-hidden="true"></i>
+                    <span class="btn-icono__texto">Actualizar ubicación</span>
                   } @else {
-                    <i class="pi pi-map-marker text-sm"></i> Usar mi ubicación
+                    <i class="pi pi-map-marker" aria-hidden="true"></i>
+                    <span class="btn-icono__texto">Usar mi ubicación</span>
                   }
                 </button>
               </header>
@@ -209,7 +218,16 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                     <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" (change)="elegirArchivo($event)" />
                   </label>
                   @if (archivoSeleccionado()) {
-                    <button type="button" (click)="quitarArchivo()" class="text-xs text-zinc-400 hover:text-white underline block">Quitar</button>
+                    <button
+                      type="button"
+                      (click)="quitarArchivo()"
+                      class="btn-icono rounded-lg px-2.5 py-1.5 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                      aria-label="Quitar logo seleccionado"
+                      title="Quitar logo"
+                    >
+                      <i class="pi pi-times" aria-hidden="true"></i>
+                      <span class="btn-icono__texto">Quitar</span>
+                    </button>
                   }
                 </div>
               </div>
@@ -234,9 +252,15 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
                     <option [value]="admin.id">{{ etiquetaAdmin(admin) }}</option>
                   }
                 </select>
-                <button type="button" (click)="mostrarTodosAdmins()"
-                  class="text-[11px] text-amber-400 hover:text-amber-300 pl-1">
-                  Mostrar vinculados
+                <button
+                  type="button"
+                  (click)="mostrarTodosAdmins()"
+                  class="btn-icono rounded-lg px-2.5 py-1 text-[11px] text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
+                  aria-label="Mostrar administradores vinculados"
+                  title="Mostrar vinculados"
+                >
+                  <i class="pi pi-users" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Mostrar vinculados</span>
                 </button>
                 @if (form.get('adminBarberiaId')?.touched && form.get('adminBarberiaId')?.invalid) {
                   <p class="text-[11px] text-red-400 pl-1">Elige el administrador de la sede.</p>

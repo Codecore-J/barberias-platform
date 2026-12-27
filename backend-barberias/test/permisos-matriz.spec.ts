@@ -101,6 +101,13 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   'GET /notificaciones/mis-notificaciones': TODOS,
   'PATCH /notificaciones/:id/leida': TODOS,
   'POST /notificaciones/marcar-todas-leidas': TODOS,
+  // Aviso de reservas · push real del propio usuario autenticado (la clave
+  // pública es necesaria para suscribirse; las privadas no salen del backend).
+  'GET /notificaciones/push/clave-publica': TODOS,
+  'POST /notificaciones/push/suscribir': TODOS,
+  'POST /notificaciones/push/desuscribir': TODOS,
+  // Refresco suave · firma de cambios del usuario/sede, solo autenticado.
+  'GET /sincronizacion/revision': TODOS,
   // Fase 7 · el webhook de WhatsApp es `@Public` (lo llama un proveedor, no un
   // navegador) y su autenticación es el secreto x-webhook-secret, que el
   // RolesGuard no conoce: por eso la decisión del guard es «deja pasar a los
@@ -369,6 +376,8 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // CLIENTE debe poder consultar el precio de su futura reserva.
   'POST /shops/:shopId/appointments/quote': [ROL_CLIENTE, ROL_BARBERO, ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
   'GET /shops/:shopId/appointments/mine': [ROL_CLIENTE],
+  // Aviso de reservas · contador de pendientes para la campana del staff.
+  'GET /shops/:shopId/appointments/pending-count': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_ADMINISTRADOR],
   'GET /shops/:shopId/appointments/:id': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_CLIENTE],
   // E2-02 (2026-10-11): `PATCH .../reservas/:id/estado` se eliminó. Era un
   // «pon el estado que quieras» que escribía directo sobre `reservas.estado`
@@ -878,7 +887,9 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
   // F7 / T-72 suma el borrado real de una cuenta, T-73 la transferencia de
   // administración de una sede y T-74 su resumen previo: 137. F8 / T-81 suma el
     // KPI de la bandeja en su propia ruta: 140 × 4 = 560.
-    expect(evaluaciones).toBe(588);
+    // El aviso de reservas suma el contador de pendientes, el push (clave,
+    // suscribir y desuscribir) y la firma de sincronización: 152 × 4 = 608.
+    expect(evaluaciones).toBe(608);
 
     const resumen =
       desviaciones.length > 40

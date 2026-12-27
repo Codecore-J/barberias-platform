@@ -10,6 +10,7 @@ import { mensajeDeError } from '../../core/utils/error-message';
 import { API_URL } from '../../core/constants/api.constants';
 
 import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
+import { FondoRotativoComponent } from '../../shared/ui/fondo-rotativo/fondo-rotativo.component';
 
 /**
  * T-26 · a partir de aquí la espera deja de parecer un cuelgue.
@@ -37,13 +38,13 @@ const SONDA_LIMITE_MS = 90_000;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent, FondoRotativoComponent],
   template: `
     <div class="min-h-screen flex items-center justify-center bg-obsidian px-4 py-8 sm:py-10 perspective-1200 overflow-x-hidden relative">
 
-      <!-- Fondo: barbería real con overlay cinematográfico -->
+      <!-- Fondo: barbería real en rotación suave con overlay cinematográfico -->
       <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-40 scale-105" />
+        <app-fondo-rotativo [opacidad]="0.48" />
         <div class="absolute inset-0 bg-gradient-to-b from-obsidian/80 via-obsidian/60 to-obsidian/95"></div>
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
       </div>
@@ -136,8 +137,10 @@ const SONDA_LIMITE_MS = 90_000;
                  class="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl p-3 flex flex-col gap-2">
                 <span><i class="pi pi-exclamation-triangle mr-1"></i>El servidor no está disponible. Intenta de nuevo en unos minutos.</span>
                 <button type="button" (click)="reintentarConexion()"
-                        class="self-start px-3 py-1.5 rounded-lg text-[11px] font-bold text-rose-200 bg-rose-500/20 hover:bg-rose-500/30 transition-colors cursor-pointer">
-                  Reintentar
+                        class="btn-icono self-start rounded-lg px-3 py-1.5 text-[11px] font-bold text-rose-200 bg-rose-500/20 hover:bg-rose-500/30 transition-colors cursor-pointer"
+                        aria-label="Reintentar conexión" title="Reintentar conexión">
+                  <i class="pi pi-refresh" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Reintentar</span>
                 </button>
               </p>
             }

@@ -33,13 +33,25 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           <p class="text-sm text-zinc-400">La plataforma revisa el reporte antes de publicarlo. Solo ves tus solicitudes y los antecedentes de tus clientes.</p>
         </div>
         <div class="flex gap-2">
-          <button (click)="cargar()"
-                  class="px-4 py-2 rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-2">
-            <i class="pi pi-refresh" [ngClass]="cargando() ? 'pi-spin' : ''"></i> Actualizar
+          <button
+            type="button"
+            (click)="cargar()"
+            class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-400 transition-all hover:bg-amber-500/20"
+            aria-label="Actualizar mis reportes"
+            title="Actualizar reportes"
+          >
+            <i class="pi pi-refresh" [ngClass]="cargando() ? 'pi-spin' : ''" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Actualizar</span>
           </button>
-          <button (click)="formularioAbierto.set(!formularioAbierto())"
-                  class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all flex items-center gap-2">
-            <i class="pi pi-flag"></i> Reportar incidente
+          <button
+            type="button"
+            (click)="formularioAbierto.set(!formularioAbierto())"
+            class="btn-icono rounded-xl px-4 py-2 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110"
+            aria-label="Reportar incidente"
+            title="Reportar incidente"
+          >
+            <i class="pi pi-flag" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Reportar incidente</span>
           </button>
         </div>
       </div>
@@ -110,9 +122,15 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
               <p class="text-base font-bold text-white">Todavía no reportaste ningún incidente.</p>
               <p class="text-sm text-zinc-400">Cuando ocurra algo durante un servicio, repórtalo aquí para que la plataforma lo revise.</p>
             </div>
-            <button type="button" (click)="formularioAbierto.set(true)"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all">
-              <i class="pi pi-flag"></i> Reportar incidente
+            <button
+              type="button"
+              (click)="formularioAbierto.set(true)"
+              class="btn-icono rounded-xl px-5 py-2.5 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110"
+              aria-label="Reportar incidente"
+              title="Reportar incidente"
+            >
+              <i class="pi pi-flag" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Reportar incidente</span>
             </button>
           </div>
         } @else {

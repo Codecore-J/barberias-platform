@@ -68,10 +68,14 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
             </span>
           }
           <button
+            type="button"
             (click)="cargar()"
-            class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2"
+            class="btn-icono px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] transition-all hover:brightness-110 sm:text-sm"
+            aria-label="Refrescar solicitudes de cambio"
+            title="Refrescar solicitudes"
           >
-            <i class="pi pi-refresh" [class.pi-spin]="servicio.isLoading()"></i> Refrescar
+            <i class="pi pi-refresh" [class.pi-spin]="servicio.isLoading()" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Refrescar</span>
           </button>
         </div>
       </div>
@@ -329,22 +333,30 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                       @if (esGlobal() && !soloLectura() && fila.estado === 'PENDIENTE') {
                         <div class="flex items-center justify-end gap-2">
                           <button
+                            type="button"
                             (click)="aprobar(fila)"
                             [disabled]="procesandoId() !== null"
-                            class="px-3.5 py-2 rounded-xl font-bold text-xs text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-40 transition-all flex items-center gap-1.5"
+                            class="btn-icono rounded-xl px-3.5 py-2 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110 disabled:opacity-40"
+                            aria-label="Aprobar solicitud de cambio"
+                            title="Aprobar solicitud"
                           >
                             <i
                               class="pi"
                               [ngClass]="procesandoId() === fila.id ? 'pi-spin pi-spinner' : 'pi-check'"
+                              aria-hidden="true"
                             ></i>
-                            Aprobar
+                            <span class="btn-icono__texto">Aprobar</span>
                           </button>
                           <button
+                            type="button"
                             (click)="abrirRechazo(fila)"
                             [disabled]="procesandoId() !== null"
-                            class="px-3.5 py-2 rounded-xl font-semibold text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 disabled:opacity-40 transition-all flex items-center gap-1.5"
+                            class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 transition-all hover:bg-rose-500/20 disabled:opacity-40"
+                            aria-label="Rechazar solicitud de cambio"
+                            title="Rechazar solicitud"
                           >
-                            <i class="pi pi-times"></i> Rechazar
+                            <i class="pi pi-times" aria-hidden="true"></i>
+                            <span class="btn-icono__texto">Rechazar</span>
                           </button>
                         </div>
                       } @else if (soloLectura() && fila.estado === 'PENDIENTE') {
@@ -379,9 +391,12 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                 <button
                   type="button"
                   (click)="cargar()"
-                  class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                  class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                  aria-label="Actualizar bandeja de solicitudes"
+                  title="Actualizar bandeja"
                 >
-                  <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar bandeja
+                  <i class="pi pi-refresh" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Actualizar bandeja</span>
                 </button>
               } @else {
                 <h3 class="text-lg font-bold text-white">No hay solicitudes en este estado</h3>
@@ -391,9 +406,12 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                 <button
                   type="button"
                   (click)="filtro.set('TODAS')"
-                  class="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                  class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                  aria-label="Ver todas las solicitudes"
+                  title="Ver todas las solicitudes"
                 >
-                  <i class="pi pi-filter-slash" aria-hidden="true"></i> Ver todas
+                  <i class="pi pi-filter-slash" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Ver todas</span>
                 </button>
               }
             </div>

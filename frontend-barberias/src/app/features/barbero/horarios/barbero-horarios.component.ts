@@ -78,14 +78,16 @@ const SEMANA_POR_DEFECTO = [
             type="button"
             (click)="guardar()"
             [disabled]="cargando() || guardando()"
-            class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:-translate-y-0.5 transition-transform flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+            class="btn-icono rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+            [attr.aria-label]="guardando() ? 'Guardando mi horario' : 'Guardar mi horario'"
+            [title]="guardando() ? 'Guardando...' : 'Guardar mi horario'"
           >
             @if (guardando()) {
-              <i class="pi pi-spin pi-spinner"></i>
-              <span>Guardando...</span>
+              <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Guardando...</span>
             } @else {
-              <i class="pi pi-save"></i>
-              <span>Guardar Mi Horario</span>
+              <i class="pi pi-save" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Guardar Mi Horario</span>
             }
           </button>
         }
@@ -166,8 +168,15 @@ const SEMANA_POR_DEFECTO = [
         >
           <i class="pi pi-exclamation-triangle mt-0.5"></i>
           <span class="flex-1">{{ errorCarga() }}</span>
-          <button (click)="cargar()" class="text-rose-200 hover:text-white underline text-xs">
-            Reintentar
+          <button
+            type="button"
+            (click)="cargar()"
+            class="btn-icono rounded-lg px-2.5 py-1.5 text-xs text-rose-200 hover:bg-rose-500/20 hover:text-white"
+            aria-label="Reintentar cargar mi horario"
+            title="Reintentar"
+          >
+            <i class="pi pi-refresh" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Reintentar</span>
           </button>
         </div>
       }
@@ -291,16 +300,18 @@ const SEMANA_POR_DEFECTO = [
                           type="button"
                           (click)="toggleDescanso(i)"
                           [disabled]="dia.get('esDiaLibre')?.value"
-                          class="text-xs font-semibold rounded-lg px-3 py-1.5 border transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                          class="btn-icono rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                           [class.text-rose-300]="dia.get('tieneDescanso')?.value"
                           [class.border-rose-500/40]="dia.get('tieneDescanso')?.value"
                           [class.bg-rose-500/10]="dia.get('tieneDescanso')?.value"
                           [class.text-amber-300]="!dia.get('tieneDescanso')?.value"
                           [class.border-amber-500/40]="!dia.get('tieneDescanso')?.value"
                           [class.bg-amber-500/10]="!dia.get('tieneDescanso')?.value"
+                          [attr.aria-label]="dia.get('tieneDescanso')?.value ? 'Quitar descanso del ' + nombreDia(i) : 'Añadir descanso del ' + nombreDia(i)"
+                          [title]="dia.get('tieneDescanso')?.value ? 'Quitar descanso' : 'Añadir descanso'"
                         >
-                          <i class="pi" [class.pi-plus]="!dia.get('tieneDescanso')?.value" [class.pi-times]="dia.get('tieneDescanso')?.value"></i>
-                          {{ dia.get('tieneDescanso')?.value ? 'Quitar descanso' : '+ Añadir descanso' }}
+                          <i class="pi" [class.pi-plus]="!dia.get('tieneDescanso')?.value" [class.pi-times]="dia.get('tieneDescanso')?.value" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">{{ dia.get('tieneDescanso')?.value ? 'Quitar descanso' : '+ Añadir descanso' }}</span>
                         </button>
                       </div>
 

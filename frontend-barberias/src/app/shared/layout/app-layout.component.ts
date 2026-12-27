@@ -1,21 +1,24 @@
 import { ETIQUETA_ROL, RolSesion, rolEfectivo } from '../../core/utils/rol.js';
-import { Component, inject, OnInit, signal, HostListener } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { TenantService } from '../../core/services/tenant.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { AvisosReservaService } from '../../core/services/avisos-reserva.service';
+import { RefrescoService } from '../../core/services/refresco.service';
 import { AdminShellComponent } from './admin-shell/admin-shell.component';
+import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.component';
 
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AdminShellComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AdminShellComponent, FondoRotativoComponent],
   template: `
     <div class="relative min-h-screen bg-obsidian text-zinc-100 overflow-x-hidden">
       <!-- Fondo real de barbería + overlay oscuro para legibilidad -->
       <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-20 scale-105" />
+        <app-fondo-rotativo [opacidad]="0.24" />
         <div class="absolute inset-0 bg-gradient-to-b from-obsidian/95 via-obsidian/85 to-obsidian/95"></div>
         <!-- Luces ambientales de profundidad -->
         <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-amber-500/15 via-amber-600/5 to-transparent rounded-full blur-3xl"></div>
@@ -68,8 +71,13 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                 <span class="text-xs font-semibold text-zinc-200 truncate max-w-[160px] lg:max-w-[220px]">
                   {{ barberia.nombre }}
                 </span>
-                <a routerLink="/barberias" class="ml-1 text-[11px] text-amber-400 hover:text-amber-300 font-medium underline-offset-2 hover:underline">
-                  Cambiar
+                <a
+                  routerLink="/barberias"
+                  class="ml-1 grid h-7 w-7 place-items-center rounded-lg text-amber-400 transition-colors hover:bg-amber-500/10 hover:text-amber-200"
+                  aria-label="Cambiar de sede"
+                  title="Cambiar de sede"
+                >
+                  <i class="pi pi-arrow-right-arrow-left text-xs" aria-hidden="true"></i>
                 </a>
               </div>
             } @else {
@@ -85,6 +93,10 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
           <!-- ENLACES DE NAVEGACIÓN DESKTOP SEGÚN ROL -->
           <div class="hidden lg:flex items-center gap-1 xl:gap-2">
             @if (userRole() === 'CLIENTE') {
+              <a routerLink="/" routerLinkActive="text-amber-400 bg-amber-500/10 border-amber-500/30" [routerLinkActiveOptions]="{ exact: true }"
+                 class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-amber-400 hover:bg-white/5 border border-transparent transition-all">
+                <i class="pi pi-home mr-1.5 text-xs text-amber-400/80"></i>Volver al inicio
+              </a>
               <a routerLink="/catalogo" routerLinkActive="text-amber-400 bg-amber-500/10 border-amber-500/30"
                  class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-amber-400 hover:bg-white/5 border border-transparent transition-all">
                 <i class="pi pi-list mr-1.5 text-xs text-amber-400/80"></i>Catálogo
@@ -335,8 +347,15 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                 <div data-testid="notificaciones-panel" class="panel-solid fixed right-4 top-20 z-[80] w-[min(20rem,calc(100vw-2rem))] sm:absolute sm:right-0 sm:top-auto sm:mt-3 sm:w-96 rounded-2xl p-4 border border-amber-500/30 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
                   <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
                     <span class="font-display font-semibold text-sm text-zinc-200">Notificaciones</span>
-                    <button (click)="marcarTodasComoLeidas()" class="text-[11px] text-amber-400 hover:text-amber-300 font-medium cursor-pointer">
-                      Marcar todo leído
+                    <button
+                      type="button"
+                      (click)="marcarTodasComoLeidas()"
+                      class="btn-icono h-7 w-7 rounded-lg text-amber-400 hover:bg-amber-500/10 hover:text-amber-200"
+                      aria-label="Marcar todas las notificaciones como leídas"
+                      title="Marcar todo leído"
+                    >
+                      <i class="pi pi-check-double" aria-hidden="true"></i>
+                      <span class="btn-icono__texto text-[11px] font-medium">Marcar todo leído</span>
                     </button>
                   </div>
                   <div class="mt-3 max-h-64 overflow-y-auto space-y-2">
@@ -358,9 +377,12 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                         <button
                           type="button"
                           (click)="recargarNotificaciones()"
-                          class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                          class="btn-icono rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                          aria-label="Actualizar notificaciones"
+                          title="Actualizar notificaciones"
                         >
-                          <i class="pi pi-refresh" aria-hidden="true"></i> Actualizar
+                          <i class="pi pi-refresh" aria-hidden="true"></i>
+                          <span class="btn-icono__texto">Actualizar</span>
                         </button>
                       </div>
                     } @else {
@@ -423,8 +445,8 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
                         <i class="pi pi-briefcase text-amber-400 text-xs"></i>Mis Servicios
                       </a>
                     }
-                    <button (click)="onLogout()" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 rounded-xl transition-colors text-left">
-                      <i class="pi pi-sign-out text-rose-400 text-xs"></i>Cerrar Sesión
+                    <button type="button" (click)="onLogout()" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 rounded-xl transition-colors text-left" aria-label="Cerrar sesión" title="Cerrar sesión">
+                      <i class="pi pi-sign-out text-rose-400 text-xs" aria-hidden="true"></i>Cerrar Sesión
                     </button>
                   </div>
                 </div>
@@ -458,6 +480,9 @@ import { AdminShellComponent } from './admin-shell/admin-shell.component';
             
             <div class="flex flex-col gap-1.5">
               @if (userRole() === 'CLIENTE') {
+                <a routerLink="/" (click)="mobileMenuOpen.set(false)" class="px-3 py-2 rounded-xl text-sm font-medium text-zinc-200 hover:bg-zinc-800 flex items-center gap-2">
+                  <i class="pi pi-home text-amber-400"></i>Volver al inicio
+                </a>
                 <a routerLink="/catalogo" (click)="mobileMenuOpen.set(false)" class="px-3 py-2 rounded-xl text-sm font-medium text-zinc-200 hover:bg-zinc-800 flex items-center gap-2">
                   <i class="pi pi-list text-amber-400"></i>Catálogo de Servicios
                 </a>
@@ -601,6 +626,9 @@ export class AppLayoutComponent implements OnInit {
   protected readonly authService = inject(AuthService);
   protected readonly tenantService = inject(TenantService);
   protected readonly notificationService = inject(NotificationService);
+  private readonly avisosReserva = inject(AvisosReservaService);
+  private readonly refresco = inject(RefrescoService);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** T-14 · estado del sidebar del panel (se recuerda entre sesiones). */
   readonly sidebarColapsado = signal<boolean>(
@@ -623,6 +651,15 @@ export class AppLayoutComponent implements OnInit {
     // Fase 2b · si el listado sigue vigente se reutiliza: el layout se monta al
     // entrar y al volver de una ruta sin layout, y no hace falta pedirlo otra vez.
     this.notificationService.asegurarCargadas().subscribe();
+    // Sondeo de avisos de nuevas reservas para el staff (campana, móvil y sonido).
+    this.avisosReserva.iniciar();
+    // Refresco suave: una sola sonda ligera cada 12 s; solo recarga la ruta
+    // actual si la firma de cambios del backend cambió.
+    this.refresco.iniciar();
+    this.destroyRef.onDestroy(() => {
+      this.avisosReserva.detener();
+      this.refresco.detener();
+    });
   }
 
   toggleMobileMenu() {

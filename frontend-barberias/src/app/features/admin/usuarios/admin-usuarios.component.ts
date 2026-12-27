@@ -96,16 +96,24 @@ interface TarjetaSede {
 
         <div class="flex flex-wrap items-center gap-3">
           <button
+            type="button"
             (click)="abrirCreacion()"
-            class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:brightness-110 transition-all flex items-center gap-2"
+            class="btn-icono rounded-xl px-5 py-2.5 text-xs font-bold text-zinc-950 gold-gradient-bg shadow-[0_4px_16px_rgba(212,175,55,0.25)] transition-all hover:brightness-110 sm:text-sm"
+            aria-label="Nuevo usuario"
+            title="Nuevo usuario"
           >
-            <i class="pi pi-plus"></i> Nuevo Usuario
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Nuevo Usuario</span>
           </button>
           <button
+            type="button"
             (click)="recargar()"
-            class="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-zinc-300 bg-zinc-900/80 border border-zinc-700/60 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-2"
+            class="btn-icono rounded-xl border border-zinc-700/60 bg-zinc-900/80 px-4 py-2.5 text-xs font-semibold text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300 sm:text-sm"
+            aria-label="Refrescar usuarios"
+            title="Refrescar usuarios"
           >
-            <i class="pi pi-refresh" [class.pi-spin]="service.isLoading()"></i> Refrescar
+            <i class="pi pi-refresh" [class.pi-spin]="service.isLoading()" aria-hidden="true"></i>
+            <span class="btn-icono__texto">Refrescar</span>
           </button>
         </div>
       </div>
@@ -243,10 +251,14 @@ interface TarjetaSede {
         </select>
 
         <button
+          type="button"
           (click)="limpiarFiltros()"
-          class="px-3 py-2.5 rounded-xl text-xs font-medium text-zinc-400 bg-white/5 hover:bg-white/10 transition-colors flex items-center gap-1.5"
+          class="btn-icono rounded-xl bg-white/5 px-3 py-2.5 text-xs font-medium text-zinc-400 transition-colors hover:bg-white/10"
+          aria-label="Limpiar filtros"
+          title="Limpiar filtros"
         >
-          <i class="pi pi-filter-slash"></i> Limpiar
+          <i class="pi pi-filter-slash" aria-hidden="true"></i>
+          <span class="btn-icono__texto">Limpiar</span>
         </button>
       </div>
 
@@ -295,17 +307,25 @@ interface TarjetaSede {
           <div class="flex gap-2 pt-1">
             @if ((tarjetaCuenta().limiteSedes ?? 1) <= 1) {
               <button
+                type="button"
                 (click)="abrirOtorgarLimite()"
-                class="px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 transition-all"
+                class="btn-icono rounded-xl px-3 py-1.5 text-xs font-bold text-zinc-950 gold-gradient-bg transition-all hover:brightness-110"
+                aria-label="Otorgar permiso de sedes"
+                title="Otorgar permiso de sedes"
               >
-                <i class="pi pi-plus-circle mr-1"></i> Otorgar permiso de sedes
+                <i class="pi pi-plus-circle" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Otorgar permiso de sedes</span>
               </button>
             } @else {
               <button
+                type="button"
                 (click)="abrirRevocarLimite()"
-                class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 transition-all"
+                class="btn-icono rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-rose-500"
+                aria-label="Revocar permiso de sedes"
+                title="Revocar permiso de sedes"
               >
-                <i class="pi pi-times-circle mr-1"></i> Revocar permiso de sedes
+                <i class="pi pi-times-circle" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Revocar permiso de sedes</span>
               </button>
             }
           </div>
@@ -574,18 +594,18 @@ interface TarjetaSede {
                           (click)="abrirHistorial(usuario)"
                           [attr.aria-label]="'Historial de ' + usuario.nombreCompleto"
                           title="Historial"
-                          class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1 whitespace-nowrap"
+                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-1.5 text-[11px] font-semibold text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
                         >
-                          <i class="pi pi-history"></i><span class="hidden sm:inline ml-1">Historial</span>
+                          <i class="pi pi-history" aria-hidden="true"></i><span class="btn-icono__texto">Historial</span>
                         </button>
                         <button
                           type="button"
                           (click)="verTarjeta(usuario)"
                           [attr.aria-label]="'Tarjeta de ' + usuario.nombreCompleto"
                           title="Tarjeta"
-                          class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1 whitespace-nowrap"
+                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-1.5 text-[11px] font-semibold text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
                         >
-                          <i class="pi pi-id-card"></i><span class="hidden sm:inline ml-1">Tarjeta</span>
+                          <i class="pi pi-id-card" aria-hidden="true"></i><span class="btn-icono__texto">Tarjeta</span>
                         </button>
                         <!--
                           I-05 · gestión de roles. Abre el detalle por sede: los
@@ -598,18 +618,18 @@ interface TarjetaSede {
                           (click)="abrirRoles(usuario)"
                           [attr.aria-label]="'Roles de ' + usuario.nombreCompleto"
                           title="Roles"
-                          class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:border-amber-500/40 hover:text-amber-300 transition-all flex items-center gap-1 whitespace-nowrap"
+                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-1.5 text-[11px] font-semibold text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
                         >
-                          <i class="pi pi-shield"></i><span class="hidden sm:inline ml-1">Roles</span>
+                          <i class="pi pi-shield" aria-hidden="true"></i><span class="btn-icono__texto">Roles</span>
                         </button>
                         <button
                           type="button"
                           (click)="abrirModal(usuario)"
                           [attr.aria-label]="'Cambiar estado de ' + usuario.nombreCompleto"
                           title="Cambiar Estado"
-                          class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-1 whitespace-nowrap"
+                          class="btn-icono rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[11px] font-semibold text-amber-300 transition-all hover:bg-amber-500/20"
                         >
-                          <i class="pi pi-sync"></i><span class="hidden sm:inline ml-1">Cambiar Estado</span>
+                          <i class="pi pi-sync" aria-hidden="true"></i><span class="btn-icono__texto">Cambiar Estado</span>
                         </button>
                         @if (puedeEliminarUsuario(usuario)) {
                           <button
@@ -617,9 +637,9 @@ interface TarjetaSede {
                             (click)="abrirEliminacion(usuario)"
                             [attr.aria-label]="'Eliminar a ' + usuario.nombreCompleto"
                             title="Eliminar"
-                            class="px-2 py-1.5 rounded-lg font-semibold text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all flex items-center gap-1 whitespace-nowrap"
+                            class="btn-icono rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] font-semibold text-rose-300 transition-all hover:bg-rose-500/20"
                           >
-                            <i class="pi pi-trash"></i><span class="hidden sm:inline ml-1">Eliminar</span>
+                            <i class="pi pi-trash" aria-hidden="true"></i><span class="btn-icono__texto">Eliminar</span>
                           </button>
                         }
                       </div>
@@ -648,8 +668,10 @@ interface TarjetaSede {
                   (click)="irAPagina(paginaActual() - 1)"
                   [disabled]="paginaActual() === 1"
                   aria-label="Página anterior"
-                  class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
-                  <i class="pi pi-chevron-left text-[10px]"></i> Anterior
+                  class="btn-icono rounded-lg bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <i class="pi pi-chevron-left" aria-hidden="true"></i>
+                  <span class="btn-icono__texto">Anterior</span>
                 </button>
 
                 @for (numero of paginasVisibles(); track numero) {
@@ -672,8 +694,10 @@ interface TarjetaSede {
                   (click)="irAPagina(paginaActual() + 1)"
                   [disabled]="paginaActual() === totalPaginas()"
                   aria-label="Página siguiente"
-                  class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5">
-                  Siguiente <i class="pi pi-chevron-right text-[10px]"></i>
+                  class="btn-icono rounded-lg bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <span class="btn-icono__texto">Siguiente</span>
+                  <i class="pi pi-chevron-right" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
@@ -692,10 +716,14 @@ interface TarjetaSede {
               <i class="pi pi-filter-slash text-5xl text-zinc-500 mb-4 block"></i>
               <p class="text-zinc-300 font-medium">Ningún usuario coincide con los filtros.</p>
               <button
+                type="button"
                 (click)="limpiarFiltros()"
-                class="mt-3 text-xs font-semibold text-amber-400 hover:text-amber-300"
+                class="btn-icono mt-3 rounded-lg px-3 py-1.5 text-xs font-semibold text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
+                aria-label="Limpiar filtros"
+                title="Limpiar filtros"
               >
-                Limpiar filtros
+                <i class="pi pi-filter-slash" aria-hidden="true"></i>
+                <span class="btn-icono__texto">Limpiar filtros</span>
               </button>
             </div>
           }

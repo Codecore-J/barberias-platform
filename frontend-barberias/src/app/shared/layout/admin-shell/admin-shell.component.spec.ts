@@ -7,6 +7,7 @@ import { AdminShellComponent } from './admin-shell.component';
 import { AuthService } from '../../../auth/auth.service';
 import { TenantService } from '../../../core/services/tenant.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AvisosReservaService } from '../../../core/services/avisos-reserva.service';
 
 /**
  * T-14 · el sidebar del panel no inventa permisos: pinta las rutas que ya
@@ -43,6 +44,15 @@ describe('AdminShellComponent · navegación por rol (T-14)', () => {
         { provide: AuthService, useValue: auth },
         { provide: TenantService, useValue: tenant },
         { provide: NotificationService, useValue: notificaciones },
+        {
+          provide: AvisosReservaService,
+          useValue: {
+            pendientes: signal(0),
+            permiso: signal('default'),
+            avisoTick: signal(0),
+            activarAvisos: vi.fn(),
+          },
+        },
       ],
     });
 
@@ -71,8 +81,8 @@ describe('AdminShellComponent · navegación por rol (T-14)', () => {
     // Nada de plataforma: el guard de usuarios y el hub de sedes no lo permiten.
     expect(visibles).not.toContain('/admin/usuarios');
     expect(visibles).not.toContain('/admin/vinculaciones');
-    // T-14 · Configuración es la sede activa, nunca `/barberias/nueva`.
-    expect(componente.configuracion().ruta).toBe('/admin/horarios');
+    // La opción de horarios vive en el menú principal, con el mismo estilo.
+    expect(visibles).toContain('/admin/horarios');
   });
 
   it('BARBERO no ve módulos de administración ajenos y su Configuración es su plantilla', () => {
@@ -85,7 +95,7 @@ describe('AdminShellComponent · navegación por rol (T-14)', () => {
     expect(visibles).toContain('/barbero/antecedentes');
     expect(visibles).not.toContain('/admin/personal');
     expect(visibles).not.toContain('/admin/analiticas');
-    expect(componente.configuracion().ruta).toBe('/barbero/horarios');
+    expect(visibles).toContain('/barbero/horarios');
   });
 
   it('ADMINISTRADOR global ve la plataforma y las categorías sin candado falso', () => {
@@ -117,6 +127,21 @@ describe('AdminShellComponent · navegación por rol (T-14)', () => {
     expect(componente.chipsRol()).toEqual(['Administrador de sede', 'Barbero']);
     // Rol efectivo = el de mayor precedencia, igual que en los guards.
     expect(componente.rol()).toBe('ADMIN_BARBERIA');
+    expect(rutas(componente)).toContain('/admin/horarios');
+  });
+
+  it('cuenta dual en vista Atender clientes: desaparece lo de admin y quedan solo las opciones del barbero', () => {
+    const componente = montar(['ADMIN_BARBERIA', 'BARBERO']);
+    componente.vistaAdmin.set('barbero');
+    const visibles = rutas(componente);
+
+    expect(componente.rol()).toBe('BARBERO');
+    expect(visibles).toContain('/admin/agenda');
+    expect(visibles).toContain('/barbero/servicios');
+    expect(visibles).toContain('/barbero/horarios');
+    expect(visibles).not.toContain('/admin/horarios');
+    expect(visibles).not.toContain('/admin/personal');
+    expect(visibles).not.toContain('/admin/solicitudes-cambio');
   });
 
   it('el colapso es un estado real del shell', () => {

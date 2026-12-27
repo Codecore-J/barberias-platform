@@ -80,6 +80,9 @@ export const DEFINICIONES_MENU: readonly DefinicionNav[] = [
   { grupo: 'Operación diaria', ruta: '/admin/agenda', etiqueta: 'Agenda', icono: 'pi pi-calendar', roles: SEDE_ADMIN },
   { grupo: 'Operación diaria', ruta: '/admin/servicios', etiqueta: 'Servicios', icono: 'pi pi-list', roles: SEDE_ADMIN },
   { grupo: 'Operación diaria', ruta: '/admin/personal', etiqueta: 'Equipo', icono: 'pi pi-users', roles: SEDE_ADMIN },
+  // La plantilla horaria del barbero vive junto al resto de opciones del
+  // panel, con el mismo estilo; ya no queda escondida en un pie aparte.
+  { grupo: 'Operación diaria', ruta: '/admin/horarios', etiqueta: 'Horarios', icono: 'pi pi-clock', roles: SEDE_ADMIN },
   { grupo: 'Operación diaria', ruta: '/admin/analiticas', etiqueta: 'Analíticas', icono: 'pi pi-chart-bar', roles: SEDE_ADMIN },
 
   // ADMIN_BARBERIA · Gobernanza de sede
@@ -110,6 +113,7 @@ export const DEFINICIONES_MENU: readonly DefinicionNav[] = [
   // BARBERO · Mi operación
   { grupo: 'Mi operación', ruta: '/admin/agenda', etiqueta: 'Mi agenda', icono: 'pi pi-calendar', roles: BARBERO },
   { grupo: 'Mi operación', ruta: '/barbero/servicios', etiqueta: 'Mis servicios', icono: 'pi pi-briefcase', roles: BARBERO },
+  { grupo: 'Mi operación', ruta: '/barbero/horarios', etiqueta: 'Mis horarios', icono: 'pi pi-clock', roles: BARBERO },
   { grupo: 'Mi operación', ruta: '/admin/servicios', etiqueta: 'Catálogo de sede', icono: 'pi pi-list', roles: BARBERO },
   { grupo: 'Mi operación', ruta: '/catalogo', etiqueta: 'Catálogo', icono: 'pi pi-shop', roles: BARBERO },
   { grupo: 'Mi operación', ruta: '/barbero/antecedentes', etiqueta: 'Antecedentes', icono: 'pi pi-flag', roles: BARBERO },

@@ -8,6 +8,7 @@ import {
   ServicioDeCatalogo,
 } from '../../core/services/catalogo-hibrido.service';
 import { TenantService } from '../../core/services/tenant.service';
+import { FondoRotativoComponent } from '../../shared/ui/fondo-rotativo/fondo-rotativo.component';
 
 /** Los servicios de una categoría agrupados por el barbero que los realiza. */
 interface GrupoDeBarbero {
@@ -34,11 +35,11 @@ interface GrupoDeBarbero {
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule, RouterLink, CurrencyPipe],
+  imports: [CommonModule, RouterLink, CurrencyPipe, FondoRotativoComponent],
   template: `
     <div class="min-h-screen space-y-8 sm:space-y-10 py-6 sm:py-10 relative bg-obsidian">
       <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-20" />
+        <app-fondo-rotativo [opacidad]="0.22" />
         <div class="absolute inset-0 bg-gradient-to-b from-obsidian/95 via-obsidian/85 to-obsidian"></div>
       </div>
       <div class="relative z-10 space-y-8 sm:space-y-10">
@@ -46,8 +47,8 @@ interface GrupoDeBarbero {
       <!-- Portada y cabecera de la ficha -->
       <section class="max-w-6xl mx-auto px-4">
         <div class="glass-card rounded-3xl overflow-hidden border border-amber-500/25">
-          <div class="relative h-36 sm:h-52">
-            <img src="img/barberia-hero.jpg" alt="Interior de la barbería" class="w-full h-full object-cover" />
+          <div class="relative h-36 sm:h-52 overflow-hidden">
+            <app-fondo-rotativo [opacidad]="1" [intervalo]="5500" />
             <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0e] via-black/40 to-transparent"></div>
             <span class="absolute left-4 bottom-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/70 border border-amber-500/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider backdrop-blur-sm">
               <i class="pi pi-shop text-[10px]"></i>
@@ -99,8 +100,15 @@ interface GrupoDeBarbero {
           >
             <i class="pi pi-exclamation-triangle mt-0.5"></i>
             <span class="flex-1">{{ catalogoService.errorCatalogo() }}</span>
-            <button (click)="recargar()" class="text-rose-200 hover:text-white underline text-xs font-bold">
-              Reintentar
+            <button
+              type="button"
+              (click)="recargar()"
+              class="btn-icono rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/20 hover:text-white"
+              aria-label="Reintentar cargar el catálogo"
+              title="Reintentar"
+            >
+              <i class="pi pi-refresh" aria-hidden="true"></i>
+              <span class="btn-icono__texto">Reintentar</span>
             </button>
           </div>
         </div>
