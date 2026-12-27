@@ -94,6 +94,50 @@ async function revisarTarjetas(page: Page, ruta: string, ancho: number): Promise
     });
     expect(desbordes, `elementos fuera de la tarjeta en ${ruta}: ${desbordes.join(' | ')}`).toEqual([]);
   }
+
+  // Ningún botón con texto en el DOM debe quedar sin texto visible (oculto o desbordado).
+  if (ancho >= 640) {
+    const botonesMalos = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const btn of Array.from(document.querySelectorAll('button, a'))) {
+        const text = (btn.textContent || '').trim();
+        if (!text) continue;
+        const el = btn as HTMLElement;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        if (rect.width < 40) continue;
+        const cs = getComputedStyle(el);
+        // Omitir truncado intencional con elipsis.
+        if (cs.textOverflow === 'ellipsis' || cs.overflow === 'hidden') continue;
+        // Texto oculto en un span hijo (display:none) con texto en el DOM.
+        for (const child of Array.from(el.querySelectorAll('span, i, a'))) {
+          const childText = (child.textContent || '').trim();
+          if (!childText) continue;
+          if (getComputedStyle(child as HTMLElement).display === 'none') {
+            out.push(`texto oculto: "${childText.slice(0, 24)}" (display:none)`);
+          }
+        }
+        if (el.scrollWidth > el.clientWidth + 1) {
+          out.push(`desbordado: "${text.slice(0, 24)}" (scrollWidth ${el.scrollWidth} > clientWidth ${el.clientWidth})`);
+          continue;
+        }
+        // Solo comparamos ancho de texto en botones de una sola línea.
+        if (el.scrollHeight <= el.clientHeight + 2 && cs.whiteSpace === 'nowrap') {
+          const span = document.createElement('span');
+          span.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${cs.font};letter-spacing:${cs.letterSpacing};`;
+          span.textContent = text;
+          document.body.appendChild(span);
+          const textWidth = span.getBoundingClientRect().width;
+          span.remove();
+          if (rect.width + 8 < textWidth) {
+            out.push(`texto oculto: "${text.slice(0, 24)}" (botón ${Math.round(rect.width)}px < texto ${Math.round(textWidth)}px)`);
+          }
+        }
+      }
+      return out;
+    });
+    expect(botonesMalos, `botón con texto oculto o desbordado en ${ruta}: ${botonesMalos.join(' | ')}`).toEqual([]);
+  }
 }
 
 test.describe('tarjetas visuales por rol y ancho', () => {

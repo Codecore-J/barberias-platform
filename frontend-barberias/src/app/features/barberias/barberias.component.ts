@@ -88,12 +88,12 @@ interface CamposEditables {
           <button
             type="button"
             routerLink="/barberias/nueva"
-            class="btn-icono shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 transition-all hover:brightness-110"
+            class="shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 transition-all hover:brightness-110"
             aria-label="Crear mi barbería"
             title="Crear mi barbería"
           >
             <i class="pi pi-plus" aria-hidden="true"></i>
-            <span class="btn-icono__texto">Crear mi Barbería</span>
+            <span >Crear mi Barbería</span>
           </button>
         }
       </section>
@@ -134,7 +134,7 @@ interface CamposEditables {
                   title="Limpiar filtros"
                 >
                   <i class="pi pi-times" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Limpiar</span>
+                  <span >Limpiar</span>
                 </button>
               }
             </div>
@@ -296,7 +296,7 @@ interface CamposEditables {
                   title="Editar datos de la sede"
                 >
                   <i class="pi pi-pencil" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Editar datos de la sede</span>
+                  <span >Editar datos de la sede</span>
                 </button>
               }
 
@@ -330,7 +330,7 @@ interface CamposEditables {
                   title="Transferir administración"
                 >
                   <i class="pi pi-arrow-right-arrow-left" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Transferir administración</span>
+                  <span >Transferir administración</span>
                 </button>
               }
 
@@ -480,7 +480,7 @@ interface CamposEditables {
               title="Vincular con código"
             >
               <i class="pi pi-link" aria-hidden="true"></i>
-              <span class="btn-icono__texto">Vincular con Código</span>
+              <span >Vincular con Código</span>
             </button>
           }
         </div>
@@ -503,7 +503,7 @@ interface CamposEditables {
             title="Limpiar búsqueda"
           >
             <i class="pi pi-times" aria-hidden="true"></i>
-            <span class="btn-icono__texto">Limpiar búsqueda</span>
+            <span >Limpiar búsqueda</span>
           </button>
         </div>
       }

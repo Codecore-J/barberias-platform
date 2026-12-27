@@ -127,21 +127,6 @@
   line-height: 1;
 }
 
-@media (min-width: 640px) {
-  .btn-icono {
-    width: 2.25rem;
-    height: 2.25rem;
-    min-width: 2.25rem;
-    min-height: 2.25rem;
-    padding: 0 !important;
-    gap: 0 !important;
-    flex: none;
-  }
-
-  .btn-icono__texto {
-    display: none;
-  }
-}
 
 /* 3D Perspective & Spatial Tokens */
 .perspective-1000 {
