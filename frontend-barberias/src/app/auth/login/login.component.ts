@@ -39,31 +39,25 @@ const SONDA_LIMITE_MS = 90_000;
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent],
   template: `
-    <div class="min-h-screen lg:h-screen grid lg:grid-cols-2 lg:grid-rows-1 bg-surface-1">
+    <div class="relative min-h-screen overflow-hidden bg-surface-0">
 
-      <!-- Columna izquierda: foto de la barbería (solo escritorio) -->
-      <div class="relative hidden lg:block h-full overflow-hidden">
-        <img src="img/barberia-hero.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/30"></div>
-        <div class="relative z-10 h-full flex flex-col justify-end p-12">
-          <img src="img/brand/logo-512.png" alt="Imperial Barbers" class="h-20 w-20 object-contain mb-6" />
-          <h1 class="font-display text-4xl font-bold text-white">Imperial Barbers</h1>
-          <p class="font-display text-xl text-amber-200 mt-2">Tu estilo, nuestra firma.</p>
-        </div>
-      </div>
+      <!-- Fondo a pantalla completa -->
+      <img src="img/barberia-hero.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/35"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)]"></div>
 
-      <!-- Columna derecha: formulario sobre superficie sólida -->
-      <div class="flex items-center justify-center h-full px-6 py-10">
-        <div class="w-full max-w-md space-y-6">
-          <div class="lg:hidden text-center">
-            <img src="img/brand/logo-512.png" alt="Imperial Barbers" class="mx-auto h-20 w-20 object-contain" />
-          </div>
+      <div class="relative z-10 min-h-screen flex items-center justify-center px-4 py-10">
+        <div class="w-full max-w-[440px]">
+          <div class="rounded-3xl border border-amber-500/25 bg-zinc-900/55 backdrop-blur-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)] overflow-hidden">
+            <div class="h-1 w-full bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
+            <div class="p-8 sm:p-10 space-y-6">
+              <div class="text-center space-y-2">
+                <img src="img/brand/logo-512.png" alt="Imperial Barbers" class="mx-auto h-16 w-16 object-contain mb-2" />
+                <h1 class="font-display text-3xl font-bold text-white">Bienvenido de vuelta</h1>
+                <p class="text-sm text-zinc-300 font-sans">Ingresa a tu cuenta para continuar.</p>
+              </div>
 
-          <div class="card border border-border-subtle p-8 space-y-6">
-            <div class="space-y-1">
-              <h2 class="text-2xl font-display font-bold text-white">Bienvenido de vuelta</h2>
-              <p class="text-sm text-zinc-400">Ingresa a tu cuenta para continuar.</p>
-            </div>
+              <div class="space-y-6">
 
           @if (!showRecoveryModal()) {
           <form id="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="space-y-6 ">
@@ -196,6 +190,8 @@ const SONDA_LIMITE_MS = 90_000;
         </div>
       </div>
     </div>
+  </div>
+</div>
 
         <!-- Modal de Recuperación de Contraseña (SEC-01) -->
         <app-modal-shell

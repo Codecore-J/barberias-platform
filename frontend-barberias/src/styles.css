@@ -1131,3 +1131,23 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
 @media (min-width: 1024px) { .container { padding-inline: 2rem; } }
 
 .divider { height: 1px; background: var(--border-subtle); border: none; margin: 1rem 0; }
+@keyframes loginIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-safe\:animate-\[loginIn_0.4s_ease-out\] {
+    animation: none !important;
+  }
+}
+
+
+@keyframes loginIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
