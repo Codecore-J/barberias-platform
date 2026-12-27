@@ -185,16 +185,16 @@ interface ReservaVista extends ReservaCliente {
                       type="button"
                       (click)="cancelar(reserva)"
                       [disabled]="procesandoId() === reserva.id"
-                      class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-200 transition-colors hover:bg-rose-500/20 disabled:opacity-50"
+                      class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-200 transition-colors hover:bg-rose-500/20 disabled:opacity-50"
                       aria-label="Cancelar cita"
                       title="Cancelar cita"
                     >
                       @if (procesandoId() === reserva.id) {
                         <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-                        <span class="btn-icono__texto">Procesando…</span>
+                        <span>Procesando…</span>
                       } @else {
                         <i class="pi pi-times-circle" aria-hidden="true"></i>
-                        <span class="btn-icono__texto">Cancelar cita</span>
+                        <span>Cancelar cita</span>
                       }
                     </button>
                   </div>

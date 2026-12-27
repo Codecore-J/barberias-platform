@@ -398,12 +398,12 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                           type="button"
                           (click)="cancelarTurno(turno)"
                           [disabled]="procesandoId() === turno.id"
-                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-300 transition-colors hover:border-rose-500/40 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-50"
+                          class="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-300 transition-colors hover:border-rose-500/40 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-50"
                           aria-label="Cancelar turno"
                           title="Cancelar turno"
                         >
                           <i class="pi pi-times" aria-hidden="true"></i>
-                          <span class="btn-icono__texto">Cancelar</span>
+                          <span>Cancelar</span>
                         </button>
                       }
                     </div>
@@ -504,12 +504,12 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                           type="button"
                           (click)="cancelarTurno(turno)"
                           [disabled]="procesandoId() === turno.id"
-                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-300 transition-colors hover:border-rose-500/40 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-50"
+                          class="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-300 transition-colors hover:border-rose-500/40 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-50"
                           aria-label="Cancelar turno"
                           title="Cancelar turno"
                         >
                           <i class="pi pi-times" aria-hidden="true"></i>
-                          <span class="btn-icono__texto">Cancelar</span>
+                          <span>Cancelar</span>
                         </button>
                       }
                     </div>

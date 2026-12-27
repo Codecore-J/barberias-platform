@@ -26,7 +26,7 @@ async function login(page: Page, email: string, password: string): Promise<void>
   await page.waitForURL((url) => !url.pathname.startsWith('/auth/login'), { timeout: 45_000 });
 }
 
-async function revisarTarjetas(page: Page, ruta: string): Promise<void> {
+async function revisarTarjetas(page: Page, ruta: string, ancho: number): Promise<void> {
   await page.goto(ruta, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1500);
 
@@ -46,6 +46,29 @@ async function revisarTarjetas(page: Page, ruta: string): Promise<void> {
       Math.abs(paddings.left - paddings.right),
       `padding asimétrico en ${ruta}: ${paddings.left} vs ${paddings.right}`,
     ).toBeLessThanOrEqual(2);
+
+    // Botones con texto que se quedan solo icono a partir de 640px (solo destructivos).
+    if (ancho >= 640) {
+      const botonesTextoOculto = await tarjeta.evaluate((el) => {
+        const botones = Array.from(el.querySelectorAll('button, a'));
+        const malos: string[] = [];
+        for (const btn of botones) {
+          const span = btn.querySelector('.btn-icono__texto');
+          if (!span) continue;
+          const texto = (span.textContent || '').trim();
+          if (!texto) continue;
+          const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
+          const esDestructivo = /desvinc|elimin|salir|suspend|cancel|rechaz|borrar/.test(aria) || /desvinc|elimin|salir|suspend|cancel|rechaz|borrar/.test(texto.toLowerCase());
+          if (!esDestructivo) continue;
+          const display = getComputedStyle(span).display;
+          if (display === 'none') {
+            malos.push(`${texto} (aria: ${aria})`);
+          }
+        }
+        return malos;
+      });
+      expect(botonesTextoOculto, `botón con texto oculto en ${ruta}: ${botonesTextoOculto.join(' | ')}`).toEqual([]);
+    }
 
     // Ningún icono/sello/avatar/título/botón se sale del rectángulo de la tarjeta.
     const desbordes = await tarjeta.evaluate((el) => {
@@ -81,19 +104,19 @@ test.describe('tarjetas visuales por rol y ancho', () => {
       // Cliente
       await login(page, CLIENTE_EMAIL, PASSWORD);
       for (const ruta of RUTAS_POR_ROL.cliente) {
-        await revisarTarjetas(page, ruta);
+        await revisarTarjetas(page, ruta, viewport.width);
       }
 
       // Dual (admin de barbería + barbero)
       await login(page, DUAL_EMAIL, PASSWORD);
       for (const ruta of RUTAS_POR_ROL.dual) {
-        await revisarTarjetas(page, ruta);
+        await revisarTarjetas(page, ruta, viewport.width);
       }
 
       // Administrador global
       await login(page, ADMIN_EMAIL, PASSWORD);
       for (const ruta of RUTAS_POR_ROL.admin) {
-        await revisarTarjetas(page, ruta);
+        await revisarTarjetas(page, ruta, viewport.width);
       }
     });
   }

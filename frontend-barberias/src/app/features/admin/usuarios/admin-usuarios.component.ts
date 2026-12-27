@@ -638,9 +638,9 @@ interface TarjetaSede {
                             (click)="abrirEliminacion(usuario)"
                             [attr.aria-label]="'Eliminar a ' + usuario.nombreCompleto"
                             title="Eliminar"
-                            class="btn-icono rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] font-semibold text-rose-300 transition-all hover:bg-rose-500/20"
+                            class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] font-semibold text-rose-300 transition-all hover:bg-rose-500/20"
                           >
-                            <i class="pi pi-trash" aria-hidden="true"></i><span class="btn-icono__texto">Eliminar</span>
+                            <i class="pi pi-trash" aria-hidden="true"></i><span>Eliminar</span>
                           </button>
                         }
                       </div>

@@ -212,12 +212,12 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                           type="button"
                           (click)="abrirRechazo(fila)"
                           [disabled]="procesandoId() !== null"
-                          class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 transition-all hover:bg-rose-500/20 disabled:opacity-40"
+                          class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 transition-all hover:bg-rose-500/20 disabled:opacity-40"
                           [attr.aria-label]="'Rechazar vinculación de ' + fila.nombreCompleto"
                           title="Rechazar vinculación"
                         >
                           <i class="pi pi-times" aria-hidden="true"></i>
-                          <span class="btn-icono__texto">Rechazar</span>
+                          <span>Rechazar</span>
                         </button>
                       </div>
                     </td>

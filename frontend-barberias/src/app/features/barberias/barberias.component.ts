@@ -309,7 +309,7 @@ interface CamposEditables {
                 <button
                   type="button"
                   (click)="alternarEstadoSede(barberia)"
-                  class="btn-icono rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors"
+                  class="rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors"
                   [ngClass]="barberia.estado === 'ACTIVO'
                     ? 'text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20'
                     : 'text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20'"
@@ -317,7 +317,7 @@ interface CamposEditables {
                   [title]="barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede'"
                 >
                   <i [class]="barberia.estado === 'ACTIVO' ? 'pi pi-lock' : 'pi pi-lock-open'" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">{{ barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede' }}</span>
+                  <span>{{ barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede' }}</span>
                 </button>
               }
 
@@ -338,12 +338,12 @@ interface CamposEditables {
                 <button
                   type="button"
                   (click)="abrirEliminacion(barberia)"
-                  class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
+                  class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
                   aria-label="Eliminar definitivamente la sede"
                   title="Eliminar definitivamente"
                 >
                   <i class="pi pi-trash" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Eliminar definitivamente</span>
+                  <span>Eliminar definitivamente</span>
                 </button>
               }
 
@@ -351,12 +351,12 @@ interface CamposEditables {
                 <button
                   type="button"
                   (click)="abrirDesvinculacion(barberia)"
-                  class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
+                  class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
                   aria-label="Desvincularme de esta barbería"
                   title="Desvincularme de esta barbería"
                 >
                   <i class="pi pi-sign-out" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Desvincularme de esta Barbería</span>
+                  <span>Desvincularme de esta Barbería</span>
                 </button>
               }
             </div>
