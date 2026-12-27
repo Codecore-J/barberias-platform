@@ -52,7 +52,7 @@ const SONDA_LIMITE_MS = 90_000;
       <div class="relative z-10 my-auto w-full max-w-md transform-style-3d animate-fade-in-up">
         
         <!-- Tarjeta de Login -->
-        <div class="glass-panel p-6 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 transition-all duration-500 ring-1 ring-amber-500/20">
+        <div class="card card-hover p-6 sm:p-10 rounded-3xl transform translate-z-12 transition-all duration-500">
           
           <div class="text-center space-y-2 mb-8 sm:mb-10 transform translate-z-8">
             <h1 class="sr-only">Imperial Barbers</h1>
@@ -70,20 +70,20 @@ const SONDA_LIMITE_MS = 90_000;
           <form id="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="space-y-6 transform translate-z-12">
             
             <div class="space-y-2">
-              <label for="correo" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Correo Electrónico</label>
+              <label for="correo" class="field-label">Correo Electrónico</label>
               <div class="relative group">
                 <i class="pi pi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
                 <input id="correo" name="correo" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" formControlName="correo" placeholder="tu@correo.com"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3.5 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                       class="input w-full pl-12">
               </div>
             </div>
 
             <div class="space-y-2">
-              <label for="password" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Contraseña</label>
+              <label for="password" class="field-label">Contraseña</label>
               <div class="relative group">
                 <i class="pi pi-lock absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
                 <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" formControlName="password" placeholder="••••••••"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3.5 pl-12 pr-12 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner">
+                       class="input w-full pl-12 pr-12">
                 <button type="button" (click)="togglePassword()" aria-label="Mostrar u ocultar contraseña" class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-amber-400 focus:outline-none">
                   <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
                 </button>
@@ -103,7 +103,7 @@ const SONDA_LIMITE_MS = 90_000;
             }
 
             <button type="submit" [disabled]="loginForm.invalid || authService.authState().isLoading || servidorDespertando() || servidorNoDisponible()"
-                    class="w-full py-4 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_10px_30px_rgba(212,175,55,0.3)] hover:shadow-[0_15px_40px_rgba(212,175,55,0.5)] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-1 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    class="btn btn-primary btn-lg w-full">
               @if (authService.authState().isLoading) {
                 <i class="pi pi-spin pi-spinner text-lg"></i> Ingresando...
               } @else {

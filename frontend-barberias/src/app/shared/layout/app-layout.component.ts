@@ -41,7 +41,7 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
       } @else {
       <!-- NAVBAR FLOTANTE GLASSMORPHISM -->
       <header class="app-header fixed top-4 left-0 right-0 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto transition-all duration-300">
-        <nav class="glass-panel rounded-2xl px-3 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between gap-2 border border-amber-500/20 shadow-2xl backdrop-blur-xl">
+        <nav class="card rounded-2xl px-3 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between gap-2 border border-amber-500/20 shadow-2xl backdrop-blur-xl">
           
           <!-- BRAND / LOGO -->
           <a routerLink="/" class="flex min-w-0 items-center rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950" aria-label="Imperial Barbers, ir al inicio">
@@ -151,7 +151,7 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
                   <i class="pi pi-chevron-down text-[9px] text-zinc-400"></i>
                 </button>
                 @if (catalogoDropdownOpen()) {
-                  <div class="absolute left-0 top-full mt-1 w-72 glass-panel rounded-xl p-1.5 border border-amber-500/20 shadow-2xl z-50 animate-in fade-in duration-150">
+                  <div class="absolute left-0 top-full mt-1 w-72 card rounded-xl p-1.5 border border-amber-500/20 shadow-2xl z-50 animate-in fade-in duration-150">
                     <a routerLink="/admin/servicios" routerLinkActive="bg-zinc-800/60"
                        (click)="catalogoDropdownOpen.set(false)"
                        class="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-zinc-800/60 transition-colors group">
@@ -184,7 +184,7 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
                   <i class="pi pi-chevron-down text-[9px] text-zinc-400"></i>
                 </button>
                 @if (configDropdownOpen()) {
-                  <div class="absolute left-0 top-full mt-1 w-72 glass-panel rounded-xl p-1.5 border border-amber-500/20 shadow-2xl z-50 animate-in fade-in duration-150">
+                  <div class="absolute left-0 top-full mt-1 w-72 card rounded-xl p-1.5 border border-amber-500/20 shadow-2xl z-50 animate-in fade-in duration-150">
                     <a routerLink="/admin/horarios" (click)="configDropdownOpen.set(false)"
                        class="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-zinc-800/60 transition-colors group">
                       <i class="pi pi-clock text-amber-400/80 mt-0.5"></i>
@@ -259,7 +259,7 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
                   <i class="pi pi-chevron-down text-[9px] text-zinc-400"></i>
                 </button>
                 @if (configDropdownOpen()) {
-                  <div class="absolute left-0 top-full mt-1 w-72 glass-panel rounded-xl p-1.5 border border-amber-500/20 shadow-2xl z-50 animate-in fade-in duration-150">
+                  <div class="absolute left-0 top-full mt-1 w-72 card rounded-xl p-1.5 border border-amber-500/20 shadow-2xl z-50 animate-in fade-in duration-150">
                     <a routerLink="/admin/horarios" (click)="configDropdownOpen.set(false)"
                        class="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-zinc-800/60 transition-colors group">
                       <i class="pi pi-clock text-amber-400/80 mt-0.5"></i>
@@ -418,7 +418,7 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
 
               <!-- Dropdown Perfil -->
               @if (profileDropdownOpen()) {
-                <div class="absolute right-0 mt-3 w-56 glass-panel rounded-2xl p-2 border border-amber-500/30 shadow-2xl z-50">
+                <div class="absolute right-0 mt-3 w-56 card rounded-2xl p-2 border border-amber-500/30 shadow-2xl z-50">
                   <div class="px-3 py-2 border-b border-zinc-800 text-xs text-zinc-400">
                     Conectado como <strong class="text-zinc-200">{{ userEmail() }}</strong>
                   </div>
@@ -457,7 +457,7 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
 
         <!-- MENÚ DESPLEGABLE MOBILE -->
         @if (mobileMenuOpen()) {
-          <div class="lg:hidden mt-2 glass-panel rounded-2xl p-4 border border-amber-500/30 shadow-2xl z-50 animate-in fade-in duration-200">
+          <div class="lg:hidden mt-2 card rounded-2xl p-4 border border-amber-500/30 shadow-2xl z-50 animate-in fade-in duration-200">
             <!-- Barbería activa en mobile -->
             <div class="pb-3 border-b border-zinc-800 mb-3">
               @if (tenantService.barberiaActiva(); as barberia) {
@@ -579,6 +579,43 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
           </div>
         }
       </header>
+
+      <!-- Barra inferior móvil (solo <640 px) para clientes -->
+      <nav class="mobile-bottom-bar sm:hidden" aria-label="Navegación principal">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+           class="mobile-bottom-bar__item" aria-label="Inicio">
+          <i class="pi pi-home" aria-hidden="true"></i>
+          <span>Inicio</span>
+        </a>
+        <a routerLink="/barberias" routerLinkActive="active"
+           class="mobile-bottom-bar__item" aria-label="Barberías">
+          <i class="pi pi-building" aria-hidden="true"></i>
+          <span>Barberías</span>
+        </a>
+        <a routerLink="/reservas/nueva" routerLinkActive="active"
+           class="mobile-bottom-bar__item" aria-label="Reservar">
+          <i class="pi pi-calendar-plus" aria-hidden="true"></i>
+          <span>Reservar</span>
+        </a>
+        <a routerLink="/reservas/mis-reservas" routerLinkActive="active"
+           class="mobile-bottom-bar__item" aria-label="Mis reservas">
+          <i class="pi pi-history" aria-hidden="true"></i>
+          <span>Mis citas</span>
+        </a>
+        <button type="button" (click)="toggleNotifications()" class="mobile-bottom-bar__item"
+                [attr.aria-label]="'Notificaciones' + (notificationService.noLeidasCount() > 0 ? ': ' + notificationService.noLeidasCount() + ' sin leer' : '')"
+                [attr.aria-expanded]="notificationsDropdownOpen()">
+          <span class="relative">
+            <i class="pi pi-bell" aria-hidden="true"></i>
+            @if (notificationService.noLeidasCount() > 0) {
+              <span class="absolute -right-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-amber-500 px-1 text-[9px] font-extrabold text-zinc-950">
+                {{ notificationService.noLeidasCount() }}
+              </span>
+            }
+          </span>
+          <span>Alertas</span>
+        </button>
+      </nav>
       }
 
       <!--

@@ -418,7 +418,7 @@ interface CamposEditables {
         filtro().trim().length === 0 &&
         (!esSuperadmin() || filtroEstadoSedes() !== 'suspendidas')
       ) {
-        <div class="glass-panel max-w-xl mx-auto rounded-3xl border border-amber-500/20 p-8 text-center space-y-5">
+        <div class="card max-w-xl mx-auto rounded-3xl border border-amber-500/20 p-8 text-center space-y-5">
           <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-3xl text-amber-400">
             <i [class]="esSuperadmin() ? 'pi pi-inbox' : 'pi pi-shop'"></i>
           </div>
@@ -456,7 +456,7 @@ interface CamposEditables {
               <button
                 type="button"
                 routerLink="/barberias/nueva"
-                class="btn-icono rounded-xl px-6 py-3 text-sm font-bold text-zinc-200 glass-card transition-colors hover:text-amber-400"
+                class="btn-icono rounded-xl px-6 py-3 text-sm font-bold text-zinc-200 card card-hover transition-colors hover:text-amber-400"
                 aria-label="Crear mi barbería"
                 title="Crear mi barbería"
               >

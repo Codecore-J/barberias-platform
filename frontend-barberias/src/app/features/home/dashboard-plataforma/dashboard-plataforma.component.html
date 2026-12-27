@@ -20,7 +20,7 @@
   </div>
 
   @if (estado() === 'cargando') {
-    <div class="glass-card rounded-3xl border border-white/10 p-10 text-center space-y-3" aria-busy="true" role="status" aria-live="polite">
+    <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3" aria-busy="true" role="status" aria-live="polite">
       <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
         <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
       </div>
@@ -28,7 +28,7 @@
       <p class="text-sm text-zinc-400">Consultando la red completa de sedes.</p>
     </div>
   } @else if (estado() === 'error') {
-    <div class="glass-card rounded-3xl p-8 border border-red-500/30">
+    <div class="card rounded-3xl p-8 border border-red-500/30">
       <div class="flex items-start gap-3">
         <i class="pi pi-exclamation-triangle text-red-400 text-xl mt-0.5"></i>
         <div class="flex-1">
@@ -45,7 +45,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
 
       <!-- Sedes activas -->
-      <div class="glass-card rounded-3xl p-6 border border-amber-500/20">
+      <div class="card rounded-3xl p-6 border border-amber-500/20">
         <div class="flex justify-between items-start">
           <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Sedes activas</span>
           <i class="pi pi-building text-amber-400 bg-amber-500/10 p-2 rounded-xl"></i>
@@ -55,7 +55,7 @@
       </div>
 
       <!-- Citas de hoy -->
-      <div class="glass-card rounded-3xl p-6 border border-amber-500/20">
+      <div class="card rounded-3xl p-6 border border-amber-500/20">
         <div class="flex justify-between items-start">
           <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Citas hoy</span>
           <i class="pi pi-calendar text-amber-400 bg-amber-500/10 p-2 rounded-xl"></i>
@@ -67,7 +67,7 @@
       </div>
 
       <!-- Recaudado hoy -->
-      <div class="glass-card rounded-3xl p-6 border border-amber-500/20">
+      <div class="card rounded-3xl p-6 border border-amber-500/20">
         <div class="flex justify-between items-start">
           <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Recaudado hoy</span>
           <i class="pi pi-dollar text-amber-400 bg-amber-500/10 p-2 rounded-xl"></i>
@@ -81,7 +81,7 @@
       </div>
 
       <!-- Cajas abiertas -->
-      <div class="glass-card rounded-3xl p-6 border border-amber-500/20">
+      <div class="card rounded-3xl p-6 border border-amber-500/20">
         <div class="flex justify-between items-start">
           <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Cajas abiertas</span>
           <i class="pi pi-wallet text-amber-400 bg-amber-500/10 p-2 rounded-xl"></i>
@@ -91,7 +91,7 @@
       </div>
 
       <!-- Usuarios activos -->
-      <div class="glass-card rounded-3xl p-6 border border-white/10">
+      <div class="card rounded-3xl p-6 border border-white/10">
         <div class="flex justify-between items-start">
           <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Usuarios activos</span>
           <i class="pi pi-users text-zinc-300 bg-zinc-500/10 p-2 rounded-xl"></i>

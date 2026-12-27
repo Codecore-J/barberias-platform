@@ -21,7 +21,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
     <div class="min-h-[85vh] flex items-center justify-center p-4 bg-ambient-mesh transform-style-3d">
-      <div class="glass-panel w-full max-w-3xl rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden border border-amber-500/30">
+      <div class="card w-full max-w-3xl rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden border border-amber-500/30">
 
         <!-- Glow 3D -->
         <div class="absolute -top-20 -left-20 w-64 h-64 bg-amber-500/10 rounded-full blur-3x pointer-events-none"></div>
@@ -275,7 +275,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
             }
 
             <div class="pt-2 flex flex-col-reverse sm:flex-row gap-4 transform translate-z-24">
-              <a routerLink="/barberias" class="flex-1 px-6 py-4 rounded-xl font-bold text-sm text-zinc-300 glass-card text-center hover:text-white hover:bg-zinc-800 transition-colors">
+              <a routerLink="/barberias" class="flex-1 px-6 py-4 rounded-xl font-bold text-sm text-zinc-300 card card-hover text-center hover:text-white hover:bg-zinc-800 transition-colors">
                 Cancelar
               </a>
               <button type="submit" [disabled]="form.invalid || isSubmitting() || !coordenadas()"
@@ -294,7 +294,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
 
           @if (confirmacionVinculadoVisible()) {
             <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-              <div class="glass-panel rounded-2xl p-6 max-w-md w-full mx-4 border border-amber-500/30">
+              <div class="card rounded-2xl p-6 max-w-md w-full mx-4 border border-amber-500/30">
                 <h3 class="text-lg font-bold text-white mb-2">Administrador ya vinculado</h3>
                 <p class="text-sm text-zinc-300 mb-4">
                   Este administrador ya está vinculado a otra sede. Si continúas, también administrará la nueva sede. ¿Confirmas?

@@ -24,7 +24,7 @@ import { cedulaDominicana } from '../../shared/validators/identidad.validators';
       <div class="relative z-10 my-auto w-full max-w-lg transform-style-3d animate-fade-in-up">
         
         <!-- Tarjeta de Registro -->
-        <div class="glass-panel p-6 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 transition-all duration-500 ring-1 ring-amber-500/20">
+        <div class="card p-6 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 transition-all duration-500 ring-1 ring-amber-500/20">
           
           <div class="text-center space-y-2 mb-6 sm:mb-8 transform translate-z-8">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-3 sm:mb-4">

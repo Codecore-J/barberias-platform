@@ -77,7 +77,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
 
       <!-- V3 fase 6 · CAJA DEL DÍA -->
       <section
-        class="glass-panel rounded-3xl border p-5 sm:p-6 space-y-5 relative z-10"
+        class="card rounded-3xl border p-5 sm:p-6 space-y-5 relative z-10"
         [class.border-emerald-500/30]="cajaService.caja()?.estado === 'CERRADO'"
         [class.border-white/10]="cajaService.caja()?.estado !== 'CERRADO'"
       >
@@ -216,7 +216,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
 
       <!-- MÉTRICAS RESUMEN -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 relative z-10">
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Total Recaudado</p>
             <p class="text-xl sm:text-2xl font-bold text-white mt-1">{{ totalRecaudado() | currency:'USD':'symbol':'1.0-0' }}</p>
@@ -226,7 +226,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Pagos Vivos</p>
             <p class="text-xl sm:text-2xl font-bold text-white mt-1">{{ totalTickets() }}</p>
@@ -239,7 +239,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Ticket Promedio</p>
             <p class="text-xl sm:text-2xl font-bold text-amber-400 mt-1">{{ ticketPromedio() | currency:'USD':'symbol':'1.0-0' }}</p>
@@ -249,7 +249,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Efectivo / Tarjeta</p>
             <p class="text-xs font-semibold text-zinc-300 mt-1.5">
@@ -264,7 +264,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
       </div>
 
       <!-- FILTROS Y BÚSQUEDA -->
-      <div class="glass-panel p-4 rounded-2xl border border-white/5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10">
+      <div class="card p-4 rounded-2xl border border-white/5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10">
         <!-- Filtros por método de pago -->
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span class="text-zinc-400 font-medium mr-1">Método:</span>
@@ -289,7 +289,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
 
       <!-- Estado de Carga -->
       @if (pagosService.isLoading() && pagosService.pagos().length === 0) {
-        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>
@@ -302,7 +302,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
 
       <!-- Pagos: tarjetas en móvil, tabla en escritorio -->
       @if (!pagosService.isLoading() || pagosFiltrados().length > 0) {
-        <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 relative z-10 shadow-xl">
+        <div class="card rounded-3xl overflow-hidden border border-white/10 relative z-10 shadow-xl">
           @if (pagosFiltrados().length > 0) {
           <!-- Móvil: una tarjeta por cobro -->
           <div class="sm:hidden divide-y divide-white/5">

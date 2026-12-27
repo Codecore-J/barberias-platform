@@ -21,7 +21,7 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
   imports: [CommonModule],
   template: `
     <div
-      class="glass-card rounded-3xl relative overflow-hidden border border-white/10 transition-colors duration-300 hover:border-amber-500/40 shadow-[0_15px_40px_rgba(0,0,0,0.45)]"
+      class="card card-hover rounded-3xl relative overflow-hidden border border-white/10 transition-colors duration-300 hover:border-amber-500/40 shadow-[0_15px_40px_rgba(0,0,0,0.45)]"
       [class.border-amber-500/60]="esActiva"
     >
       <!-- Portada de la sede -->

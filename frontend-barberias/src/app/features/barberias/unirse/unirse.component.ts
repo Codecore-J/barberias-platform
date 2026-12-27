@@ -24,7 +24,7 @@ import { parsearInvitacion } from '../../../core/utils/invitacion.util';
   template: `
     <div class="min-h-screen flex items-center justify-center p-4 bg-ambient-mesh">
       <div
-        class="glass-panel relative w-full max-w-md rounded-3xl p-8 border border-amber-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.5)] text-center space-y-5"
+        class="card relative w-full max-w-md rounded-3xl p-8 border border-amber-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.5)] text-center space-y-5"
       >
         <div
           class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-3xl"

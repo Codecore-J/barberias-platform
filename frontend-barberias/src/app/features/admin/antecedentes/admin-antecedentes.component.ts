@@ -76,7 +76,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
       }
 
       @if (formularioAbierto() && !soloLectura()) {
-        <div class="glass-panel p-6 rounded-3xl border border-amber-500/30 relative z-10 space-y-4">
+        <div class="card p-6 rounded-3xl border border-amber-500/30 relative z-10 space-y-4">
           <h3 class="text-lg font-bold text-white">Nueva solicitud</h3>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -127,7 +127,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
       }
 
       @if (cargando()) {
-        <div class="glass-panel rounded-3xl border border-white/5 p-5 sm:p-6 space-y-4 relative z-10" aria-busy="true">
+        <div class="card rounded-3xl border border-white/5 p-5 sm:p-6 space-y-4 relative z-10" aria-busy="true">
           <div class="flex items-center gap-2 text-xs text-zinc-400">
             <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
             <span>Cargando antecedentes…</span>
@@ -140,7 +140,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           }
         </div>
       } @else if (solicitudes().length === 0) {
-        <div class="glass-panel p-10 text-center rounded-3xl border border-white/5 relative z-10 space-y-3">
+        <div class="card p-10 text-center rounded-3xl border border-white/5 relative z-10 space-y-3">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-check-circle text-xl"></i>
           </div>
@@ -162,7 +162,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
       } @else {
         <div class="space-y-3 relative z-10">
           @for (solicitud of solicitudes(); track solicitud.id) {
-            <div class="glass-panel p-5 rounded-2xl border border-white/5 flex flex-col md:flex-row md:items-center gap-4 justify-between">
+            <div class="card p-5 rounded-2xl border border-white/5 flex flex-col md:flex-row md:items-center gap-4 justify-between">
               <div class="space-y-1.5 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-lg border"

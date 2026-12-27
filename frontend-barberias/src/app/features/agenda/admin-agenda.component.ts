@@ -105,7 +105,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
 
         <!-- BARRA DE MÉTRICAS RÁPIDAS DEL DÍA -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="glass-panel p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
+          <div class="card p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
             <div>
               <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Total Turnos</p>
               <p class="text-xl font-bold text-white mt-0.5">{{ totalTurnosDia() }}</p>
@@ -115,7 +115,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
             </div>
           </div>
 
-          <div class="glass-panel p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
+          <div class="card p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
             <div>
               <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Pendientes</p>
               <p class="text-xl font-bold text-amber-400 mt-0.5">{{ pendientesDia() }}</p>
@@ -125,7 +125,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
             </div>
           </div>
 
-          <div class="glass-panel p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
+          <div class="card p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
             <div>
               <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Completadas</p>
               <p class="text-xl font-bold text-white mt-0.5">{{ completadasDia() }}</p>
@@ -135,7 +135,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
             </div>
           </div>
 
-          <div class="glass-panel p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
+          <div class="card p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
             <div>
               <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Estimado Hoy</p>
               <p class="text-xl font-bold text-amber-300 mt-0.5 tabular-nums">{{ ingresosEstimadosDia() | currency:'USD':'symbol':'1.0-0' }}</p>
@@ -191,7 +191,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
 
       <!-- Estado de Carga -->
       @if (cargando()) {
-        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>
@@ -211,7 +211,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           así evita que se quede mirando un mensaje que no le corresponde.
         -->
         @if (esSoloBarbero()) {
-          <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10">
+          <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10">
             <div class="w-14 h-14 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
               <i class="pi pi-user text-xl"></i>
             </div>
@@ -222,7 +222,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
             </p>
           </div>
         } @else if (esAdminPlataforma()) {
-          <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10">
+          <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10">
             <div class="w-14 h-14 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
               <i class="pi pi-calendar text-xl"></i>
             </div>
@@ -233,7 +233,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
             </p>
           </div>
         } @else {
-          <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10">
+          <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10">
             <div class="w-14 h-14 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
               <i class="pi pi-users text-xl"></i>
             </div>
@@ -258,7 +258,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           
           <!-- Columna por cada Barbero -->
           @for (barbero of barberos(); track barbero.id) {
-            <div class="w-full min-w-0 sm:min-w-[340px] sm:flex-1 glass-panel rounded-3xl border border-white/5 p-4 sm:p-5 flex flex-col max-h-none sm:max-h-[75vh]">
+            <div class="w-full min-w-0 sm:min-w-[340px] sm:flex-1 card rounded-3xl border border-white/5 p-4 sm:p-5 flex flex-col max-h-none sm:max-h-[75vh]">
               <!-- Cabecera del Barbero -->
               <div class="text-center pb-5 border-b border-white/5 mb-5 shrink-0">
                 <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-amber-400/20 to-amber-600/20 border border-amber-500/30 flex items-center justify-center text-xl font-bold text-amber-400 shadow-lg mb-3">
@@ -437,7 +437,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
 
           <!-- Columna para Turnos Sin Asignar (Opcional, si existen en el backend) -->
           @if (turnosSinAsignar().length > 0) {
-            <div class="w-full min-w-0 sm:min-w-[340px] sm:flex-1 glass-panel rounded-3xl border border-white/5 p-4 sm:p-5 flex flex-col max-h-none sm:max-h-[75vh] opacity-80">
+            <div class="w-full min-w-0 sm:min-w-[340px] sm:flex-1 card rounded-3xl border border-white/5 p-4 sm:p-5 flex flex-col max-h-none sm:max-h-[75vh] opacity-80">
               <div class="text-center pb-5 border-b border-white/5 mb-5 shrink-0">
                 <div class="w-16 h-16 mx-auto rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xl font-bold text-zinc-400 shadow-lg mb-3">
                   ?

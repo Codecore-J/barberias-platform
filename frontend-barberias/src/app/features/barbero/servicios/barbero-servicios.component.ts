@@ -132,7 +132,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             @for (tarjeta of [1, 2, 3]; track tarjeta) {
-              <div class="glass-card rounded-2xl p-5 border border-white/5 space-y-3">
+              <div class="card card-hover rounded-2xl p-5 border border-white/5 space-y-3">
                 <div class="h-3 w-20 rounded bg-white/5"></div>
                 <div class="h-5 w-2/3 rounded bg-white/5"></div>
                 <div class="h-3 w-1/2 rounded bg-white/5"></div>
@@ -142,7 +142,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
         </div>
       } @else if (esCuentaDual() ? serviciosSede().length === 0 : catalogoService.misServicios().length === 0) {
         <!-- Estado vacío -->
-        <div class="glass-panel rounded-3xl border border-white/5 py-14 px-6 text-center space-y-4">
+        <div class="card rounded-3xl border border-white/5 py-14 px-6 text-center space-y-4">
           <div
             class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl text-amber-400"
           >
@@ -191,7 +191,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           @for (servicio of serviciosSede(); track servicio.id) {
             <div
-              class="glass-card rounded-2xl p-5 flex flex-col gap-3 border border-amber-500/20"
+              class="card card-hover rounded-2xl p-5 flex flex-col gap-3 border border-amber-500/20"
               [class.opacity-60]="servicio.estado === 'INACTIVO'"
             >
               <div class="flex justify-between items-start gap-3">
@@ -259,7 +259,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           @for (servicio of catalogoService.misServicios(); track servicio.id) {
             <div
-              class="glass-card rounded-2xl p-5 flex flex-col gap-3 border border-white/5"
+              class="card card-hover rounded-2xl p-5 flex flex-col gap-3 border border-white/5"
               [class.opacity-60]="!servicio.activo"
             >
               <div class="flex justify-between items-start gap-3">

@@ -1,7 +1,7 @@
 @if (!haySedeActiva()) {
   <!-- T-15 · ADMIN_BARBERIA sin sede: orientar, no enseñar ceros -->
   <section class="max-w-3xl mx-auto">
-    <div class="glass-panel rounded-3xl p-8 sm:p-10 text-center border border-amber-500/30">
+    <div class="card rounded-3xl p-8 sm:p-10 text-center border border-amber-500/30">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-5">
         <i class="pi pi-building text-amber-400 text-2xl"></i>
       </div>
@@ -35,7 +35,7 @@
       lectura tiene su recurso y su tarjeta.
     -->
     @if (falloAgenda() || falloCaja()) {
-      <div class="glass-card rounded-3xl p-6 border border-red-500/30" role="alert">
+      <div class="card rounded-3xl p-6 border border-red-500/30" role="alert">
         <div class="flex items-start gap-3">
           <i class="pi pi-exclamation-triangle text-red-400 text-xl mt-0.5"></i>
           <div class="flex-1">
@@ -53,7 +53,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
       <!-- Tarjeta: Ingresos del Día (caja — llega por su cuenta) -->
-      <div class="glass-card rounded-3xl p-5 sm:p-6 border border-amber-500/25 relative overflow-hidden">
+      <div class="card rounded-3xl p-5 sm:p-6 border border-amber-500/25 relative overflow-hidden">
         <div class="relative z-10 flex flex-col gap-3">
           <div class="flex justify-between items-start gap-3">
             <span class="text-xs sm:text-sm font-bold text-zinc-300 uppercase tracking-wider">Ingresos Hoy</span>
@@ -84,7 +84,7 @@
       </div>
 
       <!-- Tarjeta: Turnos (métrica crítica: llega con la agenda) -->
-      <div class="glass-card rounded-3xl p-5 sm:p-6 border border-amber-500/25 relative overflow-hidden">
+      <div class="card rounded-3xl p-5 sm:p-6 border border-amber-500/25 relative overflow-hidden">
         <div class="relative z-10 flex flex-col gap-3">
           <div class="flex justify-between items-start gap-3">
             <span class="text-xs sm:text-sm font-bold text-zinc-300 uppercase tracking-wider">Turnos Completados</span>
@@ -114,7 +114,7 @@
       </div>
 
       <!-- Tarjeta: Barbero Top (se calcula de la agenda ya cargada) -->
-      <div class="glass-card rounded-3xl p-5 sm:p-6 border border-amber-500/25 relative overflow-hidden">
+      <div class="card rounded-3xl p-5 sm:p-6 border border-amber-500/25 relative overflow-hidden">
         <div class="relative z-10 flex flex-col gap-3">
           <div class="flex justify-between items-start gap-3">
             <span class="text-xs sm:text-sm font-bold text-zinc-300 uppercase tracking-wider">Productividad Top</span>

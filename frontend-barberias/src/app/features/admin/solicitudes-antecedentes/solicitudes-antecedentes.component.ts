@@ -41,7 +41,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
       </div>
 
       @if (cargando()) {
-        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>
@@ -49,7 +49,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           <p class="text-sm text-zinc-400 max-w-md mx-auto">Revisando las solicitudes pendientes de todas las sedes.</p>
         </div>
       } @else if (solicitudes().length === 0) {
-        <div class="glass-panel px-6 py-14 text-center rounded-3xl border border-white/5 relative z-10 space-y-3">
+        <div class="card px-6 py-14 text-center rounded-3xl border border-white/5 relative z-10 space-y-3">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-2xl text-emerald-400">
             <i class="pi pi-check-circle" aria-hidden="true"></i>
           </div>
@@ -73,7 +73,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           </p>
 
           @for (solicitud of solicitudes(); track solicitud.id) {
-            <div class="glass-panel p-6 rounded-3xl border border-amber-500/30 shadow-xl flex flex-col md:flex-row gap-6 justify-between items-start">
+            <div class="card p-6 rounded-3xl border border-amber-500/30 shadow-xl flex flex-col md:flex-row gap-6 justify-between items-start">
               <div class="space-y-3 flex-1">
                 <div class="flex flex-wrap items-center gap-2.5">
                   <span class="px-2.5 py-1 text-[10px] font-bold uppercase rounded-lg border border-amber-500/30 text-amber-400 bg-amber-500/10">

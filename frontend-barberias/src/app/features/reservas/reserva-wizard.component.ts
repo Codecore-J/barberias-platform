@@ -58,7 +58,7 @@ interface CitaConfirmada {
 
       <!-- Stepper Header -->
       @if (!citaConfirmada()) {
-      <div class="glass-panel rounded-2xl p-4 sm:p-6 border border-amber-500/30">
+      <div class="card rounded-2xl p-4 sm:p-6 border border-amber-500/30">
         <div class="flex items-center justify-between max-w-3xl mx-auto relative">
           <!-- Línea conectora -->
           <div class="absolute top-1/2 left-0 right-0 h-1 bg-zinc-800 -translate-y-1/2 z-0 rounded-full">
@@ -99,7 +99,7 @@ interface CitaConfirmada {
 
       @if (citaConfirmada()) {
         <!-- Confirmación: la reserva ya quedó registrada -->
-        <div class="glass-panel max-w-xl mx-auto rounded-3xl p-6 sm:p-8 border border-amber-500/50 shadow-[0_20px_50px_rgba(212,175,55,0.15)] relative overflow-hidden">
+        <div class="card max-w-xl mx-auto rounded-3xl p-6 sm:p-8 border border-amber-500/50 shadow-[0_20px_50px_rgba(212,175,55,0.15)] relative overflow-hidden">
           <div class="absolute -top-20 -right-20 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl"></div>
           @if (citaConfirmada(); as cita) {
             <div class="relative z-10 text-center space-y-5">
@@ -158,7 +158,7 @@ interface CitaConfirmada {
                   <span>Ver mis citas</span>
                 </button>
                 <button type="button" (click)="irAlInicio()"
-                        class="flex-1 px-5 py-3 rounded-xl font-bold text-sm text-zinc-200 glass-card border border-white/10 hover:border-amber-500/40 hover:text-amber-300 transition-colors flex items-center justify-center gap-2">
+                        class="flex-1 px-5 py-3 rounded-xl font-bold text-sm text-zinc-200 card card-hover border border-white/10 hover:border-amber-500/40 hover:text-amber-300 transition-colors flex items-center justify-center gap-2">
                   <i class="pi pi-home"></i>
                   <span>Volver al inicio</span>
                 </button>
@@ -191,7 +191,7 @@ interface CitaConfirmada {
 
             <!-- Cargando catálogo híbrido -->
             @if (catalogoService.cargandoCatalogo() && !modoHibrido()) {
-              <div class="glass-panel rounded-3xl border border-white/10 p-8 text-center space-y-3" role="status" aria-live="polite">
+              <div class="card rounded-3xl border border-white/10 p-8 text-center space-y-3" role="status" aria-live="polite">
                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
                   <i class="pi pi-spin pi-spinner text-lg" aria-hidden="true"></i>
                 </div>
@@ -268,7 +268,7 @@ interface CitaConfirmada {
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     @for (servicio of grupo.servicios; track servicio.id) {
                       <div (click)="toggleServicioHibrido(servicio.id)"
-                           class="glass-card p-5 rounded-2xl cursor-pointer border transition-all duration-300 flex items-center gap-4 group hover:scale-[1.02]"
+                           class="card card-hover p-5 rounded-2xl cursor-pointer border transition-all duration-300 flex items-center gap-4 group hover:scale-[1.02]"
                            [class.border-amber-500]="estaElegidoHibrido(servicio.id)"
                            [class.bg-amber-500/10]="estaElegidoHibrido(servicio.id)"
                            [class.border-zinc-700]="!estaElegidoHibrido(servicio.id)">
@@ -310,7 +310,7 @@ interface CitaConfirmada {
                 </p>
               }
             } @else if (serviciosService.isLoading()) {
-              <div class="glass-panel rounded-3xl border border-white/10 p-8 text-center space-y-3" role="status" aria-live="polite">
+              <div class="card rounded-3xl border border-white/10 p-8 text-center space-y-3" role="status" aria-live="polite">
                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
                   <i class="pi pi-spin pi-spinner text-lg" aria-hidden="true"></i>
                 </div>
@@ -322,7 +322,7 @@ interface CitaConfirmada {
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 @for (servicio of serviciosService.servicios(); track servicio.id) {
                   <div (click)="toggleServicio(servicio)"
-                       class="glass-card p-5 rounded-2xl cursor-pointer border transition-all duration-300 transform-style-3d flex items-center gap-4 group hover:scale-[1.02]"
+                       class="card card-hover p-5 rounded-2xl cursor-pointer border transition-all duration-300 transform-style-3d flex items-center gap-4 group hover:scale-[1.02]"
                        [class.border-amber-500]="isSelected(servicio.id)"
                        [class.bg-amber-500/10]="isSelected(servicio.id)"
                        [class.border-zinc-700]="!isSelected(servicio.id)">
@@ -448,7 +448,7 @@ interface CitaConfirmada {
         <!-- PASO 3: Confirmación -->
         <div [hidden]="currentStep() !== 3" class="w-full">
 
-          <div class="glass-panel max-w-xl mx-auto rounded-3xl p-8 border border-amber-500/50 shadow-[0_20px_50px_rgba(212,175,55,0.15)] relative overflow-hidden">
+          <div class="card max-w-xl mx-auto rounded-3xl p-8 border border-amber-500/50 shadow-[0_20px_50px_rgba(212,175,55,0.15)] relative overflow-hidden">
             <div class="absolute -top-20 -right-20 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl"></div>
 
             <h3 class="text-3xl font-display font-bold text-white text-center mb-8 relative z-10">Resumen de tu Cita</h3>
@@ -521,7 +521,7 @@ interface CitaConfirmada {
         <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
 
           <button (click)="prevStep()" [disabled]="currentStep() === 1"
-                  class="px-4 sm:px-6 py-3 rounded-xl font-bold text-sm text-zinc-300 glass-card hover:bg-zinc-800 disabled:opacity-0 disabled:pointer-events-none transition-all flex items-center gap-2">
+                  class="px-4 sm:px-6 py-3 rounded-xl font-bold text-sm text-zinc-300 card card-hover hover:bg-zinc-800 disabled:opacity-0 disabled:pointer-events-none transition-all flex items-center gap-2">
             <i class="pi pi-arrow-left"></i> Atrás
           </button>
 

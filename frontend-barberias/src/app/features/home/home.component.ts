@@ -63,7 +63,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
             <div class="flex flex-wrap items-center justify-center gap-4 pt-8">
               <a routerLink="/barberias"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 glass-card hover:text-amber-400 hover:border-amber-500/50 transition-all flex items-center gap-2.5">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 card card-hover hover:text-amber-400 hover:border-amber-500/50 transition-all flex items-center gap-2.5">
                 <i class="pi pi-building text-amber-400"></i>
                 <span>Ver sedes disponibles</span>
               </a>
@@ -97,7 +97,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </a>
 
               <a routerLink="/reservas/mis-reservas"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 glass-card hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 hover:shadow-[0_10px_30px_rgba(0,0,0,0.8)] transition-all duration-500 flex items-center gap-2.5">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 card card-hover hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 hover:shadow-[0_10px_30px_rgba(0,0,0,0.8)] transition-all duration-500 flex items-center gap-2.5">
                 <i class="pi pi-history text-amber-400"></i>
                 <span>Mis Citas</span>
               </a>
@@ -134,7 +134,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </a>
 
               <a routerLink="/catalogo"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 glass-card hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 card card-hover hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
                 <i class="pi pi-list text-amber-400"></i>
                 <span>Catálogo de Cortes</span>
               </a>
@@ -171,7 +171,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </a>
 
               <a routerLink="/admin/agenda"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 glass-card hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 card card-hover hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
                 <i class="pi pi-calendar text-amber-400"></i>
                 <span>Mi Agenda Local</span>
               </a>
@@ -202,13 +202,13 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </a>
 
               <a routerLink="/admin/agenda"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 glass-card hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 card card-hover hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
                 <i class="pi pi-calendar text-amber-400"></i>
                 <span>Agenda Global</span>
               </a>
 
               <a routerLink="/barberias"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-300 glass-card hover:text-white transition-all flex items-center gap-2">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-300 card card-hover hover:text-white transition-all flex items-center gap-2">
                 <i class="pi pi-building text-amber-400"></i>
                 <span>Gestionar Todas las Sedes</span>
               </a>
@@ -221,7 +221,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
           <section class="max-w-4xl mx-auto transform-style-3d transition-all duration-700"
                    [style.transform]="'translateZ(' + (scrollY() > 100 ? 50 : 0) + 'px)'"
                    [style.opacity]="scrollY() > 50 ? 1 : 0.8">
-            <div class="glass-panel rounded-3xl p-5 sm:p-8 border border-amber-500/40 shadow-[0_20px_60px_rgba(0,0,0,0.8)] relative overflow-hidden group transition-transform duration-500">
+            <div class="card rounded-3xl p-5 sm:p-8 border border-amber-500/40 shadow-[0_20px_60px_rgba(0,0,0,0.8)] relative overflow-hidden group transition-transform duration-500">
               <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700"></div>
               
               <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
@@ -280,7 +280,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
         -->
         @if (userRole() === 'CLIENTE') {
           <section class="max-w-6xl mx-auto px-4 transform-style-3d">
-            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/25">
+            <div class="card card-hover rounded-3xl p-6 sm:p-8 border border-amber-500/25">
               <h2 class="text-xl font-display font-bold text-white flex items-center gap-3 mb-1">
                 <i class="pi pi-link text-amber-400"></i> Unirme a una barbería
               </h2>
@@ -332,7 +332,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
           cada tarjeta, que es la misma que usa «Tus Barberías».
         -->
         @if (userRole() === 'CLIENTE' && tenantService.barberiasVinculadas().length > 0) {
-          <section class="max-w-6xl mx-auto transform-style-3d">
+          <section class="max-w-6xl mx-auto px-4 transform-style-3d">
             <div class="flex flex-wrap items-center justify-between gap-4 mb-6 transform translate-z-12">
               <h2 class="text-2xl font-display font-bold text-white flex items-center gap-3">
                 <i class="pi pi-building text-amber-400"></i> Mis Barberías
@@ -380,7 +380,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
           </section>
         } @else if (userRole() === 'CLIENTE') {
           <section class="max-w-6xl mx-auto transform-style-3d">
-            <div class="glass-card rounded-3xl p-12 sm:p-8 text-center transform translate-z-12">
+            <div class="card card-hover rounded-3xl p-12 sm:p-8 text-center transform translate-z-12">
               <div class="w-20 h-20 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-6">
                 <i class="pi pi-building text-amber-400 text-4xl"></i>
               </div>
@@ -417,7 +417,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
           
           <!-- ROL: CLIENTE -->
           @if (userRole() === 'CLIENTE') {
-            <a routerLink="/reservas/nueva" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
+            <a routerLink="/reservas/nueva" class="card card-hover rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 30 : 0) + 'px)'">
               <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-bolt"></i>
@@ -428,7 +428,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </p>
             </a>
 
-            <a routerLink="/catalogo" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-6 hover:scale-105 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
+            <a routerLink="/catalogo" class="card card-hover rounded-3xl p-8 space-y-5 hover:-translate-y-6 hover:scale-105 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 60 : 0) + 'px)'">
               <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-list"></i>
@@ -439,7 +439,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </p>
             </a>
 
-            <a routerLink="/reservas/mis-reservas" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
+            <a routerLink="/reservas/mis-reservas" class="card card-hover rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 30 : 0) + 'px)'">
               <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-history"></i>
@@ -453,7 +453,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
           <!-- ROL: BARBERO -->
           @if (userRole() === 'BARBERO') {
-            <a routerLink="/admin/agenda" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
+            <a routerLink="/admin/agenda" class="card card-hover rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 30 : 0) + 'px)'">
               <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-calendar"></i>
@@ -464,7 +464,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </p>
             </a>
 
-            <a routerLink="/admin/agenda" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-6 hover:scale-105 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
+            <a routerLink="/admin/agenda" class="card card-hover rounded-3xl p-8 space-y-5 hover:-translate-y-6 hover:scale-105 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 60 : 0) + 'px)'">
               <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-dollar"></i>
@@ -475,7 +475,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </p>
             </a>
 
-            <a routerLink="/catalogo" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
+            <a routerLink="/catalogo" class="card card-hover rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 30 : 0) + 'px)'">
               <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-list"></i>
@@ -490,7 +490,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
           <!-- ROL: ADMIN_BARBERIA -->
           @if (userRole() === 'ADMIN_BARBERIA') {
             <!-- Se han removido las cards redundantes de servicios y agenda que ya estaban en el hero -->
-            <a routerLink="/admin/personal" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
+            <a routerLink="/admin/personal" class="card card-hover rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 30 : 0) + 'px)'">
               <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-users"></i>
@@ -501,7 +501,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </p>
             </a>
 
-            <a routerLink="/admin/tickets" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-6 hover:scale-105 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
+            <a routerLink="/admin/tickets" class="card card-hover rounded-3xl p-8 space-y-5 hover:-translate-y-6 hover:scale-105 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 60 : 0) + 'px)'">
               <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-receipt"></i>
@@ -516,7 +516,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
           <!-- ROL: ADMINISTRADOR -->
           @if (userRole() === 'ADMINISTRADOR') {
             <!-- Se han removido las redundancias. Mantenemos opciones globales específicas -->
-            <a routerLink="/barberias" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
+            <a routerLink="/barberias" class="card card-hover rounded-3xl p-8 space-y-5 hover:-translate-y-4 hover:rotate-y-6 hover:rotate-x-6 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 30 : 0) + 'px)'">
               <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-building"></i>
@@ -527,7 +527,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </p>
             </a>
 
-            <a routerLink="/admin/antecedentes" class="glass-card rounded-3xl p-8 space-y-5 hover:-translate-y-6 hover:scale-105 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
+            <a routerLink="/admin/antecedentes" class="card card-hover rounded-3xl p-8 space-y-5 hover:-translate-y-6 hover:scale-105 transition-all duration-500 group shadow-[0_15px_40px_rgba(0,0,0,0.5)] transform-style-3d block"
                  [style.transform]="'translateZ(' + (scrollY() > 200 ? 60 : 0) + 'px)'">
               <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-500 transform translate-z-12">
                 <i class="pi pi-shield"></i>

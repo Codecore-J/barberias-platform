@@ -62,7 +62,7 @@ import { AuthService } from '../../../auth/auth.service';
       </div>
 
       <div
-        class="glass-panel p-6 rounded-3xl border border-white/5 space-y-4 relative overflow-hidden"
+        class="card p-6 rounded-3xl border border-white/5 space-y-4 relative overflow-hidden"
       >
         <div
           class="absolute -top-24 -right-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl"
