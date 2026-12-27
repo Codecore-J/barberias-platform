@@ -78,7 +78,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
       }
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Pendientes</p>
             <p class="text-xl sm:text-2xl font-bold text-amber-400 mt-1">{{ total() }}</p>
@@ -88,7 +88,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Vencidas</p>
             <p class="text-xl sm:text-2xl font-bold text-rose-400 mt-1">{{ vencidas() }}</p>
@@ -98,7 +98,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between col-span-2 sm:col-span-1">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between col-span-2 sm:col-span-1">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Barberos afectados</p>
             <p class="text-xl sm:text-2xl font-bold text-white mt-1">{{ barberosAfectados() }}</p>
@@ -117,7 +117,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
       }
 
       @if (servicio.isLoading()) {
-        <div class="glass-panel rounded-3xl border border-white/10 p-5 sm:p-6 space-y-4" aria-busy="true">
+        <div class="card rounded-3xl border border-white/10 p-5 sm:p-6 space-y-4" aria-busy="true">
           <div class="flex items-center gap-2 text-xs text-zinc-400">
             <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
             <span>Cargando propuestas…</span>
@@ -133,7 +133,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
       <!-- Móvil: una tarjeta por propuesta, con todas las acciones visibles -->
       <div class="md:hidden space-y-3">
         @for (propuesta of servicio.propuestas(); track propuesta.id) {
-          <div class="glass-panel rounded-2xl border border-white/10 p-4 space-y-3">
+          <div class="card rounded-2xl border border-white/10 p-4 space-y-3">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <p class="font-semibold text-zinc-100 break-words">
@@ -200,7 +200,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
             }
           </div>
         } @empty {
-          <div class="glass-panel rounded-3xl border border-white/10 p-8 text-center space-y-3">
+          <div class="card rounded-3xl border border-white/10 p-8 text-center space-y-3">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
               <i class="pi pi-check-circle text-xl"></i>
             </div>
@@ -223,7 +223,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
       </div>
 
       <!-- Escritorio: tabla -->
-      <div class="hidden md:block glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl">
+      <div class="hidden md:block card rounded-3xl overflow-hidden border border-white/10 shadow-xl">
         <p-table
           [value]="servicio.propuestas()"
           dataKey="id"

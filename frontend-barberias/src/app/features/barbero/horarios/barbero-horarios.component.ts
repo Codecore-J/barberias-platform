@@ -194,7 +194,7 @@ const SEMANA_POR_DEFECTO = [
 
       <!-- Cargando -->
       @if (cargando()) {
-        <div class="glass-panel rounded-3xl border border-white/5 p-5 sm:p-6 space-y-4" aria-busy="true">
+        <div class="card rounded-3xl border border-white/5 p-5 sm:p-6 space-y-4" aria-busy="true">
           <div class="flex items-center gap-2 text-xs text-zinc-400">
             <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
             <span>Cargando tu semana…</span>
@@ -208,7 +208,7 @@ const SEMANA_POR_DEFECTO = [
         </div>
       } @else {
         <form [formGroup]="formSemana" (ngSubmit)="guardar()" novalidate class="space-y-4">
-          <div class="glass-panel rounded-3xl border border-white/5 p-4 sm:p-6 space-y-3">
+          <div class="card rounded-3xl border border-white/5 p-4 sm:p-6 space-y-3">
             <!-- Cabecera de columnas (solo escritorio) -->
             <div
               class="hidden lg:grid grid-cols-12 gap-4 px-3 pb-2 border-b border-white/5 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider"

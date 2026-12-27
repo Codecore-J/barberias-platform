@@ -128,7 +128,7 @@ interface TarjetaSede {
 
       <!-- KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="glass-panel p-4 rounded-2xl border border-white/5">
+        <div class="card p-4 rounded-2xl border border-white/5">
           <div class="flex items-center justify-between">
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">
               Total de usuarios
@@ -143,7 +143,7 @@ interface TarjetaSede {
           <p class="text-[11px] text-zinc-400 mt-1">Cuentas registradas</p>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5">
+        <div class="card p-4 rounded-2xl border border-white/5">
           <div class="flex items-center justify-between">
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">
               Cuentas activas
@@ -160,7 +160,7 @@ interface TarjetaSede {
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5">
+        <div class="card p-4 rounded-2xl border border-white/5">
           <div class="flex items-center justify-between">
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">
               Cuentas suspendidas
@@ -177,7 +177,7 @@ interface TarjetaSede {
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5">
+        <div class="card p-4 rounded-2xl border border-white/5">
           <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">
             Distribución por roles
           </p>
@@ -194,7 +194,7 @@ interface TarjetaSede {
 
       <!-- Filtros -->
       <div
-        class="glass-panel rounded-2xl border border-white/10 p-4 flex flex-col lg:flex-row lg:items-center gap-3"
+        class="card rounded-2xl border border-white/10 p-4 flex flex-col lg:flex-row lg:items-center gap-3"
       >
         <div class="relative flex-1">
           <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
@@ -264,7 +264,7 @@ interface TarjetaSede {
 
       <!-- Estado de carga -->
       @if (service.isLoading() && service.usuarios().length === 0) {
-        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>
@@ -277,7 +277,7 @@ interface TarjetaSede {
 
       <!-- Tarjeta de cuenta seleccionada -->
       @if (tarjetaCuenta()) {
-        <div class="glass-panel rounded-3xl p-5 border border-amber-500/30 space-y-3">
+        <div class="card rounded-3xl p-5 border border-amber-500/30 space-y-3">
           <div class="flex items-center justify-between gap-3">
             <h3 class="text-lg font-bold text-white">Tarjeta de cuenta</h3>
             <button type="button" (click)="cerrarTarjeta()" aria-label="Cerrar tarjeta de cuenta" class="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/5 hover:text-white">
@@ -415,7 +415,7 @@ interface TarjetaSede {
 
       <!-- Tabla -->
       @if (!service.isLoading() || service.usuarios().length > 0) {
-        <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl">
+        <div class="card rounded-3xl overflow-hidden border border-white/10 shadow-xl">
           <div class="flex items-center justify-between px-5 py-4 border-b border-white/5">
             <p class="text-xs text-zinc-400">
               Mostrando <span class="font-bold text-white">{{ usuariosPagina().length }}</span> de

@@ -108,7 +108,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
       }
 
       <!-- Tabla -->
-      <div class="glass-panel rounded-3xl border border-white/5 overflow-hidden">
+      <div class="card rounded-3xl border border-white/5 overflow-hidden">
         @if (catalogoService.cargandoCategorias()) {
           <div class="flex flex-col items-center justify-center py-20 gap-3">
             <i class="pi pi-spin pi-spinner text-4xl text-amber-500/70"></i>

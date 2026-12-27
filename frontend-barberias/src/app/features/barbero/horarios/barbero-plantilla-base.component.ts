@@ -131,7 +131,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
       }
 
       @if (cargando()) {
-        <div class="glass-panel rounded-3xl border border-white/5 p-5 sm:p-6 space-y-4" aria-busy="true">
+        <div class="card rounded-3xl border border-white/5 p-5 sm:p-6 space-y-4" aria-busy="true">
           <div class="flex items-center gap-2 text-xs text-zinc-400">
             <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
             <span>Cargando tu plantilla…</span>
@@ -145,7 +145,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
         </div>
       } @else {
         <form [formGroup]="formPlantilla" (ngSubmit)="guardar()" novalidate>
-          <div class="glass-panel rounded-3xl border border-white/5 p-4 sm:p-6 space-y-4">
+          <div class="card rounded-3xl border border-white/5 p-4 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/5">
               <div>
                 <h3 class="text-base font-semibold text-white">Plantilla semanal</h3>
@@ -290,7 +290,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
         </form>
 
         <!-- Excepciones -->
-        <div class="glass-panel rounded-3xl border border-white/5 p-4 sm:p-6 space-y-3">
+        <div class="card rounded-3xl border border-white/5 p-4 sm:p-6 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-semibold text-white">Excepción de horario</h3>

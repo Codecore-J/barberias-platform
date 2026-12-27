@@ -59,7 +59,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
       <!-- Métricas -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">En espera</p>
             <p class="text-xl sm:text-2xl font-bold text-amber-400 mt-1">{{ service.total() }}</p>
@@ -69,7 +69,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Sedes implicadas</p>
             <p class="text-xl sm:text-2xl font-bold text-white mt-1">{{ sedesImplicadas() }}</p>
@@ -79,7 +79,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Límite de D10</p>
             <p class="text-xl sm:text-2xl font-bold text-zinc-300 mt-1">5</p>
@@ -98,7 +98,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
       <!-- Estado de carga -->
       @if (service.isLoading() && service.pendientes().length === 0) {
-        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>
@@ -111,7 +111,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
       <!-- Bandeja: tarjetas en móvil, tabla en escritorio -->
       @if (!service.isLoading() || service.pendientes().length > 0) {
-        <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl">
+        <div class="card rounded-3xl overflow-hidden border border-white/10 shadow-xl">
           @if (service.pendientes().length > 0) {
           <!-- Móvil -->
           <div class="sm:hidden divide-y divide-white/5">

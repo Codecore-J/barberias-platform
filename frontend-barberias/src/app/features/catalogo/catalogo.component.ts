@@ -46,7 +46,7 @@ interface GrupoDeBarbero {
 
       <!-- Portada y cabecera de la ficha -->
       <section class="max-w-6xl mx-auto px-4">
-        <div class="glass-card rounded-3xl overflow-hidden border border-amber-500/25">
+        <div class="card card-hover rounded-3xl overflow-hidden border border-amber-500/25">
           <div class="relative h-36 sm:h-52 overflow-hidden">
             <app-fondo-rotativo [opacidad]="1" [intervalo]="5500" />
             <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0e] via-black/40 to-transparent"></div>
@@ -81,7 +81,7 @@ interface GrupoDeBarbero {
       <!-- Cargando -->
       @if (catalogoService.cargandoCatalogo()) {
         <section class="max-w-6xl mx-auto px-4">
-          <div class="glass-panel rounded-3xl border border-white/10 p-8 text-center space-y-3" role="status" aria-live="polite">
+          <div class="card rounded-3xl border border-white/10 p-8 text-center space-y-3" role="status" aria-live="polite">
             <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
               <i class="pi pi-spin pi-spinner text-lg" aria-hidden="true"></i>
             </div>
@@ -118,7 +118,7 @@ interface GrupoDeBarbero {
       @if (!catalogoService.cargandoCatalogo() && categorias().length > 0) {
         <section class="max-w-6xl mx-auto px-4 space-y-4">
           @for (categoria of categorias(); track categoria.id) {
-            <div class="glass-card rounded-3xl border border-white/10 overflow-hidden">
+            <div class="card card-hover rounded-3xl border border-white/10 overflow-hidden">
               <button
                 (click)="alternarCategoria(categoria.id)"
                 class="w-full flex items-center gap-3 sm:gap-4 p-4 sm:p-5 text-left hover:bg-white/[0.03] transition-colors"
@@ -214,7 +214,7 @@ interface GrupoDeBarbero {
       @if (!catalogoService.cargandoCatalogo() && categorias().length === 0) {
         @if (serviciosService.isLoading()) {
           <div class="max-w-6xl mx-auto px-4">
-            <div class="glass-panel rounded-3xl border border-white/10 p-8 text-center space-y-3" role="status" aria-live="polite">
+            <div class="card rounded-3xl border border-white/10 p-8 text-center space-y-3" role="status" aria-live="polite">
               <i class="pi pi-spin pi-spinner text-2xl text-amber-400" aria-hidden="true"></i>
               <p class="text-sm font-semibold text-zinc-100">Cargando los servicios</p>
               <p class="text-xs text-zinc-400">Consultando la carta de servicios de la sede.</p>
@@ -230,7 +230,7 @@ interface GrupoDeBarbero {
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               @for (servicio of serviciosService.servicios(); track servicio.id) {
-                <div class="glass-card rounded-3xl p-5 sm:p-6 border border-white/10 relative overflow-hidden flex flex-col h-full">
+                <div class="card card-hover rounded-3xl p-5 sm:p-6 border border-white/10 relative overflow-hidden flex flex-col h-full">
                   <div class="flex justify-between items-start gap-3 mb-5">
                     @if (servicio.imagenUrl) {
                       <img [src]="servicio.imagenUrl" [alt]="servicio.nombre" class="w-12 h-12 rounded-2xl object-cover border border-zinc-700 shrink-0" />

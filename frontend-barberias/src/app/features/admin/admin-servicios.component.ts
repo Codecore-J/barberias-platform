@@ -50,7 +50,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
 
       <!-- Estado de Carga Global -->
       @if (serviciosService.isLoading() && !showForm()) {
-        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>
@@ -63,7 +63,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
 
       <!-- Filtros y Búsqueda -->
       @if (!showForm()) {
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10">
+        <div class="card p-4 rounded-2xl border border-white/5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10">
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <button (click)="filtroTipo.set('TODOS')"
                     class="px-3.5 py-1.5 rounded-xl font-medium transition-all flex items-center gap-1.5"
@@ -116,7 +116,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
       @if (!showForm()) {
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transform-style-3d">
           @for (servicio of serviciosFiltrados(); track servicio.id) {
-            <div class="glass-card rounded-2xl p-4 sm:p-6 relative group transition-colors duration-300 flex flex-col h-full border border-white/5 hover:border-amber-500/30"
+            <div class="card card-hover rounded-2xl p-4 sm:p-6 relative group transition-colors duration-300 flex flex-col h-full border border-white/5 hover:border-amber-500/30"
                  [ngClass]="servicio.estado === 'INACTIVO' ? 'opacity-60 saturate-50' : ''">
 
               <div class="flex justify-between items-start mb-3 transform translate-z-12">
@@ -251,7 +251,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
 
       <!-- Formulario (Se muestra como un panel grande) -->
       @if (showForm()) {
-        <div class="glass-panel rounded-3xl p-8 max-w-3xl mx-auto shadow-2xl relative overflow-hidden transform-style-3d animate-fade-in-up border border-amber-500/30">
+        <div class="card rounded-3xl p-8 max-w-3xl mx-auto shadow-2xl relative overflow-hidden transform-style-3d animate-fade-in-up border border-amber-500/30">
           <div class="absolute -top-20 -right-20 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
           <div class="flex justify-between items-center mb-6 relative z-10">
@@ -372,7 +372,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
             }
 
             <div class="pt-4 flex justify-end gap-4">
-              <button type="button" (click)="closeForm()" class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-300 glass-card hover:bg-zinc-800 transition-colors">
+              <button type="button" (click)="closeForm()" class="px-6 py-3 rounded-xl font-bold text-sm text-zinc-300 card card-hover hover:bg-zinc-800 transition-colors">
                 Cancelar
               </button>
               <button type="submit" [disabled]="form.invalid || serviciosService.isLoading()" class="px-8 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg hover:scale-105 disabled:opacity-50 transition-transform">

@@ -54,7 +54,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
       <!-- Métricas -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Restringidos</p>
             <p class="text-xl sm:text-2xl font-bold text-rose-400 mt-1">{{ servicio.clientes().length }}</p>
@@ -64,7 +64,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Inasistencias</p>
             <p class="text-xl sm:text-2xl font-bold text-amber-400 mt-1">{{ inasistencias() }}</p>
@@ -74,7 +74,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           </div>
         </div>
 
-        <div class="glass-panel p-4 rounded-2xl border border-white/5 flex items-center justify-between col-span-2 sm:col-span-1">
+        <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between col-span-2 sm:col-span-1">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Con motivo</p>
             <p class="text-xl sm:text-2xl font-bold text-white mt-1">{{ conMotivo() }}</p>
@@ -94,7 +94,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
       <!-- Carga -->
       @if (servicio.isLoading() && servicio.clientes().length === 0) {
-        <div class="glass-panel rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>
@@ -107,7 +107,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
       <!-- Listado -->
       @if (!servicio.isLoading() || servicio.clientes().length > 0) {
-        <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl">
+        <div class="card rounded-3xl overflow-hidden border border-white/10 shadow-xl">
           @if (servicio.clientes().length > 0) {
           <!-- Móvil: una tarjeta por cliente, con todos los datos y la acción visible -->
           <div class="sm:hidden divide-y divide-white/5">

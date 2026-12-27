@@ -57,7 +57,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
       </div>
 
       @if (formularioAbierto()) {
-      <div class="glass-panel p-6 rounded-3xl border border-amber-500/30 relative z-10 space-y-4">
+      <div class="card p-6 rounded-3xl border border-amber-500/30 relative z-10 space-y-4">
         <h3 class="text-lg font-bold text-white">Nueva solicitud</h3>
 
         <label class="space-y-1.5 block">
@@ -101,7 +101,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
         <h3 class="text-sm font-bold text-amber-400 uppercase tracking-widest">Mis solicitudes</h3>
 
         @if (cargando()) {
-          <div class="glass-panel rounded-3xl border border-white/5 p-5 space-y-4" aria-busy="true">
+          <div class="card rounded-3xl border border-white/5 p-5 space-y-4" aria-busy="true">
             <div class="flex items-center gap-2 text-xs text-zinc-400">
               <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
               <span>Cargando tus reportes…</span>
@@ -114,7 +114,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
             }
           </div>
         } @else if (solicitudes().length === 0) {
-          <div class="glass-panel rounded-3xl border border-white/5 p-8 text-center space-y-3">
+          <div class="card rounded-3xl border border-white/5 p-8 text-center space-y-3">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
               <i class="pi pi-flag text-xl"></i>
             </div>
@@ -135,7 +135,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           </div>
         } @else {
           @for (solicitud of solicitudes(); track solicitud.id) {
-            <div class="glass-panel p-5 rounded-2xl border border-white/5 space-y-1.5">
+            <div class="card p-5 rounded-2xl border border-white/5 space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-lg border"
                       [ngClass]="claseEstado(solicitud.estado)">

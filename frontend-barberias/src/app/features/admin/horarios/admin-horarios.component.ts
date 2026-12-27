@@ -155,7 +155,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
 
       <!-- JERARQUÍA DE PRECEDENCIA: el panel edita UNO de los cuatro niveles, y
            saber cuál gana explica por qué un barbero no aparece en la agenda. -->
-      <div class="glass-panel p-5 sm:p-6 rounded-3xl border border-white/5 space-y-4">
+      <div class="card p-5 sm:p-6 rounded-3xl border border-white/5 space-y-4">
         <div class="flex items-start gap-3">
           <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
             <i class="pi pi-sort-amount-down text-sm"></i>
@@ -249,7 +249,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
       @if (tabActiva() === 'semanal') {
         <!-- F4-05 · bandeja: la plantilla del barbero se propone y la sede la resuelve -->
         @if (propuestasBase().length > 0) {
-          <div class="glass-panel p-5 sm:p-6 rounded-3xl border border-sky-500/25 space-y-4 mb-6">
+          <div class="card p-5 sm:p-6 rounded-3xl border border-sky-500/25 space-y-4 mb-6">
             <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/5">
               <div>
                 <h3 class="text-base font-semibold text-white flex items-center gap-2">
@@ -346,7 +346,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
           </div>
         }
 
-        <div class="glass-panel p-5 sm:p-6 rounded-3xl border border-white/5 space-y-4">
+        <div class="card p-5 sm:p-6 rounded-3xl border border-white/5 space-y-4">
           <!-- Alcance + resumen en vivo -->
           <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-white/5">
             <div>
@@ -490,7 +490,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
       <!-- ================= TAB 2: EXCEPCIONES DE HORARIO ================= -->
       @if (tabActiva() === 'excepciones') {
         <div class="space-y-6">
-          <div class="glass-panel p-6 rounded-3xl border border-white/5 space-y-4">
+          <div class="card p-6 rounded-3xl border border-white/5 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-white/5">
               <div>
                 <h3 class="text-base font-semibold text-white">Días Excepcionales Registrados</h3>
@@ -613,7 +613,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
       <!-- ================= TAB 3: BLOQUEOS DE AGENDA ================= -->
       @if (tabActiva() === 'bloqueos') {
         <div class="space-y-6">
-          <div class="glass-panel p-6 rounded-3xl border border-white/5 space-y-4">
+          <div class="card p-6 rounded-3xl border border-white/5 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-white/5">
               <div>
                 <h3 class="text-base font-semibold text-white">Bloqueos Temporales Activos</h3>
