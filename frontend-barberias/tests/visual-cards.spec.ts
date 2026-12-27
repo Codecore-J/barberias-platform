@@ -125,6 +125,10 @@ test.describe('tarjetas visuales por rol y ancho', () => {
 test('botón primario usa el dorado vivo del botón Agendar Cita', async ({ page }) => {
   await page.goto('/auth/login');
   await page.waitForTimeout(500);
+  await page.locator('#correo').fill(CLIENTE_EMAIL);
+  await page.locator('#password').fill(PASSWORD);
+  const isDisabled = await page.locator('.btn-primary').first().isDisabled();
+  expect(isDisabled, 'el botón no debe quedar deshabilitado tras autocompletar').toBe(false);
   const primaryBg = await page.locator('.btn-primary').first().evaluate((el) => getComputedStyle(el).backgroundImage);
 
   await login(page, CLIENTE_EMAIL, PASSWORD);

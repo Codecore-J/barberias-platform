@@ -830,6 +830,14 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
   transform: translateY(-1px);
 }
 .btn-primary:active:not(:disabled) { transform: translateY(0); }
+.btn-primary:disabled {
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+  box-shadow: none;
+  transform: none;
+  opacity: 1;
+}
 
 .btn-secondary {
   background: var(--surface-3);

@@ -443,12 +443,12 @@ interface CamposEditables {
               <button
                 type="button"
                 (click)="showVincularModal.set(true)"
-                class="btn-icono rounded-xl px-6 py-3 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110"
+                class="rounded-xl px-6 py-3 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110"
                 aria-label="Vincular con código"
                 title="Vincular con código"
               >
                 <i class="pi pi-link" aria-hidden="true"></i>
-                <span class="btn-icono__texto">Vincular con Código</span>
+                <span>Vincular con Código</span>
               </button>
             }
             <!-- Nuevo flujo: el admin de barberia crea su sede si no tiene. -->
@@ -456,12 +456,12 @@ interface CamposEditables {
               <button
                 type="button"
                 routerLink="/barberias/nueva"
-                class="btn-icono rounded-xl px-6 py-3 text-sm font-bold text-zinc-200 card card-hover transition-colors hover:text-amber-400"
+                class="rounded-xl px-6 py-3 text-sm font-bold text-zinc-200 card card-hover transition-colors hover:text-amber-400"
                 aria-label="Crear mi barbería"
                 title="Crear mi barbería"
               >
                 <i class="pi pi-plus" aria-hidden="true"></i>
-                <span class="btn-icono__texto">Crear mi Barbería</span>
+                <span>Crear mi Barbería</span>
               </button>
             }
           </div>
@@ -475,7 +475,7 @@ interface CamposEditables {
             <button
               type="button"
               (click)="showVincularModal.set(true)"
-              class="btn-icono rounded-xl border border-amber-500/40 bg-amber-500/10 px-6 py-3 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
+              class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-6 py-3 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
               aria-label="Vincular con código"
               title="Vincular con código"
             >

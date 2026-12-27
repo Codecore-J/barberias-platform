@@ -39,7 +39,7 @@ const SONDA_LIMITE_MS = 90_000;
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent],
   template: `
-    <div class="min-h-screen lg:h-screen grid lg:grid-cols-2 bg-surface-1">
+    <div class="min-h-screen lg:h-screen grid lg:grid-cols-2 lg:grid-rows-1 bg-surface-1">
 
       <!-- Columna izquierda: foto de la barbería (solo escritorio) -->
       <div class="relative hidden lg:block h-full overflow-hidden">
@@ -101,7 +101,7 @@ const SONDA_LIMITE_MS = 90_000;
               </div>
             }
 
-            <button type="submit" [disabled]="loginForm.invalid || authService.authState().isLoading || servidorDespertando() || servidorNoDisponible()"
+            <button type="submit" [disabled]="authService.authState().isLoading || servidorDespertando() || servidorNoDisponible()"
                     class="btn btn-primary btn-lg w-full">
               @if (authService.authState().isLoading) {
                 <i class="pi pi-spin pi-spinner text-lg"></i> Ingresando...
@@ -594,20 +594,36 @@ export class LoginComponent {
   }
 
   onSubmit() {
+    // Sincroniza el formulario con lo que hay en el DOM: el autocompletado del
+    // navegador no siempre dispara los eventos que Angular escucha, así que los
+    // valores del formulario pueden quedar vacíos aunque los inputs tengan texto.
+    const correoEl = document.getElementById('correo') as HTMLInputElement | null;
+    const passEl = document.getElementById('password') as HTMLInputElement | null;
+    this.loginForm.patchValue(
+      {
+        correo: correoEl?.value ?? this.loginForm.value.correo ?? '',
+        password: passEl?.value ?? this.loginForm.value.password ?? '',
+      },
+      { emitEvent: false },
+    );
+
     // F8 / T-83 · con el servidor despertando o caído no se envía: el POST
     // quedaría colgado y el usuario creería que su contraseña es la incorrecta.
-    if (!this.loginForm.valid || this.servidorDespertando() || this.servidorNoDisponible()) {
+    const valor = this.loginForm.value;
+    const correo = (valor.correo ?? '').trim();
+    const password = (valor.password ?? '').trim();
+    if (!correo || !password || this.servidorDespertando() || this.servidorNoDisponible()) {
       return;
     }
 
     this.programarAvisoDeEspera();
     // Normaliza el correo: el backend busca sin distinguir mayúsculas, y así
     // el autocompletado del navegador con una mayúscula inicial no rompe el acceso.
-    const valor = this.loginForm.value;
+    const valorFinal = this.loginForm.value;
     this.authService.login(
       {
-        correo: (valor.correo ?? '').trim().toLowerCase(),
-        password: valor.password ?? '',
+        correo: (valorFinal.correo ?? '').trim().toLowerCase(),
+        password: valorFinal.password ?? '',
       },
       this.returnUrl,
     ).subscribe({
