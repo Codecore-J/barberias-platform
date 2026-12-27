@@ -14,16 +14,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Imperial Barbers">
   <link rel="apple-touch-icon" sizes="180x180" href="img/brand/apple-touch-icon.png">
-  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Fuentes autoalojadas (Fraunces display + Manrope sans). Sin dependencia de Google Fonts en línea. -->
+  <link rel="preload" as="font" type="font/woff2" href="fonts/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css" data-beasties-skip>
   <!-- Runtime config (Paso 18): define window.__env ANTES de que Angular arranque.
        El contenido lo escribe entrypoint.sh al arrancar el contenedor, así la
        misma imagen sirve a cualquier backend sin recompilar. Ver src/app/core/constants/api.constants.ts -->
   <script src="/assets/env.js"></script>
 </head>
-<body class="bg-[#09090b] text-[#f4f4f5] font-['Plus_Jakarta_Sans',sans-serif] antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-x-hidden min-h-screen">
+<body class="bg-[#09090b] text-[#f4f4f5] font-sans antialiased selection:bg-[#d4af37]/30 selection:text-[#fcd34d] overflow-x-hidden min-h-screen">
   <app-root></app-root>
 </body>
 </html>

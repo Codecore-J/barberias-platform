@@ -1,13 +1,108 @@
 @import "tailwindcss";
 @source "./";
+
+/*
+ * Sistema de diseño Imperial Barbers — tokens.
+ * Escala de espaciado base 4px (Tailwind ya la provee). Colores, radios,
+ * sombras y tipografía se declaran aquí para que toda la app los consuma.
+ */
 @theme {
-  --color-gold-300: #fde047;
+  /* Fuentes */
+  --font-display: 'Fraunces', 'Georgia', serif;
+  --font-sans: 'Manrope', 'Helvetica Neue', system-ui, sans-serif;
+
+  /* Superficies (oscuro premium) */
+  --color-surface-0: #09090b;
+  --color-surface-1: #0f0f12;
+  --color-surface-2: #16161a;
+  --color-surface-3: #1f1f24;
+  --color-surface-4: #2a2a31;
+
+  /* Texto */
+  --color-text-primary: #f5f5f4;
+  --color-text-secondary: #b4b4bd;
+  --color-text-muted: #71717a;
+  --color-text-disabled: #52525b;
+
+  /* Acento dorado del logo */
+  --color-gold-50: #fffbeb;
+  --color-gold-100: #fef3c7;
+  --color-gold-200: #fde68a;
+  --color-gold-300: #fcd34d;
   --color-gold-400: #facc15;
   --color-gold-500: #d4af37;
   --color-gold-600: #b45309;
-  --color-obsidian: #09090b;
-  --color-charcoal: #121215;
-  --color-surface: #18181c;
+  --color-gold-700: #92400e;
+
+  /* Estados */
+  --color-success: #22c55e;
+  --color-success-soft: #14532d;
+  --color-warning: #f59e0b;
+  --color-warning-soft: #78350f;
+  --color-danger: #ef4444;
+  --color-danger-soft: #7f1d1d;
+  --color-info: #3b82f6;
+
+  /* Bordes */
+  --color-border-subtle: #27272a;
+  --color-border-default: #3f3f46;
+  --color-border-strong: #52525b;
+  --color-border-accent: #d4af37;
+
+  /* Radios */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-full: 9999px;
+
+  /* Sombras (consistentes, no sueltas) */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-sm: 0 2px 6px rgba(0,0,0,0.45);
+  --shadow-md: 0 6px 16px rgba(0,0,0,0.5);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.55);
+  --shadow-xl: 0 24px 60px rgba(0,0,0,0.65);
+  --shadow-glow: 0 0 0 1px rgba(212,175,55,0.25), 0 8px 24px rgba(212,175,55,0.12);
+
+  /* Alturas de controles */
+  --control-h-sm: 32px;
+  --control-h-md: 40px;
+  --control-h-lg: 48px;
+  --control-h-xl: 56px;
+
+  /* Contenedores */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  --container-2xl: 1440px;
+
+  /* Transiciones */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+}
+
+/* Variables CSS consumibles por componentes (además de las utilidades Tailwind) */
+:root {
+  --surface-0: var(--color-surface-0);
+  --surface-1: var(--color-surface-1);
+  --surface-2: var(--color-surface-2);
+  --surface-3: var(--color-surface-3);
+  --surface-4: var(--color-surface-4);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --accent: var(--color-gold-500);
+  --accent-strong: var(--color-gold-400);
+  --border-subtle: var(--color-border-subtle);
+  --border-default: var(--color-border-default);
+  --border-strong: var(--color-border-strong);
+  --border-accent: var(--color-border-accent);
 }
 
 /*
@@ -110,31 +205,62 @@ html.modal-abierto body {
   transform: translateZ(24px);
 }
 
-/* Glassmorphism Styles */
+/* Superficies (sólidas, sin glassmorphism por defecto) */
 .glass-panel {
-  background: rgba(18, 18, 22, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(212, 175, 55, 0.18);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
 }
 
 .glass-card {
-  background: rgba(24, 24, 30, 0.65);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
 }
 
 .glass-card:hover {
-  border-color: rgba(212, 175, 55, 0.35);
-  box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.7), 0 0 20px rgba(212, 175, 55, 0.15);
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-glow);
 }
 
-/* Luxury Typography & Gradients */
+/* Tipografía */
 .font-display {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.text-meta {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.text-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
 
 /*
