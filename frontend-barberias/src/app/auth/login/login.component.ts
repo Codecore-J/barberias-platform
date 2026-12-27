@@ -48,9 +48,9 @@ const SONDA_LIMITE_MS = 90_000;
 
       <div class="relative z-10 min-h-screen flex items-center justify-center px-4 py-10">
         <div class="w-full max-w-[440px]">
-          <div class="rounded-3xl border border-amber-500/25 bg-zinc-900/55 backdrop-blur-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)] overflow-hidden">
+          <div class="marco-imperial">
             <div class="h-1 w-full bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
-            <div class="p-8 sm:p-10 space-y-6">
+            <div class="marco-imperial__inner bg-zinc-900/60 backdrop-blur-xl">
               <div class="text-center space-y-2">
                 <img src="img/brand/logo-512.png" alt="Imperial Barbers" class="mx-auto h-16 w-16 object-contain mb-2" />
                 <h1 class="font-display text-3xl font-bold text-white">Bienvenido de vuelta</h1>

@@ -377,7 +377,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               }
 
               @if (tenantService.barberiasVinculadas().length === 1) {
-                <div class="card rounded-3xl p-8 flex flex-col justify-center gap-4">
+                <div class="marco-imperial"><div class="marco-imperial__inner flex flex-col justify-center gap-4">
                   <h3 class="text-lg font-display font-bold text-white">Accesos rápidos</h3>
                   <a routerLink="/reservas/mis-reservas"
                      class="px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-200 bg-white/5 border border-zinc-700/60 hover:border-amber-500/40 hover:text-amber-300 transition-colors flex items-center gap-2">
@@ -387,6 +387,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
                      class="px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-200 bg-white/5 border border-zinc-700/60 hover:border-amber-500/40 hover:text-amber-300 transition-colors flex items-center gap-2">
                     <i class="pi pi-link"></i> Unirme a otra barbería
                   </a>
+                </div>
                 </div>
               }
             </div>

@@ -20,8 +20,9 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
   standalone: true,
   imports: [CommonModule],
   template: `
+    <div class="marco-imperial">
     <div
-      class="card card-hover rounded-3xl relative overflow-hidden border border-white/10 transition-colors duration-300 hover:border-amber-500/40 shadow-[0_15px_40px_rgba(0,0,0,0.45)] p-0"
+      class="marco-imperial__inner card-hover relative overflow-hidden p-0"
       [class.border-amber-500/60]="esActiva"
     >
       <!-- Portada de la sede -->
@@ -172,6 +173,7 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
           <ng-content></ng-content>
         </div>
       </div>
+    </div>
     </div>
   `,
 })
