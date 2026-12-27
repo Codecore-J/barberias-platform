@@ -1086,11 +1086,20 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
   left: 0;
   right: 0;
   z-index: 40;
+  display: none;
   background: rgba(10,10,13,0.96);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--border-subtle);
   padding-bottom: env(safe-area-inset-bottom, 0);
+}
+@media (max-width: 639px) {
+  .mobile-bottom-bar {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    height: 56px;
+  }
 }
 .mobile-bottom-bar__item {
   display: flex;

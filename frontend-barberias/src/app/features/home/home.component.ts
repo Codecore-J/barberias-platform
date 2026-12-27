@@ -332,7 +332,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
           cada tarjeta, que es la misma que usa «Tus Barberías».
         -->
         @if (userRole() === 'CLIENTE' && tenantService.barberiasVinculadas().length > 0) {
-          <section class="max-w-6xl mx-auto transform-style-3d">
+          <section class="max-w-6xl mx-auto px-4 transform-style-3d">
             <div class="flex flex-wrap items-center justify-between gap-4 mb-6 transform translate-z-12">
               <h2 class="text-2xl font-display font-bold text-white flex items-center gap-3">
                 <i class="pi pi-building text-amber-400"></i> Mis Barberías
