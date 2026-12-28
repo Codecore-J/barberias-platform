@@ -113,6 +113,8 @@ test.describe('/admin/usuarios · gestión de cuentas de la plataforma', () => {
     await test.step('4 · Suspensión de la cuenta con motivo y auditoría', async () => {
       const fila = page.locator('tbody tr').filter({ hasText: correo });
 
+      // En escritorio las acciones viven en el menú «Más acciones».
+      await fila.getByRole('button', { name: `Más acciones de ${nombre}` }).click();
       await fila.getByRole('button', { name: 'Cambiar Estado' }).click();
 
       const dialogo = page.getByRole('dialog');
@@ -127,7 +129,7 @@ test.describe('/admin/usuarios · gestión de cuentas de la plataforma', () => {
       await expect(page.getByText(`Cuenta suspendida: ${nombre}`, { exact: false })).toBeVisible();
       await expect(fila.getByText('SUSPENDIDO', { exact: true })).toBeVisible();
 
-      await fila.getByRole('button', { name: 'Historial' }).click();
+      await fila.getByRole('button', { name: `Historial de ${nombre}` }).click();
 
       const historial = page.getByRole('dialog');
       await expect(historial.getByRole('heading', { name: 'Historial de la cuenta' })).toBeVisible();
