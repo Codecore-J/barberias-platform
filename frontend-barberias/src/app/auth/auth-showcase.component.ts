@@ -95,8 +95,10 @@ const ESCENAS: EscenaAuth[] = FONDOS_BARBERIA.map((fondo, i) => ({
     .orn svg { width: 100%; height: 100%; }
     .o1 { top: 20px; left: 20px; }
     .o2 { top: 20px; right: 20px; transform: scaleX(-1); }
-    .marca-top { position: relative; z-index: 3; display: flex; align-items: center; gap: 16px; }
-    .medalla { width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fffdf6 0%, #f3e9d2 55%, #d9c79d 100%); box-shadow: 0 0 0 1px rgba(201,163,90,.9), 0 0 0 5px rgba(13,12,11,.55), 0 0 0 6px rgba(201,163,90,.55), 0 16px 40px rgba(0,0,0,.65); display: grid; place-items: center; padding: 8px; }
+    /* La medalla se separa 16 px del borde superior e izquierdo y baja a 88 px
+       para dejar libre el ornamento de esquina (.orn.o1), que vive en 20..94. */
+    .marca-top { position: relative; z-index: 3; display: flex; align-items: center; gap: 16px; margin: 16px 0 0 16px; }
+    .medalla { width: 88px; height: 88px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fffdf6 0%, #f3e9d2 55%, #d9c79d 100%); box-shadow: 0 0 0 1px rgba(201,163,90,.9), 0 0 0 5px rgba(13,12,11,.55), 0 0 0 6px rgba(201,163,90,.55), 0 16px 40px rgba(0,0,0,.65); display: grid; place-items: center; padding: 8px; }
     .medalla img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
     .marca-top .txt { font-family: Georgia, serif; letter-spacing: .02em; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
     .marca-top .txt b { display: block; font-weight: 400; font-size: 15px; letter-spacing: .34em; color: #f3e7cb; text-transform: uppercase; }
