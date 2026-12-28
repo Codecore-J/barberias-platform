@@ -193,8 +193,22 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
               class="card card-hover rounded-2xl p-5 flex flex-col gap-3 border border-amber-500/20"
               [class.opacity-60]="servicio.estado === 'INACTIVO'"
             >
-              <div class="flex justify-between items-start gap-3">
-                <div class="min-w-0">
+              <div class="flex items-start gap-3">
+                <div class="shrink-0">
+                  @if (servicio.imagenUrl) {
+                    <img
+                      [src]="servicio.imagenUrl"
+                      [alt]="'Foto de ' + servicio.nombre"
+                      class="w-14 h-14 rounded-xl object-cover border border-white/10"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-950 border border-amber-500/20 flex items-center justify-center text-amber-400/70 shrink-0">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                    </div>
+                  }
+                </div>
+                <div class="min-w-0 flex-1">
                   <span
                     class="text-[10px] uppercase tracking-wider font-bold text-amber-400/90 flex items-center gap-1"
                   >
@@ -221,18 +235,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                 </span>
               }
 
-              @if (servicio.imagenUrl) {
-                <img
-                  [src]="servicio.imagenUrl"
-                  [alt]="'Foto de ' + servicio.nombre"
-                  class="w-full h-36 object-cover rounded-xl border border-white/10"
-                  loading="lazy"
-                />
-              } @else {
-                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-700 to-zinc-900 border border-zinc-600 flex items-center justify-center text-zinc-300 shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
-                </div>
-              }
+
               @if (servicio.descripcion) {
                 <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2" [title]="servicio.descripcion">
                   {{ servicio.descripcion }}
@@ -265,8 +268,22 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
               class="card card-hover rounded-2xl p-5 flex flex-col gap-3 border border-white/5"
               [class.opacity-60]="!servicio.activo"
             >
-              <div class="flex justify-between items-start gap-3">
-                <div class="min-w-0">
+              <div class="flex items-start gap-3">
+                <div class="shrink-0">
+                  @if (servicio.imagenUrl) {
+                    <img
+                      [src]="servicio.imagenUrl"
+                      [alt]="'Foto de ' + servicio.nombrePersonalizado"
+                      class="w-14 h-14 rounded-xl object-cover border border-white/10"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-950 border border-amber-500/20 flex items-center justify-center text-amber-400/70 shrink-0">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                    </div>
+                  }
+                </div>
+                <div class="min-w-0 flex-1">
                   <span
                     class="text-[10px] uppercase tracking-wider font-bold text-amber-400/90 flex items-center gap-1"
                   >
@@ -287,19 +304,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                 </div>
               </div>
 
-              <!-- T-25 · foto y descripción: el panel edita todo lo que el cliente ve -->
-              @if (servicio.imagenUrl) {
-                <img
-                  [src]="servicio.imagenUrl"
-                  [alt]="'Foto de ' + servicio.nombrePersonalizado"
-                  class="w-full h-36 object-cover rounded-xl border border-white/10"
-                  loading="lazy"
-                />
-              } @else {
-                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-700 to-zinc-900 border border-zinc-600 flex items-center justify-center text-zinc-300 shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
-                </div>
-              }
+
               @if (servicio.descripcion) {
                 <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2" [title]="servicio.descripcion">
                   {{ servicio.descripcion }}

@@ -127,44 +127,42 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
           entrega a quien administra), así que la tarjeta no pide nada extra.
         -->
         @if (verInvitacion && barberia.codigoAcceso && urlInvitacion) {
-          <div class="rounded-2xl border border-amber-500/25 bg-zinc-900/60 p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="whitespace-nowrap text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
-                Código de acceso
-              </span>
-              <button
-                (click)="copiar(barberia.codigoAcceso, 'codigo')"
-                class="whitespace-nowrap px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-amber-500 text-zinc-950 hover:bg-amber-400 transition-colors flex items-center gap-1"
-              >
-                <i class="pi pi-copy text-[9px]"></i>
-                {{ copiado() === 'codigo' ? 'Copiado' : 'Copiar' }}
-              </button>
-            </div>
-
+          <div class="rounded-2xl border border-amber-500/25 bg-zinc-900/60 p-3.5 space-y-3">
+            <span class="block whitespace-nowrap text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
+              Código de acceso
+            </span>
             <code
-              class="block w-full px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-amber-400 font-mono text-base tracking-wider text-center"
+              class="block w-full px-3 py-2 rounded-lg bg-zinc-800 border border-zinc-700 text-amber-400 font-mono text-base tracking-wider text-center"
             >{{ barberia.codigoAcceso }}</code>
+            <button
+              (click)="copiar(barberia.codigoAcceso, 'codigo')"
+              class="w-full px-3 py-2 rounded-lg text-[11px] font-semibold bg-amber-500 text-zinc-950 hover:bg-amber-400 transition-colors flex items-center justify-center gap-1.5"
+            >
+              <i class="pi pi-copy text-[10px]"></i>
+              {{ copiado() === 'codigo' ? 'Copiado' : 'Copiar' }}
+            </button>
 
-            <div class="flex items-center gap-3">
+            <span class="block whitespace-nowrap text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
+              Enlace de invitación
+            </span>
+            <div class="flex items-start gap-3">
               <img
                 [src]="qrInvitacion ?? ''"
                 alt="Código QR para unirse a {{ barberia.nombre }}"
                 class="w-[72px] h-[72px] rounded-lg bg-white p-1 shrink-0"
-              >
-              <div class="min-w-0 flex-1 space-y-1">
-                <span class="block whitespace-nowrap text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
-                  Enlace de invitación
-                </span>
-                <code class="block w-full text-[10px] text-zinc-300 break-words">{{ urlInvitacion }}</code>
-                <button
-                  (click)="copiar(urlInvitacion, 'enlace')"
-                  class="text-[10px] font-semibold text-zinc-400 hover:text-amber-300 transition-colors flex items-center gap-1"
-                >
-                  <i class="pi pi-copy text-[9px]"></i>
-                  {{ copiado() === 'enlace' ? 'Copiado' : 'Copiar enlace' }}
-                </button>
-              </div>
+              />
+              <code
+                class="block flex-1 min-w-0 text-[11px] font-mono text-zinc-300"
+                style="overflow-wrap: anywhere; word-break: break-word;"
+              >{{ urlInvitacion }}</code>
             </div>
+            <button
+              (click)="copiar(urlInvitacion, 'enlace')"
+              class="w-full px-3 py-2 rounded-lg text-[11px] font-semibold text-zinc-400 border border-zinc-700 bg-zinc-800/60 hover:text-amber-300 hover:border-amber-500/40 transition-colors flex items-center justify-center gap-1.5"
+            >
+              <i class="pi pi-copy text-[10px]"></i>
+              {{ copiado() === 'enlace' ? 'Copiado' : 'Copiar enlace' }}
+            </button>
           </div>
         }
 
