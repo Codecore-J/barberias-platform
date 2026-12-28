@@ -14,9 +14,9 @@ interface EscenaAuth {
 /** Textos de cada paso; las fotos, su alt y su encuadre viven en FONDOS_BARBERIA. */
 const TEXTOS_ESCENAS = [
   { titulo: 'El arte del', destacado: 'buen corte', frase: 'Reserva tu cita en segundos y vuelve a tu silla de siempre.' },
-  { titulo: 'Tu', destacado: 'silla de siempre', frase: 'Donde el oficio se nota en cada detalle y cada visita.' },
-  { titulo: 'Precisión y', destacado: 'oficio', frase: 'Herramientas afiladas, manos expertas, resultados impecables.' },
-  { titulo: 'Reflejo de', destacado: 'estilo', frase: 'Sal con una imagen que hable por ti antes que tus palabras.' },
+  { titulo: 'Tu lugar', destacado: 'de siempre', frase: 'Donde el oficio se nota en cada detalle y cada visita.' },
+  { titulo: 'Precisión y', destacado: 'buen oficio', frase: 'Herramientas afiladas, manos expertas, resultados impecables.' },
+  { titulo: 'Reflejo de', destacado: 'tu estilo', frase: 'Sal con una imagen que hable por ti antes que tus palabras.' },
 ];
 
 const ESCENAS: EscenaAuth[] = FONDOS_BARBERIA.map((fondo, i) => ({
