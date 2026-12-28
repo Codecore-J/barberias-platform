@@ -920,20 +920,50 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
 }
 .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(212,175,55,0.15); }
 
-/* Tarjetas */
+/* Tarjetas: marco formal reutilizable (doble filete + esquinas + grano). */
 .card {
-  background: var(--surface-2);
-  border: 1px solid var(--border-subtle);
+  position: relative;
+  background:
+    linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+    linear-gradient(135deg, rgba(212, 175, 55, 0.55), rgba(212, 175, 55, 0.12) 50%, rgba(212, 175, 55, 0.55)) border-box;
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   padding: 1.25rem;
-  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45), var(--shadow-sm);
+}
+.card::before,
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+}
+.card::before {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.6'/%3E%3Cpolygon points='2,2 8,2 2,8' fill='%23d4af37'/%3E%3Crect x='0' y='0' width='6' height='6' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1.2'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='rotate(180 14 14)'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.6'/%3E%3Cpolygon points='2,2 8,2 2,8' fill='%23d4af37'/%3E%3Crect x='0' y='0' width='6' height='6' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: 128px 128px, 28px 28px, 28px 28px;
+  background-position: 0 0, 6px 6px, right 6px bottom 6px;
+}
+.card::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='rotate(90 14 14)'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.6'/%3E%3Cpolygon points='2,2 8,2 2,8' fill='%23d4af37'/%3E%3Crect x='0' y='0' width='6' height='6' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='rotate(270 14 14)'%3E%3Cpath d='M2 26 L2 2 L26 2' fill='none' stroke='%23d4af37' stroke-width='1.6'/%3E%3Cpolygon points='2,2 8,2 2,8' fill='%23d4af37'/%3E%3Crect x='0' y='0' width='6' height='6' transform='rotate(45 3 3)' fill='none' stroke='%23d4af37' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat;
+  background-size: 28px 28px, 28px 28px;
+  background-position: top 6px right 6px, bottom 6px left 6px;
 }
 .card-hover {
   transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
 }
 .card-hover:hover {
   border-color: var(--border-accent);
-  box-shadow: var(--shadow-glow);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.6), var(--shadow-glow);
   transform: translateY(-2px);
 }
 
