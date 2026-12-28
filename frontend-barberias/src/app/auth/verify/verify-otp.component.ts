@@ -161,11 +161,13 @@ import { mensajeDeError } from '../../core/utils/error-message';
     .sec::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, rgba(201,163,90,.55), transparent); }
     .marco h2 { font-family: Georgia, serif; font-weight: 400; font-size: 40px; line-height: 1.1; margin: 0; color: #fdf9ef; }
     .sub { font-family: Georgia, serif; font-style: italic; color: #dccfba; font-size: 16px; margin: 10px 0 32px; }
-    label { display: block; margin: 0 0 22px; }
-    .cap { font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: #c5b7a1; display: block; margin-bottom: 3px; }
-    .v-input-line { width: 100%; background: transparent; border: 0; border-bottom: 1px solid #6a5c46; padding: 6px 2px 11px; color: #faf5ea; font-family: Georgia, serif; font-style: italic; font-size: 18px; outline: none; }
+    label { display: block; margin: 0 0 16px; background: rgba(255,255,255,.035); border: 1px solid rgba(201,163,90,.28); border-radius: 8px; padding: 10px 14px 11px; box-shadow: inset 0 1px 0 rgba(255,255,255,.03); transition: border-color .2s, box-shadow .2s; }
+    label:focus-within, label:hover { border-color: rgba(201,163,90,.7); box-shadow: 0 0 0 3px rgba(201,163,90,.08), inset 0 1px 0 rgba(255,255,255,.04); }
+    .cap { font-size: 9px; letter-spacing: .24em; text-transform: uppercase; color: #c5b7a1; display: block; margin-bottom: 2px; }
+    .v-input-line { width: 100%; background: transparent; border: 0; padding: 0; color: #faf5ea; font-family: Georgia, serif; font-style: italic; font-size: 17px; outline: none; }
     .v-input-line::placeholder { color: #b3a58e; }
-    .btn { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 1px solid #c9a35a; background: linear-gradient(90deg, #c9a35a 0%, #e8c479 100%); color: #1b1408; border-radius: 3px; padding: 17px 22px; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; font-weight: 700; cursor: pointer; box-shadow: 0 10px 26px rgba(201,163,90,.22); }
+    .btn { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 10px; padding: 16px 20px; font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: .01em; text-transform: none; color: #f1d89a; background: linear-gradient(135deg, rgba(201,163,90,.16), rgba(201,163,90,.03)); box-shadow: inset 0 0 0 1px rgba(201,163,90,.6), 0 10px 24px rgba(0,0,0,.4); cursor: pointer; }
+    .btn:hover { background: linear-gradient(135deg, rgba(201,163,90,.22), rgba(201,163,90,.06)); box-shadow: inset 0 0 0 1px rgba(201,163,90,.9), 0 10px 24px rgba(0,0,0,.4); }
     .btn:disabled { opacity: .6; cursor: not-allowed; }
     .pie { margin: 24px 0 0; font-size: 13px; color: #d2c6b2; text-align: center; }
     .pie .link { color: #f0cc86; }
