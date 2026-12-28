@@ -19,6 +19,7 @@ import { rolEfectivo, type RolSesion } from '../../core/utils/rol';
 import { VincularModalComponent } from './components/vincular-modal/vincular-modal.component';
 import { SedeCardComponent } from './components/sede-card/sede-card.component';
 import { BackgroundRotatorComponent, FondoRotativo } from '../../auth/background-rotator.component';
+import { FONDOS_BARBERIA } from '../../core/constants/fondos-barberia';
 
 import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
 
@@ -58,7 +59,7 @@ interface CamposEditables {
       
       <!-- Título de la sección -->
       <section class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div class="space-y-2">
+        <div class="space-y-2 page-header-velo">
           <!--
             D05 · el ADMINISTRADOR global no está vinculado a ninguna sede: este
             hub no es su «estado vacío», es su consola de supervisión. El
@@ -197,7 +198,7 @@ interface CamposEditables {
             }
           </div>
           <p class="mt-2 text-[11px] text-zinc-400" aria-live="polite">
-            {{ barberiasVisibles().length }} de {{ sedesBaseFiltro().length }} sedes
+            {{ barberiasVisibles().length }} de {{ sedesBaseFiltro().length }} {{ sedesBaseFiltro().length === 1 ? 'sede' : 'sedes' }}
           </p>
         </section>
       }
@@ -836,12 +837,10 @@ interface CamposEditables {
   `
 })
 export class BarberiasComponent implements OnInit, AfterViewInit {
-  readonly fondosBarberias: FondoRotativo[] = [
-    { src: "img/fondo-sillon.webp", srcset: "img/fondo-sillon-768.webp 768w, img/fondo-sillon.webp 1392w", tint: "rgba(201,163,90,0.12)" },
-    { src: "img/fondo-estacion.webp", srcset: "img/fondo-estacion-768.webp 768w, img/fondo-estacion.webp 1392w", tint: "rgba(201,163,90,0.10)" },
-    { src: "img/fondo-herramientas.webp", srcset: "img/fondo-herramientas-768.webp 768w, img/fondo-herramientas.webp 1392w", tint: "rgba(201,163,90,0.10)" },
-    { src: "img/fondo-hero.webp", srcset: "img/fondo-hero-768.webp 768w, img/fondo-hero.webp 1392w", tint: "rgba(201,163,90,0.14)" },
-  ];
+  readonly fondosBarberias: FondoRotativo[] = FONDOS_BARBERIA.map((fondo, i) => ({
+    ...fondo,
+    tint: ['rgba(201,163,90,0.12)', 'rgba(201,163,90,0.10)', 'rgba(201,163,90,0.10)', 'rgba(201,163,90,0.14)'][i] ?? 'rgba(201,163,90,0.10)',
+  }));
   protected readonly tenantService = inject(TenantService);
   protected readonly authService = inject(AuthService);
   protected readonly miEstado = inject(MiEstadoService);

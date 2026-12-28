@@ -81,7 +81,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
         <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
-            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Límite de D10</p>
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Límite de sedes</p>
             <p class="text-xl sm:text-2xl font-bold text-zinc-300 mt-1">5</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-400">

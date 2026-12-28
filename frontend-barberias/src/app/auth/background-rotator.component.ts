@@ -4,6 +4,9 @@ import { CommonModule } from '@angular/common';
 export interface FondoRotativo {
   src: string;
   srcset?: string;
+  alt?: string;
+  /** Encaje de la foto (object-position); distinto en cada paso. */
+  posicion?: string;
   tint?: string;
 }
 
@@ -19,10 +22,11 @@ export interface FondoRotativo {
             [src]="fondo.src"
             [attr.srcset]="fondo.srcset"
             sizes="100vw"
-            alt=""
+            [alt]="fondo.alt || ''"
             [loading]="i === 0 ? 'eager' : 'lazy'"
             class="scene absolute inset-0 w-full h-full object-cover"
             [class.is-active]="i === indice()"
+            [style.object-position]="fondo.posicion || 'center'"
             [style.--tint]="fondo.tint || 'rgba(201,163,90,0.10)'"
           />
         }
@@ -52,7 +56,7 @@ export interface FondoRotativo {
       opacity: 0;
       filter: blur(8px) brightness(0.85);
       transform: scale(1.02);
-      transition: opacity 2s ease-in-out, filter 2s ease-in-out;
+      transition: opacity 1.2s ease-in-out, filter 1.2s ease-in-out;
       will-change: opacity, filter, transform;
     }
     .scene.is-active {

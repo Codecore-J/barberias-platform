@@ -41,7 +41,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 >
         
         <!-- HERO 3D SECTION SEGÚN ROL -->
-        <section class="home-hero relative text-center max-w-4xl mx-auto px-4 sm:px-6 pt-2 sm:pt-8 pb-4 sm:pb-8 space-y-4 sm:space-y-6"
+        <section class="home-hero page-header-velo page-header-velo--centrado relative text-center max-w-4xl mx-auto px-4 sm:px-6 pt-2 sm:pt-8 pb-4 sm:pb-8 space-y-4 sm:space-y-6"
 >
           
           <!-- ROL: SIN_ROL · estado neutro, nunca disfrazado de CLIENTE. -->

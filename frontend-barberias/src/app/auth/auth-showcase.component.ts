@@ -1,19 +1,30 @@
 import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FONDOS_BARBERIA } from '../core/constants/fondos-barberia';
 
 interface EscenaAuth {
   imagen: string;
+  alt: string;
+  posicion: string;
   titulo: string;
   destacado: string;
   frase: string;
 }
 
-const ESCENAS: EscenaAuth[] = [
-  { imagen: 'img/fondo-sillon.webp', titulo: 'El arte del', destacado: 'buen corte', frase: 'Reserva tu cita en segundos y vuelve a tu silla de siempre.' },
-  { imagen: 'img/fondo-estacion.webp', titulo: 'Tu', destacado: 'silla de siempre', frase: 'Donde el oficio se nota en cada detalle y cada visita.' },
-  { imagen: 'img/fondo-herramientas.webp', titulo: 'Precisión y', destacado: 'oficio', frase: 'Herramientas afiladas, manos expertas, resultados impecables.' },
-  { imagen: 'img/fondo-hero.webp', titulo: 'Reflejo de', destacado: 'estilo', frase: 'Sal con una imagen que hable por ti antes que tus palabras.' },
+/** Textos de cada paso; las fotos, su alt y su encuadre viven en FONDOS_BARBERIA. */
+const TEXTOS_ESCENAS = [
+  { titulo: 'El arte del', destacado: 'buen corte', frase: 'Reserva tu cita en segundos y vuelve a tu silla de siempre.' },
+  { titulo: 'Tu', destacado: 'silla de siempre', frase: 'Donde el oficio se nota en cada detalle y cada visita.' },
+  { titulo: 'Precisión y', destacado: 'oficio', frase: 'Herramientas afiladas, manos expertas, resultados impecables.' },
+  { titulo: 'Reflejo de', destacado: 'estilo', frase: 'Sal con una imagen que hable por ti antes que tus palabras.' },
 ];
+
+const ESCENAS: EscenaAuth[] = FONDOS_BARBERIA.map((fondo, i) => ({
+  imagen: fondo.src,
+  alt: fondo.alt,
+  posicion: fondo.posicion,
+  ...TEXTOS_ESCENAS[i],
+}));
 
 @Component({
   selector: 'app-auth-showcase',
@@ -36,7 +47,13 @@ const ESCENAS: EscenaAuth[] = [
 
       @for (e of escenas; track e.imagen; let i = $index) {
         @if (!reducido() || i === 0) {
-          <div class="foto" [class.is-active]="i === indice()" [style.background-image]="'url(' + e.imagen + ')'"></div>
+          <img
+            class="foto"
+            [src]="e.imagen"
+            [alt]="e.alt"
+            [class.is-active]="i === indice()"
+            [style.object-position]="e.posicion"
+          />
         }
       }
       <div class="velo"></div>
@@ -69,7 +86,7 @@ const ESCENAS: EscenaAuth[] = [
   styles: [`
     :host { display: block; }
     .showcase { position: relative; width: 100%; height: 100%; overflow: hidden; padding: 58px 56px; display: flex; flex-direction: column; justify-content: space-between; background: #0d0c0b; }
-    .foto { position: absolute; inset: -2%; background-size: cover; background-position: center; filter: saturate(1.05) contrast(1.04) brightness(.82); opacity: 0; transition: opacity 1.6s ease-in-out; will-change: opacity, transform; }
+    .foto { position: absolute; inset: -2%; width: 104%; height: 104%; object-fit: cover; filter: saturate(1.05) contrast(1.04) brightness(.82); opacity: 0; transition: opacity 1.2s ease-in-out; will-change: opacity, transform; }
     .foto.is-active { opacity: 1; animation: zoom 20s ease-in-out infinite alternate; }
     @keyframes zoom { from { transform: scale(1); } to { transform: scale(1.07); } }
     .velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,12,11,.55) 0%, rgba(13,12,11,.18) 30%, rgba(13,12,11,.62) 62%, rgba(13,12,11,.97) 100%), radial-gradient(70% 60% at 60% 30%, transparent 30%, rgba(13,12,11,.72) 100%); }

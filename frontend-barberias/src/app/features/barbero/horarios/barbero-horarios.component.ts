@@ -263,7 +263,7 @@ const SEMANA_POR_DEFECTO = [
                       <div class="space-y-1">
                         <label
                           [for]="'inicio-' + i"
-                          class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
+                          class="lg:hidden text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                         >
                           Entrada
                         </label>
@@ -271,13 +271,14 @@ const SEMANA_POR_DEFECTO = [
                           type="time"
                           [id]="'inicio-' + i"
                           formControlName="horaInicio"
+                          aria-label="Hora de entrada"
                           class="w-full bg-zinc-900/70 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                         />
                       </div>
                       <div class="space-y-1">
                         <label
                           [for]="'fin-' + i"
-                          class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
+                          class="lg:hidden text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                         >
                           Salida
                         </label>
@@ -285,6 +286,7 @@ const SEMANA_POR_DEFECTO = [
                           type="time"
                           [id]="'fin-' + i"
                           formControlName="horaFin"
+                          aria-label="Hora de salida"
                           class="w-full bg-zinc-900/70 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                         />
                       </div>
@@ -474,8 +476,8 @@ export class BarberoHorariosComponent implements OnInit {
     return this.fb.group({
       diaSemana: [dia.diaSemana],
       esDiaLibre: [libre],
-      horaInicio: [this.normalizarHora(dia.horaInicio) || '09:00', [Validators.required]],
-      horaFin: [this.normalizarHora(dia.horaFin) || '18:00', [Validators.required]],
+      horaInicio: [libre ? '' : (this.normalizarHora(dia.horaInicio) || '09:00'), [Validators.required]],
+      horaFin: [libre ? '' : (this.normalizarHora(dia.horaFin) || '18:00'), [Validators.required]],
       tieneDescanso: [Boolean(inicioDescanso && finDescanso)],
       horaInicioDescanso: [inicioDescanso],
       horaFinDescanso: [finDescanso],
@@ -553,6 +555,9 @@ export class BarberoHorariosComponent implements OnInit {
       grupo.get('tieneDescanso')?.setValue(false);
       grupo.get('horaInicioDescanso')?.setValue('');
       grupo.get('horaFinDescanso')?.setValue('');
+      // Un día libre no muestra horas: se vacían al apagarlo.
+      grupo.get('horaInicio')?.setValue('');
+      grupo.get('horaFin')?.setValue('');
     } else {
       if (!grupo.get('horaInicio')?.value) grupo.get('horaInicio')?.setValue('09:00');
       if (!grupo.get('horaFin')?.value) grupo.get('horaFin')?.setValue('18:00');

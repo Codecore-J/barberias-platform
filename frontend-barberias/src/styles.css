@@ -1277,3 +1277,28 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
   color: #0a0a0c;
   border-color: #f59e0b;
 }
+
+/* Velo oscuro en degradado detrás de las cabeceras que van sobre la foto. */
+.page-header-velo {
+  position: relative;
+  isolation: isolate;
+}
+.page-header-velo::before {
+  content: '';
+  position: absolute;
+  inset: -0.85rem -0.75rem;
+  z-index: -1;
+  border-radius: 1.25rem;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgba(9, 9, 11, 0.94) 0%, rgba(9, 9, 11, 0.82) 45%, rgba(9, 9, 11, 0.35) 78%, rgba(9, 9, 11, 0) 100%);
+}
+.page-header-velo--centrado::before {
+  background: radial-gradient(75% 100% at 50% 45%, rgba(9, 9, 11, 0.92) 0%, rgba(9, 9, 11, 0.72) 55%, rgba(9, 9, 11, 0) 100%);
+}
+
+/* Tarjeta con fondo opaco extra para pantallas con foto de fondo (Mis Citas). */
+.card-solida {
+  background:
+    linear-gradient(#141210, #141210) padding-box,
+    linear-gradient(135deg, rgba(212, 175, 55, 0.70), rgba(212, 175, 55, 0.20) 50%, rgba(212, 175, 55, 0.70)) border-box;
+}

@@ -25,7 +25,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
   template: `
     <div class="space-y-8 pb-12 max-w-5xl mx-auto">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-20">
-        <div class="space-y-1">
+        <div class="space-y-1 page-header-velo">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
             <i class="pi pi-shield text-xs"></i>
             <span>Antecedentes · solicitud</span>

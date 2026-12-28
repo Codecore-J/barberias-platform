@@ -175,7 +175,7 @@ interface CitaConfirmada {
         <div [hidden]="currentStep() !== 1" class="w-full">
 
           <div class="space-y-6">
-            <div>
+            <div class="page-header-velo">
               <h3 class="text-2xl font-bold text-white mb-1">
                 ¿Qué te vas a hacer?
                 <span class="gold-gradient-text">{{ tenantService.nombreBarberiaActiva() }}</span>
@@ -301,11 +301,11 @@ interface CitaConfirmada {
               }
 
               @if (!categoriaSeleccionadaId()) {
-                <p class="text-zinc-400 text-sm italic text-center py-6">
+                <p class="rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-6 text-zinc-100 text-sm italic text-center">
                   Selecciona una categoría para ver los barberos que la ofrecen.
                 </p>
               } @else if (!barberoSeleccionadoId()) {
-                <p class="text-zinc-400 text-sm italic text-center py-6">
+                <p class="rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-6 text-zinc-100 text-sm italic text-center">
                   Elige un barbero para ver sus servicios.
                 </p>
               }
