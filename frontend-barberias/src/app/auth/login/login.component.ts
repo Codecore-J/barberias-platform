@@ -10,7 +10,8 @@ import { mensajeDeError } from '../../core/utils/error-message';
 import { API_URL } from '../../core/constants/api.constants';
 
 import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
-import { BackgroundRotatorComponent, FondoRotativo } from '../background-rotator.component';
+import { AuthShowcaseComponent } from '../auth-showcase.component';
+import { AuthBackdropComponent } from '../auth-backdrop.component';
 
 /**
  * T-26 · a partir de aquí la espera deja de parecer un cuelgue.
@@ -38,88 +39,60 @@ const SONDA_LIMITE_MS = 90_000;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent, BackgroundRotatorComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalShellComponent, AuthShowcaseComponent, AuthBackdropComponent],
   template: `
-    <div class="relative min-h-screen bg-[#0d0c0b] text-[#ece4d4] font-sans">
+    <div class="relative min-h-screen grid min-[820px]:grid-cols-[52%_48%] bg-[#0d0c0b] text-[#ece4d4] font-sans">
 
-      <!-- Fondo difuminado para móvil (<820px) -->
+      <app-auth-showcase class="hidden min-[820px]:block"></app-auth-showcase>
+
+      <!-- Móvil: fondo rotatorio simple -->
       <div class="absolute inset-0 min-[820px]:hidden">
-        <app-background-rotator [fondos]="fondos" class="block absolute inset-0"></app-background-rotator>
-        <div class="absolute inset-0 bg-gradient-to-b from-[#0d0c0b]/80 to-[#0d0c0b]/95"></div>
-        <div class="absolute inset-0 backdrop-blur-sm"></div>
+        <app-auth-showcase class="block absolute inset-0"></app-auth-showcase>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#0d0c0b]/70 to-[#0d0c0b]/95"></div>
       </div>
 
-      <div class="relative z-10 grid min-h-screen min-[820px]:grid-cols-2">
+      <section class="relative der-panel flex items-center justify-center px-6 py-10 min-[820px]:px-12 overflow-hidden">
+        <app-auth-backdrop></app-auth-backdrop>
+        <div class="der-line"></div>
 
-        <!-- Panel de marca (izquierda) -->
-        <section class="hidden min-[820px]:relative min-[820px]:flex min-[820px]:flex-col min-[820px]:justify-between min-[820px]:p-14 overflow-hidden">
-          <app-background-rotator [fondos]="fondos" class="block absolute inset-0"></app-background-rotator>
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0d0c0b]/95 via-[#0d0c0b]/40 to-[#0d0c0b]/20"></div>
-          <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#0d0c0b]/30"></div>
+        <div class="marco">
+          <div class="filete"></div>
+          <div class="filete2"></div>
+          <div class="mc a"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
+          <div class="mc b"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
+          <div class="mc c"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
+          <div class="mc d"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
 
-          <div class="relative z-10">
-            <div class="inline-flex items-center justify-center w-20 h-20 border border-[#c9a35a]/70 bg-[#0d0c0b]/95">
-              <img src="img/brand/logo-256.png" alt="Imperial Barbers" class="w-12 h-12 object-contain" />
-            </div>
-          </div>
-
-          <div class="relative z-10 space-y-4">
-            <h1 class="font-display text-6xl leading-none text-[#f1d89a]">Imperial Barbers</h1>
-            <p class="font-display italic text-lg text-[#ece4d4]/90 max-w-md">
-              Un lugar con historia, criterio y oficio.
-            </p>
-          </div>
-
-          <div class="relative z-10">
-            <p class="uppercase tracking-[0.35em] text-xs text-[#b7a894]">
-              Acceso reservado · Est. 2026
-            </p>
-          </div>
-        </section>
-
-        <!-- Panel de acceso (derecha) -->
-        <section class="flex items-center justify-center px-6 py-10 min-[820px]:px-16">
-          <div class="w-full max-w-md space-y-10">
-
-            <div class="space-y-2">
-              <p class="uppercase tracking-[0.35em] text-xs text-[#b7a894]">Acceso</p>
-              <h2 class="font-display text-4xl text-[#f1d89a]">Bienvenido de vuelta</h2>
-              <p class="font-display italic text-sm text-[#b7a894]">Ingresa a tu cuenta para continuar.</p>
-            </div>
+          <div class="cont">
+            <p class="sec">Acceso privado</p>
+            <h2>Bienvenido de vuelta</h2>
+            <p class="sub">Ingresa a tu cuenta para continuar.</p>
 
             @if (!showRecoveryModal()) {
-            <form id="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="space-y-7">
+            <form id="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
 
-              <div class="space-y-2 group">
-                <label for="correo" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Correo electrónico</label>
-                <div class="relative">
-                  <input id="correo" name="correo" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"
-                         formControlName="correo" placeholder="tu@correo.com"
-                         class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
-                </div>
-              </div>
+              <label>
+                <span class="cap">Correo electrónico</span>
+                <input id="correo" name="correo" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"
+                       formControlName="correo" placeholder="tu@correo.com"
+                       class="v" [class.ph]="!loginForm.get('correo')?.value" />
+              </label>
 
-              <div class="space-y-2 group">
-                <label for="password" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Contraseña</label>
-                <div class="relative">
+              <label>
+                <span class="cap">Contraseña</span>
+                <span class="v">
                   <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password"
                          formControlName="password" placeholder="••••••••"
-                         class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 pr-10 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
-                  <button type="button" (click)="showPassword.set(!showPassword())" aria-label="Mostrar u ocultar contraseña"
-                          class="absolute right-0 top-1/2 -translate-y-1/2 text-[#b7a894] hover:text-[#c9a35a] focus:outline-none">
+                         class="v-input" />
+                  <button type="button" (click)="showPassword.set(!showPassword())" aria-label="Mostrar u ocultar contraseña" class="ojo">
                     <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
                   </button>
-                </div>
-              </div>
+                </span>
+              </label>
 
-              <div class="flex items-center justify-between text-xs">
-                <label class="flex items-center gap-2 text-[#cdbfa8] cursor-pointer">
-                  <input type="checkbox" class="accent-[#c9a35a]" />
-                  <span>Mantener la sesión</span>
-                </label>
-                <button type="button" (click)="openRecoveryModal()" class="text-[#c9a35a] hover:text-[#f1d89a] transition-colors">
-                  ¿Olvidaste tu contraseña?
-                </button>
+              <div class="fila">
+                <span class="chk"><i></i>Mantener la sesión</span>
+                <button type="button" (click)="openRecoveryModal()" class="link">¿Olvidaste tu contraseña?</button>
               </div>
 
               @if (authService.authState().error) {
@@ -146,12 +119,9 @@ const SONDA_LIMITE_MS = 90_000;
 
               <button type="submit"
                       [disabled]="authService.authState().isLoading || servidorDespertando() || servidorNoDisponible()"
-                      class="btn btn-primary btn-acceso w-full py-3.5 text-sm uppercase tracking-[0.3em] font-sans">
-                @if (authService.authState().isLoading) {
-                  <i class="pi pi-spin pi-spinner mr-2"></i> Ingresando...
-                } @else {
-                  Iniciar sesión <i class="pi pi-arrow-right ml-2"></i>
-                }
+                      class="btn">
+                <b>@if (authService.authState().isLoading) { Ingresando... } @else { Iniciar sesión }</b>
+                <b>→</b>
               </button>
 
               @if (esModoDesarrollo) {
@@ -165,129 +135,134 @@ const SONDA_LIMITE_MS = 90_000;
                 </div>
               }
 
-              <div class="text-center space-y-3 pt-2">
-                <p class="text-sm text-[#b7a894]">
-                  ¿No tienes una cuenta?
-                  <a routerLink="/auth/register" [queryParams]="queryParamsDelRetorno" class="text-[#c9a35a] hover:text-[#f1d89a] ml-1">Solicitar acceso</a>
-                </p>
-              </div>
+              <p class="pie">¿No tienes una cuenta? <a routerLink="/auth/register" class="link">Regístrate aquí</a></p>
+              <p class="legal">Al continuar aceptas los términos del servicio y la política de privacidad de Imperial Barbers.</p>
             </form>
             }
-            </div>
-        </section>
-      </div>
+
+            @if (showRecoveryModal()) {
+              <app-modal-shell
+                [visible]="showRecoveryModal()"
+                titulo="Recuperar Contraseña"
+                [subtitulo]="
+                  recoveryStep() === 1
+                    ? 'Ingresa tu correo para recibir un enlace/token de restablecimiento.'
+                    : 'Ingresa el token recibido y tu nueva contraseña.'
+                "
+                icono="pi pi-key"
+                [cerrarBloqueado]="isRecoveryLoading()"
+                (cerrar)="closeRecoveryModal()">
+                @if (showRecoveryModal()) {
+                  @if (recoverySuccessMsg()) {
+                    <div class="mb-4 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 flex items-center gap-2">
+                      <i class="pi pi-check-circle text-base"></i> {{ recoverySuccessMsg() }}
+                    </div>
+                  }
+                  @if (recoveryErrorMsg()) {
+                    <div class="mb-4 text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl p-3 flex items-center gap-2">
+                      <i class="pi pi-exclamation-triangle text-base"></i> {{ recoveryErrorMsg() }}
+                    </div>
+                  }
+                  @if (recoveryStep() === 1) {
+                    <form id="recovery-form" [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()" novalidate class="space-y-4">
+                      <div class="space-y-1.5">
+                        <label for="recoveryEmail" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Correo Electrónico</label>
+                        <input id="recoveryEmail" type="email" name="correo" autocomplete="email" formControlName="correo" placeholder="tu@correo.com"
+                               class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm">
+                      </div>
+                      <button type="submit" [disabled]="forgotForm.invalid || isRecoveryLoading()"
+                              class="btn btn-primary btn-acceso w-full py-3.5 text-sm uppercase tracking-[0.3em] font-sans">
+                        @if (isRecoveryLoading()) {
+                          <i class="pi pi-spin pi-spinner"></i> Enviando...
+                        } @else {
+                          Enviar Instrucciones <i class="pi pi-arrow-right"></i>
+                        }
+                      </button>
+                      <div class="text-center pt-2">
+                        <button type="button" (click)="goToStep(2)" class="text-xs text-zinc-400 hover:text-amber-400 transition-colors cursor-pointer">
+                          ¿Ya tienes un token de recuperación? Ingresar aquí
+                        </button>
+                      </div>
+                    </form>
+                  } @else {
+                    <form id="recovery-reset-form" [formGroup]="resetForm" (ngSubmit)="onResetSubmit()" novalidate class="space-y-4">
+                      <div class="space-y-1.5">
+                        <label for="recoveryToken" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Token de Recuperación</label>
+                        <input id="recoveryToken" type="text" name="token" autocomplete="one-time-code" formControlName="token" placeholder="Pega el token aquí"
+                               class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm font-mono">
+                        @if (tokenIncompleto) {
+                          <p class="text-[11px] text-amber-300 flex items-center gap-1.5" role="alert">
+                            <i class="pi pi-info-circle"></i>
+                            El token tiene {{ resetForm.get('token')?.value?.length ?? 0 }} caracteres y necesita
+                            al menos 10.
+                          </p>
+                        } @else {
+                          <p class="text-[11px] text-zinc-400">Pega el token completo que recibiste por correo.</p>
+                        }
+                      </div>
+                      <div class="space-y-1.5">
+                        <label for="recoveryNewPassword" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Nueva Contraseña (mín. 8 caracteres)</label>
+                        <input id="recoveryNewPassword" type="password" name="newPassword" autocomplete="new-password" formControlName="newPassword" placeholder="••••••••"
+                               class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm">
+                      </div>
+                      <button type="submit" [disabled]="resetForm.invalid || isRecoveryLoading()"
+                              class="w-full py-3.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-md hover:shadow-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer mt-2">
+                        @if (isRecoveryLoading()) {
+                          <i class="pi pi-spin pi-spinner"></i> Actualizando...
+                        } @else {
+                          Restablecer Contraseña <i class="pi pi-check"></i>
+                        }
+                      </button>
+                      <div class="text-center pt-2">
+                        <button type="button" (click)="goToStep(1)" class="text-xs text-zinc-400 hover:text-amber-400 transition-colors cursor-pointer">
+                          ← Volver a solicitar token
+                        </button>
+                      </div>
+                    </form>
+                  }
+                }
+              </app-modal-shell>
+            }
+          </div>
+        </div>
+      </section>
     </div>
-
-        <!-- Modal de Recuperación de Contraseña (SEC-01) -->
-        <app-modal-shell
-          [visible]="showRecoveryModal()"
-          titulo="Recuperar Contraseña"
-          [subtitulo]="
-            recoveryStep() === 1
-              ? 'Ingresa tu correo para recibir un enlace/token de restablecimiento.'
-              : 'Ingresa el token recibido y tu nueva contraseña.'
-          "
-          icono="pi pi-key"
-          [cerrarBloqueado]="isRecoveryLoading()"
-          (cerrar)="closeRecoveryModal()">
-          @if (showRecoveryModal()) {
-              @if (recoverySuccessMsg()) {
-                <div class="mb-4 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 flex items-center gap-2">
-                  <i class="pi pi-check-circle text-base"></i> {{ recoverySuccessMsg() }}
-                </div>
-              }
-
-              @if (recoveryErrorMsg()) {
-                <div class="mb-4 text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl p-3 flex items-center gap-2">
-                  <i class="pi pi-exclamation-triangle text-base"></i> {{ recoveryErrorMsg() }}
-                </div>
-              }
-
-              @if (recoveryStep() === 1) {
-                <form id="recovery-form" [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()" novalidate class="space-y-4">
-                  <div class="space-y-1.5">
-                    <label for="recoveryEmail" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Correo Electrónico</label>
-                    <input id="recoveryEmail" type="email" name="correo" autocomplete="email" formControlName="correo" placeholder="tu@correo.com"
-                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm">
-                  </div>
-
-                  <button type="submit" [disabled]="forgotForm.invalid || isRecoveryLoading()"
-                          class="btn btn-primary btn-acceso w-full py-3.5 text-sm uppercase tracking-[0.3em] font-sans">
-                    @if (isRecoveryLoading()) {
-                      <i class="pi pi-spin pi-spinner"></i> Enviando...
-                    } @else {
-                      Enviar Instrucciones <i class="pi pi-arrow-right"></i>
-                    }
-                  </button>
-
-                  <div class="text-center pt-2">
-                    <button type="button" (click)="goToStep(2)" class="text-xs text-zinc-400 hover:text-amber-400 transition-colors cursor-pointer">
-                      ¿Ya tienes un token de recuperación? Ingresar aquí
-                    </button>
-                  </div>
-                </form>
-              } @else {
-                <form id="recovery-reset-form" [formGroup]="resetForm" (ngSubmit)="onResetSubmit()" novalidate class="space-y-4">
-                  <div class="space-y-1.5">
-                    <label for="recoveryToken" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Token de Recuperación</label>
-                    <input id="recoveryToken" type="text" name="token" autocomplete="one-time-code" formControlName="token" placeholder="Pega el token aquí"
-                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm font-mono">
-                    <!--
-                      T-28 · el validador exige 10 caracteres y el botón se
-                      deshabilita sin decir por qué: el usuario con un token
-                      corto se quedaba sin pistas. El aviso aparece en cuanto
-                      hay algo escrito pero aún no llega al mínimo.
-                    -->
-                    @if (tokenIncompleto) {
-                      <p class="text-[11px] text-amber-300 flex items-center gap-1.5" role="alert">
-                        <i class="pi pi-info-circle"></i>
-                        El token tiene {{ resetForm.get('token')?.value?.length ?? 0 }} caracteres y necesita
-                        al menos 10.
-                      </p>
-                    } @else {
-                      <p class="text-[11px] text-zinc-400">Pega el token completo que recibiste por correo.</p>
-                    }
-                  </div>
-
-                  <div class="space-y-1.5">
-                    <label for="recoveryNewPassword" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Nueva Contraseña (mín. 8 caracteres)</label>
-                    <input id="recoveryNewPassword" type="password" name="newPassword" autocomplete="new-password" formControlName="newPassword" placeholder="••••••••"
-                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm">
-                  </div>
-
-                  <button type="submit" [disabled]="resetForm.invalid || isRecoveryLoading()"
-                          class="w-full py-3.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-md hover:shadow-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer mt-2">
-                    @if (isRecoveryLoading()) {
-                      <i class="pi pi-spin pi-spinner"></i> Actualizando...
-                    } @else {
-                      Restablecer Contraseña <i class="pi pi-check"></i>
-                    }
-                  </button>
-
-                  <div class="text-center pt-2">
-                    <button type="button" (click)="goToStep(1)" class="text-xs text-zinc-400 hover:text-amber-400 transition-colors cursor-pointer">
-                      ← Volver a solicitar token
-                    </button>
-                  </div>
-                </form>
-              }
-          }
-        </app-modal-shell>
   `,
   styles: [`
-    .animate-fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .animate-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
-    @keyframes fadeInUp {
-      0% { opacity: 0; transform: translateY(30px) scale(0.95); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes shake {
-      10%, 90% { transform: translate3d(-1px, 0, 0); }
-      20%, 80% { transform: translate3d(2px, 0, 0); }
-      30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
-      40%, 60% { transform: translate3d(3px, 0, 0); }
-    }
-  `]
+    .der-panel { background: radial-gradient(110% 85% at 100% 0%, #3a2c18 0%, #1c160f 38%, #0b0a09 78%); }
+    .der-line { position: absolute; left: 0; top: 8%; bottom: 8%; width: 1px; background: linear-gradient(180deg, transparent, rgba(201,163,90,.5), transparent); z-index: 2; pointer-events: none; }
+    .marco { position: relative; width: 100%; max-width: 470px; padding: 54px 50px 46px; border-radius: 4px; background: linear-gradient(158deg, rgba(30,26,21,.94), rgba(15,13,11,.97)); box-shadow: 0 44px 90px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06); z-index: 2; }
+    .filete { position: absolute; inset: 0; border-radius: 4px; pointer-events: none; background: linear-gradient(#0d0c0b,#0d0c0b) padding-box, linear-gradient(135deg, #f6e2b0, rgba(201,163,90,.35) 28%, rgba(201,163,90,.06) 50%, rgba(201,163,90,.35) 72%, #f6e2b0) border-box; border: 1px solid transparent; }
+    .filete2 { position: absolute; inset: 9px; border: 1px solid rgba(201,163,90,.28); border-radius: 2px; pointer-events: none; }
+    .mc { position: absolute; width: 34px; height: 34px; pointer-events: none; }
+    .mc svg { width: 100%; height: 100%; }
+    .mc.a { top: -2px; left: -2px; }
+    .mc.b { top: -2px; right: -2px; transform: scaleX(-1); }
+    .mc.c { bottom: -2px; left: -2px; transform: scaleY(-1); }
+    .mc.d { bottom: -2px; right: -2px; transform: scale(-1,-1); }
+    .cont { position: relative; z-index: 2; }
+    .sec { font-size: 10px; letter-spacing: .34em; color: #d9b569; text-transform: uppercase; margin: 0 0 14px; display: flex; align-items: center; gap: 12px; }
+    .sec::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, rgba(201,163,90,.55), transparent); }
+    .marco h2 { font-family: Georgia, serif; font-weight: 400; font-size: 40px; line-height: 1.1; margin: 0; color: #fdf9ef; }
+    .sub { font-family: Georgia, serif; font-style: italic; color: #dccfba; font-size: 16px; margin: 10px 0 32px; }
+    label { display: block; margin: 0 0 22px; }
+    .cap { font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: #c5b7a1; display: block; margin-bottom: 3px; }
+    .v { font-family: Georgia, serif; font-style: italic; font-size: 18px; color: #faf5ea; border-bottom: 1px solid #6a5c46; padding: 6px 2px 11px; display: flex; justify-content: space-between; align-items: center; }
+    .v.ph { color: #b3a58e; }
+    .v-input { flex: 1; background: transparent; border: 0; outline: none; font: inherit; color: inherit; padding: 0; }
+    .v-input::placeholder { color: #b3a58e; }
+    .ojo { font-style: normal; font-family: Arial; font-size: 13px; color: #d9b569; background: none; border: 0; cursor: pointer; }
+    .fila { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 28px; font-size: 13px; }
+    .fila .chk { display: flex; gap: 10px; align-items: center; color: #e9dfce; }
+    .fila .chk i { width: 16px; height: 16px; border: 1px solid #a5967e; border-radius: 3px; display: inline-block; }
+    .fila .link { color: #f0cc86; text-decoration: none; background: none; border: 0; cursor: pointer; font: inherit; }
+    .btn { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 1px solid #c9a35a; background: linear-gradient(90deg, #c9a35a 0%, #e8c479 100%); color: #1b1408; border-radius: 3px; padding: 17px 22px; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; font-weight: 700; cursor: pointer; box-shadow: 0 10px 26px rgba(201,163,90,.22); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .pie { margin: 24px 0 0; font-size: 13px; color: #d2c6b2; text-align: center; }
+    .pie .link { color: #f0cc86; }
+    .legal { margin: 22px 0 0; font-size: 11px; color: #a99c88; line-height: 1.7; text-align: center; }
+    @media (max-width: 820px) { .marco { padding: 40px 26px 32px; } .marco h2 { font-size: 33px; } }
+  `],
 })
 export class LoginComponent {
   private fb = inject(FormBuilder);
@@ -315,13 +290,6 @@ export class LoginComponent {
    * mostrarlas en producción ofrecía credenciales que siempre daban 401.
    */
   readonly esModoDesarrollo = isDevMode();
-
-  readonly fondos: FondoRotativo[] = [
-    { src: 'img/fondo-sillon.webp', srcset: 'img/fondo-sillon-768.webp 768w, img/fondo-sillon.webp 1392w' },
-    { src: 'img/fondo-estacion.webp', srcset: 'img/fondo-estacion-768.webp 768w, img/fondo-estacion.webp 1392w' },
-    { src: 'img/fondo-herramientas.webp', srcset: 'img/fondo-herramientas-768.webp 768w, img/fondo-herramientas.webp 1392w' },
-    { src: 'img/fondo-hero.webp', srcset: 'img/fondo-hero-768.webp 768w, img/fondo-hero.webp 1392w' },
-  ];
 
   showPassword = signal(false);
   showRecoveryModal = signal(false);

@@ -5,7 +5,8 @@ import type { Observable } from 'rxjs';
 import type { SendOtpResponseDto } from '../interfaces/auth.interface';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
-import { BackgroundRotatorComponent, FondoRotativo } from '../background-rotator.component';
+import { AuthShowcaseComponent } from '../auth-showcase.component';
+import { AuthBackdropComponent } from '../auth-backdrop.component';
 import { PARAM_RETURN_URL, returnUrlSeguro } from '../../core/utils/return-url.util';
 import { mensajeDeError } from '../../core/utils/error-message';
 
@@ -30,85 +31,58 @@ import { mensajeDeError } from '../../core/utils/error-message';
 @Component({
   selector: 'app-verify-otp',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, BackgroundRotatorComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, AuthShowcaseComponent, AuthBackdropComponent],
   template: `
-    <div class="relative min-h-screen bg-[#0d0c0b] text-[#ece4d4] font-sans">
+    <div class="relative min-h-screen grid min-[820px]:grid-cols-[52%_48%] bg-[#0d0c0b] text-[#ece4d4] font-sans">
 
-      <!-- Fondo difuminado para móvil (<820px) -->
+      <app-auth-showcase class="hidden min-[820px]:block"></app-auth-showcase>
       <div class="absolute inset-0 min-[820px]:hidden">
-        <app-background-rotator [fondos]="fondos" class="block absolute inset-0"></app-background-rotator>
-        <div class="absolute inset-0 bg-gradient-to-b from-[#0d0c0b]/80 to-[#0d0c0b]/95"></div>
-        <div class="absolute inset-0 backdrop-blur-sm"></div>
+        <app-auth-showcase class="block absolute inset-0"></app-auth-showcase>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#0d0c0b]/70 to-[#0d0c0b]/95"></div>
       </div>
 
-      <div class="relative z-10 grid min-h-screen min-[820px]:grid-cols-2">
+      <section class="relative der-panel flex items-center justify-center px-6 py-10 min-[820px]:px-12 overflow-hidden">
+        <app-auth-backdrop></app-auth-backdrop>
+        <div class="der-line"></div>
 
-        <!-- Panel de marca (izquierda) -->
-        <section class="hidden min-[820px]:relative min-[820px]:flex min-[820px]:flex-col min-[820px]:justify-between min-[820px]:p-14 overflow-hidden">
-          <app-background-rotator [fondos]="fondos" class="block absolute inset-0"></app-background-rotator>
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0d0c0b]/95 via-[#0d0c0b]/40 to-[#0d0c0b]/20"></div>
-          <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#0d0c0b]/30"></div>
+        <div class="marco">
+          <div class="filete"></div>
+          <div class="filete2"></div>
+          <div class="mc a"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
+          <div class="mc b"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
+          <div class="mc c"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
+          <div class="mc d"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
 
-          <div class="relative z-10">
-            <div class="inline-flex items-center justify-center w-20 h-20 border border-[#c9a35a]/70 bg-[#0d0c0b]/95">
-              <img src="img/brand/logo-256.png" alt="Imperial Barbers" class="w-12 h-12 object-contain" />
-            </div>
-          </div>
-
-          <div class="relative z-10 space-y-4">
-            <h1 class="font-display text-6xl leading-none text-[#f1d89a]">Imperial Barbers</h1>
-            <p class="font-display italic text-lg text-[#ece4d4]/90 max-w-md">
-              Verifica tu correo y entra.
+          <div class="cont">
+            <p class="sec">Verificación</p>
+            <h2>Verificar correo</h2>
+            <p class="sub">
+              Ingresa el código de 6 dígitos que enviamos por correo
+              @if (authService.authState().user?.correo; as correo) {
+                <span class="block text-[#c9a35a] font-semibold mt-1 break-all">{{ correo }}</span>
+              }
             </p>
-          </div>
 
-          <div class="relative z-10">
-            <p class="uppercase tracking-[0.35em] text-xs text-[#b7a894]">
-              Acceso reservado · Est. 2026
-            </p>
-          </div>
-        </section>
+            <form [formGroup]="codigoForm" (ngSubmit)="verificar()" novalidate>
 
-        <!-- Panel de acceso (derecha) -->
-        <section class="flex items-center justify-center px-6 py-10 min-[820px]:px-16">
-          <div class="w-full max-w-md space-y-8">
-
-            <div class="space-y-2">
-              <p class="uppercase tracking-[0.35em] text-xs text-[#b7a894]">Verificación</p>
-              <h2 class="font-display text-4xl text-[#f1d89a]">Verificar correo</h2>
-              <p class="font-display italic text-sm text-[#b7a894]">
-                Ingresa el código de 6 dígitos que enviamos por correo
-                @if (authService.authState().user?.correo; as correo) {
-                  <span class="block text-[#c9a35a] font-semibold mt-1 break-all">{{ correo }}</span>
-                }
-              </p>
-            </div>
-
-            <form [formGroup]="codigoForm" (ngSubmit)="verificar()" novalidate class="space-y-6">
-
-              <div class="space-y-2 group">
-                <label for="codigo" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Código de verificación</label>
+              <label>
+                <span class="cap">Código de verificación</span>
                 <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
                        formControlName="codigo" placeholder="000000"
                        (input)="soloDigitos($event)"
-                       class="w-full text-center tracking-[0.6em] text-2xl font-bold bg-transparent border-0 border-b border-[#3a3329] py-4 px-0 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
-              </div>
+                       class="v-input-line text-center tracking-[0.6em] text-2xl font-bold" />
+              </label>
 
               @if (error()) {
                 <p class="font-display italic text-sm text-[#d08a74]">{{ error() }}</p>
               }
-
               @if (aviso()) {
                 <p class="font-display italic text-sm text-emerald-400">{{ aviso() }}</p>
               }
 
-              <button type="submit" [disabled]="codigoForm.invalid || verificando()"
-                      class="btn btn-primary btn-acceso w-full py-3.5 text-sm uppercase tracking-[0.3em] font-sans">
-                @if (verificando()) {
-                  <i class="pi pi-spin pi-spinner mr-2"></i> Verificando...
-                } @else {
-                  Verificar <i class="pi pi-check ml-2"></i>
-                }
+              <button type="submit" [disabled]="codigoForm.invalid || verificando()" class="btn">
+                <b>@if (verificando()) { Verificando... } @else { Verificar }</b>
+                <b>→</b>
               </button>
 
               <div class="flex items-center justify-between text-xs">
@@ -125,72 +99,79 @@ import { mensajeDeError } from '../../core/utils/error-message';
                 <a routerLink="/auth/login" class="text-[#b7a894] hover:text-[#ece4d4] transition-colors">Cambiar de cuenta</a>
               </div>
 
-            </form>
-
-            <!-- Cambio de correo -->
-            <div class="border-t border-[#3a3329] pt-4">
-              @if (!mostrandoCambio()) {
-                <button type="button" (click)="abrirCambio()"
-                        class="w-full text-xs text-[#b7a894] hover:text-[#c9a35a] transition-colors underline-offset-4 hover:underline">
-                  ¿Te equivocaste de correo?
-                  <span class="font-bold text-[#c9a35a]">Cambiar correo electrónico</span>
-                </button>
-              } @else {
-                <form id="cambio-contacto-form" [formGroup]="contactoForm" (ngSubmit)="guardarContacto()" novalidate class="space-y-4">
-                  <div class="space-y-2 group">
-                    <label for="nuevoCorreo" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Nuevo correo electrónico</label>
-                    <input id="nuevoCorreo" name="nuevoCorreo" type="email" autocomplete="email"
-                           formControlName="correo" placeholder="tu@correo.com"
-                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
-                    @if (contactoForm.get('correo')?.invalid && contactoForm.get('correo')?.touched) {
-                      <p class="font-display italic text-xs text-[#d08a74]">Escribe un correo electrónico válido.</p>
-                    }
-                  </div>
-
-                  <div class="flex gap-2">
-                    <button type="submit" [disabled]="contactoForm.invalid || cambiando()"
-                            class="flex-1 py-3 rounded-xl font-bold text-xs text-[#0a0a0c] gold-gradient-bg disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
-                      @if (cambiando()) {
-                        <i class="pi pi-spin pi-spinner"></i> Actualizando...
-                      } @else {
-                        Guardar y enviar código
+              <div class="border-t border-[#3a3329] pt-4">
+                @if (!mostrandoCambio()) {
+                  <button type="button" (click)="abrirCambio()"
+                          class="w-full text-xs text-[#b7a894] hover:text-[#c9a35a] transition-colors underline-offset-4 hover:underline">
+                    ¿Te equivocaste de correo?
+                    <span class="font-bold text-[#c9a35a]">Cambiar correo electrónico</span>
+                  </button>
+                } @else {
+                  <form id="cambio-contacto-form" [formGroup]="contactoForm" (ngSubmit)="guardarContacto()" novalidate class="space-y-4">
+                    <label>
+                      <span class="cap">Nuevo correo electrónico</span>
+                      <input id="nuevoCorreo" name="nuevoCorreo" type="email" autocomplete="email"
+                             formControlName="correo" placeholder="tu@correo.com"
+                             class="v-input-line" />
+                      @if (contactoForm.get('correo')?.invalid && contactoForm.get('correo')?.touched) {
+                        <p class="font-display italic text-xs text-[#d08a74]">Escribe un correo electrónico válido.</p>
                       }
-                    </button>
-                    <button type="button" (click)="cancelarCambio()" [disabled]="cambiando()"
-                            class="px-4 py-3 rounded-xl font-bold text-xs text-[#ece4d4] border border-[#3a3329] hover:border-[#c9a35a] disabled:opacity-50 transition-colors">
-                      Cancelar
-                    </button>
-                  </div>
-                </form>
-              }
-            </div>
+                    </label>
+                    <div class="flex gap-2">
+                      <button type="submit" [disabled]="contactoForm.invalid || cambiando()"
+                              class="flex-1 py-3 rounded-xl font-bold text-xs text-[#0a0a0c] gold-gradient-bg disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+                        @if (cambiando()) {
+                          <i class="pi pi-spin pi-spinner"></i> Actualizando...
+                        } @else {
+                          Guardar y enviar código
+                        }
+                      </button>
+                      <button type="button" (click)="cancelarCambio()" [disabled]="cambiando()"
+                              class="px-4 py-3 rounded-xl font-bold text-xs text-[#ece4d4] border border-[#3a3329] hover:border-[#c9a35a] disabled:opacity-50 transition-colors">
+                        Cancelar
+                      </button>
+                    </div>
+                  </form>
+                }
+              </div>
 
-            <p class="text-center text-[11px] text-[#b7a894]">
-              ¿No recibes el correo? Revisa la carpeta de spam o vuelve a intentarlo en unos segundos.
-            </p>
-
+              <p class="text-center text-[11px] text-[#b7a894]">
+                ¿No recibes el correo? Revisa la carpeta de spam o vuelve a intentarlo en unos segundos.
+              </p>
+            </form>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   `,
-  styles: [
-    `
-      .animate-fade-in-up {
-        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      }
-      @keyframes fadeInUp {
-        0% {
-          opacity: 0;
-          transform: translateY(30px) scale(0.95);
-        }
-        100% {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-    `,
-  ],
+  styles: [`
+    .der-panel { background: radial-gradient(110% 85% at 100% 0%, #3a2c18 0%, #1c160f 38%, #0b0a09 78%); }
+    .der-line { position: absolute; left: 0; top: 8%; bottom: 8%; width: 1px; background: linear-gradient(180deg, transparent, rgba(201,163,90,.5), transparent); z-index: 2; pointer-events: none; }
+    .marco { position: relative; width: 100%; max-width: 470px; padding: 54px 50px 46px; border-radius: 4px; background: linear-gradient(158deg, rgba(30,26,21,.94), rgba(15,13,11,.97)); box-shadow: 0 44px 90px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06); z-index: 2; }
+    .filete { position: absolute; inset: 0; border-radius: 4px; pointer-events: none; background: linear-gradient(#0d0c0b,#0d0c0b) padding-box, linear-gradient(135deg, #f6e2b0, rgba(201,163,90,.35) 28%, rgba(201,163,90,.06) 50%, rgba(201,163,90,.35) 72%, #f6e2b0) border-box; border: 1px solid transparent; }
+    .filete2 { position: absolute; inset: 9px; border: 1px solid rgba(201,163,90,.28); border-radius: 2px; pointer-events: none; }
+    .mc { position: absolute; width: 34px; height: 34px; pointer-events: none; }
+    .mc svg { width: 100%; height: 100%; }
+    .mc.a { top: -2px; left: -2px; }
+    .mc.b { top: -2px; right: -2px; transform: scaleX(-1); }
+    .mc.c { bottom: -2px; left: -2px; transform: scaleY(-1); }
+    .mc.d { bottom: -2px; right: -2px; transform: scale(-1,-1); }
+    .cont { position: relative; z-index: 2; }
+    .sec { font-size: 10px; letter-spacing: .34em; color: #d9b569; text-transform: uppercase; margin: 0 0 14px; display: flex; align-items: center; gap: 12px; }
+    .sec::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, rgba(201,163,90,.55), transparent); }
+    .marco h2 { font-family: Georgia, serif; font-weight: 400; font-size: 40px; line-height: 1.1; margin: 0; color: #fdf9ef; }
+    .sub { font-family: Georgia, serif; font-style: italic; color: #dccfba; font-size: 16px; margin: 10px 0 32px; }
+    label { display: block; margin: 0 0 22px; }
+    .cap { font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: #c5b7a1; display: block; margin-bottom: 3px; }
+    .v-input-line { width: 100%; background: transparent; border: 0; border-bottom: 1px solid #6a5c46; padding: 6px 2px 11px; color: #faf5ea; font-family: Georgia, serif; font-style: italic; font-size: 18px; outline: none; }
+    .v-input-line::placeholder { color: #b3a58e; }
+    .btn { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 1px solid #c9a35a; background: linear-gradient(90deg, #c9a35a 0%, #e8c479 100%); color: #1b1408; border-radius: 3px; padding: 17px 22px; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; font-weight: 700; cursor: pointer; box-shadow: 0 10px 26px rgba(201,163,90,.22); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .pie { margin: 24px 0 0; font-size: 13px; color: #d2c6b2; text-align: center; }
+    .pie .link { color: #f0cc86; }
+    .legal { margin: 22px 0 0; font-size: 11px; color: #a99c88; line-height: 1.7; text-align: center; }
+    @media (max-width: 820px) { .marco { padding: 40px 26px 32px; } .marco h2 { font-size: 33px; } }
+  `],
 })
 export class VerifyOtpComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
@@ -209,12 +190,6 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
   /** T-21 · el formulario de corrección del correo está desplegado. */
   readonly mostrandoCambio = signal(false);
 
-  readonly fondos: FondoRotativo[] = [
-    { src: 'img/fondo-sillon.webp', srcset: 'img/fondo-sillon-768.webp 768w, img/fondo-sillon.webp 1392w' },
-    { src: 'img/fondo-estacion.webp', srcset: 'img/fondo-estacion-768.webp 768w, img/fondo-estacion.webp 1392w' },
-    { src: 'img/fondo-herramientas.webp', srcset: 'img/fondo-herramientas-768.webp 768w, img/fondo-herramientas.webp 1392w' },
-    { src: 'img/fondo-hero.webp', srcset: 'img/fondo-hero-768.webp 768w, img/fondo-hero.webp 1392w' },
-  ];
   readonly cambiando = signal(false);
 
   /** El reenvío solo se habilita cuando no hay nada en vuelo y el temporizador llegó a cero. */
