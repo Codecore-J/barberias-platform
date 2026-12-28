@@ -48,7 +48,7 @@ test.describe('/admin/usuarios · gestión de cuentas de la plataforma', () => {
 
     await test.step('1 · Login como ADMINISTRADOR y redirección al panel', async () => {
       await page.goto('/auth/login');
-      await expect(page.getByRole('heading', { name: /IMPERIAL BARBERS/i })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /Bienvenido de vuelta/i })).toBeVisible();
 
       await page.locator('#correo').fill(ADMIN_EMAIL);
       await page.locator('#password').fill(ADMIN_PASSWORD);

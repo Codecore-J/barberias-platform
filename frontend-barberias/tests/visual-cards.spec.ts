@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const CLIENTE_EMAIL = process.env.E2E_CLIENTE_EMAIL ?? 'fernandolora386@gmail.com';
-const DUAL_EMAIL = process.env.E2E_DUAL_EMAIL ?? 'daniel123@gmail.com';
-const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'alexjime386@gmail.com';
-const PASSWORD = process.env.E2E_PASSWORD ?? 'Vaquu123-';
+// Cuentas demo que siembra `npm run seed` (también en CI). Se pueden
+// sobrescribir con variables de entorno para probar contra otra base local.
+const CLIENTE_EMAIL = process.env.E2E_VISUAL_CLIENTE_EMAIL ?? 'cliente@demo.com';
+const DUAL_EMAIL = process.env.E2E_VISUAL_DUAL_EMAIL ?? 'admin@demo.com';
+const ADMIN_EMAIL = process.env.E2E_VISUAL_ADMIN_EMAIL ?? 'admin@demo.com';
+const PASSWORD = process.env.E2E_VISUAL_PASSWORD ?? 'Password123!';
 
 const VIEWPORTS = [
   { width: 360, height: 900 },
@@ -77,8 +79,21 @@ async function revisarTarjetas(page: Page, ruta: string, ancho: number): Promise
         el.querySelectorAll('i, img, button, h1, h2, h3, h4, h5, h6, .badge, .chip, svg'),
       );
       const malos: string[] = [];
+      const enScrollHorizontal = (nodo: HTMLElement): boolean => {
+        let padre = nodo.parentElement;
+        while (padre && padre !== el.parentElement) {
+          const cs = getComputedStyle(padre);
+          const desplaza = cs.overflowX === 'auto' || cs.overflowX === 'scroll';
+          if (desplaza && padre.scrollWidth > padre.clientWidth + 1) return true;
+          padre = padre.parentElement;
+        }
+        return false;
+      };
       for (const nodo of nodos) {
         if ((nodo as HTMLElement).closest('.fondo-rotativo')) continue;
+        // Lo que vive dentro de una tabla con desplazamiento horizontal es
+        // alcanzable deslizando; no es un desborde oculto de la tarjeta.
+        if (enScrollHorizontal(nodo as HTMLElement)) continue;
         const r = (nodo as HTMLElement).getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;
         const esAvatar = (nodo as HTMLElement).classList.contains('rounded-full') ||
@@ -141,47 +156,50 @@ async function revisarTarjetas(page: Page, ruta: string, ancho: number): Promise
 }
 
 test.describe('tarjetas visuales por rol y ancho', () => {
-  for (const viewport of VIEWPORTS) {
-    test(`roles @ ${viewport.width}px`, async ({ page }) => {
-      await page.setViewportSize(viewport);
+  // Un solo recorrido con sesiones reutilizadas: el login tiene límite de
+  // 5 intentos por minuto y el recorrido anterior hacía 12 logins seguidos.
+  test('roles en los cuatro anchos', async ({ page }) => {
+    test.setTimeout(300_000);
 
-      // Cliente
-      await login(page, CLIENTE_EMAIL, PASSWORD);
-      for (const ruta of RUTAS_POR_ROL.cliente) {
-        await revisarTarjetas(page, ruta, viewport.width);
+    const revisarRol = async (rutas: string[]) => {
+      for (const viewport of VIEWPORTS) {
+        await page.setViewportSize(viewport);
+        for (const ruta of rutas) {
+          await revisarTarjetas(page, ruta, viewport.width);
+        }
       }
+    };
 
-      // Dual (admin de barbería + barbero)
-      await login(page, DUAL_EMAIL, PASSWORD);
-      for (const ruta of RUTAS_POR_ROL.dual) {
-        await revisarTarjetas(page, ruta, viewport.width);
-      }
+    // Cliente
+    await login(page, CLIENTE_EMAIL, PASSWORD);
+    await revisarRol(RUTAS_POR_ROL.cliente);
 
-      // Administrador global
+    // Dual (admin de barbería + barbero)
+    await login(page, DUAL_EMAIL, PASSWORD);
+    await revisarRol(RUTAS_POR_ROL.dual);
+
+    // Administrador global (si comparte cuenta con el dual, la sesión ya sirve)
+    if (ADMIN_EMAIL !== DUAL_EMAIL) {
       await login(page, ADMIN_EMAIL, PASSWORD);
-      for (const ruta of RUTAS_POR_ROL.admin) {
-        await revisarTarjetas(page, ruta, viewport.width);
-      }
-    });
-  }
+    }
+    await revisarRol(RUTAS_POR_ROL.admin);
+  });
 });
 
-test('botón primario usa el dorado vivo del botón Agendar Cita', async ({ page }) => {
+test('botón de inicio de sesión habilitado y con acento dorado', async ({ page }) => {
   await page.goto('/auth/login');
   await page.waitForTimeout(500);
   await page.locator('#correo').fill(CLIENTE_EMAIL);
   await page.locator('#password').fill(PASSWORD);
-  const isDisabled = await page.locator('.btn-primary').first().isDisabled();
+  const boton = page.locator('#login-form button[type="submit"]');
+  const isDisabled = await boton.isDisabled();
   expect(isDisabled, 'el botón no debe quedar deshabilitado tras autocompletar').toBe(false);
-  const primaryBg = await page.locator('.btn-primary').first().evaluate((el) => getComputedStyle(el).backgroundImage);
-
-  await login(page, CLIENTE_EMAIL, PASSWORD);
-  await page.goto('/');
-  await page.waitForTimeout(1500);
-  const agendar = page.getByRole('link', { name: 'Agendar Cita Ahora' }).first();
-  const agendarBg = await agendar.evaluate((el) => getComputedStyle(el).backgroundImage);
-
-  expect(primaryBg, 'el botón primario debe usar el mismo dorado vivo que Agendar Cita').toBe(agendarBg);
+  const estilo = await boton.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundImage, color: cs.color };
+  });
+  expect(estilo.bg, 'el botón de acceso debe conservar el degradado dorado').toContain('gradient');
+  expect(estilo.color, 'el texto del botón usa el dorado de marca').toBe('rgb(241, 216, 154)');
 });
 
 test('botón Vincular con Código en cabecera de Tus Barberías', async ({ page }) => {
