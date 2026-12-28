@@ -212,7 +212,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
                     <div class="md:col-span-3 space-y-1">
                       <label
                         [for]="'plantilla-inicio-' + i"
-                        class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
+                        class="md:hidden text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                       >
                         Entrada
                       </label>
@@ -220,6 +220,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
                         type="time"
                         [id]="'plantilla-inicio-' + i"
                         formControlName="horaInicio"
+                        aria-label="Hora de entrada"
                         class="w-full bg-zinc-900/70 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                       />
                     </div>
@@ -228,7 +229,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
                     <div class="md:col-span-4 space-y-1">
                       <label
                         [for]="'plantilla-fin-' + i"
-                        class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
+                        class="md:hidden text-[11px] uppercase tracking-wider text-zinc-400 font-semibold"
                       >
                         Salida
                       </label>
@@ -236,6 +237,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
                         type="time"
                         [id]="'plantilla-fin-' + i"
                         formControlName="horaFin"
+                        aria-label="Hora de salida"
                         class="w-full bg-zinc-900/70 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                       />
                     </div>
@@ -521,8 +523,11 @@ export class BarberoPlantillaBaseComponent implements OnInit {
       if (!inicio?.value) inicio?.setValue('09:00');
       if (!fin?.value) fin?.setValue('19:00');
     } else {
+      // Un día que no trabaja no muestra horas: se vacían al apagarlo.
       inicio?.disable({ emitEvent: false });
       fin?.disable({ emitEvent: false });
+      inicio?.setValue('', { emitEvent: false });
+      fin?.setValue('', { emitEvent: false });
     }
 
     this.limpiarErrorDia(grupo);
@@ -709,11 +714,11 @@ export class BarberoPlantillaBaseComponent implements OnInit {
       diaSemana: [dia.diaSemana],
       activo: [dia.activo],
       horaInicio: [
-        { value: dia.horaInicio ?? '09:00', disabled: !dia.activo },
+        { value: dia.activo ? (dia.horaInicio ?? '09:00') : '', disabled: !dia.activo },
         [Validators.required],
       ],
       horaFin: [
-        { value: dia.horaFin ?? '19:00', disabled: !dia.activo },
+        { value: dia.activo ? (dia.horaFin ?? '19:00') : '', disabled: !dia.activo },
         [Validators.required],
       ],
     });

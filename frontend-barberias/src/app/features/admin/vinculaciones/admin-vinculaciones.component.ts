@@ -81,7 +81,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
         <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
-            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Límite de D10</p>
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Límite de sedes</p>
             <p class="text-xl sm:text-2xl font-bold text-zinc-300 mt-1">5</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-400">
@@ -212,12 +212,12 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
                           type="button"
                           (click)="abrirRechazo(fila)"
                           [disabled]="procesandoId() !== null"
-                          class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 transition-all hover:bg-rose-500/20 disabled:opacity-40"
+                          class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 transition-all hover:bg-rose-500/20 disabled:opacity-40"
                           [attr.aria-label]="'Rechazar vinculación de ' + fila.nombreCompleto"
                           title="Rechazar vinculación"
                         >
                           <i class="pi pi-times" aria-hidden="true"></i>
-                          <span class="btn-icono__texto">Rechazar</span>
+                          <span>Rechazar</span>
                         </button>
                       </div>
                     </td>

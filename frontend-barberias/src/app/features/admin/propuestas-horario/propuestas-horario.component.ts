@@ -316,12 +316,12 @@ import { mensajeDeError } from '../../../core/utils/error-message';
                       type="button"
                       (click)="rechazar(propuesta)"
                       [disabled]="procesando() || estaExpirada(propuesta)"
-                      class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 transition-all hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                      class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 transition-all hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
                       aria-label="Rechazar propuesta de horario"
                       title="Rechazar propuesta"
                     >
                       <i class="pi pi-times" aria-hidden="true"></i>
-                      <span class="btn-icono__texto">Rechazar</span>
+                      <span>Rechazar</span>
                     </button>
                   </div>
                 }

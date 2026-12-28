@@ -41,7 +41,7 @@ export const DEFINICIONES_MENU: readonly DefinicionNav[] = [
   {
     grupo: 'Plataforma',
     ruta: '/admin/antecedentes/solicitudes',
-    etiqueta: 'Solicitudes de antecedentes',
+    etiqueta: 'Solicitudes',
     icono: 'pi pi-shield',
     roles: PLATAFORMA,
   },

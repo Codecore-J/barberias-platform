@@ -6,133 +6,134 @@ import { CommonModule } from '@angular/common';
 import { RegisterDto } from '../interfaces/auth.interface';
 import { PARAM_RETURN_URL } from '../../core/utils/return-url.util';
 import { cedulaDominicana } from '../../shared/validators/identidad.validators';
+import { AuthShowcaseComponent } from '../auth-showcase.component';
+import { AuthBackdropComponent } from '../auth-backdrop.component';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, AuthShowcaseComponent, AuthBackdropComponent],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-obsidian px-4 py-8 sm:py-12 perspective-1200 overflow-x-hidden relative">
+    <div class="relative min-h-screen grid min-[820px]:grid-cols-[52%_48%] bg-[#0d0c0b] text-[#ece4d4] font-sans">
 
-      <!-- Fondo: barbería real con overlay cinematográfico -->
-      <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-40 scale-105" />
-        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/80 via-obsidian/60 to-obsidian/95"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
+      <app-auth-showcase class="hidden min-[820px]:block"></app-auth-showcase>
+      <div class="absolute inset-0 min-[820px]:hidden">
+        <app-auth-showcase class="block absolute inset-0"></app-auth-showcase>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#0d0c0b]/70 to-[#0d0c0b]/95"></div>
       </div>
 
-      <div class="relative z-10 my-auto w-full max-w-lg transform-style-3d animate-fade-in-up">
-        
-        <!-- Tarjeta de Registro -->
-        <div class="card p-6 sm:p-10 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] border border-amber-500/40 backdrop-blur-2xl transform translate-z-12 transition-all duration-500 ring-1 ring-amber-500/20">
-          
-          <div class="text-center space-y-2 mb-6 sm:mb-8 transform translate-z-8">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-3 sm:mb-4">
-              <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center">
-                <i class="pi pi-user-plus text-amber-400 text-2xl"></i>
-              </div>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-wide">CREAR <span class="gold-gradient-text">CUENTA</span></h1>
-            <p class="text-zinc-400 text-sm">Únete a la plataforma de barberías más exclusiva.</p>
-          </div>
+      <section class="relative der-panel flex items-center justify-center px-6 py-10 min-[820px]:px-12 overflow-hidden">
+        <app-auth-backdrop></app-auth-backdrop>
+        <div class="der-line"></div>
 
-          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-5 transform translate-z-12">
-            
-            <div class="space-y-2">
-              <label for="nombreCompleto" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Nombre Completo</label>
-              <div class="relative group">
-                <i class="pi pi-user absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
+        <div class="marco">
+          <div class="filete"></div>
+          <div class="filete2"></div>
+          <div class="mc a"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
+          <div class="mc b"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
+          <div class="mc c"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
+          <div class="mc d"><svg viewBox="0 0 86 86"><use href="#orn"/></svg></div>
+
+          <div class="cont">
+            <p class="sec">Registro</p>
+            <h2>Crear cuenta</h2>
+            <p class="sub">Únete a la plataforma de barberías más exclusiva.</p>
+
+            <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+
+              <label>
+                <span class="cap">Nombre completo</span>
                 <input id="nombreCompleto" name="nombreCompleto" type="text" autocomplete="name" formControlName="nombreCompleto" placeholder="Ej. Juan Pérez"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
-                       [ngClass]="{'border-red-500/50 focus:ring-red-500/50 focus:border-red-500/50': registerForm.get('nombreCompleto')?.invalid && registerForm.get('nombreCompleto')?.touched}">
-              </div>
-            </div>
+                       class="v-input-line" />
+                @if (registerForm.get('nombreCompleto')?.touched && registerForm.get('nombreCompleto')?.invalid) {
+                  <p class="font-display italic text-xs text-[#d08a74]">El nombre debe tener al menos 3 caracteres.</p>
+                }
+              </label>
 
-            <div class="space-y-2">
-              <label for="correo" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Correo Electrónico</label>
-              <div class="relative group">
-                <i class="pi pi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
+              <label>
+                <span class="cap">Correo electrónico</span>
                 <input id="correo" name="correo" type="email" autocomplete="email" formControlName="correo" placeholder="tu@correo.com"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
-                       [ngClass]="{'border-red-500/50 focus:ring-red-500/50 focus:border-red-500/50': registerForm.get('correo')?.invalid && registerForm.get('correo')?.touched}">
-              </div>
-              <p class="text-[10px] text-zinc-400 pl-1">Te enviaremos un código de 6 dígitos a este correo.</p>
-            </div>
+                       class="v-input-line" />
+                <p class="text-[10px] text-[#b7a894]">Te enviaremos un código de 6 dígitos a este correo.</p>
+                @if (registerForm.get('correo')?.touched && registerForm.get('correo')?.invalid) {
+                  <p class="font-display italic text-xs text-[#d08a74]">Ingresa un correo válido.</p>
+                }
+              </label>
 
-            <div class="space-y-2">
-              <label for="cedula" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Cédula <span class="text-zinc-500 font-normal lowercase">(opcional · 11 dígitos válidos)</span></label>
-              <div class="relative group">
-                <i class="pi pi-id-card absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
+              <label>
+                <span class="cap">Cédula <span class="text-[#b7a894]/70 normal-case tracking-normal">(opcional · 11 dígitos)</span></span>
                 <input id="cedula" name="cedula" type="text" inputmode="numeric" formControlName="cedula" placeholder="Opcional: 11 dígitos"
                        maxlength="11" (input)="onCedulaInput($event)"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
-                       [ngClass]="{'border-red-500/50 focus:ring-red-500/50 focus:border-red-500/50': registerForm.get('cedula')?.invalid && registerForm.get('cedula')?.touched}">
-              </div>
-              @if (registerForm.get('cedula')?.touched && registerForm.get('cedula')?.hasError('cedulaDominicana')) {
-                <p class="text-[11px] text-red-400 pl-1">La cédula no es válida: revisa los 11 dígitos y el verificador.</p>
-              }
-            </div>
-
-            <div class="space-y-2">
-              <label for="password" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Contraseña</label>
-              <div class="relative group">
-                <i class="pi pi-lock absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-amber-500 transition-colors"></i>
-                <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" formControlName="password" placeholder="••••••••"
-                       class="w-full bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3 pl-12 pr-12 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner"
-                       [ngClass]="{'border-red-500/50 focus:ring-red-500/50 focus:border-red-500/50': registerForm.get('password')?.invalid && registerForm.get('password')?.touched}">
-                <button type="button" (click)="togglePassword()" aria-label="Mostrar u ocultar contraseña" class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-amber-400 focus:outline-none cursor-pointer">
-                  <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
-                </button>
-              </div>
-              <p class="text-[10px] text-zinc-400 pl-1">Mín. 8 caracteres, al menos 1 letra y 1 número.</p>
-            </div>
-
-            @if (authService.authState().error) {
-              <div class="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl p-3 animate-shake flex items-center gap-2">
-                <i class="pi pi-exclamation-circle text-lg"></i> {{ authService.authState().error }}
-              </div>
-            }
-
-            <div class="pt-2">
-              <button type="submit" [disabled]="registerForm.invalid || authService.authState().isLoading"
-                      class="w-full py-4 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_10px_30px_rgba(212,175,55,0.3)] hover:shadow-[0_15px_40px_rgba(212,175,55,0.5)] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
-                @if (authService.authState().isLoading) {
-                  <i class="pi pi-spin pi-spinner text-lg"></i> Creando Cuenta...
-                } @else {
-                  Registrarse <i class="pi pi-user-plus"></i>
+                       class="v-input-line" />
+                @if (registerForm.get('cedula')?.touched && registerForm.get('cedula')?.hasError('cedulaDominicana')) {
+                  <p class="font-display italic text-xs text-[#d08a74]">La cédula no es válida: revisa los 11 dígitos y el verificador.</p>
                 }
+              </label>
+
+              <label>
+                <span class="cap">Contraseña</span>
+                <span class="v">
+                  <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" formControlName="password" placeholder="••••••••"
+                         class="v-input" />
+                  <button type="button" (click)="showPassword.set(!showPassword())" aria-label="Mostrar u ocultar contraseña" class="ojo">
+                    <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
+                  </button>
+                </span>
+                @if (registerForm.get('password')?.touched && registerForm.get('password')?.invalid) {
+                  <p class="font-display italic text-xs text-[#d08a74]">Mínimo 8 caracteres, con letra y número.</p>
+                }
+              </label>
+
+              @if (authService.authState().error) {
+                <p class="font-display italic text-sm text-[#d08a74]">{{ authService.authState().error }}</p>
+              }
+
+              <button type="submit" [disabled]="authService.authState().isLoading" class="btn">
+                <b>@if (authService.authState().isLoading) { Creando cuenta... } @else { Crear cuenta }</b>
+                <b>→</b>
               </button>
-            </div>
-            
-          </form>
 
-          <div class="mt-8 text-center transform translate-z-8">
-            <p class="text-zinc-400 text-sm">
-              ¿Ya tienes una cuenta? 
-              <a routerLink="/auth/login" [queryParams]="queryParamsDelRetorno" class="text-amber-400 font-bold hover:text-amber-300 hover:underline underline-offset-4 ml-1 transition-colors">
-                Inicia Sesión
-              </a>
-            </p>
+              <p class="pie">¿Ya tienes una cuenta? <a routerLink="/auth/login" [queryParams]="queryParamsDelRetorno" class="link">Iniciar sesión</a></p>
+              <p class="legal">Al continuar aceptas los términos de uso y la política de privacidad de Imperial Barbers.</p>
+            </form>
           </div>
-
         </div>
-      </div>
+      </section>
     </div>
   `,
   styles: [`
-    .animate-fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .animate-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
-    @keyframes fadeInUp {
-      0% { opacity: 0; transform: translateY(30px) scale(0.95); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes shake {
-      10%, 90% { transform: translate3d(-1px, 0, 0); }
-      20%, 80% { transform: translate3d(2px, 0, 0); }
-      30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
-      40%, 60% { transform: translate3d(3px, 0, 0); }
-    }
-  `]
+    .der-panel { background: radial-gradient(110% 85% at 100% 0%, #3a2c18 0%, #1c160f 38%, #0b0a09 78%); }
+    .der-line { position: absolute; left: 0; top: 8%; bottom: 8%; width: 1px; background: linear-gradient(180deg, transparent, rgba(201,163,90,.5), transparent); z-index: 2; pointer-events: none; }
+    .marco { position: relative; width: 100%; max-width: 470px; padding: 54px 50px 46px; border-radius: 4px; background: linear-gradient(158deg, rgba(30,26,21,.94), rgba(15,13,11,.97)); box-shadow: 0 44px 90px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06); z-index: 2; }
+    .filete { position: absolute; inset: 0; border-radius: 4px; pointer-events: none; background: linear-gradient(#0d0c0b,#0d0c0b) padding-box, linear-gradient(135deg, #f6e2b0, rgba(201,163,90,.35) 28%, rgba(201,163,90,.06) 50%, rgba(201,163,90,.35) 72%, #f6e2b0) border-box; border: 1px solid transparent; }
+    .filete2 { position: absolute; inset: 9px; border: 1px solid rgba(201,163,90,.28); border-radius: 2px; pointer-events: none; }
+    .mc { position: absolute; width: 34px; height: 34px; pointer-events: none; }
+    .mc svg { width: 100%; height: 100%; }
+    .mc.a { top: -2px; left: -2px; }
+    .mc.b { top: -2px; right: -2px; transform: scaleX(-1); }
+    .mc.c { bottom: -2px; left: -2px; transform: scaleY(-1); }
+    .mc.d { bottom: -2px; right: -2px; transform: scale(-1,-1); }
+    .cont { position: relative; z-index: 2; }
+    .sec { font-size: 10px; letter-spacing: .34em; color: #d9b569; text-transform: uppercase; margin: 0 0 14px; display: flex; align-items: center; gap: 12px; }
+    .sec::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, rgba(201,163,90,.55), transparent); }
+    .marco h2 { font-family: Georgia, serif; font-weight: 400; font-size: 40px; line-height: 1.1; margin: 0; color: #fdf9ef; }
+    .sub { font-family: Georgia, serif; font-style: italic; color: #dccfba; font-size: 16px; margin: 10px 0 32px; }
+    label { display: block; margin: 0 0 16px; background: rgba(255,255,255,.035); border: 1px solid rgba(201,163,90,.28); border-radius: 8px; padding: 10px 14px 11px; box-shadow: inset 0 1px 0 rgba(255,255,255,.03); transition: border-color .2s, box-shadow .2s; }
+    label:focus-within, label:hover { border-color: rgba(201,163,90,.7); box-shadow: 0 0 0 3px rgba(201,163,90,.08), inset 0 1px 0 rgba(255,255,255,.04); }
+    .cap { font-size: 9px; letter-spacing: .24em; text-transform: uppercase; color: #c5b7a1; display: block; margin-bottom: 2px; }
+    .v { font-family: Georgia, serif; font-style: italic; font-size: 17px; color: #faf5ea; border: 0; padding: 0; display: flex; justify-content: space-between; align-items: center; background: transparent; }
+    .v-input { flex: 1; background: transparent; border: 0; outline: none; font: inherit; color: inherit; padding: 0; width: 100%; }
+    .v-input-line { width: 100%; background: transparent; border: 0; padding: 0; color: #faf5ea; font-family: Georgia, serif; font-style: italic; font-size: 17px; outline: none; }
+    .v-input-line::placeholder { color: #b3a58e; }
+    .ojo { font-style: normal; font-family: Arial; font-size: 13px; color: #d9b569; background: none; border: 0; cursor: pointer; }
+    .btn { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 10px; padding: 16px 20px; font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: .01em; text-transform: none; color: #f1d89a; background: linear-gradient(135deg, rgba(201,163,90,.16), rgba(201,163,90,.03)); box-shadow: inset 0 0 0 1px rgba(201,163,90,.6), 0 10px 24px rgba(0,0,0,.4); cursor: pointer; }
+    .btn:hover { background: linear-gradient(135deg, rgba(201,163,90,.22), rgba(201,163,90,.06)); box-shadow: inset 0 0 0 1px rgba(201,163,90,.9), 0 10px 24px rgba(0,0,0,.4); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .pie { margin: 24px 0 0; font-size: 13px; color: #d2c6b2; text-align: center; }
+    .pie .link { color: #f0cc86; }
+    .legal { margin: 22px 0 0; font-size: 11px; color: #a99c88; line-height: 1.7; text-align: center; }
+    @media (max-width: 820px) { .marco { padding: 40px 26px 32px; } .marco h2 { font-size: 33px; } }
+  `],
 })
 export class RegisterComponent {
   private fb = inject(FormBuilder);

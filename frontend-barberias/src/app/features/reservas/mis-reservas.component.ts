@@ -32,8 +32,8 @@ interface ReservaVista extends ReservaCliente {
   template: `
     <div class="min-h-screen py-8 sm:py-10 px-4 max-w-3xl mx-auto space-y-8 relative">
       <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-15" />
-        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/95 via-obsidian/90 to-obsidian"></div>
+        <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover opacity-10" />
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian via-obsidian/95 to-obsidian"></div>
       </div>
 
       <div class="relative z-10 space-y-8">
@@ -44,11 +44,11 @@ interface ReservaVista extends ReservaCliente {
             <span>Tu agenda personal</span>
           </span>
           <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="space-y-1">
-              <h2 class="text-3xl sm:text-4xl font-display font-extrabold text-white">
+            <div class="space-y-1 page-header-velo">
+              <h2 class="text-3xl sm:text-4xl font-display font-extrabold text-white text-balance">
                 Mis <span class="gold-gradient-text">Citas</span>
               </h2>
-              <p class="text-sm text-zinc-300">Revisa tus reservas, cancela una cita o propone otro horario.</p>
+              <p class="text-sm text-zinc-200">Revisa tus reservas, cancela una cita o propone otro horario.</p>
             </div>
             <a routerLink="/reservas/nueva"
                class="px-5 py-2.5 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-lg inline-flex items-center justify-center gap-2 hover:brightness-110 transition-all">
@@ -101,7 +101,7 @@ interface ReservaVista extends ReservaCliente {
         @if (!cargando() && reservas().length > 0) {
           <div class="space-y-4">
             @for (reserva of reservas(); track reserva.id) {
-              <article class="card card-hover rounded-3xl border border-white/10 p-5 sm:p-6 space-y-5"
+              <article class="card card-solida card-hover rounded-3xl border border-white/10 p-5 sm:p-6 space-y-5"
                        [class.opacity-70]="!esVigente(reserva.estado)">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
@@ -185,16 +185,16 @@ interface ReservaVista extends ReservaCliente {
                       type="button"
                       (click)="cancelar(reserva)"
                       [disabled]="procesandoId() === reserva.id"
-                      class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-200 transition-colors hover:bg-rose-500/20 disabled:opacity-50"
+                      class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-200 transition-colors hover:bg-rose-500/20 disabled:opacity-50"
                       aria-label="Cancelar cita"
                       title="Cancelar cita"
                     >
                       @if (procesandoId() === reserva.id) {
                         <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-                        <span class="btn-icono__texto">Procesando…</span>
+                        <span>Procesando…</span>
                       } @else {
                         <i class="pi pi-times-circle" aria-hidden="true"></i>
-                        <span class="btn-icono__texto">Cancelar cita</span>
+                        <span>Cancelar cita</span>
                       }
                     </button>
                   </div>

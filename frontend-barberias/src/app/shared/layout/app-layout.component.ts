@@ -623,12 +623,12 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
         contenido y su pie; en móvil no hay margen porque el panel es un drawer.
       -->
       <div
-        class="relative"
+        class="relative flex min-h-[100dvh] flex-col"
         [class.con-sidebar]="esStaff()"
         [class.colapsado]="esStaff() && sidebarColapsado()"
       >
         <!-- CONTENEDOR PRINCIPAL CON PROFUNDIDAD ESPACIAL 3D -->
-        <main class="relative pt-24 sm:pt-28 pb-24 sm:pb-20 lg:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <main class="relative flex-1 pt-24 sm:pt-28 pb-24 sm:pb-20 lg:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
           <router-outlet></router-outlet>
         </main>
 

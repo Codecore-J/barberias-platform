@@ -33,13 +33,12 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
       <!-- Cabecera -->
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="space-y-1">
-          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
+          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight text-balance">
             Mis <span class="gold-gradient-text">Servicios</span>
           </h2>
           @if (esCuentaDual()) {
             <p class="text-sm text-zinc-400">
-              Reutilizas los servicios y combos que ya declaraste en Administrar sede para
-              {{ tenantService.nombreBarberiaActiva() }}, con su mismo precio y duración.
+              Reutilizas los servicios y combos que ya declaraste en Administrar sede para {{ tenantService.nombreBarberiaActiva() }} con su mismo precio y duración.
             </p>
           } @else {
             <p class="text-sm text-zinc-400">
@@ -130,7 +129,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
             <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
             <span>Cargando tus servicios…</span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             @for (tarjeta of [1, 2, 3]; track tarjeta) {
               <div class="card card-hover rounded-2xl p-5 border border-white/5 space-y-3">
                 <div class="h-3 w-20 rounded bg-white/5"></div>
@@ -188,14 +187,19 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
         </div>
       } @else if (esCuentaDual()) {
         <!-- Cuenta dual: mismos servicios y combos declarados en Administrar sede -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           @for (servicio of serviciosSede(); track servicio.id) {
             <div
               class="card card-hover rounded-2xl p-5 flex flex-col gap-3 border border-amber-500/20"
               [class.opacity-60]="servicio.estado === 'INACTIVO'"
             >
-              <div class="flex justify-between items-start gap-3">
-                <div class="min-w-0">
+              <div class="flex items-start gap-3">
+                <div
+                  class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-800 via-zinc-900 to-zinc-950 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0"
+                >
+                  <i class="pi pi-scissors servicio-tijera" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0 flex-1">
                   <span
                     class="text-[10px] uppercase tracking-wider font-bold text-amber-400/90 flex items-center gap-1"
                   >
@@ -222,14 +226,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                 </span>
               }
 
-              @if (servicio.imagenUrl) {
-                <img
-                  [src]="servicio.imagenUrl"
-                  [alt]="'Foto de ' + servicio.nombre"
-                  class="w-full h-36 object-cover rounded-xl border border-white/10"
-                  loading="lazy"
-                />
-              }
+
               @if (servicio.descripcion) {
                 <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2" [title]="servicio.descripcion">
                   {{ servicio.descripcion }}
@@ -256,14 +253,19 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
         </div>
       } @else {
         <!-- Tarjetas -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           @for (servicio of catalogoService.misServicios(); track servicio.id) {
             <div
               class="card card-hover rounded-2xl p-5 flex flex-col gap-3 border border-white/5"
               [class.opacity-60]="!servicio.activo"
             >
-              <div class="flex justify-between items-start gap-3">
-                <div class="min-w-0">
+              <div class="flex items-start gap-3">
+                <div
+                  class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-800 via-zinc-900 to-zinc-950 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0"
+                >
+                  <i class="pi pi-scissors servicio-tijera" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0 flex-1">
                   <span
                     class="text-[10px] uppercase tracking-wider font-bold text-amber-400/90 flex items-center gap-1"
                   >
@@ -284,15 +286,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                 </div>
               </div>
 
-              <!-- T-25 · foto y descripción: el panel edita todo lo que el cliente ve -->
-              @if (servicio.imagenUrl) {
-                <img
-                  [src]="servicio.imagenUrl"
-                  [alt]="'Foto de ' + servicio.nombrePersonalizado"
-                  class="w-full h-36 object-cover rounded-xl border border-white/10"
-                  loading="lazy"
-                />
-              }
+
               @if (servicio.descripcion) {
                 <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2" [title]="servicio.descripcion">
                   {{ servicio.descripcion }}

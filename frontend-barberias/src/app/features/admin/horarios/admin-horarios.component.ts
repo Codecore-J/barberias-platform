@@ -79,7 +79,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
             <i class="pi pi-sliders-h text-xs"></i>
             <span>Control de Disponibilidad</span>
           </div>
-          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight drop-shadow-md">
+          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight drop-shadow-md text-balance">
             Horarios y <span class="text-amber-400">Excepciones</span>
           </h2>
           <p class="text-zinc-400 text-sm sm:text-base">
@@ -733,12 +733,12 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
                             <button
                               type="button"
                               (click)="eliminarBloqueo(b.id)"
-                              class="btn-icono rounded-lg border border-transparent p-1.5 text-rose-400 transition-all hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300"
+                              class="rounded-lg border border-transparent p-1.5 text-rose-400 transition-all hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300"
                               aria-label="Eliminar bloqueo"
                               title="Eliminar bloqueo"
                             >
                               <i class="pi pi-trash" aria-hidden="true"></i>
-                              <span class="btn-icono__texto">Eliminar</span>
+                              <span>Eliminar</span>
                             </button>
                           }
                         </td>

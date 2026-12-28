@@ -121,16 +121,35 @@ export function urlDeInvitacion(enlaceUnico: string, origen: string): string {
 }
 
 /**
- * La URL de invitación como imagen embebible (`data:image/gif;base64,…`).
+ * La URL de invitación como SVG embebible (`data:image/svg+xml,…`).
  *
  * El QR se genera EN EL NAVEGADOR y no se pide a ningún servicio externo: lo que
  * codifica es la puerta de entrada de una sede, y mandarla a un tercero para que
- * la dibuje sería regalarla. El margen y el tamaño de celda están elegidos para
- * que el código se lea bien en pantalla y al imprimirlo.
+ * la dibuje sería regalarla. Los módulos salen oscuros sobre fondo transparente
+ * para que la tarjeta los pinte sobre papel (`#f4efe6`) y nunca sobre blanco puro.
+ * El margen de 2 módulos más el relleno de la tarjeta dan la zona de silencio.
  */
 export function qrDeInvitacion(url: string): string {
   const qr = qrcode(0, 'M');
   qr.addData(url);
   qr.make();
-  return qr.createDataURL(4, 8);
+
+  const modulos = qr.getModuleCount();
+  const margen = 2;
+  const lado = modulos + margen * 2;
+  let trazo = '';
+
+  for (let fila = 0; fila < modulos; fila++) {
+    for (let columna = 0; columna < modulos; columna++) {
+      if (qr.isDark(fila, columna)) {
+        trazo += `M${columna + margen} ${fila + margen}h1v1h-1z`;
+      }
+    }
+  }
+
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges">` +
+    `<path fill="#1a1410" d="${trazo}"/></svg>`;
+
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

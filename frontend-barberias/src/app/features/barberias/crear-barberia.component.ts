@@ -30,7 +30,7 @@ type EstadoUbicacion = 'inactiva' | 'obteniendo' | 'lista' | 'denegada';
 
           <!-- Header -->
           <div class="text-center space-y-2">
-            <h1 class="text-3xl sm:text-4xl font-display font-bold text-white">Registrar <span class="gold-gradient-text">Barbería</span></h1>
+            <h1 class="text-3xl sm:text-4xl font-display font-bold text-white text-balance">Registrar <span class="gold-gradient-text">Barbería</span></h1>
             <p class="text-zinc-400 text-sm sm:text-base">Crea tu espacio de trabajo para gestionar servicios y agendamientos.</p>
             <p class="text-[11px] text-zinc-400">
               La sede quedará a tu nombre como responsable. Para designar a otra persona,

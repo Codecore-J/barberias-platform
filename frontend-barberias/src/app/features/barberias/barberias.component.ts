@@ -18,6 +18,8 @@ import type { MiEstado } from '../../core/services/mi-estado.service';
 import { rolEfectivo, type RolSesion } from '../../core/utils/rol';
 import { VincularModalComponent } from './components/vincular-modal/vincular-modal.component';
 import { SedeCardComponent } from './components/sede-card/sede-card.component';
+import { BackgroundRotatorComponent, FondoRotativo } from '../../auth/background-rotator.component';
+import { FONDOS_BARBERIA } from '../../core/constants/fondos-barberia';
 
 import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.component';
 
@@ -43,14 +45,21 @@ interface CamposEditables {
     ReactiveFormsModule,
     VincularModalComponent,
     SedeCardComponent,
+    BackgroundRotatorComponent,
     ModalShellComponent,
   ],
   template: `
-    <div class="space-y-8 sm:space-y-10 pb-4 bg-ambient-mesh">
+    <div class="relative min-h-screen space-y-8 sm:space-y-10 pb-4">
+      <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <app-background-rotator [fondos]="fondosBarberias" [showIndicators]="true" class="block absolute inset-0"></app-background-rotator>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0d0c0b]/92 via-[#0d0c0b]/55 to-[#0d0c0b]/30"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_100%)]"></div>
+      </div>
+      <div class="relative z-10 space-y-8 sm:space-y-10">
       
       <!-- Título de la sección -->
       <section class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div class="space-y-2">
+        <div class="space-y-2 page-header-velo">
           <!--
             D05 · el ADMINISTRADOR global no está vinculado a ninguna sede: este
             hub no es su «estado vacío», es su consola de supervisión. El
@@ -63,11 +72,12 @@ interface CamposEditables {
             </span>
           }
 
-          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">
+          <h2 class="font-display text-3xl sm:text-4xl text-[#f1d89a] relative text-balance">
+            <span class="block w-12 h-px bg-[#c9a35a] mb-3"></span>
             @if (esSuperadmin()) {
-              Sedes de la <span class="gold-gradient-text">Plataforma</span>
+              Sedes de la <span class="bg-gradient-to-r from-[#c9a35a] via-[#f1d89a] to-[#c9a35a] bg-clip-text text-transparent">Plataforma</span>
             } @else {
-              Tus <span class="gold-gradient-text">Barberías</span>
+              Tus <span class="bg-gradient-to-r from-[#c9a35a] via-[#f1d89a] to-[#c9a35a] bg-clip-text text-transparent">Barberías</span>
             }
           </h2>
 
@@ -83,19 +93,33 @@ interface CamposEditables {
           </p>
         </div>
 
-        <!-- Nuevo flujo: el admin global ya no crea sedes; el admin de barberia crea la suya si no tiene. -->
-        @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
-          <button
-            type="button"
-            routerLink="/barberias/nueva"
-            class="btn-icono shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 transition-all hover:brightness-110"
-            aria-label="Crear mi barbería"
-            title="Crear mi barbería"
-          >
-            <i class="pi pi-plus" aria-hidden="true"></i>
-            <span class="btn-icono__texto">Crear mi Barbería</span>
-          </button>
-        }
+        <div class="flex items-center gap-3 shrink-0">
+          @if (userRole() === 'CLIENTE' && tenantService.barberiasVinculadas().length > 0) {
+            <button
+              type="button"
+              (click)="showVincularModal.set(true)"
+              class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-5 py-2.5 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
+              aria-label="Vincular con código"
+              title="Vincular con código"
+            >
+              <i class="pi pi-link" aria-hidden="true"></i>
+              <span >Vincular con Código</span>
+            </button>
+          }
+          <!-- Nuevo flujo: el admin global ya no crea sedes; el admin de barberia crea la suya si no tiene. -->
+          @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
+            <button
+              type="button"
+              routerLink="/barberias/nueva"
+              class="shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 transition-all hover:brightness-110"
+              aria-label="Crear mi barbería"
+              title="Crear mi barbería"
+            >
+              <i class="pi pi-plus" aria-hidden="true"></i>
+              <span >Crear mi Barbería</span>
+            </button>
+          }
+        </div>
       </section>
 
       <!--
@@ -134,7 +158,7 @@ interface CamposEditables {
                   title="Limpiar filtros"
                 >
                   <i class="pi pi-times" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Limpiar</span>
+                  <span >Limpiar</span>
                 </button>
               }
             </div>
@@ -174,7 +198,7 @@ interface CamposEditables {
             }
           </div>
           <p class="mt-2 text-[11px] text-zinc-400" aria-live="polite">
-            {{ barberiasVisibles().length }} de {{ sedesBaseFiltro().length }} sedes
+            {{ barberiasVisibles().length }} de {{ sedesBaseFiltro().length }} {{ sedesBaseFiltro().length === 1 ? 'sede' : 'sedes' }}
           </p>
         </section>
       }
@@ -296,7 +320,7 @@ interface CamposEditables {
                   title="Editar datos de la sede"
                 >
                   <i class="pi pi-pencil" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Editar datos de la sede</span>
+                  <span >Editar datos de la sede</span>
                 </button>
               }
 
@@ -309,7 +333,7 @@ interface CamposEditables {
                 <button
                   type="button"
                   (click)="alternarEstadoSede(barberia)"
-                  class="btn-icono rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors"
+                  class="rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors"
                   [ngClass]="barberia.estado === 'ACTIVO'
                     ? 'text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20'
                     : 'text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20'"
@@ -317,7 +341,7 @@ interface CamposEditables {
                   [title]="barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede'"
                 >
                   <i [class]="barberia.estado === 'ACTIVO' ? 'pi pi-lock' : 'pi pi-lock-open'" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">{{ barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede' }}</span>
+                  <span>{{ barberia.estado === 'ACTIVO' ? 'Suspender sede' : 'Reactivar sede' }}</span>
                 </button>
               }
 
@@ -330,7 +354,7 @@ interface CamposEditables {
                   title="Transferir administración"
                 >
                   <i class="pi pi-arrow-right-arrow-left" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Transferir administración</span>
+                  <span >Transferir administración</span>
                 </button>
               }
 
@@ -338,12 +362,12 @@ interface CamposEditables {
                 <button
                   type="button"
                   (click)="abrirEliminacion(barberia)"
-                  class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
+                  class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
                   aria-label="Eliminar definitivamente la sede"
                   title="Eliminar definitivamente"
                 >
                   <i class="pi pi-trash" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Eliminar definitivamente</span>
+                  <span>Eliminar definitivamente</span>
                 </button>
               }
 
@@ -351,12 +375,12 @@ interface CamposEditables {
                 <button
                   type="button"
                   (click)="abrirDesvinculacion(barberia)"
-                  class="btn-icono rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
+                  class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
                   aria-label="Desvincularme de esta barbería"
                   title="Desvincularme de esta barbería"
                 >
                   <i class="pi pi-sign-out" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Desvincularme de esta Barbería</span>
+                  <span>Desvincularme de esta Barbería</span>
                 </button>
               }
             </div>
@@ -443,12 +467,12 @@ interface CamposEditables {
               <button
                 type="button"
                 (click)="showVincularModal.set(true)"
-                class="btn-icono rounded-xl px-6 py-3 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110"
+                class="rounded-xl px-6 py-3 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-all hover:brightness-110"
                 aria-label="Vincular con código"
                 title="Vincular con código"
               >
                 <i class="pi pi-link" aria-hidden="true"></i>
-                <span class="btn-icono__texto">Vincular con Código</span>
+                <span>Vincular con Código</span>
               </button>
             }
             <!-- Nuevo flujo: el admin de barberia crea su sede si no tiene. -->
@@ -456,33 +480,15 @@ interface CamposEditables {
               <button
                 type="button"
                 routerLink="/barberias/nueva"
-                class="btn-icono rounded-xl px-6 py-3 text-sm font-bold text-zinc-200 card card-hover transition-colors hover:text-amber-400"
+                class="rounded-xl px-6 py-3 text-sm font-bold text-zinc-200 card card-hover transition-colors hover:text-amber-400"
                 aria-label="Crear mi barbería"
                 title="Crear mi barbería"
               >
                 <i class="pi pi-plus" aria-hidden="true"></i>
-                <span class="btn-icono__texto">Crear mi Barbería</span>
+                <span>Crear mi Barbería</span>
               </button>
             }
           </div>
-        </div>
-      }
-
-      <!-- Acciones de Grid (Cuando ya hay barberías) -->
-      @if (!tenantService.isLoading() && tenantService.barberiasVinculadas().length > 0) {
-        <div class="max-w-6xl mx-auto px-4 pt-6 flex flex-wrap justify-center gap-4">
-          @if (userRole() === 'CLIENTE') {
-            <button
-              type="button"
-              (click)="showVincularModal.set(true)"
-              class="btn-icono rounded-xl border border-amber-500/40 bg-amber-500/10 px-6 py-3 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
-              aria-label="Vincular con código"
-              title="Vincular con código"
-            >
-              <i class="pi pi-link" aria-hidden="true"></i>
-              <span class="btn-icono__texto">Vincular con Código</span>
-            </button>
-          }
         </div>
       }
 
@@ -503,7 +509,7 @@ interface CamposEditables {
             title="Limpiar búsqueda"
           >
             <i class="pi pi-times" aria-hidden="true"></i>
-            <span class="btn-icono__texto">Limpiar búsqueda</span>
+            <span >Limpiar búsqueda</span>
           </button>
         </div>
       }
@@ -831,6 +837,10 @@ interface CamposEditables {
   `
 })
 export class BarberiasComponent implements OnInit, AfterViewInit {
+  readonly fondosBarberias: FondoRotativo[] = FONDOS_BARBERIA.map((fondo, i) => ({
+    ...fondo,
+    tint: ['rgba(201,163,90,0.12)', 'rgba(201,163,90,0.10)', 'rgba(201,163,90,0.10)', 'rgba(201,163,90,0.14)'][i] ?? 'rgba(201,163,90,0.10)',
+  }));
   protected readonly tenantService = inject(TenantService);
   protected readonly authService = inject(AuthService);
   protected readonly miEstado = inject(MiEstadoService);

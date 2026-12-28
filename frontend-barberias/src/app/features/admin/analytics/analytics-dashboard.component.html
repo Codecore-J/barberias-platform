@@ -5,12 +5,12 @@
       T-16 · el encabezado declara el ALCANCE, no solo el tema. Una sede y toda
       la plataforma no pueden anunciarse con el mismo texto.
     -->
-    <div>
+    <div class="page-header-velo">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
         <i class="pi pi-chart-bar text-xs"></i>
         <span data-testid="alcance-badge">{{ alcance() === 'consolidado' ? 'Vista global' : 'Rendimiento de la sede' }}</span>
       </div>
-      <h1 class="text-3xl font-display font-bold text-white" data-testid="alcance-titulo">
+      <h1 class="text-3xl font-display font-bold text-white text-balance" data-testid="alcance-titulo">
         Analíticas <span class="text-zinc-500">·&nbsp;</span>
         <span class="text-amber-400">{{ alcance() === 'consolidado' ? 'Todas las sedes' : (nombreSede || 'la sede activa') }}</span>
       </h1>

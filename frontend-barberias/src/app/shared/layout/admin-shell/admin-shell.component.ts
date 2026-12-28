@@ -150,111 +150,80 @@ import {
       </div>
 
       <!-- Contexto de sede (tenant) -->
-      <div class="border-b border-amber-500/15 px-3 py-3">
+      <div class="border-b border-amber-500/15 px-3 py-2.5">
         @if (compacto()) {
           <a
             routerLink="/barberias"
-            class="mx-auto grid h-9 w-9 place-items-center rounded-lg border border-amber-500/25 bg-amber-500/10 text-amber-400 transition-colors hover:bg-amber-500/20"
+            class="mx-auto grid h-9 w-9 place-items-center rounded-lg text-amber-400 transition-colors hover:bg-white/5"
             [title]="'Sede activa: ' + nombreSede() + ' · cambiar'"
             aria-label="Cambiar de sede"
           >
-            <i class="pi pi-shop text-xs"></i>
+            <i class="pi pi-shop text-sm"></i>
           </a>
         } @else {
-          <div class="sidebar-card rounded-xl border border-amber-500/35 bg-gradient-to-br from-zinc-900/90 to-zinc-900/50 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
-            <!-- Cabecera: indicador de estado + etiqueta -->
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <span class="relative flex h-2 w-2 shrink-0">
-                  <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                  <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-                </span>
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Sede activa</span>
-              </div>
-              @if (haySedeActiva()) {
-                <span class="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-400">En línea</span>
-              } @else {
-                <span class="shrink-0 rounded-full bg-zinc-700/50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-zinc-400">Sin sede</span>
-              }
-            </div>
-
-            <!-- Nombre de la sede -->
-            <div class="mt-2 flex items-center gap-2">
-              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-500/10 text-amber-400 ring-1 ring-amber-500/20">
-                <i class="pi pi-shop text-sm"></i>
-              </span>
-              <p class="min-w-0 flex-1 line-clamp-2 break-words text-[13px] font-semibold leading-tight text-zinc-100" [title]="nombreSede()">{{ nombreSede() }}</p>
-            </div>
-
-            @if (esCuentaDual()) {
-              <div class="mt-2.5 flex items-center gap-1 rounded-lg border border-amber-500/20 bg-zinc-900/60 p-1">
-                <button
-                  type="button"
-                  (click)="cambiarVista('admin')"
-                  class="btn-icono flex-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors"
-                  [class.bg-amber-500/20]="vista() === 'admin'"
-                  [class.text-amber-300]="vista() === 'admin'"
-                  [class.text-zinc-400]="vista() !== 'admin'"
-                  [attr.aria-pressed]="vista() === 'admin'"
-                  aria-label="Administrar sede"
-                  title="Administrar sede"
-                >
-                  <i class="pi pi-briefcase" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Administrar sede</span>
-                </button>
-                <button
-                  type="button"
-                  (click)="cambiarVista('barbero')"
-                  class="btn-icono flex-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors"
-                  [class.bg-amber-500/20]="vista() === 'barbero'"
-                  [class.text-amber-300]="vista() === 'barbero'"
-                  [class.text-zinc-400]="vista() !== 'barbero'"
-                  [attr.aria-pressed]="vista() === 'barbero'"
-                  aria-label="Atender clientes"
-                  title="Atender clientes"
-                >
-                  <i class="pi pi-user" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Atender clientes</span>
-                </button>
-              </div>
-            }
-
-            <!-- Acciones -->
-            <div class="mt-2.5 flex items-center gap-2">
-              <a
-                routerLink="/barberias"
-                (click)="cerrarDrawer()"
-                class="btn-icono flex-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-amber-400 transition-colors hover:border-amber-500/50 hover:bg-amber-500/20 hover:text-amber-300 focus:outline-none"
-                [attr.aria-label]="haySedeActiva() ? 'Cambiar de sede' : 'Elegir sede'"
-                [title]="haySedeActiva() ? 'Cambiar de sede' : 'Elegir sede'"
-              >
-                <i class="pi pi-arrow-right-arrow-left text-[10px]" aria-hidden="true"></i>
-                <span class="btn-icono__texto">{{ haySedeActiva() ? 'Cambiar' : 'Elegir sede' }}</span>
-              </a>
-              @if (esAdministrador() && haySedeActiva()) {
-                <button
-                  type="button"
-                  (click)="salirDeSede()"
-                  class="btn-icono rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-400 transition-colors hover:border-rose-500/50 hover:bg-rose-500/20 hover:text-rose-300 focus:outline-none"
-                  aria-label="Salir de la sede y volver a la vista global"
-                  title="Salir de la sede y volver a la vista global"
-                >
-                  <i class="pi pi-sign-out text-[10px]" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Salir de la sede</span>
-                </button>
-              }
-            </div>
+          <div class="flex items-center gap-2">
+            <i class="pi pi-shop text-sm text-amber-400"></i>
+            <p class="min-w-0 flex-1 truncate text-xs font-medium text-zinc-200" [title]="nombreSede()">{{ nombreSede() }}</p>
+            <a
+              routerLink="/barberias"
+              (click)="cerrarDrawer()"
+              class="text-[10px] font-semibold text-amber-400 transition-colors hover:text-amber-300"
+              [title]="haySedeActiva() ? 'Cambiar de sede' : 'Elegir sede'"
+            >
+              {{ haySedeActiva() ? 'Cambiar' : 'Elegir' }}
+            </a>
           </div>
+          @if (esCuentaDual()) {
+            <div class="mt-2 flex items-center gap-1 rounded-lg bg-zinc-900/60 p-1">
+              <button
+                type="button"
+                (click)="cambiarVista('admin')"
+                class="flex-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors"
+                [class.bg-amber-500/20]="vista() === 'admin'"
+                [class.text-amber-300]="vista() === 'admin'"
+                [class.text-zinc-400]="vista() !== 'admin'"
+                [attr.aria-pressed]="vista() === 'admin'"
+                aria-label="Administrar sede"
+                title="Administrar sede"
+              >
+                Administrar
+              </button>
+              <button
+                type="button"
+                (click)="cambiarVista('barbero')"
+                class="flex-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors"
+                [class.bg-amber-500/20]="vista() === 'barbero'"
+                [class.text-amber-300]="vista() === 'barbero'"
+                [class.text-zinc-400]="vista() !== 'barbero'"
+                [attr.aria-pressed]="vista() === 'barbero'"
+                aria-label="Atender clientes"
+                title="Atender clientes"
+              >
+                Atender
+              </button>
+            </div>
+          }
+          @if (esAdministrador() && haySedeActiva()) {
+            <button
+              type="button"
+              (click)="salirDeSede()"
+              class="mt-2 w-full text-left text-[10px] font-semibold text-rose-400 transition-colors hover:text-rose-300"
+              aria-label="Salir de la sede y volver a la vista global"
+              title="Salir de la sede y volver a la vista global"
+            >
+              Salir de la sede
+            </button>
+          }
         }
       </div>
 
       <!-- Navegación principal: cada grupo es una tarjeta con borde visible -->
       <div class="relative flex min-h-0 flex-1 flex-col">
-      <nav #navModulos class="nav-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-2.5 py-3" aria-label="Módulos" (scroll)="alHacerScrollNav()">
+      <nav #navModulos class="nav-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-2.5 py-3" style="padding-bottom: 24px" aria-label="Módulos" (scroll)="alHacerScrollNav()">
         @for (grupo of grupos(); track grupo.titulo) {
-          <section class="sidebar-nav-card rounded-xl border border-zinc-700/70 bg-zinc-900/55 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <section class="sidebar-nav-card">
             @if (!compacto()) {
-              <p class="px-2 pb-1.5 pt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-300/80">
+              <p class="px-2 pb-1 pt-3 text-[9px] font-bold uppercase tracking-[0.12em] text-zinc-500">
                 {{ grupo.titulo }}
               </p>
             }
@@ -269,7 +238,7 @@ import {
                     class="nav-item"
                     [class.justify-center]="compacto()"
                     [attr.aria-label]="item.etiqueta"
-                    [title]="compacto() ? item.etiqueta : ''"
+                    [title]="item.etiqueta"
                   >
                     <i [class]="item.icono"></i>
                     @if (!compacto()) {
@@ -284,7 +253,7 @@ import {
       </nav>
         @if (!compacto() && hayMasNav()) {
           <div
-            class="pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center bg-gradient-to-t from-[#0b0b0e] via-[#0b0b0e]/90 to-transparent pb-1.5"
+            class="flex h-12 items-center justify-center bg-[#0b0b0e] mt-2"
             aria-hidden="true"
           >
             <span class="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-amber-300/90">
@@ -350,8 +319,8 @@ import {
           }
         </button>
 
-        <!-- Tarjeta del usuario autenticado -->
-        <div class="sidebar-user-card rounded-xl border border-zinc-600/70 bg-zinc-900/90 p-2 shadow-[0_6px_18px_rgba(0,0,0,0.3)]">
+        <!-- Usuario autenticado -->
+        <div class="sidebar-user-card px-2 py-2">
           @if (compacto()) {
             <div class="flex flex-col items-center gap-2">
               <span
@@ -377,20 +346,17 @@ import {
               >
                 {{ iniciales() }}
               </span>
-              <span class="min-w-0">
-                <span class="block truncate text-xs font-semibold leading-tight text-zinc-100">
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-xs font-semibold leading-tight text-zinc-100" [title]="nombreUsuario()">
                   {{ nombreUsuario() }}
                 </span>
-                <span class="block truncate text-[10px] text-zinc-400">{{ correoUsuario() }}</span>
               </span>
             </div>
 
             @if (chipsRol().length > 0) {
-              <div class="mt-1.5 flex flex-wrap gap-1">
+              <div class="mt-1 flex flex-wrap gap-1">
                 @for (chip of chipsRol(); track chip) {
-                  <span
-                    class="rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-amber-300"
-                  >
+                  <span class="rounded bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-medium text-amber-300">
                     {{ chip }}
                   </span>
                 }
@@ -400,12 +366,11 @@ import {
             <button
               type="button"
               (click)="salir()"
-              class="btn-icono mt-2 rounded-lg px-2 py-1.5 text-[11px] font-medium text-rose-400 transition-colors hover:bg-rose-950/30 hover:text-rose-300 focus:outline-none"
+              class="mt-2 w-full rounded px-2 py-1.5 text-left text-[11px] font-medium text-rose-400 transition-colors hover:bg-rose-950/30 hover:text-rose-300 focus:outline-none"
               aria-label="Cerrar sesión"
               title="Cerrar sesión"
             >
-              <i class="pi pi-sign-out text-[10px]" aria-hidden="true"></i>
-              <span class="btn-icono__texto">Cerrar sesión</span>
+              <i class="pi pi-sign-out text-[10px] mr-1.5" aria-hidden="true"></i>Cerrar sesión
             </button>
           }
         </div>

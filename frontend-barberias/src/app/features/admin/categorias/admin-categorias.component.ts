@@ -307,7 +307,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
                             type="button"
                             (click)="eliminar(categoria)"
                             [disabled]="eliminandoId() === categoria.id"
-                            class="btn-icono rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-400 transition-colors hover:bg-rose-500/10 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-400 transition-colors hover:bg-rose-500/10 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
                             [attr.aria-label]="'Eliminar ' + categoria.nombre"
                             [title]="'Eliminar ' + categoria.nombre"
                           >
@@ -318,7 +318,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
                               "
                               aria-hidden="true"
                             ></i>
-                            <span class="btn-icono__texto">Eliminar</span>
+                            <span>Eliminar</span>
                           </button>
                         </div>
                       </td>
