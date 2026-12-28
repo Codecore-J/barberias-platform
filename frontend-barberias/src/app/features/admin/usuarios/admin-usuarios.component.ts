@@ -572,7 +572,7 @@ interface TarjetaSede {
                     <td class="p-3 text-zinc-400 whitespace-nowrap hidden xl:table-cell">
                       {{ usuario.fechaRegistro ? (usuario.fechaRegistro | date: 'dd MMM yyyy') : '—' }}
                     </td>
-                    <td class="p-3">
+                    <td class="p-3 align-top max-w-[160px]">
                       @if (usuario.roles.length > 0) {
                         <div class="flex flex-wrap gap-1.5">
                           @for (rol of usuario.roles; track rol) {
@@ -589,13 +589,13 @@ interface TarjetaSede {
                       }
                     </td>
                     <td class="p-2 sm:p-3 sticky right-0 z-10">
-                      <div class="flex items-center justify-end gap-1.5 sm:gap-2">
+                      <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                         <button
                           type="button"
                           (click)="abrirHistorial(usuario)"
                           [attr.aria-label]="'Historial de ' + usuario.nombreCompleto"
                           title="Historial"
-                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-1.5 text-[11px] font-semibold text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
+                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-1.5 text-[11px] whitespace-nowrap font-semibold text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
                         >
                           <i class="pi pi-history" aria-hidden="true"></i><span class="btn-icono__texto">Historial</span>
                         </button>
@@ -604,7 +604,7 @@ interface TarjetaSede {
                           (click)="verTarjeta(usuario)"
                           [attr.aria-label]="'Tarjeta de ' + usuario.nombreCompleto"
                           title="Tarjeta"
-                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-1.5 text-[11px] font-semibold text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
+                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-1.5 text-[11px] whitespace-nowrap font-semibold text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
                         >
                           <i class="pi pi-id-card" aria-hidden="true"></i><span class="btn-icono__texto">Tarjeta</span>
                         </button>
@@ -619,7 +619,7 @@ interface TarjetaSede {
                           (click)="abrirRoles(usuario)"
                           [attr.aria-label]="'Roles de ' + usuario.nombreCompleto"
                           title="Roles"
-                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-1.5 text-[11px] font-semibold text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
+                          class="btn-icono rounded-lg border border-zinc-700 bg-zinc-800/80 px-2 py-1.5 text-[11px] whitespace-nowrap font-semibold text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
                         >
                           <i class="pi pi-shield" aria-hidden="true"></i><span class="btn-icono__texto">Roles</span>
                         </button>
@@ -628,7 +628,7 @@ interface TarjetaSede {
                           (click)="abrirModal(usuario)"
                           [attr.aria-label]="'Cambiar estado de ' + usuario.nombreCompleto"
                           title="Cambiar Estado"
-                          class="btn-icono rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[11px] font-semibold text-amber-300 transition-all hover:bg-amber-500/20"
+                          class="btn-icono rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[11px] whitespace-nowrap font-semibold text-amber-300 transition-all hover:bg-amber-500/20"
                         >
                           <i class="pi pi-sync" aria-hidden="true"></i><span class="btn-icono__texto">Cambiar Estado</span>
                         </button>
@@ -638,7 +638,7 @@ interface TarjetaSede {
                             (click)="abrirEliminacion(usuario)"
                             [attr.aria-label]="'Eliminar a ' + usuario.nombreCompleto"
                             title="Eliminar"
-                            class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] font-semibold text-rose-300 transition-all hover:bg-rose-500/20"
+                            class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] whitespace-nowrap font-semibold text-rose-300 transition-all hover:bg-rose-500/20"
                           >
                             <i class="pi pi-trash" aria-hidden="true"></i><span>Eliminar</span>
                           </button>

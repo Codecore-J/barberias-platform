@@ -38,8 +38,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
           </h2>
           @if (esCuentaDual()) {
             <p class="text-sm text-zinc-400">
-              Reutilizas los servicios y combos que ya declaraste en Administrar sede para
-              {{ tenantService.nombreBarberiaActiva() }}, con su mismo precio y duración.
+              Reutilizas los servicios y combos que ya declaraste en Administrar sede para {{ tenantService.nombreBarberiaActiva() }} con su mismo precio y duración.
             </p>
           } @else {
             <p class="text-sm text-zinc-400">
@@ -229,6 +228,10 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                   class="w-full h-36 object-cover rounded-xl border border-white/10"
                   loading="lazy"
                 />
+              } @else {
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-700 to-zinc-900 border border-zinc-600 flex items-center justify-center text-zinc-300 shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                </div>
               }
               @if (servicio.descripcion) {
                 <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2" [title]="servicio.descripcion">
@@ -292,6 +295,10 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
                   class="w-full h-36 object-cover rounded-xl border border-white/10"
                   loading="lazy"
                 />
+              } @else {
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-700 to-zinc-900 border border-zinc-600 flex items-center justify-center text-zinc-300 shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                </div>
               }
               @if (servicio.descripcion) {
                 <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2" [title]="servicio.descripcion">

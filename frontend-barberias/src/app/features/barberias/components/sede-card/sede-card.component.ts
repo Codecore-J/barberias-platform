@@ -29,11 +29,11 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
       <div class="relative h-28 sm:h-32">
         <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-[#101014] via-black/35 to-transparent"></div>
-        <div class="absolute left-5 sm:left-6 bottom-0 translate-y-1/2 w-14 h-14 rounded-2xl bg-zinc-900 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl shadow-lg overflow-hidden">
+        <div class="absolute left-5 sm:left-6 bottom-0 translate-y-1/2 w-14 h-14 rounded-2xl bg-[#f4efe6] border-2 border-amber-500/60 flex items-center justify-center shadow-lg overflow-hidden">
           @if (barberia.logoUrl) {
-            <img [src]="barberia.logoUrl" [alt]="barberia.nombre" class="w-full h-full object-cover" />
+            <img [src]="barberia.logoUrl" [alt]="barberia.nombre" class="w-full h-full object-contain p-1.5" />
           } @else {
-            <i class="pi pi-shop"></i>
+            <img src="img/brand/logo-512.png" alt="" class="w-full h-full object-contain p-1" />
           }
         </div>
         @if (esActiva) {
@@ -129,12 +129,12 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
         @if (verInvitacion && barberia.codigoAcceso && urlInvitacion) {
           <div class="rounded-2xl border border-amber-500/25 bg-zinc-900/60 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
+              <span class="whitespace-nowrap text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
                 Código de acceso
               </span>
               <button
                 (click)="copiar(barberia.codigoAcceso, 'codigo')"
-                class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-amber-500 text-zinc-950 hover:bg-amber-400 transition-colors flex items-center gap-1"
+                class="whitespace-nowrap px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-amber-500 text-zinc-950 hover:bg-amber-400 transition-colors flex items-center gap-1"
               >
                 <i class="pi pi-copy text-[9px]"></i>
                 {{ copiado() === 'codigo' ? 'Copiado' : 'Copiar' }}
@@ -149,13 +149,13 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
               <img
                 [src]="qrInvitacion ?? ''"
                 alt="Código QR para unirse a {{ barberia.nombre }}"
-                class="w-16 h-16 rounded-lg bg-white p-1 shrink-0"
+                class="w-[72px] h-[72px] rounded-lg bg-white p-1 shrink-0"
               >
               <div class="min-w-0 flex-1 space-y-1">
-                <span class="block text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
+                <span class="block whitespace-nowrap text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
                   Enlace de invitación
                 </span>
-                <code class="block text-[10px] text-zinc-300 break-all">{{ urlInvitacion }}</code>
+                <code class="block w-full text-[10px] text-zinc-300 break-words">{{ urlInvitacion }}</code>
                 <button
                   (click)="copiar(urlInvitacion, 'enlace')"
                   class="text-[10px] font-semibold text-zinc-400 hover:text-amber-300 transition-colors flex items-center gap-1"
