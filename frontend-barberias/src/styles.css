@@ -1302,3 +1302,24 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
     linear-gradient(#141210, #141210) padding-box,
     linear-gradient(135deg, rgba(212, 175, 55, 0.70), rgba(212, 175, 55, 0.20) 50%, rgba(212, 175, 55, 0.70)) border-box;
 }
+
+/* PrimeIcons 8 no incluye pi-scissors: se dibuja la tijera con una máscara SVG
+   para que la clase pinte el icono en el color del texto (oro de la paleta). */
+.pi.pi-scissors {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.pi.pi-scissors.servicio-tijera {
+  font-size: 1.75rem;
+}
+
+.pi.pi-scissors::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cline x1='20' y1='4' x2='8.12' y2='15.88'/%3E%3Cline x1='14.47' y1='14.48' x2='20' y2='20'/%3E%3Cline x1='8.12' y1='8.12' x2='12' y2='12'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cline x1='20' y1='4' x2='8.12' y2='15.88'/%3E%3Cline x1='14.47' y1='14.48' x2='20' y2='20'/%3E%3Cline x1='8.12' y1='8.12' x2='12' y2='12'/%3E%3C/svg%3E") center / contain no-repeat;
+}

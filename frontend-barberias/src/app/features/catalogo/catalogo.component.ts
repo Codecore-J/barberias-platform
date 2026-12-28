@@ -169,13 +169,9 @@ interface GrupoDeBarbero {
                       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         @for (servicio of grupo.servicios; track servicio.id) {
                           <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-3.5 sm:p-4 flex items-start sm:items-center gap-3 sm:gap-4 hover:border-amber-500/40 transition-colors">
-                            @if (servicio.imagenUrl) {
-                              <img [src]="servicio.imagenUrl" [alt]="servicio.nombre" class="w-11 h-11 rounded-xl object-cover border border-zinc-700 shrink-0" />
-                            } @else {
-                              <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0">
-                                <i class="pi pi-sparkles text-base" aria-hidden="true"></i>
-                              </div>
-                            }
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-zinc-800 via-zinc-900 to-zinc-950 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0">
+                              <i class="pi pi-scissors text-base" aria-hidden="true"></i>
+                            </div>
                             <div class="flex-1 min-w-0">
                               <h4 class="text-sm sm:text-base font-bold text-white leading-snug break-words">
                                 {{ servicio.nombre }}
@@ -232,13 +228,9 @@ interface GrupoDeBarbero {
               @for (servicio of serviciosService.servicios(); track servicio.id) {
                 <div class="card card-hover rounded-3xl p-5 sm:p-6 border border-white/10 relative overflow-hidden flex flex-col h-full">
                   <div class="flex justify-between items-start gap-3 mb-5">
-                    @if (servicio.imagenUrl) {
-                      <img [src]="servicio.imagenUrl" [alt]="servicio.nombre" class="w-12 h-12 rounded-2xl object-cover border border-zinc-700 shrink-0" />
-                    } @else {
-                      <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-300 text-xl shrink-0">
-                        <i [class]="servicio.esCombo ? 'pi pi-star' : 'pi pi-tag'"></i>
-                      </div>
-                    }
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-zinc-800 via-zinc-900 to-zinc-950 border border-amber-500/30 flex items-center justify-center text-amber-300 text-xl shrink-0">
+                      <i class="pi pi-scissors" aria-hidden="true"></i>
+                    </div>
                     <div class="text-right">
                       <div class="text-xl sm:text-2xl font-display font-bold text-amber-300 tabular-nums">
                         {{ servicio.precio | currency:'USD':'symbol':'1.0-2' }}

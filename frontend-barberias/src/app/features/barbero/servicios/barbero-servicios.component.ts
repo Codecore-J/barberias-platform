@@ -129,7 +129,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
             <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
             <span>Cargando tus servicios…</span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             @for (tarjeta of [1, 2, 3]; track tarjeta) {
               <div class="card card-hover rounded-2xl p-5 border border-white/5 space-y-3">
                 <div class="h-3 w-20 rounded bg-white/5"></div>
@@ -187,26 +187,17 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
         </div>
       } @else if (esCuentaDual()) {
         <!-- Cuenta dual: mismos servicios y combos declarados en Administrar sede -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           @for (servicio of serviciosSede(); track servicio.id) {
             <div
               class="card card-hover rounded-2xl p-5 flex flex-col gap-3 border border-amber-500/20"
               [class.opacity-60]="servicio.estado === 'INACTIVO'"
             >
               <div class="flex items-start gap-3">
-                <div class="shrink-0">
-                  @if (servicio.imagenUrl) {
-                    <img
-                      [src]="servicio.imagenUrl"
-                      [alt]="'Foto de ' + servicio.nombre"
-                      class="w-14 h-14 rounded-xl object-cover border border-white/10"
-                      loading="lazy"
-                    />
-                  } @else {
-                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-950 border border-amber-500/20 flex items-center justify-center text-amber-400/70 shrink-0">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
-                    </div>
-                  }
+                <div
+                  class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-800 via-zinc-900 to-zinc-950 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0"
+                >
+                  <i class="pi pi-scissors servicio-tijera" aria-hidden="true"></i>
                 </div>
                 <div class="min-w-0 flex-1">
                   <span
@@ -262,26 +253,17 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
         </div>
       } @else {
         <!-- Tarjetas -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           @for (servicio of catalogoService.misServicios(); track servicio.id) {
             <div
               class="card card-hover rounded-2xl p-5 flex flex-col gap-3 border border-white/5"
               [class.opacity-60]="!servicio.activo"
             >
               <div class="flex items-start gap-3">
-                <div class="shrink-0">
-                  @if (servicio.imagenUrl) {
-                    <img
-                      [src]="servicio.imagenUrl"
-                      [alt]="'Foto de ' + servicio.nombrePersonalizado"
-                      class="w-14 h-14 rounded-xl object-cover border border-white/10"
-                      loading="lazy"
-                    />
-                  } @else {
-                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-950 border border-amber-500/20 flex items-center justify-center text-amber-400/70 shrink-0">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
-                    </div>
-                  }
+                <div
+                  class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-800 via-zinc-900 to-zinc-950 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0"
+                >
+                  <i class="pi pi-scissors servicio-tijera" aria-hidden="true"></i>
                 </div>
                 <div class="min-w-0 flex-1">
                   <span

@@ -127,7 +127,7 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
           entrega a quien administra), así que la tarjeta no pide nada extra.
         -->
         @if (verInvitacion && barberia.codigoAcceso && urlInvitacion) {
-          <div class="rounded-2xl border border-amber-500/25 bg-zinc-900/60 p-3.5 space-y-3">
+          <div class="w-full rounded-2xl border border-amber-500/25 bg-zinc-900/60 p-3.5 space-y-3">
             <span class="block whitespace-nowrap text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
               Código de acceso
             </span>
@@ -145,16 +145,20 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
             <span class="block whitespace-nowrap text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
               Enlace de invitación
             </span>
-            <div class="flex items-start gap-3">
-              <img
-                [src]="qrInvitacion ?? ''"
-                alt="Código QR para unirse a {{ barberia.nombre }}"
-                class="w-[72px] h-[72px] rounded-lg bg-white p-1 shrink-0"
-              />
-              <code
-                class="block flex-1 min-w-0 text-[11px] font-mono text-zinc-300"
-                style="overflow-wrap: anywhere; word-break: break-word;"
-              >{{ urlInvitacion }}</code>
+            <code
+              class="block w-full min-w-0 rounded-lg bg-zinc-800 border border-zinc-700 px-3 py-2 text-[11px] font-mono text-zinc-300"
+              style="overflow-wrap: anywhere; word-break: break-all;"
+            >{{ urlInvitacion }}</code>
+            <div class="flex justify-center">
+              <div
+                class="w-[72px] h-[72px] rounded-lg bg-[#f4efe6] border-2 border-amber-500/70 ring-1 ring-amber-500/25 p-1 shrink-0 shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+              >
+                <img
+                  [src]="qrInvitacion ?? ''"
+                  alt="Código QR para unirse a {{ barberia.nombre }}"
+                  class="block w-full h-full"
+                />
+              </div>
             </div>
             <button
               (click)="copiar(urlInvitacion, 'enlace')"
