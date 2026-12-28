@@ -91,7 +91,7 @@ const SONDA_LIMITE_MS = 90_000;
               </label>
 
               <div class="fila">
-                <span class="chk"><i></i>Mantener la sesión</span>
+                <span class="chk"><input type="checkbox" class="chkbox" aria-label="Mantener la sesión" /><span>Mantener la sesión</span></span>
                 <button type="button" (click)="openRecoveryModal()" class="link">¿Olvidaste tu contraseña?</button>
               </div>
 
@@ -255,7 +255,11 @@ const SONDA_LIMITE_MS = 90_000;
     .ojo { font-style: normal; font-family: Arial; font-size: 13px; color: #d9b569; background: none; border: 0; cursor: pointer; }
     .fila { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 28px; font-size: 13px; }
     .fila .chk { display: flex; gap: 10px; align-items: center; color: #e9dfce; }
-    .fila .chk i { width: 16px; height: 16px; border: 1px solid #a5967e; border-radius: 3px; display: inline-block; }
+    .fila .chkbox { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid rgba(201,163,90,.6); border-radius: 3px; background: transparent; cursor: pointer; display: grid; place-content: center; }
+    .fila .chkbox::before { content: ""; width: 10px; height: 10px; transform: scale(0); transition: transform .12s ease; background: #0d0c0b; clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 69%); }
+    .fila .chkbox:checked { background: #c9a35a; box-shadow: 0 0 0 3px rgba(201,163,90,.12); }
+    .fila .chkbox:checked::before { transform: scale(1); }
+    @media (max-width: 560px) { .fila { flex-direction: column; align-items: flex-start; gap: 12px; } }
     .fila .link { color: #f0cc86; text-decoration: none; background: none; border: 0; cursor: pointer; font: inherit; }
     .btn { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 10px; padding: 16px 20px; font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: .01em; text-transform: none; color: #f1d89a; background: linear-gradient(135deg, rgba(201,163,90,.16), rgba(201,163,90,.03)); box-shadow: inset 0 0 0 1px rgba(201,163,90,.6), 0 10px 24px rgba(0,0,0,.4); cursor: pointer; }
     .btn:hover { background: linear-gradient(135deg, rgba(201,163,90,.22), rgba(201,163,90,.06)); box-shadow: inset 0 0 0 1px rgba(201,163,90,.9), 0 10px 24px rgba(0,0,0,.4); }
