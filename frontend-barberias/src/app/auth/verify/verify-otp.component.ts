@@ -63,7 +63,7 @@ import { mensajeDeError } from '../../core/utils/error-message';
           </div>
 
           <div class="relative z-10">
-            <p class="uppercase tracking-[0.35em] text-xs text-[#8d8170]">
+            <p class="uppercase tracking-[0.35em] text-xs text-[#b7a894]">
               Acceso reservado · Est. 2026
             </p>
           </div>
@@ -74,9 +74,9 @@ import { mensajeDeError } from '../../core/utils/error-message';
           <div class="w-full max-w-md space-y-8">
 
             <div class="space-y-2">
-              <p class="uppercase tracking-[0.35em] text-xs text-[#8d8170]">Verificación</p>
+              <p class="uppercase tracking-[0.35em] text-xs text-[#b7a894]">Verificación</p>
               <h2 class="font-display text-4xl text-[#f1d89a]">Verificar correo</h2>
-              <p class="font-display italic text-sm text-[#8d8170]">
+              <p class="font-display italic text-sm text-[#b7a894]">
                 Ingresa el código de 6 dígitos que enviamos por correo
                 @if (authService.authState().user?.correo; as correo) {
                   <span class="block text-[#c9a35a] font-semibold mt-1 break-all">{{ correo }}</span>
@@ -87,11 +87,11 @@ import { mensajeDeError } from '../../core/utils/error-message';
             <form [formGroup]="codigoForm" (ngSubmit)="verificar()" novalidate class="space-y-6">
 
               <div class="space-y-2 group">
-                <label for="codigo" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Código de verificación</label>
+                <label for="codigo" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Código de verificación</label>
                 <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
                        formControlName="codigo" placeholder="000000"
                        (input)="soloDigitos($event)"
-                       class="w-full text-center tracking-[0.6em] text-2xl font-bold bg-transparent border-0 border-b border-[#3a3329] py-4 px-0 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                       class="w-full text-center tracking-[0.6em] text-2xl font-bold bg-transparent border-0 border-b border-[#3a3329] py-4 px-0 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
               </div>
 
               @if (error()) {
@@ -113,7 +113,7 @@ import { mensajeDeError } from '../../core/utils/error-message';
 
               <div class="flex items-center justify-between text-xs">
                 <button type="button" (click)="enviar()" [disabled]="!puedeReenviar()"
-                        class="text-[#c9a35a] hover:text-[#f1d89a] disabled:text-[#8d8170] disabled:cursor-not-allowed transition-colors">
+                        class="text-[#c9a35a] hover:text-[#f1d89a] disabled:text-[#b7a894] disabled:cursor-not-allowed transition-colors">
                   @if (enviando()) {
                     <span><i class="pi pi-spin pi-spinner"></i> Enviando...</span>
                   } @else if (segundosRestantes() > 0) {
@@ -122,7 +122,7 @@ import { mensajeDeError } from '../../core/utils/error-message';
                     Reenviar código
                   }
                 </button>
-                <a routerLink="/auth/login" class="text-[#8d8170] hover:text-[#ece4d4] transition-colors">Cambiar de cuenta</a>
+                <a routerLink="/auth/login" class="text-[#b7a894] hover:text-[#ece4d4] transition-colors">Cambiar de cuenta</a>
               </div>
 
             </form>
@@ -131,17 +131,17 @@ import { mensajeDeError } from '../../core/utils/error-message';
             <div class="border-t border-[#3a3329] pt-4">
               @if (!mostrandoCambio()) {
                 <button type="button" (click)="abrirCambio()"
-                        class="w-full text-xs text-[#8d8170] hover:text-[#c9a35a] transition-colors underline-offset-4 hover:underline">
+                        class="w-full text-xs text-[#b7a894] hover:text-[#c9a35a] transition-colors underline-offset-4 hover:underline">
                   ¿Te equivocaste de correo?
                   <span class="font-bold text-[#c9a35a]">Cambiar correo electrónico</span>
                 </button>
               } @else {
                 <form id="cambio-contacto-form" [formGroup]="contactoForm" (ngSubmit)="guardarContacto()" novalidate class="space-y-4">
                   <div class="space-y-2 group">
-                    <label for="nuevoCorreo" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Nuevo correo electrónico</label>
+                    <label for="nuevoCorreo" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Nuevo correo electrónico</label>
                     <input id="nuevoCorreo" name="nuevoCorreo" type="email" autocomplete="email"
                            formControlName="correo" placeholder="tu@correo.com"
-                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
                     @if (contactoForm.get('correo')?.invalid && contactoForm.get('correo')?.touched) {
                       <p class="font-display italic text-xs text-[#d08a74]">Escribe un correo electrónico válido.</p>
                     }
@@ -165,7 +165,7 @@ import { mensajeDeError } from '../../core/utils/error-message';
               }
             </div>
 
-            <p class="text-center text-[11px] text-[#8d8170]">
+            <p class="text-center text-[11px] text-[#b7a894]">
               ¿No recibes el correo? Revisa la carpeta de spam o vuelve a intentarlo en unos segundos.
             </p>
 

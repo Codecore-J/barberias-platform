@@ -539,7 +539,7 @@ interface TarjetaSede {
                   <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[160px]">
                     Roles
                   </th>
-                  <th class="p-2 sm:p-3 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap w-auto sm:w-[260px] sticky right-0 bg-zinc-900 border-l border-white/5 z-10 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.6)]">
+                  <th class="p-2 sm:p-3 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap w-auto sm:w-[260px] sticky right-0 z-10">
                     Acciones
                   </th>
                 </tr>
@@ -588,7 +588,7 @@ interface TarjetaSede {
                         <span class="text-zinc-400">—</span>
                       }
                     </td>
-                    <td class="p-2 sm:p-3 sticky right-0 bg-zinc-950 border-l border-white/5 z-10 group-hover:bg-zinc-900 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.6)]">
+                    <td class="p-2 sm:p-3 sticky right-0 z-10">
                       <div class="flex items-center justify-end gap-1.5 sm:gap-2">
                         <button
                           type="button"

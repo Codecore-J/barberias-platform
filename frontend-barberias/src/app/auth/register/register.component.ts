@@ -44,7 +44,7 @@ import { BackgroundRotatorComponent, FondoRotativo } from '../background-rotator
           </div>
 
           <div class="relative z-10">
-            <p class="uppercase tracking-[0.35em] text-xs text-[#8d8170]">
+            <p class="uppercase tracking-[0.35em] text-xs text-[#b7a894]">
               Acceso reservado · Est. 2026
             </p>
           </div>
@@ -55,49 +55,49 @@ import { BackgroundRotatorComponent, FondoRotativo } from '../background-rotator
           <div class="w-full max-w-md space-y-8">
 
             <div class="space-y-2">
-              <p class="uppercase tracking-[0.35em] text-xs text-[#8d8170]">Registro</p>
+              <p class="uppercase tracking-[0.35em] text-xs text-[#b7a894]">Registro</p>
               <h2 class="font-display text-4xl text-[#f1d89a]">Crear cuenta</h2>
-              <p class="font-display italic text-sm text-[#8d8170]">Únete a la plataforma de barberías más exclusiva.</p>
+              <p class="font-display italic text-sm text-[#b7a894]">Únete a la plataforma de barberías más exclusiva.</p>
             </div>
 
             <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate class="space-y-6">
 
               <div class="space-y-2 group">
-                <label for="nombreCompleto" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Nombre completo</label>
+                <label for="nombreCompleto" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Nombre completo</label>
                 <input id="nombreCompleto" name="nombreCompleto" type="text" autocomplete="name" formControlName="nombreCompleto" placeholder="Ej. Juan Pérez"
-                       class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                       class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
                 @if (registerForm.get('nombreCompleto')?.touched && registerForm.get('nombreCompleto')?.invalid) {
                   <p class="font-display italic text-xs text-[#d08a74]">El nombre debe tener al menos 3 caracteres.</p>
                 }
               </div>
 
               <div class="space-y-2 group">
-                <label for="correo" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Correo electrónico</label>
+                <label for="correo" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Correo electrónico</label>
                 <input id="correo" name="correo" type="email" autocomplete="email" formControlName="correo" placeholder="tu@correo.com"
-                       class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
-                <p class="text-[10px] text-[#8d8170]">Te enviaremos un código de 6 dígitos a este correo.</p>
+                       class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                <p class="text-[10px] text-[#b7a894]">Te enviaremos un código de 6 dígitos a este correo.</p>
                 @if (registerForm.get('correo')?.touched && registerForm.get('correo')?.invalid) {
                   <p class="font-display italic text-xs text-[#d08a74]">Ingresa un correo válido.</p>
                 }
               </div>
 
               <div class="space-y-2 group">
-                <label for="cedula" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Cédula <span class="text-[#8d8170]/70 normal-case tracking-normal">(opcional · 11 dígitos)</span></label>
+                <label for="cedula" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Cédula <span class="text-[#b7a894]/70 normal-case tracking-normal">(opcional · 11 dígitos)</span></label>
                 <input id="cedula" name="cedula" type="text" inputmode="numeric" formControlName="cedula" placeholder="Opcional: 11 dígitos"
                        maxlength="11" (input)="onCedulaInput($event)"
-                       class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                       class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
                 @if (registerForm.get('cedula')?.touched && registerForm.get('cedula')?.hasError('cedulaDominicana')) {
                   <p class="font-display italic text-xs text-[#d08a74]">La cédula no es válida: revisa los 11 dígitos y el verificador.</p>
                 }
               </div>
 
               <div class="space-y-2 group">
-                <label for="password" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Contraseña</label>
+                <label for="password" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Contraseña</label>
                 <div class="relative">
                   <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" formControlName="password" placeholder="••••••••"
-                         class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 pr-10 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                         class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 pr-10 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
                   <button type="button" (click)="showPassword.set(!showPassword())" aria-label="Mostrar u ocultar contraseña"
-                          class="absolute right-0 top-1/2 -translate-y-1/2 text-[#8d8170] hover:text-[#c9a35a] focus:outline-none">
+                          class="absolute right-0 top-1/2 -translate-y-1/2 text-[#b7a894] hover:text-[#c9a35a] focus:outline-none">
                     <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
                   </button>
                 </div>
@@ -120,11 +120,11 @@ import { BackgroundRotatorComponent, FondoRotativo } from '../background-rotator
               </button>
 
               <div class="text-center space-y-3 pt-2">
-                <p class="text-sm text-[#8d8170]">
+                <p class="text-sm text-[#b7a894]">
                   ¿Ya tienes una cuenta?
                   <a routerLink="/auth/login" [queryParams]="queryParamsDelRetorno" class="text-[#c9a35a] hover:text-[#f1d89a] ml-1">Iniciar sesión</a>
                 </p>
-                <p class="text-[10px] text-[#8d8170]/70 leading-relaxed">
+                <p class="text-[10px] text-[#b7a894]/70 leading-relaxed">
                   Al continuar aceptas los términos de uso y la política de privacidad de Imperial Barbers.
                 </p>
               </div>

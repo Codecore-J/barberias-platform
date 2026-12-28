@@ -63,7 +63,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
 
             <div class="flex flex-wrap items-center justify-center gap-4 pt-8">
               <a routerLink="/barberias"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 card card-hover hover:text-amber-400 hover:border-amber-500/50 transition-all flex items-center gap-2.5">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 bg-[#211c17] border border-[#3a3329] hover:text-amber-400 hover:border-amber-500/50 transition-all flex items-center gap-2.5">
                 <i class="pi pi-building text-amber-400"></i>
                 <span>Ver sedes disponibles</span>
               </a>
@@ -97,7 +97,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </a>
 
               <a routerLink="/reservas/mis-reservas"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 card card-hover hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 hover:shadow-[0_10px_30px_rgba(0,0,0,0.8)] transition-all duration-500 flex items-center gap-2.5">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 bg-[#211c17] border border-[#3a3329] hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 hover:shadow-[0_10px_30px_rgba(0,0,0,0.8)] transition-all duration-500 flex items-center gap-2.5">
                 <i class="pi pi-history text-amber-400"></i>
                 <span>Mis Citas</span>
               </a>
@@ -134,7 +134,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </a>
 
               <a routerLink="/catalogo"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 card card-hover hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 bg-[#211c17] border border-[#3a3329] hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
                 <i class="pi pi-list text-amber-400"></i>
                 <span>Catálogo de Cortes</span>
               </a>
@@ -171,7 +171,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </a>
 
               <a routerLink="/admin/agenda"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 card card-hover hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 bg-[#211c17] border border-[#3a3329] hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
                 <i class="pi pi-calendar text-amber-400"></i>
                 <span>Mi Agenda Local</span>
               </a>
@@ -202,13 +202,13 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </a>
 
               <a routerLink="/admin/agenda"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 card card-hover hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 bg-[#211c17] border border-[#3a3329] hover:text-amber-400 hover:border-amber-500/50 hover:-translate-y-2 transition-all duration-500 flex items-center gap-2.5">
                 <i class="pi pi-calendar text-amber-400"></i>
                 <span>Agenda Global</span>
               </a>
 
               <a routerLink="/barberias"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-300 card card-hover hover:text-white transition-all flex items-center gap-2">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-300 bg-[#211c17] border border-[#3a3329] hover:text-white transition-all flex items-center gap-2">
                 <i class="pi pi-building text-amber-400"></i>
                 <span>Gestionar Todas las Sedes</span>
               </a>

@@ -71,7 +71,7 @@ const SONDA_LIMITE_MS = 90_000;
           </div>
 
           <div class="relative z-10">
-            <p class="uppercase tracking-[0.35em] text-xs text-[#8d8170]">
+            <p class="uppercase tracking-[0.35em] text-xs text-[#b7a894]">
               Acceso reservado · Est. 2026
             </p>
           </div>
@@ -82,38 +82,38 @@ const SONDA_LIMITE_MS = 90_000;
           <div class="w-full max-w-md space-y-10">
 
             <div class="space-y-2">
-              <p class="uppercase tracking-[0.35em] text-xs text-[#8d8170]">Acceso</p>
+              <p class="uppercase tracking-[0.35em] text-xs text-[#b7a894]">Acceso</p>
               <h2 class="font-display text-4xl text-[#f1d89a]">Bienvenido de vuelta</h2>
-              <p class="font-display italic text-sm text-[#8d8170]">Ingresa a tu cuenta para continuar.</p>
+              <p class="font-display italic text-sm text-[#b7a894]">Ingresa a tu cuenta para continuar.</p>
             </div>
 
             @if (!showRecoveryModal()) {
             <form id="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="space-y-7">
 
               <div class="space-y-2 group">
-                <label for="correo" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Correo electrónico</label>
+                <label for="correo" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Correo electrónico</label>
                 <div class="relative">
                   <input id="correo" name="correo" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"
                          formControlName="correo" placeholder="tu@correo.com"
-                         class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                         class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
                 </div>
               </div>
 
               <div class="space-y-2 group">
-                <label for="password" class="block uppercase tracking-[0.25em] text-[11px] text-[#8d8170] group-focus-within:text-[#c9a35a] transition-colors">Contraseña</label>
+                <label for="password" class="block uppercase tracking-[0.25em] text-[11px] text-[#cdbfa8] group-focus-within:text-[#c9a35a] transition-colors">Contraseña</label>
                 <div class="relative">
                   <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password"
                          formControlName="password" placeholder="••••••••"
-                         class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 pr-10 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
+                         class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 pr-10 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors" />
                   <button type="button" (click)="showPassword.set(!showPassword())" aria-label="Mostrar u ocultar contraseña"
-                          class="absolute right-0 top-1/2 -translate-y-1/2 text-[#8d8170] hover:text-[#c9a35a] focus:outline-none">
+                          class="absolute right-0 top-1/2 -translate-y-1/2 text-[#b7a894] hover:text-[#c9a35a] focus:outline-none">
                     <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
                   </button>
                 </div>
               </div>
 
               <div class="flex items-center justify-between text-xs">
-                <label class="flex items-center gap-2 text-[#8d8170] cursor-pointer">
+                <label class="flex items-center gap-2 text-[#cdbfa8] cursor-pointer">
                   <input type="checkbox" class="accent-[#c9a35a]" />
                   <span>Mantener la sesión</span>
                 </label>
@@ -156,7 +156,7 @@ const SONDA_LIMITE_MS = 90_000;
 
               @if (esModoDesarrollo) {
                 <div class="pt-4 border-t border-[#3a3329] text-center">
-                  <p class="text-[10px] uppercase tracking-widest text-[#8d8170] mb-2">Acceso rápido demo</p>
+                  <p class="text-[10px] uppercase tracking-widest text-[#b7a894] mb-2">Acceso rápido demo</p>
                   <div class="flex flex-wrap items-center justify-center gap-2">
                     <button type="button" (click)="fillDemo('cliente@demo.com')" class="px-3 py-1.5 text-xs border border-[#3a3329] text-[#ece4d4] hover:border-[#c9a35a] hover:text-[#c9a35a] transition-colors">Cliente</button>
                     <button type="button" (click)="fillDemo('barbero@demo.com')" class="px-3 py-1.5 text-xs border border-[#3a3329] text-[#ece4d4] hover:border-[#c9a35a] hover:text-[#c9a35a] transition-colors">Barbero</button>
@@ -166,7 +166,7 @@ const SONDA_LIMITE_MS = 90_000;
               }
 
               <div class="text-center space-y-3 pt-2">
-                <p class="text-sm text-[#8d8170]">
+                <p class="text-sm text-[#b7a894]">
                   ¿No tienes una cuenta?
                   <a routerLink="/auth/register" [queryParams]="queryParamsDelRetorno" class="text-[#c9a35a] hover:text-[#f1d89a] ml-1">Solicitar acceso</a>
                 </p>
@@ -208,7 +208,7 @@ const SONDA_LIMITE_MS = 90_000;
                   <div class="space-y-1.5">
                     <label for="recoveryEmail" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Correo Electrónico</label>
                     <input id="recoveryEmail" type="email" name="correo" autocomplete="email" formControlName="correo" placeholder="tu@correo.com"
-                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm">
+                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm">
                   </div>
 
                   <button type="submit" [disabled]="forgotForm.invalid || isRecoveryLoading()"
@@ -231,7 +231,7 @@ const SONDA_LIMITE_MS = 90_000;
                   <div class="space-y-1.5">
                     <label for="recoveryToken" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Token de Recuperación</label>
                     <input id="recoveryToken" type="text" name="token" autocomplete="one-time-code" formControlName="token" placeholder="Pega el token aquí"
-                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm font-mono">
+                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm font-mono">
                     <!--
                       T-28 · el validador exige 10 caracteres y el botón se
                       deshabilita sin decir por qué: el usuario con un token
@@ -252,7 +252,7 @@ const SONDA_LIMITE_MS = 90_000;
                   <div class="space-y-1.5">
                     <label for="recoveryNewPassword" class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Nueva Contraseña (mín. 8 caracteres)</label>
                     <input id="recoveryNewPassword" type="password" name="newPassword" autocomplete="new-password" formControlName="newPassword" placeholder="••••••••"
-                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#8d8170]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm">
+                           class="w-full bg-transparent border-0 border-b border-[#3a3329] px-0 py-2.5 text-[#ece4d4] placeholder:text-[#b7a894]/60 focus:outline-none focus:border-[#c9a35a] transition-colors text-sm">
                   </div>
 
                   <button type="submit" [disabled]="resetForm.invalid || isRecoveryLoading()"

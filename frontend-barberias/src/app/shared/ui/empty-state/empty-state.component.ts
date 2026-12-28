@@ -20,7 +20,7 @@ import { CommonModule } from '@angular/common';
       </div>
       <div class="space-y-1">
         <h3 class="text-lg font-bold text-white">{{ titulo() }}</h3>
-        <p class="text-sm text-zinc-400 max-w-md mx-auto">{{ descripcion() }}</p>
+        <p class="text-sm text-[#b7a894] max-w-md mx-auto">{{ descripcion() }}</p>
       </div>
       @if (accionLabel()) {
         <button
