@@ -10,7 +10,7 @@
         <i class="pi pi-chart-bar text-xs"></i>
         <span data-testid="alcance-badge">{{ alcance() === 'consolidado' ? 'Vista global' : 'Rendimiento de la sede' }}</span>
       </div>
-      <h1 class="text-3xl font-display font-bold text-white" data-testid="alcance-titulo">
+      <h1 class="text-3xl font-display font-bold text-white text-balance" data-testid="alcance-titulo">
         Analíticas <span class="text-zinc-500">·&nbsp;</span>
         <span class="text-amber-400">{{ alcance() === 'consolidado' ? 'Todas las sedes' : (nombreSede || 'la sede activa') }}</span>
       </h1>

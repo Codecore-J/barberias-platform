@@ -38,7 +38,7 @@ import { AuthService } from '../../../auth/auth.service';
             <span>Equipo y personal</span>
           </div>
           <h2
-            class="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight"
+            class="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight text-balance"
           >
             Gestión de <span class="gold-gradient-text">Personal</span>
           </h2>
@@ -62,7 +62,7 @@ import { AuthService } from '../../../auth/auth.service';
       </div>
 
       <div
-        class="card p-6 rounded-3xl border border-white/5 space-y-4 relative overflow-hidden"
+        class="card w-fit max-w-full p-4 sm:p-6 rounded-3xl border border-white/5 space-y-4 relative overflow-hidden"
       >
         <div
           class="absolute -top-24 -right-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl"
@@ -74,9 +74,9 @@ import { AuthService } from '../../../auth/auth.service';
               <i class="pi pi-spin pi-spinner text-amber-400" aria-hidden="true"></i>
               <span>Cargando el personal de la sede…</span>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="flex flex-wrap gap-4">
               @for (tarjeta of [1, 2, 3]; track tarjeta) {
-                <div class="bg-white/[0.02] border border-white/5 rounded-2xl p-5 space-y-3">
+                <div class="w-full sm:w-[320px] bg-white/[0.02] border border-white/5 rounded-2xl p-5 space-y-3">
                   <div class="h-12 w-12 rounded-full bg-white/5"></div>
                   <div class="h-4 w-2/3 rounded bg-white/5"></div>
                   <div class="h-3 w-1/2 rounded bg-white/5"></div>
@@ -85,10 +85,10 @@ import { AuthService } from '../../../auth/auth.service';
             </div>
           </div>
         } @else {
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 relative z-10">
+          <div class="flex flex-wrap gap-4 relative z-10">
             @for (miembro of personal(); track miembro.id) {
               <div
-                class="bg-zinc-900/50 border border-white/5 hover:border-amber-500/30 transition-all rounded-2xl p-5 flex flex-col gap-3 group"
+                class="w-full sm:w-[320px] bg-zinc-900/50 border border-white/5 hover:border-amber-500/30 transition-all rounded-2xl p-5 flex flex-col gap-3 group"
               >
                 <div class="flex justify-between items-start">
                   <div
@@ -180,6 +180,7 @@ import { AuthService } from '../../../auth/auth.service';
                 </div>
               </div>
             } @empty {
+              <div class="w-full sm:w-[448px]">
               <app-empty-state
                 icono="pi pi-users"
                 titulo="No hay personal registrado en esta barbería aún"
@@ -188,6 +189,7 @@ import { AuthService } from '../../../auth/auth.service';
                 accionIcono="pi pi-user-plus"
                 (accion)="invitarMiembro()"
               ></app-empty-state>
+              </div>
             }
           </div>
         }

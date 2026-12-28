@@ -58,7 +58,7 @@ const SEMANA_POR_DEFECTO = [
       <!-- Cabecera -->
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="space-y-1">
-          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
+          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight text-balance">
             Mi <span class="gold-gradient-text">Horario</span>
           </h2>
           <p class="text-sm text-zinc-400 max-w-xl">

@@ -33,7 +33,7 @@ import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.
       <!-- Cabecera -->
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="space-y-1">
-          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
+          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight text-balance">
             Mis <span class="gold-gradient-text">Servicios</span>
           </h2>
           @if (esCuentaDual()) {

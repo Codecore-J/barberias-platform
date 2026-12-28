@@ -32,7 +32,7 @@ import { parsearInvitacion } from '../../../core/utils/invitacion.util';
           <i class="pi" [ngClass]="estado() === 'uniendo' ? 'pi-spin pi-spinner' : icono()"></i>
         </div>
 
-        <h1 class="text-2xl font-display font-bold text-white">{{ titulo() }}</h1>
+        <h1 class="text-2xl font-display font-bold text-white text-balance">{{ titulo() }}</h1>
         <p class="text-sm text-zinc-400">{{ mensaje() }}</p>
 
         @if (enlaceUnico(); as enlace) {

@@ -1292,8 +1292,11 @@ div[role="alert"][style*="#991b1b"] { display: none !important; }
   pointer-events: none;
   background: linear-gradient(100deg, rgba(9, 9, 11, 0.94) 0%, rgba(9, 9, 11, 0.82) 45%, rgba(9, 9, 11, 0.35) 78%, rgba(9, 9, 11, 0) 100%);
 }
+/* Variante centrada (hero de inicio): el degradado llega a transparente justo
+   en el borde de la caja para que no se vean cortes verticales ni horizontales. */
 .page-header-velo--centrado::before {
-  background: radial-gradient(75% 100% at 50% 45%, rgba(9, 9, 11, 0.92) 0%, rgba(9, 9, 11, 0.72) 55%, rgba(9, 9, 11, 0) 100%);
+  border-radius: 9999px;
+  background: radial-gradient(ellipse closest-side at 50% 45%, rgba(9, 9, 11, 0.92) 0%, rgba(9, 9, 11, 0.68) 50%, rgba(9, 9, 11, 0) 100%);
 }
 
 /* Tarjeta con fondo opaco extra para pantallas con foto de fondo (Mis Citas). */

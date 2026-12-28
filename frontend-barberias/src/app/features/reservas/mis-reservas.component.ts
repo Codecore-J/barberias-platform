@@ -45,7 +45,7 @@ interface ReservaVista extends ReservaCliente {
           </span>
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="space-y-1 page-header-velo">
-              <h2 class="text-3xl sm:text-4xl font-display font-extrabold text-white">
+              <h2 class="text-3xl sm:text-4xl font-display font-extrabold text-white text-balance">
                 Mis <span class="gold-gradient-text">Citas</span>
               </h2>
               <p class="text-sm text-zinc-200">Revisa tus reservas, cancela una cita o propone otro horario.</p>

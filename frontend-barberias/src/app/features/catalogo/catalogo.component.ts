@@ -56,7 +56,7 @@ interface GrupoDeBarbero {
             </span>
           </div>
           <div class="p-5 sm:p-8 text-center space-y-3">
-            <h2 class="text-3xl sm:text-5xl font-display font-extrabold text-white">
+            <h2 class="text-3xl sm:text-5xl font-display font-extrabold text-white text-balance">
               Catálogo de <span class="gold-gradient-text">Servicios</span>
             </h2>
             <p class="text-zinc-300 max-w-2xl mx-auto text-sm sm:text-base">

@@ -79,7 +79,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
             <i class="pi pi-sliders-h text-xs"></i>
             <span>Control de Disponibilidad</span>
           </div>
-          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight drop-shadow-md">
+          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight drop-shadow-md text-balance">
             Horarios y <span class="text-amber-400">Excepciones</span>
           </h2>
           <p class="text-zinc-400 text-sm sm:text-base">

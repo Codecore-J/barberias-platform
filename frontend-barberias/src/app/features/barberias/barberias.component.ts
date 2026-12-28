@@ -72,7 +72,7 @@ interface CamposEditables {
             </span>
           }
 
-          <h2 class="font-display text-3xl sm:text-4xl text-[#f1d89a] relative">
+          <h2 class="font-display text-3xl sm:text-4xl text-[#f1d89a] relative text-balance">
             <span class="block w-12 h-px bg-[#c9a35a] mb-3"></span>
             @if (esSuperadmin()) {
               Sedes de la <span class="bg-gradient-to-r from-[#c9a35a] via-[#f1d89a] to-[#c9a35a] bg-clip-text text-transparent">Plataforma</span>

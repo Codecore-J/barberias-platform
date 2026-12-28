@@ -25,7 +25,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
             <i class="pi pi-list text-xs" aria-hidden="true"></i>
             <span>Catálogo de la sede</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Panel de <span class="gold-gradient-text">Servicios</span></h2>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white text-balance">Panel de <span class="gold-gradient-text">Servicios</span></h2>
           <p class="text-sm text-zinc-400">
             @if (puedeGestionar()) {
               Gestiona los servicios y combos de {{ tenantService.nombreBarberiaActiva() }}
@@ -114,7 +114,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
 
       <!-- Grid de Servicios -->
       @if (!showForm()) {
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transform-style-3d">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 transform-style-3d">
           @for (servicio of serviciosFiltrados(); track servicio.id) {
             <div class="card card-hover rounded-2xl p-4 sm:p-6 relative group transition-colors duration-300 flex flex-col h-full border border-white/5 hover:border-amber-500/30"
                  [ngClass]="servicio.estado === 'INACTIVO' ? 'opacity-60 saturate-50' : ''">
