@@ -11,7 +11,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from '../../../auth/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AvisosReservaService } from '../../../core/services/avisos-reserva.service';
@@ -533,6 +534,21 @@ import {
   `,
 })
 export class AdminShellComponent implements AfterViewChecked {
+  constructor() {
+    // Las rutas /barbero/* son de operación del barbero: una cuenta dual
+    // ADMIN_BARBERIA + BARBERO que las abre directamente (sin pulsar
+    // "Atender") debe ver el armazón de barbero, no el de administración.
+    const activarModoBarbero = (url: string) => {
+      if (url.split('?')[0].startsWith('/barbero/')) {
+        this.vistaAdmin.set('barbero');
+      }
+    };
+    activarModoBarbero(this.router.url);
+    this.router.events
+      .pipe(filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd))
+      .subscribe((evento) => activarModoBarbero(evento.urlAfterRedirects));
+  }
+
   protected readonly authService = inject(AuthService);
   protected readonly tenantService = inject(TenantService);
   private readonly router = inject(Router);
