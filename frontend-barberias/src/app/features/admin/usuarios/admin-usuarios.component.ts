@@ -196,6 +196,7 @@ interface TarjetaSede {
               </div>
             }
           </div>
+          <div class="mt-2 h-1.5 rounded-full bg-transparent" aria-hidden="true"></div>
         </div>
       </div>
 

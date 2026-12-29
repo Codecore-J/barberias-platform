@@ -158,12 +158,12 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
           </div>
         }
 
-        <div class="flex flex-wrap gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           @for (opcion of filtros; track opcion.valor) {
             <button
               type="button"
               (click)="filtro.set(opcion.valor)"
-              class="px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border transition-all"
+              class="w-full px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border transition-all text-center"
               [ngClass]="
                 filtro() === opcion.valor
                   ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
