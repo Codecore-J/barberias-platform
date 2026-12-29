@@ -369,8 +369,10 @@ interface CitaConfirmada {
         <!-- PASO 2: Fecha y Hora -->
         <div [hidden]="currentStep() !== 2" class="w-full">
 
-          <div class="space-y-8">
-            <h3 class="text-2xl font-bold text-white mb-2">Selecciona Fecha y Hora</h3>
+          <div class="card card-solida rounded-3xl p-6 sm:p-8 border border-amber-500/20 space-y-6">
+            <div class="page-header-velo">
+              <h3 class="text-2xl font-bold text-white mb-1">Selecciona Fecha y Hora</h3>
+            </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
               <!-- Calendario Básico -->
