@@ -85,10 +85,10 @@ import { AuthService } from '../../../auth/auth.service';
             </div>
           </div>
         } @else {
-          <div class="flex flex-wrap gap-4 relative z-10">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 relative z-10">
             @for (miembro of personal(); track miembro.id) {
               <div
-                class="w-full sm:w-[320px] bg-zinc-900/50 border border-white/5 hover:border-amber-500/30 transition-all rounded-2xl p-5 flex flex-col gap-3 group"
+                class="w-full bg-zinc-900/50 border border-white/5 hover:border-amber-500/30 transition-all rounded-2xl p-5 flex flex-col gap-3 group"
               >
                 <div class="flex justify-between items-start">
                   <div
@@ -99,7 +99,7 @@ import { AuthService } from '../../../auth/auth.service';
                   <div class="flex gap-1">
                     @for (rol of miembro.roles; track rol) {
                       <span
-                        class="text-[9px] uppercase tracking-wider font-bold px-2 py-1 rounded bg-zinc-800 text-zinc-300"
+                        class="text-[9px] uppercase tracking-wider font-bold px-2 py-1 rounded-full border border-zinc-700 bg-zinc-800 text-zinc-300"
                       >
                         {{ rol | rolLabel }}
                       </span>
@@ -111,7 +111,7 @@ import { AuthService } from '../../../auth/auth.service';
                   <div class="flex items-center gap-2 flex-wrap">
                     <h3 class="text-white font-bold text-lg">{{ miembro.nombreCompleto }}</h3>
                     <span
-                      class="text-[9px] uppercase tracking-wider font-bold px-2 py-1 rounded"
+                      class="text-[9px] uppercase tracking-wider font-bold px-2 py-1 rounded-full border"
                       [class.bg-emerald-500/10]="miembro.estadoSede === 'ACTIVO'"
                       [class.text-emerald-300]="miembro.estadoSede === 'ACTIVO'"
                       [class.bg-zinc-700]="miembro.estadoSede === 'INACTIVO'"

@@ -15,7 +15,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, CurrencyPipe, EmptyStateComponent],
   template: `
-    <div class="w-full max-w-6xl mx-auto space-y-8 bg-ambient-mesh">
+    <div class="w-full max-w-none mx-auto space-y-8 bg-ambient-mesh">
 
       <!-- Header -->
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -167,7 +167,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
                   <button
                     type="button"
                     (click)="openForm(servicio)"
-                    class="btn-icono rounded-lg bg-zinc-800 px-4 py-2 text-xs font-bold text-zinc-300 transition-colors hover:bg-zinc-700 hover:text-white"
+                    class="btn-icono rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-300 transition-colors hover:bg-amber-500/20"
                     [attr.aria-label]="'Editar ' + servicio.nombre"
                     [title]="'Editar ' + servicio.nombre"
                   >

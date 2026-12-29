@@ -208,16 +208,6 @@ import { mensajeDeError } from '../../../core/utils/error-message';
               <p class="text-sm font-semibold text-zinc-100">Todo al día · No hay propuestas pendientes</p>
               <p class="text-xs text-zinc-400">Cuando un cliente proponga otro horario para su cita, aparecerá aquí.</p>
             </div>
-            <button
-              type="button"
-              (click)="cargar()"
-              class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-400 transition-all hover:bg-amber-500/20"
-              aria-label="Refrescar propuestas"
-              title="Refrescar propuestas"
-            >
-              <i class="pi pi-refresh" aria-hidden="true"></i>
-              <span class="btn-icono__texto">Refrescar</span>
-            </button>
           </div>
         }
       </div>
@@ -235,11 +225,11 @@ import { mensajeDeError } from '../../../core/utils/error-message';
         >
           <ng-template #header>
             <tr>
-              <th class="whitespace-nowrap">Personal / Cliente</th>
-              <th class="whitespace-nowrap">Horario actual</th>
-              <th class="whitespace-nowrap">Horario propuesto</th>
-              <th class="whitespace-nowrap">Motivo</th>
-              <th class="whitespace-nowrap">Solicitud</th>
+              <th class="whitespace-nowrap px-5 py-3 text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Personal / Cliente</th>
+              <th class="whitespace-nowrap px-5 py-3 text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Horario actual</th>
+              <th class="whitespace-nowrap px-5 py-3 text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Horario propuesto</th>
+              <th class="whitespace-nowrap px-5 py-3 text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Motivo</th>
+              <th class="whitespace-nowrap px-5 py-3 text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Solicitud</th>
               <th class="text-right whitespace-nowrap">
                 {{ soloLectura() ? 'Modo' : 'Acciones' }}
               </th>

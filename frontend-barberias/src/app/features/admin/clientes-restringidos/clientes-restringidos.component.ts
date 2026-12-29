@@ -79,7 +79,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Con motivo</p>
             <p class="text-xl sm:text-2xl font-bold text-white mt-1">{{ conMotivo() }}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-400">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-file-edit text-lg"></i>
           </div>
         </div>
@@ -249,7 +249,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
         </div>
       }
 
-      <p class="text-[11px] text-zinc-400 flex items-start gap-2">
+      <p class="text-[11px] text-zinc-400 flex items-start gap-2 mt-4">
         <i class="pi pi-info-circle mt-0.5 text-amber-400/70"></i>
         <span>
           Reactivar devuelve al cliente el derecho a agendar en esta sede y reinicia su contador.

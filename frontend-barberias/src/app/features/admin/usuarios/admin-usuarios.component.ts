@@ -289,7 +289,7 @@ interface TarjetaSede {
             <div><span class="text-zinc-400">Nombre:</span> <span class="text-white font-bold">{{ tarjetaCuenta().nombreCompleto }}</span></div>
             <div><span class="text-zinc-400">Correo:</span> <span class="text-white">{{ enmascararCorreo(tarjetaCuenta().correo) }}</span></div>
             <div><span class="text-zinc-400">Estado:</span> <span class="text-white">{{ tarjetaCuenta().estadoCuenta }}</span></div>
-            <div><span class="text-zinc-400">Alta:</span> <span class="text-white">{{ tarjetaCuenta().fechaRegistro ? (tarjetaCuenta().fechaRegistro | date:'dd MMM yyyy') : '—' }}</span></div>
+            <div><span class="text-zinc-400">Alta:</span> <span class="text-white">{{ tarjetaCuenta().fechaRegistro ? (tarjetaCuenta().fechaRegistro | date:'dd/MM/yyyy') : '—' }}</span></div>
             <div><span class="text-zinc-400">Límite de sedes:</span> <span class="text-white font-bold">{{ tarjetaCuenta().limiteSedes }}</span></div>
             <div><span class="text-zinc-400">Sedes activas:</span> <span class="text-white">{{ tarjetaCuenta().sedesActivasCount }}</span></div>
           </div>
@@ -333,7 +333,7 @@ interface TarjetaSede {
           <div class="text-xs text-zinc-400">
             @if (tarjetaCuenta().limiteOtorgadoPor) {
               Otorgado por {{ tarjetaCuenta().limiteOtorgadoPor.nombreCompleto }}
-              el {{ tarjetaCuenta().limiteOtorgadoAt ? (tarjetaCuenta().limiteOtorgadoAt | date:'dd MMM yyyy') : '—' }}.
+              el {{ tarjetaCuenta().limiteOtorgadoAt ? (tarjetaCuenta().limiteOtorgadoAt | date:'dd/MM/yyyy') : '—' }}.
               Motivo: {{ tarjetaCuenta().limiteMotivo }}
             } @else {
               Límite por defecto (1).
@@ -577,7 +577,7 @@ interface TarjetaSede {
                         <div class="flex flex-wrap gap-1.5 min-w-0">
                           @for (rol of usuario.roles; track rol) {
                             <span
-                              class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border max-w-full truncate inline-block"
+                              class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border inline-block"
                               [ngClass]="claseRol(rol)"
                               [title]="rol | rolLabel"
                             >
@@ -1148,7 +1148,7 @@ interface TarjetaSede {
                           }
                           @if (rolDelEvento(evento); as rol) {
                             <span
-                              class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border max-w-[180px] truncate inline-block"
+                              class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border inline-block"
                               [ngClass]="claseRol(rol)"
                               [title]="rol | rolLabel"
                             >
