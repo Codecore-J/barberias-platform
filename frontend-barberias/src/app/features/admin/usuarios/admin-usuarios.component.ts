@@ -179,9 +179,15 @@ interface TarjetaSede {
         </div>
 
         <div class="card p-4 rounded-2xl border border-white/5">
-          <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">
-            Distribución por roles
-          </p>
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">
+              Distribución por roles
+            </p>
+            <div class="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-300">
+              <i class="pi pi-chart-bar text-sm"></i>
+            </div>
+          </div>
+          <p class="text-2xl font-bold text-white mt-2">{{ distribucionRoles().length }}</p>
           <div class="mt-2 space-y-1.5">
             @for (fila of distribucionRoles(); track fila.rol) {
               <div class="flex items-center justify-between text-xs">
@@ -465,7 +471,7 @@ interface TarjetaSede {
                     <span class="text-[11px] text-zinc-400">Sin rol</span>
                   }
                   <span class="ml-auto text-[11px] text-zinc-400">
-                    Alta: {{ usuario.fechaRegistro ? (usuario.fechaRegistro | date: 'dd MMM yyyy') : '—' }}
+                    Alta: {{ usuario.fechaRegistro ? (usuario.fechaRegistro | date: 'dd/MM/yyyy') : '—' }}
                   </span>
                 </div>
 
@@ -508,6 +514,14 @@ interface TarjetaSede {
                       (click)="abrirEliminacion(usuario)"
                       [attr.aria-label]="'Eliminar a ' + usuario.nombreCompleto"
                       class="col-span-3 flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-2 text-[11px] font-semibold text-rose-300 transition-all hover:bg-rose-500/20"
+                    >
+                      <i class="pi pi-trash" aria-hidden="true"></i> Eliminar
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      disabled
+                      class="col-span-3 flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/40 px-2 py-2 text-[11px] font-semibold text-zinc-500"
                     >
                       <i class="pi pi-trash" aria-hidden="true"></i> Eliminar
                     </button>

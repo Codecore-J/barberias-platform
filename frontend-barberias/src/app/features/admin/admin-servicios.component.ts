@@ -125,7 +125,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
                        [ngClass]="servicio.esCombo
                          ? 'bg-amber-500/15 border-amber-500/30 text-amber-400'
                          : 'bg-zinc-800 border-zinc-700 text-zinc-300'">
-                    <i [class]="servicio.esCombo ? 'pi pi-star text-base' : 'pi pi-tag text-base'"></i>
+                    <i [class]="iconoServicio(servicio) + ' text-base'"></i>
                   </div>
                   <div>
                     <h3 class="font-bold text-white leading-tight">{{ servicio.nombre }}</h3>
@@ -149,7 +149,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
                 </div>
               </div>
 
-              <p class="text-xs text-zinc-400 line-clamp-2 mb-4 flex-grow transform translate-z-8 hidden sm:block">
+              <p class="text-xs text-zinc-400 line-clamp-2 mb-4 flex-grow transform translate-z-8">
                 {{ servicio.descripcion || 'Sin descripción detallada.' }}
               </p>
 
@@ -446,6 +446,16 @@ export class AdminServiciosComponent implements OnInit {
     if (servicio.categoria?.nombre) return servicio.categoria.nombre;
     const encontrada = (this.catalogoService.categorias() ?? []).find((c) => c.id === servicio.categoriaId);
     return encontrada?.nombre ?? null;
+  }
+
+  iconoServicio(servicio: Servicio): string {
+    if (servicio.esCombo) return 'pi pi-star';
+    const nombre = (this.nombreCategoria(servicio) ?? '').toLowerCase();
+    if (nombre.includes('barba')) return 'pi pi-user';
+    if (nombre.includes('color')) return 'pi pi-palette';
+    if (nombre.includes('ceja')) return 'pi pi-eye';
+    if (nombre.includes('afeit')) return 'pi pi-heart';
+    return 'pi pi-tag';
   }
 
   serviciosFiltrados = computed(() => {

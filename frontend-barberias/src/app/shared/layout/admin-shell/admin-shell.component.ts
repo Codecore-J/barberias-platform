@@ -219,8 +219,8 @@ import {
       </div>
 
       <!-- Navegación principal: cada grupo es una tarjeta con borde visible -->
-      <div class="relative flex min-h-0 flex-1 flex-col">
-      <nav #navModulos class="nav-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-2.5 py-3" style="padding-bottom: 24px" aria-label="Módulos" (scroll)="alHacerScrollNav()">
+      <div class="relative flex flex-col">
+      <nav #navModulos class="nav-scroll space-y-3 overflow-y-auto px-2.5 py-3" style="padding-bottom: 24px" aria-label="Módulos" (scroll)="alHacerScrollNav()">
         @for (grupo of grupos(); track grupo.titulo) {
           <section class="sidebar-nav-card">
             @if (!compacto()) {

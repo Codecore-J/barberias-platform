@@ -93,7 +93,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Vencidas</p>
             <p class="text-xl sm:text-2xl font-bold text-rose-400 mt-1">{{ vencidas() }}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
             <i class="pi pi-hourglass text-lg"></i>
           </div>
         </div>
@@ -103,7 +103,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Barberos afectados</p>
             <p class="text-xl sm:text-2xl font-bold text-white mt-1">{{ barberosAfectados() }}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-white/5 border border-zinc-700 flex items-center justify-center text-zinc-300">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
             <i class="pi pi-user text-lg"></i>
           </div>
         </div>

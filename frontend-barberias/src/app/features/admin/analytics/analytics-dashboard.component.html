@@ -181,11 +181,11 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <div class="card rounded-2xl border border-white/5 p-5 h-full">
           <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Ingresos totales</p>
-          <p class="text-2xl font-bold text-emerald-400 mt-1">${{ d.ingresos.totalRecaudado | number:'1.2-2' }}</p>
+          <p class="text-2xl font-bold mt-1" [ngClass]="d.ingresos.totalRecaudado === 0 ? 'text-zinc-400' : 'text-emerald-400'">${{ d.ingresos.totalRecaudado | number:'1.2-2' }}</p>
         </div>
         <div class="card rounded-2xl border border-white/5 p-5 h-full">
           <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Ticket promedio</p>
-          <p class="text-2xl font-bold text-amber-400 mt-1">${{ d.ingresos.ticketPromedio | number:'1.2-2' }}</p>
+          <p class="text-2xl font-bold mt-1" [ngClass]="d.ingresos.ticketPromedio === 0 ? 'text-zinc-400' : 'text-amber-400'">${{ d.ingresos.ticketPromedio | number:'1.2-2' }}</p>
         </div>
         <div class="card rounded-2xl border border-white/5 p-5 h-full">
           <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Tasa de inasistencia</p>
@@ -193,7 +193,7 @@
         </div>
         <div class="card rounded-2xl border border-white/5 p-5 h-full">
           <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Tasa de cancelación</p>
-          <p class="text-2xl font-bold text-rose-400 mt-1">{{ d.retencion.tasaCancelacion }}%</p>
+          <p class="text-2xl font-bold mt-1" [ngClass]="d.retencion.tasaCancelacion === 0 ? 'text-zinc-400' : 'text-rose-400'">{{ d.retencion.tasaCancelacion }}%</p>
         </div>
         <div class="card rounded-2xl border border-white/5 p-5 h-full">
           <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Recordatorios enviados</p>
@@ -314,7 +314,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="card rounded-2xl border border-white/5 p-5 h-full">
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Ingresos consolidados</p>
-            <p class="text-2xl font-bold text-emerald-400 mt-1">${{ ov.totalesGlobales.ingresosConsolidados | number:'1.2-2' }}</p>
+            <p class="text-2xl font-bold mt-1" [ngClass]="ov.totalesGlobales.ingresosConsolidados === 0 ? 'text-zinc-400' : 'text-emerald-400'">${{ ov.totalesGlobales.ingresosConsolidados | number:'1.2-2' }}</p>
           </div>
           <div class="card rounded-2xl border border-white/5 p-5 h-full">
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Total de citas</p>
@@ -322,11 +322,11 @@
           </div>
           <div class="card rounded-2xl border border-white/5 p-5 h-full">
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Inasistencia global</p>
-            <p class="text-2xl font-bold text-amber-400 mt-1">{{ ov.totalesGlobales.tasaGlobalInasistencia }}%</p>
+            <p class="text-2xl font-bold mt-1" [ngClass]="ov.totalesGlobales.tasaGlobalInasistencia === 0 ? 'text-zinc-400' : 'text-amber-400'">{{ ov.totalesGlobales.tasaGlobalInasistencia }}%</p>
           </div>
           <div class="card rounded-2xl border border-white/5 p-5 h-full">
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Cancelación global</p>
-            <p class="text-2xl font-bold text-rose-400 mt-1">{{ ov.totalesGlobales.tasaGlobalCancelacion }}%</p>
+            <p class="text-2xl font-bold mt-1" [ngClass]="ov.totalesGlobales.tasaGlobalCancelacion === 0 ? 'text-zinc-400' : 'text-rose-400'">{{ ov.totalesGlobales.tasaGlobalCancelacion }}%</p>
           </div>
         </div>
 

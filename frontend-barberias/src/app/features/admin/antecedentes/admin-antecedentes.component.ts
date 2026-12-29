@@ -140,7 +140,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           }
         </div>
       } @else if (solicitudes().length === 0) {
-        <div class="card p-10 text-center rounded-3xl border border-white/5 relative z-10 space-y-3">
+        <div class="card p-6 text-center rounded-3xl border border-white/5 relative z-10 space-y-3">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-check-circle text-xl"></i>
           </div>

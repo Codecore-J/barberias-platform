@@ -92,7 +92,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
         <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Pendientes</p>
-            <p class="text-xl sm:text-2xl font-bold text-amber-400 mt-1">{{ pendientes() }}</p>
+            <p class="text-xl sm:text-2xl font-bold mt-1" [ngClass]="pendientes() === 0 ? 'text-zinc-400' : 'text-amber-400'">{{ pendientes() }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
             <i class="pi pi-hourglass text-lg"></i>
@@ -102,7 +102,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
         <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Aprobadas</p>
-            <p class="text-xl sm:text-2xl font-bold text-emerald-400 mt-1">{{ aprobadas() }}</p>
+            <p class="text-xl sm:text-2xl font-bold mt-1" [ngClass]="aprobadas() === 0 ? 'text-zinc-400' : 'text-emerald-400'">{{ aprobadas() }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
             <i class="pi pi-check-circle text-lg"></i>
@@ -112,7 +112,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
         <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between col-span-2 sm:col-span-1">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Rechazadas</p>
-            <p class="text-xl sm:text-2xl font-bold text-rose-400 mt-1">{{ rechazadas() }}</p>
+            <p class="text-xl sm:text-2xl font-bold mt-1" [ngClass]="rechazadas() === 0 ? 'text-zinc-400' : 'text-rose-400'">{{ rechazadas() }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
             <i class="pi pi-times-circle text-lg"></i>
@@ -186,7 +186,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
 
       <!-- Carga -->
       @if (servicio.isLoading() && servicio.solicitudes().length === 0) {
-        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-6 text-center space-y-3" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>

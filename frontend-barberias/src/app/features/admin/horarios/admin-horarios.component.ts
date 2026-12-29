@@ -208,7 +208,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
       <!-- TABS DE NAVEGACIÓN -->
       <div class="flex items-center gap-2 border-b border-zinc-800 pb-3">
         <button (click)="cambiarTab('semanal')"
-                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap"
                 [ngClass]="tabActiva() === 'semanal' 
                   ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-lg shadow-amber-500/10' 
                   : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40 border border-transparent'">
@@ -217,7 +217,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
         </button>
 
         <button (click)="cambiarTab('excepciones')"
-                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 relative"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 relative whitespace-nowrap"
                 [ngClass]="tabActiva() === 'excepciones' 
                   ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-lg shadow-amber-500/10' 
                   : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40 border border-transparent'">
@@ -231,7 +231,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
         </button>
 
         <button (click)="cambiarTab('bloqueos')"
-                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 relative"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 relative whitespace-nowrap"
                 [ngClass]="tabActiva() === 'bloqueos' 
                   ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-lg shadow-amber-500/10' 
                   : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40 border border-transparent'">
