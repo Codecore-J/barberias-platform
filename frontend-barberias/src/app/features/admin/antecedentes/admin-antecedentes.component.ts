@@ -24,7 +24,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
   imports: [CommonModule, FormsModule, DatePipe],
   template: `
     <div class="space-y-8 pb-12 max-w-5xl mx-auto">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-20">
+      <div class="flex flex-col sm:flex-row justify-between items-center gap-4 relative z-20">
         <div class="space-y-1 page-header-velo">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
             <i class="pi pi-shield text-xs"></i>
@@ -140,7 +140,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
           }
         </div>
       } @else if (solicitudes().length === 0) {
-        <div class="card p-10 text-center rounded-3xl border border-white/5 relative z-10 space-y-3">
+        <div class="card p-6 text-center rounded-3xl border border-white/5 relative z-10 space-y-3">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-check-circle text-xl"></i>
           </div>

@@ -73,7 +73,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
           <!-- ROL: CLIENTE -->
           @if (userRole() === 'CLIENTE') {
             <img
-              src="img/brand/logo-256.png"
+              src="img/brand/logo-transparente.png"
               alt="Imperial Barbers"
               width="256"
               height="246"
@@ -103,7 +103,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               </a>
 
               <a routerLink="/barberias"
-                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-400 hover:text-white transition-colors flex items-center gap-2">
+                 class="px-7 py-4 rounded-xl font-semibold text-sm text-zinc-200 bg-[#211c17] border border-[#3a3329] hover:text-amber-400 hover:border-amber-500/50 transition-colors flex items-center gap-2">
                 <i class="pi pi-building text-xs"></i>
                 <span>Barberías</span>
               </a>
@@ -237,7 +237,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
                   </p>
                 </div>
 
-                <div class="flex items-center gap-4 ">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                   @if (userRole() === 'ADMIN_BARBERIA' || userRole() === 'ADMINISTRADOR') {
                     <a routerLink="/admin/servicios" class="px-5 py-3 rounded-xl text-sm font-bold text-zinc-200 bg-zinc-800/80 hover:bg-zinc-700/80 hover:text-amber-400 border border-zinc-600/50 hover:border-amber-500/50 transition-all duration-300 flex items-center gap-2 hover:-translate-y-1 shadow-lg">
                       <i class="pi pi-cog"></i>Servicios
@@ -294,7 +294,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
                        (ngModelChange)="limpiarAviso()"
                        (keyup.enter)="unirse()"
                        [disabled]="uniendo()"
-                       placeholder="ABCD1234  ó  https://…/unirse/mi-sede"
+                       placeholder="Código o enlace"
                        class="flex-1 bg-zinc-900/80 border border-zinc-700/80 rounded-xl py-3.5 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all shadow-inner font-mono text-sm">
                 <button (click)="unirse()"
                         [disabled]="!invitacionPegada.trim() || uniendo()"
@@ -377,7 +377,7 @@ import { DashboardSedeComponent } from './dashboard-sede/dashboard-sede.componen
               }
 
               @if (tenantService.barberiasVinculadas().length === 1) {
-                <div class="marco-imperial"><div class="marco-imperial__inner flex flex-col justify-center gap-4">
+                <div class="marco-imperial self-start"><div class="marco-imperial__inner flex flex-col justify-center gap-4">
                   <h3 class="text-lg font-display font-bold text-white">Accesos rápidos</h3>
                   <a routerLink="/reservas/mis-reservas"
                      class="px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-200 bg-white/5 border border-zinc-700/60 hover:border-amber-500/40 hover:text-amber-300 transition-colors flex items-center gap-2">

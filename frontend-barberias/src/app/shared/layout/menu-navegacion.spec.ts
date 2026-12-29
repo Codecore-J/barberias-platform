@@ -59,8 +59,6 @@ describe('Menú de navegación por rol (T-91)', () => {
       '/admin/agenda',
       '/barbero/servicios',
       '/barbero/horarios',
-      '/admin/servicios',
-      '/catalogo',
       '/barbero/antecedentes',
     ]);
   });

@@ -98,7 +98,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
       <!-- Estado de carga -->
       @if (service.isLoading() && service.pendientes().length === 0) {
-        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-6 text-center space-y-3" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>

@@ -101,7 +101,7 @@ interface ReservaVista extends ReservaCliente {
         @if (!cargando() && reservas().length > 0) {
           <div class="space-y-4">
             @for (reserva of reservas(); track reserva.id) {
-              <article class="card card-solida card-hover rounded-3xl border border-white/10 p-5 sm:p-6 space-y-5"
+              <article class="card card-solida card-hover rounded-3xl border border-white/10 bg-zinc-900/90 p-5 sm:p-6 space-y-5"
                        [class.opacity-70]="!esVigente(reserva.estado)">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
@@ -157,11 +157,6 @@ interface ReservaVista extends ReservaCliente {
                               <span class="text-zinc-400 text-xs">· {{ detalle.duracionMinutosHist }} min</span>
                             </span>
                           </span>
-                          @if (detalle.precioHistorico != null) {
-                            <span class="text-zinc-300 text-xs font-semibold whitespace-nowrap">
-                              {{ detalle.precioHistorico | currency:'USD':'symbol':'1.0-2' }}
-                            </span>
-                          }
                         </li>
                       }
                     </ul>

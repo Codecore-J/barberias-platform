@@ -636,7 +636,6 @@ import { FondoRotativoComponent } from '../ui/fondo-rotativo/fondo-rotativo.comp
         <footer class="app-footer relative border-t border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md py-7 px-4 text-center text-xs text-zinc-400">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block" aria-hidden="true"></span>
             <span>Imperial Barbers &middot; Gestión y citas para tu barbería</span>
           </div>
           <p>

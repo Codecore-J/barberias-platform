@@ -60,7 +60,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           </div>
           
           <div class="flex flex-wrap items-center gap-3">
-            @if (authService.authState().user?.roles?.includes('ADMIN_BARBERIA')) {
+            @if (!esSoloBarbero() && puedeGestionarSede()) {
             <button
               type="button"
               (click)="mostrarModalWalkIn.set(true)"
@@ -103,6 +103,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           </div>
         </div>
 
+        @if (!esSoloBarbero()) {
         <!-- BARRA DE MÉTRICAS RÁPIDAS DEL DÍA -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="card p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
@@ -118,7 +119,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           <div class="card p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
             <div>
               <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Pendientes</p>
-              <p class="text-xl font-bold text-amber-400 mt-0.5">{{ pendientesDia() }}</p>
+              <p class="text-xl font-bold text-white mt-0.5">{{ pendientesDia() }}</p>
             </div>
             <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <i class="pi pi-clock text-sm"></i>
@@ -138,16 +139,18 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           <div class="card p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
             <div>
               <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Estimado Hoy</p>
-              <p class="text-xl font-bold text-amber-300 mt-0.5 tabular-nums">{{ ingresosEstimadosDia() | currency:'USD':'symbol':'1.0-0' }}</p>
+              <p class="text-xl font-bold text-white mt-0.5 tabular-nums">{{ ingresosEstimadosDia() | currency:'USD':'symbol':'1.0-0' }}</p>
             </div>
             <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <i class="pi pi-dollar text-sm"></i>
             </div>
           </div>
         </div>
+        }
 
+        @if (!esSoloBarbero()) {
         <!-- FILTROS POR ESTADO -->
-        <div class="flex flex-wrap items-center gap-2 pb-1 text-xs">
+        <div class="card rounded-2xl border border-white/5 p-3 flex flex-wrap items-center gap-2 text-xs">
           <span class="text-zinc-400 font-medium mr-1">Filtrar:</span>
           @for (f of FILTROS_ESTADO; track f.valor) {
             <button (click)="filtroEstado.set(f.valor)"
@@ -159,6 +162,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
             </button>
           }
         </div>
+        }
       </div>
 
       @if (mensajeAccion()) {
@@ -260,15 +264,17 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           @for (barbero of barberos(); track barbero.id) {
             <div class="w-full min-w-0 sm:min-w-[340px] sm:flex-1 card rounded-3xl border border-white/5 p-4 sm:p-5 flex flex-col max-h-none sm:max-h-[75vh]">
               <!-- Cabecera del Barbero -->
-              <div class="text-center pb-5 border-b border-white/5 mb-5 shrink-0">
-                <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-amber-400/20 to-amber-600/20 border border-amber-500/30 flex items-center justify-center text-xl font-bold text-amber-400 shadow-lg mb-3">
+              <div class="text-left pb-4 border-b border-white/5 mb-4 shrink-0 flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400/20 to-amber-600/20 border border-amber-500/30 flex items-center justify-center text-lg font-bold text-amber-400 shadow-lg shrink-0">
                   {{ barbero.nombreCompleto.charAt(0).toUpperCase() }}
                 </div>
-                <h3 class="text-white font-bold text-lg leading-tight">{{ barbero.nombreCompleto }}</h3>
-                <span class="text-xs text-amber-500/80 font-medium">
+                <div class="min-w-0">
+                  <h3 class="text-white font-bold text-lg leading-tight">{{ barbero.nombreCompleto }}</h3>
+                  <span class="text-xs text-amber-500/80 font-medium">
                   {{ turnosPorBarbero(barbero.id).length }}
                   {{ turnosPorBarbero(barbero.id).length === 1 ? 'turno agendado' : 'turnos agendados' }}
                 </span>
+                </div>
               </div>
               
               <!-- Contenedor de Turnos: en móvil la página hace el scroll, sin doble scroll anidado -->
@@ -417,7 +423,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                     <p class="text-xs text-zinc-400">
                       Prueba con otro estado o registra una cita presencial (Walk-In).
                     </p>
-                    @if (puedeGestionarSede()) {
+                    @if (puedeGestionarSede() && !esSoloBarbero()) {
                       <button
                         type="button"
                         (click)="mostrarModalWalkIn.set(true)"

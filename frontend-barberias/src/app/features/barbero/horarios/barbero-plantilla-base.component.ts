@@ -275,7 +275,7 @@ const PLANTILLA_POR_DEFECTO: DiaPlantillaBase[] = [1, 2, 3, 4, 5, 6].map((diaSem
               <button
                 type="submit"
                 [disabled]="guardando() || cargando()"
-                class="btn-icono rounded-xl px-6 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+                class="btn-icono rounded-xl px-6 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 whitespace-nowrap"
                 [attr.aria-label]="guardando() ? 'Enviando propuesta semanal' : 'Enviar propuesta semanal'"
                 [title]="guardando() ? 'Enviando...' : 'Enviar propuesta semanal'"
               >

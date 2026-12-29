@@ -93,7 +93,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Vencidas</p>
             <p class="text-xl sm:text-2xl font-bold text-rose-400 mt-1">{{ vencidas() }}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
             <i class="pi pi-hourglass text-lg"></i>
           </div>
         </div>
@@ -103,7 +103,7 @@ import { mensajeDeError } from '../../../core/utils/error-message';
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Barberos afectados</p>
             <p class="text-xl sm:text-2xl font-bold text-white mt-1">{{ barberosAfectados() }}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-white/5 border border-zinc-700 flex items-center justify-center text-zinc-300">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
             <i class="pi pi-user text-lg"></i>
           </div>
         </div>
@@ -208,16 +208,6 @@ import { mensajeDeError } from '../../../core/utils/error-message';
               <p class="text-sm font-semibold text-zinc-100">Todo al día · No hay propuestas pendientes</p>
               <p class="text-xs text-zinc-400">Cuando un cliente proponga otro horario para su cita, aparecerá aquí.</p>
             </div>
-            <button
-              type="button"
-              (click)="cargar()"
-              class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-400 transition-all hover:bg-amber-500/20"
-              aria-label="Refrescar propuestas"
-              title="Refrescar propuestas"
-            >
-              <i class="pi pi-refresh" aria-hidden="true"></i>
-              <span class="btn-icono__texto">Refrescar</span>
-            </button>
           </div>
         }
       </div>
@@ -235,11 +225,11 @@ import { mensajeDeError } from '../../../core/utils/error-message';
         >
           <ng-template #header>
             <tr>
-              <th class="whitespace-nowrap">Personal / Cliente</th>
-              <th class="whitespace-nowrap">Horario actual</th>
-              <th class="whitespace-nowrap">Horario propuesto</th>
-              <th class="whitespace-nowrap">Motivo</th>
-              <th class="whitespace-nowrap">Solicitud</th>
+              <th class="whitespace-nowrap px-5 py-3 text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Personal / Cliente</th>
+              <th class="whitespace-nowrap px-5 py-3 text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Horario actual</th>
+              <th class="whitespace-nowrap px-5 py-3 text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Horario propuesto</th>
+              <th class="whitespace-nowrap px-5 py-3 text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Motivo</th>
+              <th class="whitespace-nowrap px-5 py-3 text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Solicitud</th>
               <th class="text-right whitespace-nowrap">
                 {{ soloLectura() ? 'Modo' : 'Acciones' }}
               </th>

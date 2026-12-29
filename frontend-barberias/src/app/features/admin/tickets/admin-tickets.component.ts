@@ -143,7 +143,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
                 {{ caja.totales.transferencia | currency: 'USD' : 'symbol' : '1.2-2' }}
               </p>
             </div>
-            <div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-4">
+            <div class="rounded-2xl bg-zinc-950/60 border border-white/5 p-4">
               <p class="text-[11px] uppercase tracking-wider text-amber-300/80 font-semibold flex items-center gap-1.5">
                 <i class="pi pi-chart-line"></i> Total del día
               </p>
@@ -242,7 +242,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
         <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Ticket Promedio</p>
-            <p class="text-xl sm:text-2xl font-bold text-amber-400 mt-1">{{ ticketPromedio() | currency:'USD':'symbol':'1.0-0' }}</p>
+            <p class="text-xl sm:text-2xl font-bold text-white mt-1">{{ ticketPromedio() | currency:'USD':'symbol':'1.0-0' }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
             <i class="pi pi-chart-line text-lg"></i>
@@ -289,7 +289,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
 
       <!-- Estado de Carga -->
       @if (pagosService.isLoading() && pagosService.pagos().length === 0) {
-        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3 relative z-10" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-6 text-center space-y-3 relative z-10" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>
@@ -314,7 +314,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
                       {{ pago.cliente?.nombreCompleto || 'Desconocido' }}
                     </h3>
                     <p class="mt-0.5 text-[11px] text-zinc-400">
-                      {{ pago.registradoAt | date:'dd MMM yyyy' }} · {{ pago.registradoAt | date:'HH:mm' }}
+                      {{ pago.registradoAt | date:'dd/MM/yyyy' }} · {{ pago.registradoAt | date:'HH:mm' }}
                     </p>
                     @if (pago.cita.fecha) {
                       <p class="text-[10px] text-zinc-400">Cita {{ pago.cita.fecha }} · {{ pago.cita.horaInicio }}</p>
@@ -406,7 +406,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
                   <tr class="hover:bg-white/5 transition-colors group"
                       [ngClass]="pago.estadoPago === 'ANULADO' ? 'bg-rose-950/20' : ''">
                     <td class="p-4">
-                      <div class="font-bold text-white">{{ pago.registradoAt | date:'dd MMM yyyy' }}</div>
+                      <div class="font-bold text-white">{{ pago.registradoAt | date:'dd/MM/yyyy' }}</div>
                       <div class="text-[11px] text-zinc-400 font-mono">{{ pago.registradoAt | date:'HH:mm' }}</div>
                       @if (pago.cita.fecha) {
                         <div class="text-[10px] text-zinc-500 mt-0.5">

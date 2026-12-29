@@ -92,7 +92,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
         <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Pendientes</p>
-            <p class="text-xl sm:text-2xl font-bold text-amber-400 mt-1">{{ pendientes() }}</p>
+            <p class="text-xl sm:text-2xl font-bold mt-1" [ngClass]="pendientes() === 0 ? 'text-zinc-400' : 'text-amber-400'">{{ pendientes() }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
             <i class="pi pi-hourglass text-lg"></i>
@@ -102,7 +102,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
         <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Aprobadas</p>
-            <p class="text-xl sm:text-2xl font-bold text-emerald-400 mt-1">{{ aprobadas() }}</p>
+            <p class="text-xl sm:text-2xl font-bold mt-1" [ngClass]="aprobadas() === 0 ? 'text-zinc-400' : 'text-emerald-400'">{{ aprobadas() }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
             <i class="pi pi-check-circle text-lg"></i>
@@ -112,7 +112,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
         <div class="card p-4 rounded-2xl border border-white/5 flex items-center justify-between col-span-2 sm:col-span-1">
           <div>
             <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">Rechazadas</p>
-            <p class="text-xl sm:text-2xl font-bold text-rose-400 mt-1">{{ rechazadas() }}</p>
+            <p class="text-xl sm:text-2xl font-bold mt-1" [ngClass]="rechazadas() === 0 ? 'text-zinc-400' : 'text-rose-400'">{{ rechazadas() }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
             <i class="pi pi-times-circle text-lg"></i>
@@ -158,12 +158,12 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
           </div>
         }
 
-        <div class="flex flex-wrap gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           @for (opcion of filtros; track opcion.valor) {
             <button
               type="button"
               (click)="filtro.set(opcion.valor)"
-              class="px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border transition-all"
+              class="w-full px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border transition-all text-center"
               [ngClass]="
                 filtro() === opcion.valor
                   ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
@@ -186,7 +186,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
 
       <!-- Carga -->
       @if (servicio.isLoading() && servicio.solicitudes().length === 0) {
-        <div class="card rounded-3xl border border-white/10 p-10 text-center space-y-3" role="status" aria-live="polite">
+        <div class="card rounded-3xl border border-white/10 p-6 text-center space-y-3" role="status" aria-live="polite">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
           </div>
@@ -230,14 +230,14 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                     <p class="mt-0.5 font-medium text-zinc-100 break-words">{{ fila.barberia?.nombre ?? barberiaActiva()?.nombre ?? '—' }}</p>
                   </div>
                   <p class="text-zinc-400">
-                    Solicitado: {{ fila.creadoAt ? (fila.creadoAt | date: 'dd MMM yyyy · HH:mm') : '—' }}
+                    Solicitado: {{ fila.creadoAt ? (fila.creadoAt | date: 'dd/MM/yyyy · HH:mm') : '—' }}
                   </p>
                   <p class="font-mono text-[10px] text-zinc-400">por {{ corto(fila.solicitadoPor) }}</p>
                   @if (fila.motivoRechazo) {
                     <p class="text-rose-300/90">Motivo de rechazo: {{ fila.motivoRechazo }}</p>
                   }
                   @if (fila.resueltoAt) {
-                    <p class="text-[10px] text-zinc-400">Resuelta: {{ fila.resueltoAt | date: 'dd MMM yyyy · HH:mm' }}</p>
+                    <p class="text-[10px] text-zinc-400">Resuelta: {{ fila.resueltoAt | date: 'dd/MM/yyyy · HH:mm' }}</p>
                   }
                 </div>
                 @if (esGlobal() && !soloLectura() && fila.estado === 'PENDIENTE') {
@@ -307,14 +307,14 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                       </div>
                     </td>
                     <td class="p-4 text-zinc-400 hidden xl:table-cell">
-                      <div>{{ fila.creadoAt ? (fila.creadoAt | date: 'dd MMM yyyy · HH:mm') : '—' }}</div>
+                      <div>{{ fila.creadoAt ? (fila.creadoAt | date: 'dd/MM/yyyy · HH:mm') : '—' }}</div>
                       <div class="text-[10px] text-zinc-500 font-mono mt-0.5" [title]="fila.solicitadoPor">
                         por {{ corto(fila.solicitadoPor) }}
                       </div>
                     </td>
                     <td class="p-4">
                       <span
-                        class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5"
+                        class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border inline-flex items-center gap-2"
                         [ngClass]="claseEstado(fila.estado)"
                       >
                         <i class="pi" [ngClass]="iconoEstado(fila.estado)"></i>
@@ -325,7 +325,7 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                       }
                       @if (fila.resueltoAt) {
                         <p class="text-[10px] text-zinc-500 mt-1">
-                          {{ fila.resueltoAt | date: 'dd MMM yyyy · HH:mm' }}
+                          {{ fila.resueltoAt | date: 'dd/MM/yyyy · HH:mm' }}
                         </p>
                       }
                     </td>
@@ -388,16 +388,6 @@ type FiltroEstado = 'TODAS' | EstadoSolicitudCambio;
                     Cuando la sede proponga un cambio, aparecerá en esta bandeja.
                   }
                 </p>
-                <button
-                  type="button"
-                  (click)="cargar()"
-                  class="btn-icono rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
-                  aria-label="Actualizar bandeja de solicitudes"
-                  title="Actualizar bandeja"
-                >
-                  <i class="pi pi-refresh" aria-hidden="true"></i>
-                  <span class="btn-icono__texto">Actualizar bandeja</span>
-                </button>
               } @else {
                 <h3 class="text-lg font-bold text-white">No hay solicitudes en este estado</h3>
                 <p class="mx-auto max-w-md text-sm text-zinc-400">

@@ -179,9 +179,15 @@ interface TarjetaSede {
         </div>
 
         <div class="card p-4 rounded-2xl border border-white/5">
-          <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">
-            Distribución por roles
-          </p>
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider font-semibold">
+              Distribución por roles
+            </p>
+            <div class="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-300">
+              <i class="pi pi-chart-bar text-sm"></i>
+            </div>
+          </div>
+          <p class="text-2xl font-bold text-white mt-2">{{ distribucionRoles().length }}</p>
           <div class="mt-2 space-y-1.5">
             @for (fila of distribucionRoles(); track fila.rol) {
               <div class="flex items-center justify-between text-xs">
@@ -190,6 +196,7 @@ interface TarjetaSede {
               </div>
             }
           </div>
+          <div class="mt-2 h-1.5 rounded-full bg-transparent" aria-hidden="true"></div>
         </div>
       </div>
 
@@ -289,7 +296,7 @@ interface TarjetaSede {
             <div><span class="text-zinc-400">Nombre:</span> <span class="text-white font-bold">{{ tarjetaCuenta().nombreCompleto }}</span></div>
             <div><span class="text-zinc-400">Correo:</span> <span class="text-white">{{ enmascararCorreo(tarjetaCuenta().correo) }}</span></div>
             <div><span class="text-zinc-400">Estado:</span> <span class="text-white">{{ tarjetaCuenta().estadoCuenta }}</span></div>
-            <div><span class="text-zinc-400">Alta:</span> <span class="text-white">{{ tarjetaCuenta().fechaRegistro ? (tarjetaCuenta().fechaRegistro | date:'dd MMM yyyy') : '—' }}</span></div>
+            <div><span class="text-zinc-400">Alta:</span> <span class="text-white">{{ tarjetaCuenta().fechaRegistro ? (tarjetaCuenta().fechaRegistro | date:'dd/MM/yyyy') : '—' }}</span></div>
             <div><span class="text-zinc-400">Límite de sedes:</span> <span class="text-white font-bold">{{ tarjetaCuenta().limiteSedes }}</span></div>
             <div><span class="text-zinc-400">Sedes activas:</span> <span class="text-white">{{ tarjetaCuenta().sedesActivasCount }}</span></div>
           </div>
@@ -333,7 +340,7 @@ interface TarjetaSede {
           <div class="text-xs text-zinc-400">
             @if (tarjetaCuenta().limiteOtorgadoPor) {
               Otorgado por {{ tarjetaCuenta().limiteOtorgadoPor.nombreCompleto }}
-              el {{ tarjetaCuenta().limiteOtorgadoAt ? (tarjetaCuenta().limiteOtorgadoAt | date:'dd MMM yyyy') : '—' }}.
+              el {{ tarjetaCuenta().limiteOtorgadoAt ? (tarjetaCuenta().limiteOtorgadoAt | date:'dd/MM/yyyy') : '—' }}.
               Motivo: {{ tarjetaCuenta().limiteMotivo }}
             } @else {
               Límite por defecto (1).
@@ -465,7 +472,7 @@ interface TarjetaSede {
                     <span class="text-[11px] text-zinc-400">Sin rol</span>
                   }
                   <span class="ml-auto text-[11px] text-zinc-400">
-                    Alta: {{ usuario.fechaRegistro ? (usuario.fechaRegistro | date: 'dd MMM yyyy') : '—' }}
+                    Alta: {{ usuario.fechaRegistro ? (usuario.fechaRegistro | date: 'dd/MM/yyyy') : '—' }}
                   </span>
                 </div>
 
@@ -508,6 +515,14 @@ interface TarjetaSede {
                       (click)="abrirEliminacion(usuario)"
                       [attr.aria-label]="'Eliminar a ' + usuario.nombreCompleto"
                       class="col-span-3 flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-2 text-[11px] font-semibold text-rose-300 transition-all hover:bg-rose-500/20"
+                    >
+                      <i class="pi pi-trash" aria-hidden="true"></i> Eliminar
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      disabled
+                      class="col-span-3 flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/40 px-2 py-2 text-[11px] font-semibold text-zinc-500"
                     >
                       <i class="pi pi-trash" aria-hidden="true"></i> Eliminar
                     </button>
@@ -577,7 +592,7 @@ interface TarjetaSede {
                         <div class="flex flex-wrap gap-1.5 min-w-0">
                           @for (rol of usuario.roles; track rol) {
                             <span
-                              class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border max-w-full truncate inline-block"
+                              class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border inline-block"
                               [ngClass]="claseRol(rol)"
                               [title]="rol | rolLabel"
                             >
@@ -1148,7 +1163,7 @@ interface TarjetaSede {
                           }
                           @if (rolDelEvento(evento); as rol) {
                             <span
-                              class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border max-w-[180px] truncate inline-block"
+                              class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border inline-block"
                               [ngClass]="claseRol(rol)"
                               [title]="rol | rolLabel"
                             >
