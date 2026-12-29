@@ -26,7 +26,7 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
       [class.border-amber-500/60]="esActiva"
     >
       <!-- Portada de la sede -->
-      <div class="relative h-28 sm:h-32">
+      <div class="relative h-40 sm:h-48">
         <img src="img/barberia-hero.jpg" alt="" class="w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-[#101014] via-black/35 to-transparent"></div>
         <div class="absolute left-5 sm:left-6 bottom-0 translate-y-1/2 w-14 h-14 rounded-2xl bg-[#f4efe6] border-2 border-amber-500/60 flex items-center justify-center shadow-lg overflow-hidden">
@@ -146,8 +146,8 @@ import { qrDeInvitacion, urlDeInvitacion } from '../../../../core/utils/invitaci
               Enlace de invitación
             </span>
             <code
-              class="block w-full min-w-0 rounded-lg bg-zinc-800 border border-zinc-700 px-3 py-2 text-[11px] font-mono text-zinc-300"
-              style="overflow-wrap: anywhere; word-break: break-all;"
+              class="block w-full min-w-0 truncate rounded-lg bg-zinc-800 border border-zinc-700 px-3 py-2 text-[11px] font-mono text-zinc-300"
+              [title]="urlInvitacion"
             >{{ urlInvitacion }}</code>
             <div class="flex justify-center">
               <div

@@ -60,7 +60,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           </div>
           
           <div class="flex flex-wrap items-center gap-3">
-            @if (authService.authState().user?.roles?.includes('ADMIN_BARBERIA')) {
+            @if (!esSoloBarbero() && puedeGestionarSede()) {
             <button
               type="button"
               (click)="mostrarModalWalkIn.set(true)"
@@ -103,6 +103,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
           </div>
         </div>
 
+        @if (!esSoloBarbero()) {
         <!-- BARRA DE MÉTRICAS RÁPIDAS DEL DÍA -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="card p-3.5 rounded-2xl border border-white/5 flex items-center justify-between">
@@ -145,7 +146,9 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
             </div>
           </div>
         </div>
+        }
 
+        @if (!esSoloBarbero()) {
         <!-- FILTROS POR ESTADO -->
         <div class="flex flex-wrap items-center gap-2 pb-1 text-xs">
           <span class="text-zinc-400 font-medium mr-1">Filtrar:</span>
@@ -159,6 +162,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
             </button>
           }
         </div>
+        }
       </div>
 
       @if (mensajeAccion()) {
@@ -417,7 +421,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                     <p class="text-xs text-zinc-400">
                       Prueba con otro estado o registra una cita presencial (Walk-In).
                     </p>
-                    @if (puedeGestionarSede()) {
+                    @if (puedeGestionarSede() && !esSoloBarbero()) {
                       <button
                         type="button"
                         (click)="mostrarModalWalkIn.set(true)"

@@ -91,7 +91,8 @@ describe('AdminShellComponent · navegación por rol (T-14)', () => {
 
     expect(visibles).toContain('/admin/agenda');
     expect(visibles).toContain('/barbero/servicios');
-    expect(visibles).toContain('/admin/servicios');
+    expect(visibles).not.toContain('/admin/servicios');
+    expect(visibles).not.toContain('/catalogo');
     expect(visibles).toContain('/barbero/antecedentes');
     expect(visibles).not.toContain('/admin/personal');
     expect(visibles).not.toContain('/admin/analiticas');

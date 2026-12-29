@@ -60,9 +60,10 @@ import {
           alt=""
           width="256"
           height="246"
-          class="h-9 w-auto shrink-0 drop-shadow-[0_3px_10px_rgba(0,0,0,0.55)]"
+          class="mt-1 h-9 w-auto shrink-0 drop-shadow-[0_3px_10px_rgba(0,0,0,0.55)]"
         />
-        <span class="min-w-0 truncate text-[10px] font-medium text-zinc-400">{{ nombreSede() }}</span>
+                <span
+          class="min-w-0 truncate text-[10px] font-medium text-zinc-400 mt-1">{{ nombreSede() }}</span>
       </a>
 
       @if (esCuentaDual()) {
@@ -115,9 +116,9 @@ import {
           @if (!compacto()) {
             <span
               class="marca-sidebar-texto block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap truncate text-[8px] font-medium uppercase leading-tight tracking-[0.04em] text-zinc-400"
-              title="Panel de administración"
+              [title]="rotuloPanel()"
             >
-              Panel de administración
+              {{ rotuloPanel() }}
             </span>
           }
         </a>
@@ -130,7 +131,7 @@ import {
         <button
           type="button"
           (click)="toggleColapsado()"
-          class="sidebar-collapse-btn absolute -right-4 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-500/50 bg-[#141418] text-amber-300 shadow-[0_6px_20px_rgba(0,0,0,0.55)] transition-all duration-300 hover:scale-105 hover:border-amber-400 hover:bg-amber-500/15 hover:text-amber-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 lg:flex"
+          class="sidebar-collapse-btn absolute right-2 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-500/50 bg-[#141418] text-amber-300 shadow-[0_6px_20px_rgba(0,0,0,0.55)] transition-all duration-300 hover:scale-105 hover:border-amber-400 hover:bg-amber-500/15 hover:text-amber-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 lg:flex"
           [attr.aria-label]="compacto() ? 'Expandir el panel de opciones' : 'Ocultar el panel de opciones'"
           [attr.aria-expanded]="!compacto()"
           [title]="compacto() ? 'Expandir opciones' : 'Ocultar opciones'"
@@ -251,17 +252,6 @@ import {
           </section>
         }
       </nav>
-        @if (!compacto() && hayMasNav()) {
-          <div
-            class="flex h-12 items-center justify-center bg-[#0b0b0e] mt-2"
-            aria-hidden="true"
-          >
-            <span class="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-amber-300/90">
-              <i class="pi pi-angle-down text-[10px]"></i>
-              Más opciones
-            </span>
-          </div>
-        }
       </div>
 
       <!-- Pie: notificaciones y perfil (los horarios ya viven en el menú) -->
@@ -385,7 +375,7 @@ import {
       @for (item of bottomNavItems(); track item.ruta) {
         <a
           [routerLink]="item.ruta"
-          routerLinkActive="text-amber-400"
+          routerLinkActive="text-amber-400 font-bold"
           [routerLinkActiveOptions]="{ exact: true }"
           (click)="cerrarDrawer()"
           class="flex flex-col items-center gap-0.5 px-2 py-1 min-w-[56px] min-h-[44px] justify-center text-zinc-400 transition-colors hover:text-amber-300"
@@ -711,7 +701,13 @@ export class AdminShellComponent implements AfterViewChecked {
 
   cambiarVista(vista: 'admin' | 'barbero'): void {
     this.vistaAdmin.set(vista);
+    this.cerrarDrawer();
+    this.router.navigate(['/admin/agenda']);
   }
+
+  readonly rotuloPanel = computed(() =>
+    this.rol() === 'BARBERO' ? 'Panel de barbero' : 'Panel de administración',
+  );
 
   /**
    * El ADMINISTRADOR global sale del contexto de sede y vuelve a la vista
