@@ -31,6 +31,7 @@ export interface Servicio {
   // `comboItemsAsParent` del backend para que la tarjeta muestre qué incluye.
   comboItems?: any[];
   comboItemsAsParent?: any[];
+  servicioIdsIncluidos?: string[];
   serviciosIncluidos?: ServicioIncluidoCombo[];
 }
 
@@ -124,7 +125,8 @@ export class ServiciosService {
 
     return peticion$.pipe(
       tap((data: Servicio[]) => {
-        this.servicios.set(data);
+        const resueltos = this.resolverIncluidos(data);
+        this.servicios.set(resueltos);
         this.isLoading.set(false);
       }),
       catchError(_err => {
@@ -183,6 +185,9 @@ export class ServiciosService {
       : Array.isArray(c.comboItems)
         ? c.comboItems
         : [];
+    const servicioIdsIncluidos = items
+      .map((item: any) => item?.servicioId ?? item?.servicio?.id ?? item?.subComboId ?? item?.subCombo?.id)
+      .filter((id: unknown): id is string => typeof id === 'string' && id.length > 0);
     const serviciosIncluidos = items
       .map((item: any) => {
         if (item?.servicio) {
@@ -217,8 +222,37 @@ export class ServiciosService {
       estado: c.estado,
       comboItems: items,
       comboItemsAsParent: items,
+      servicioIdsIncluidos,
       serviciosIncluidos,
     };
+  }
+
+  /**
+   * Completa `serviciosIncluidos` de los combos a partir del catálogo cargado.
+   * Así la tarjeta muestra nombre, duración y precio de cada servicio aunque el
+   * backend aún no anide el detalle (compatibilidad con respuestas antiguas).
+   */
+  private resolverIncluidos(data: Servicio[]): Servicio[] {
+    const porId = new Map(data.map((s) => [s.id, s]));
+    return data.map((s) => {
+      if (!s.esCombo) return s;
+      const ids = (s.servicioIdsIncluidos ?? s.comboItems?.map((i: any) => i?.servicioId ?? i?.servicio?.id ?? i?.subComboId ?? i?.subCombo?.id) ?? [])
+        .filter((id: unknown): id is string => typeof id === 'string' && id.length > 0);
+      const existentes = s.serviciosIncluidos && s.serviciosIncluidos.length > 0 ? s.serviciosIncluidos : null;
+      const incluidos = ids
+        .map((id) => porId.get(id))
+        .filter((srv): srv is Servicio => !!srv)
+        .map((srv) => ({
+          id: srv.id,
+          nombre: srv.nombre,
+          duracionMinutos: srv.duracionMinutos,
+          precio: srv.precio,
+        }));
+      return {
+        ...s,
+        serviciosIncluidos: incluidos.length > 0 ? incluidos : (existentes ?? s.serviciosIncluidos),
+      };
+    });
   }
 
   /**

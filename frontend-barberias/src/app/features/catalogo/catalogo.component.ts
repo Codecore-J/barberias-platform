@@ -350,7 +350,7 @@ export class CatalogoComponent implements OnInit {
 
   /** Respaldo heredado (`GET /shops/:id/services`), solo si el híbrido falló. */
   private cargarRespaldo(): void {
-    this.serviciosService.cargarServicios().subscribe({
+    this.serviciosService.cargarServicios(true).subscribe({
       complete: () => this.respaldoListo.set(true),
     });
   }
