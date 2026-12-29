@@ -47,7 +47,7 @@ interface GrupoDeBarbero {
       <!-- Portada y cabecera de la ficha -->
       <section class="max-w-6xl mx-auto px-4">
         <div class="card card-hover rounded-3xl overflow-hidden border border-amber-500/25">
-          <div class="relative h-36 sm:h-52 overflow-hidden">
+          <div class="relative h-40 sm:h-48 overflow-hidden">
             <app-fondo-rotativo [opacidad]="1" [intervalo]="5500" />
             <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0e] via-black/40 to-transparent"></div>
             <span class="absolute left-4 bottom-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/70 border border-amber-500/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider backdrop-blur-sm">
@@ -55,7 +55,7 @@ interface GrupoDeBarbero {
               <span>{{ tenantService.nombreBarberiaActiva() }}</span>
             </span>
           </div>
-          <div class="p-5 sm:p-8 text-center space-y-3">
+          <div class="p-5 sm:p-6 text-center space-y-2">
             <h2 class="text-3xl sm:text-5xl font-display font-extrabold text-white text-balance">
               Catálogo de <span class="gold-gradient-text">Servicios</span>
             </h2>
@@ -166,14 +166,14 @@ interface GrupoDeBarbero {
                         </p>
                       </div>
 
-                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div class="grid grid-cols-1 gap-3">
                         @for (servicio of grupo.servicios; track servicio.id) {
                           <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-3.5 sm:p-4 flex items-start sm:items-center gap-3 sm:gap-4 hover:border-amber-500/40 transition-colors">
                             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-zinc-800 via-zinc-900 to-zinc-950 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0">
                               <i class="pi pi-scissors text-base" aria-hidden="true"></i>
                             </div>
                             <div class="flex-1 min-w-0">
-                              <h4 class="text-sm sm:text-base font-bold text-white leading-snug break-words">
+                              <h4 class="text-sm sm:text-base font-bold text-white leading-snug break-words capitalize">
                                 {{ servicio.nombre }}
                               </h4>
                               <p class="text-xs text-zinc-400 mt-0.5">

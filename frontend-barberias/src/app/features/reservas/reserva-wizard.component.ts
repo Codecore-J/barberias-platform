@@ -178,8 +178,10 @@ interface CitaConfirmada {
             <div class="page-header-velo">
               <h3 class="text-2xl font-bold text-white mb-1">
                 ¿Qué te vas a hacer?
-                <span class="gold-gradient-text">{{ tenantService.nombreBarberiaActiva() }}</span>
               </h3>
+              <p class="text-sm font-semibold text-amber-300">
+                {{ tenantService.nombreBarberiaActiva() }}
+              </p>
               <p class="text-sm text-zinc-400">
                 @if (modoHibrido()) {
                   Elige una categoría, luego el barbero y por último sus servicios.
@@ -233,7 +235,7 @@ interface CitaConfirmada {
                 <!-- 2 · Barbero -->
                 <div class="space-y-3">
                   <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">2 · Barbero</p>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div class="grid grid-cols-1 gap-3">
                     @for (grupo of gruposDeBarbero(categoria); track grupo.barberoId) {
                       <button (click)="elegirBarbero(grupo.barberoId)"
                               class="flex items-center gap-3 px-4 py-3 rounded-2xl border text-left transition-all"
@@ -527,7 +529,7 @@ interface CitaConfirmada {
 
           @if (currentStep() < 3) {
             <button (click)="nextStep()" [disabled]="!canProceed()"
-                    class="px-5 sm:px-8 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2">
+                    class="px-5 sm:px-8 py-3 rounded-xl font-bold text-sm text-zinc-950 gold-gradient-bg shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-400 disabled:shadow-none transition-all flex items-center gap-2">
               Siguiente <i class="pi pi-arrow-right"></i>
             </button>
           } @else {
