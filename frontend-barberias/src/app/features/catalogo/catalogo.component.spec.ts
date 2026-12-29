@@ -65,12 +65,12 @@ describe('CatalogoComponent · respaldo secuencial del catálogo', () => {
     cargarServicios = vi.fn(() => of([]));
   });
 
-  it('con catálogo híbrido NO pide el heredado', () => {
+  it('con catálogo híbrido pide los combos aparte', () => {
     const componente = crearComponente();
     componente.ngOnInit();
 
     expect(cargarCatalogo).toHaveBeenCalledTimes(1);
-    expect(cargarServicios).not.toHaveBeenCalled();
+    expect(cargarServicios).toHaveBeenCalledTimes(1);
     expect(componente.respaldoListo()).toBe(false);
   });
 
