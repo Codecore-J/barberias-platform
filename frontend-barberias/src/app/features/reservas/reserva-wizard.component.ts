@@ -174,7 +174,7 @@ interface CitaConfirmada {
         <!-- PASO 1: Categoría → Barbero → Servicios -->
         <div [hidden]="currentStep() !== 1" class="w-full">
 
-          <div class="space-y-6">
+          <div class="card card-solida rounded-3xl p-6 sm:p-8 border border-amber-500/20 space-y-6">
             <div class="page-header-velo">
               <h3 class="text-2xl font-bold text-white mb-1">
                 ¿Qué te vas a hacer?

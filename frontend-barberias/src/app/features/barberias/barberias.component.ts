@@ -98,7 +98,7 @@ interface CamposEditables {
             <button
               type="button"
               (click)="showVincularModal.set(true)"
-              class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-5 py-2.5 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
+              class="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-5 py-2.5 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-500/20"
               aria-label="Vincular con código"
               title="Vincular con código"
             >
