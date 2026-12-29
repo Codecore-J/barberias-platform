@@ -7,6 +7,13 @@ import { API_URL } from '../constants/api.constants.js';
 import { TenantService } from './tenant.service.js';
 import { AuthService } from '../../auth/auth.service';
 
+export interface ServicioIncluidoCombo {
+  id?: string;
+  nombre: string;
+  duracionMinutos: number;
+  precio: number;
+}
+
 export interface Servicio {
   id: string;
   nombre: string;
@@ -20,6 +27,11 @@ export interface Servicio {
   categoriaId?: string;
   categoria?: { id: string; nombre: string };
   imagenUrl?: string | null;
+  // Servicios que componen el combo (cuando esCombo). Se rellena desde
+  // `comboItemsAsParent` del backend para que la tarjeta muestre qué incluye.
+  comboItems?: any[];
+  comboItemsAsParent?: any[];
+  serviciosIncluidos?: ServicioIncluidoCombo[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -166,6 +178,33 @@ export class ServiciosService {
    * forma que ya consume la tabla.
    */
   private aCombo(c: any): Servicio {
+    const items = Array.isArray(c.comboItemsAsParent)
+      ? c.comboItemsAsParent
+      : Array.isArray(c.comboItems)
+        ? c.comboItems
+        : [];
+    const serviciosIncluidos = items
+      .map((item: any) => {
+        if (item?.servicio) {
+          return {
+            id: item.servicio.id,
+            nombre: item.servicio.nombre,
+            duracionMinutos: Number(item.servicio.duracionEstimada ?? 0),
+            precio: Number(item.servicio.precio ?? 0),
+          };
+        }
+        if (item?.subCombo) {
+          return {
+            id: item.subCombo.id,
+            nombre: item.subCombo.nombre,
+            duracionMinutos: Number(item.subCombo.duracionPropia ?? 0),
+            precio: Number(item.subCombo.precioEspecial ?? 0),
+          };
+        }
+        return null;
+      })
+      .filter((x: ServicioIncluidoCombo | null): x is ServicioIncluidoCombo => x !== null);
+
     return {
       id: c.id,
       nombre: c.nombre,
@@ -176,6 +215,9 @@ export class ServiciosService {
       barberiaId: c.barberiaId,
       fechaCreacion: '',
       estado: c.estado,
+      comboItems: items,
+      comboItemsAsParent: items,
+      serviciosIncluidos,
     };
   }
 

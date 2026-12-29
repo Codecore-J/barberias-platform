@@ -343,9 +343,19 @@ interface CitaConfirmada {
                         <i class="pi pi-sparkles"></i>
                       </div>
                     }
-                    <div class="flex-grow">
+                    <div class="flex-grow min-w-0">
                       <h4 class="font-bold text-white group-hover:text-amber-300 transition-colors">{{ servicio.nombre }}</h4>
                       <p class="text-xs text-zinc-400">{{ servicio.duracionMinutos }} min</p>
+                      @if (servicio.esCombo && servicio.serviciosIncluidos && servicio.serviciosIncluidos.length > 0) {
+                        <ul class="mt-1.5 space-y-0.5">
+                          @for (incluido of servicio.serviciosIncluidos; track incluido.id ?? incluido.nombre) {
+                            <li class="text-[11px] text-zinc-300 truncate">
+                              <i class="pi pi-check text-[9px] text-amber-400 mr-1"></i>{{ incluido.nombre }} <span class="text-zinc-500">· {{ incluido.duracionMinutos }} min</span>
+                            </li>
+                          }
+                        </ul>
+                        <p class="text-[10px] text-amber-300/80 font-semibold mt-1">Total: {{ servicio.precio | currency:'USD':'symbol':'1.0-0' }}</p>
+                      }
                     </div>
 
                     <div class="font-bold text-amber-400">

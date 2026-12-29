@@ -153,6 +153,24 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
                 {{ servicio.descripcion || 'Sin descripción detallada.' }}
               </p>
 
+              @if (servicio.esCombo && servicio.serviciosIncluidos && servicio.serviciosIncluidos.length > 0) {
+                <div class="mb-4 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 transform translate-z-8">
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-amber-400 mb-2">Incluye</p>
+                  <ul class="space-y-1.5">
+                    @for (incluido of servicio.serviciosIncluidos; track incluido.id ?? incluido.nombre) {
+                      <li class="flex items-start justify-between gap-2 text-xs text-zinc-200">
+                        <span class="min-w-0 truncate">{{ incluido.nombre }} <span class="text-zinc-400">· {{ incluido.duracionMinutos }} min</span></span>
+                        <span class="shrink-0 text-amber-300/90 font-semibold whitespace-nowrap">{{ incluido.precio | currency:'USD':'symbol':'1.0-0' }}</span>
+                      </li>
+                    }
+                  </ul>
+                  <div class="mt-2 pt-2 border-t border-amber-500/20 flex items-center justify-between text-xs">
+                    <span class="text-zinc-400 font-semibold uppercase tracking-wider">Total del combo</span>
+                    <span class="text-amber-300 font-bold">{{ servicio.precio | currency:'USD':'symbol':'1.0-0' }}</span>
+                  </div>
+                </div>
+              }
+
               <!-- Estado y Acciones -->
               <div class="flex items-center justify-between mb-3 transform translate-z-8">
                 <span class="text-xs px-2 py-0.5 rounded-full border"
@@ -543,7 +561,9 @@ export class AdminServiciosComponent implements OnInit {
         precio: servicio.precio,
         duracionMinutos: servicio.duracionMinutos,
         esCombo: servicio.esCombo,
-        serviciosComboIds: [] // El backend aún no nos devuelve los ids del combo en el listado, pero se puede agregar después
+        serviciosComboIds: (servicio.comboItems ?? servicio.comboItemsAsParent ?? [])
+          .map((item: any) => item?.servicioId ?? item?.servicio?.id ?? item?.subComboId ?? item?.subCombo?.id)
+          .filter((id: unknown): id is string => typeof id === 'string' && id.length > 0)
       });
     } else {
       this.isEditing.set(false);
