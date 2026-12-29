@@ -55,7 +55,14 @@ describe('CombosService · filtro de sede (E1-06)', () => {
 
     expect(prisma.combo.findMany).toHaveBeenCalledWith({
       where: { barberiaId: SEDE_A, estado: 'ACTIVO' },
-      include: { comboItemsAsParent: true },
+      include: {
+        comboItemsAsParent: {
+          include: {
+            servicio: { select: { id: true, nombre: true, duracionEstimada: true, precio: true } },
+            subCombo: { select: { id: true, nombre: true, duracionPropia: true, precioEspecial: true } },
+          },
+        },
+      },
       orderBy: { nombre: 'asc' },
     });
   });
@@ -71,7 +78,14 @@ describe('CombosService · filtro de sede (E1-06)', () => {
     await service.findAll(SEDE_A, usuario);
     expect(prisma.combo.findMany).toHaveBeenCalledWith({
       where: { barberiaId: SEDE_A, estado: 'ACTIVO' },
-      include: { comboItemsAsParent: true },
+      include: {
+        comboItemsAsParent: {
+          include: {
+            servicio: { select: { id: true, nombre: true, duracionEstimada: true, precio: true } },
+            subCombo: { select: { id: true, nombre: true, duracionPropia: true, precioEspecial: true } },
+          },
+        },
+      },
       orderBy: { nombre: 'asc' },
     });
   });
@@ -91,7 +105,14 @@ describe('CombosService · filtro de sede (E1-06)', () => {
     await service.findAll(SEDE_A, usuario);
     expect(prisma.combo.findMany).toHaveBeenCalledWith({
       where: { barberiaId: SEDE_A },
-      include: { comboItemsAsParent: true },
+      include: {
+        comboItemsAsParent: {
+          include: {
+            servicio: { select: { id: true, nombre: true, duracionEstimada: true, precio: true } },
+            subCombo: { select: { id: true, nombre: true, duracionPropia: true, precioEspecial: true } },
+          },
+        },
+      },
       orderBy: { nombre: 'asc' },
     });
   });
@@ -107,7 +128,14 @@ describe('CombosService · filtro de sede (E1-06)', () => {
     await service.findAll(SEDE_A, usuario);
     expect(prisma.combo.findMany).toHaveBeenCalledWith({
       where: { barberiaId: SEDE_A },
-      include: { comboItemsAsParent: true },
+      include: {
+        comboItemsAsParent: {
+          include: {
+            servicio: { select: { id: true, nombre: true, duracionEstimada: true, precio: true } },
+            subCombo: { select: { id: true, nombre: true, duracionPropia: true, precioEspecial: true } },
+          },
+        },
+      },
       orderBy: { nombre: 'asc' },
     });
   });
@@ -135,7 +163,14 @@ describe('CombosService · filtro de sede (E1-06)', () => {
     await expect(service.findOne(SEDE_A, COMBO_B)).rejects.toThrow(NotFoundException);
     expect(prisma.combo.findFirst).toHaveBeenCalledWith({
       where: { id: COMBO_B, barberiaId: SEDE_A },
-      include: { comboItemsAsParent: true },
+      include: {
+        comboItemsAsParent: {
+          include: {
+            servicio: { select: { id: true, nombre: true, duracionEstimada: true, precio: true } },
+            subCombo: { select: { id: true, nombre: true, duracionPropia: true, precioEspecial: true } },
+          },
+        },
+      },
     });
   });
 });

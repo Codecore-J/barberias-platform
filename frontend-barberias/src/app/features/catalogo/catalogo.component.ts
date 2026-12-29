@@ -249,6 +249,24 @@ interface GrupoDeBarbero {
                     <p class="text-sm text-zinc-300 leading-relaxed line-clamp-3">
                       {{ servicio.descripcion || 'Servicio profesional de barbería.' }}
                     </p>
+
+                    @if (servicio.esCombo && servicio.serviciosIncluidos && servicio.serviciosIncluidos.length > 0) {
+                      <div class="mt-2 rounded-xl border border-amber-500/20 bg-amber-500/5 p-2.5">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-amber-400 mb-1.5">Incluye</p>
+                        <ul class="space-y-1">
+                          @for (incluido of servicio.serviciosIncluidos; track incluido.id ?? incluido.nombre) {
+                            <li class="flex items-start justify-between gap-2 text-xs text-zinc-200">
+                              <span class="min-w-0 truncate">{{ incluido.nombre }} <span class="text-zinc-400">· {{ incluido.duracionMinutos }} min</span></span>
+                              <span class="shrink-0 text-amber-300/90 font-semibold whitespace-nowrap">{{ incluido.precio | currency:'USD':'symbol':'1.0-0' }}</span>
+                            </li>
+                          }
+                        </ul>
+                        <div class="mt-1.5 pt-1.5 border-t border-amber-500/20 flex items-center justify-between text-xs">
+                          <span class="text-zinc-400 font-semibold uppercase tracking-wider">Total</span>
+                          <span class="text-amber-300 font-bold">{{ servicio.precio | currency:'USD':'symbol':'1.0-0' }}</span>
+                        </div>
+                      </div>
+                    }
                   </div>
 
                   <div class="pt-5 mt-auto">

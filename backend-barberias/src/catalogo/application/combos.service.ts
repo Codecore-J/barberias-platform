@@ -53,7 +53,12 @@ export class CombosService {
         }
       },
       include: {
-        comboItemsAsParent: true,
+        comboItemsAsParent: {
+          include: {
+            servicio: { select: { id: true, nombre: true, duracionEstimada: true, precio: true } },
+            subCombo: { select: { id: true, nombre: true, duracionPropia: true, precioEspecial: true } },
+          },
+        },
       }
     });
 
@@ -75,7 +80,14 @@ export class CombosService {
         barberiaId: sede,
         ...(esAdmin ? {} : { estado: 'ACTIVO' }),
       },
-      include: { comboItemsAsParent: true },
+      include: {
+        comboItemsAsParent: {
+          include: {
+            servicio: { select: { id: true, nombre: true, duracionEstimada: true, precio: true } },
+            subCombo: { select: { id: true, nombre: true, duracionPropia: true, precioEspecial: true } },
+          },
+        },
+      },
       orderBy: { nombre: 'asc' },
     });
   }
@@ -84,7 +96,14 @@ export class CombosService {
     const sede = CombosService.exigirSede(barberiaId);
     const combo = await this.prisma.combo.findFirst({
       where: { id, barberiaId: sede },
-      include: { comboItemsAsParent: true },
+      include: {
+        comboItemsAsParent: {
+          include: {
+            servicio: { select: { id: true, nombre: true, duracionEstimada: true, precio: true } },
+            subCombo: { select: { id: true, nombre: true, duracionPropia: true, precioEspecial: true } },
+          },
+        },
+      },
     });
     if (!combo) {
       throw new NotFoundException(`Combo con ID ${id} no encontrado.`);
@@ -119,7 +138,14 @@ export class CombosService {
           },
         }),
       },
-      include: { comboItemsAsParent: true },
+      include: {
+        comboItemsAsParent: {
+          include: {
+            servicio: { select: { id: true, nombre: true, duracionEstimada: true, precio: true } },
+            subCombo: { select: { id: true, nombre: true, duracionPropia: true, precioEspecial: true } },
+          },
+        },
+      },
     });
   }
 
@@ -166,7 +192,14 @@ export class CombosService {
   private async validateCycles(barberiaId: string, currentComboId: string, propuestosSubCombosIds: string[]) {
     const allCombos = await this.prisma.combo.findMany({
       where: { barberiaId },
-      include: { comboItemsAsParent: true }
+      include: {
+        comboItemsAsParent: {
+          include: {
+            servicio: { select: { id: true, nombre: true, duracionEstimada: true, precio: true } },
+            subCombo: { select: { id: true, nombre: true, duracionPropia: true, precioEspecial: true } },
+          },
+        },
+      }
     });
 
     const adjList: Record<string, string[]> = {};
