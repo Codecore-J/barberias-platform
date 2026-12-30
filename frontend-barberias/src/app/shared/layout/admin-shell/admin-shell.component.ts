@@ -640,7 +640,27 @@ export class AdminShellComponent implements AfterViewChecked {
    * efectivo. Cada ruta apunta a la que ya existe con su guard intacto; aquí
    * solo se decide qué se pinta.
    */
-  readonly grupos = computed<GrupoNav[]>(() => gruposVisiblesPara(this.rol()));
+  readonly grupos = computed<GrupoNav[]>(() => {
+    const grupos = gruposVisiblesPara(this.rol());
+    if (!this.esCuentaDual()) return grupos;
+    // Cuenta dual: una sola experiencia de horarios. Se oculta "Mis horarios"
+    // (el componente de admin ya incluye la plantilla del barbero) y se asegura
+    // que "Horarios" esté disponible en ambas vistas.
+    const filtrados = grupos
+      .map((g) => ({
+        ...g,
+        items: g.items.filter((i) => i.ruta !== '/barbero/horarios'),
+      }))
+      .filter((g) => g.items.length > 0);
+    const tieneHorarios = filtrados.some((g) => g.items.some((i) => i.ruta === '/admin/horarios'));
+    if (!tieneHorarios) {
+      const grupo = filtrados[0];
+      if (grupo) {
+        grupo.items.unshift({ ruta: '/admin/horarios', etiqueta: 'Horarios', icono: 'pi pi-clock' });
+      }
+    }
+    return filtrados;
+  });
 
   readonly iniciales = computed(() => {
     const nombre = this.nombreUsuario().trim();

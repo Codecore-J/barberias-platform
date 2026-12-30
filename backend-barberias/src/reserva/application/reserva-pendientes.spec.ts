@@ -102,7 +102,7 @@ describe('ReservaService · avisos de reservas pendientes', () => {
 
       const res = await service.contarReservasPendientes('sede-1', adminSede);
 
-      expect(res).toEqual({ pendientes: 3 });
+      expect(res).toEqual({ pendientes: 3, proximaFecha: null });
       const where = mockPrisma.reserva.count.mock.calls[0][0].where;
       expect(where.barberiaId).toBe('sede-1');
       expect(where.estado).toEqual({ in: ['PENDIENTE', 'PROPUESTA_PENDIENTE'] });
@@ -114,7 +114,7 @@ describe('ReservaService · avisos de reservas pendientes', () => {
 
       const res = await service.contarReservasPendientes('sede-1', barberoRaso);
 
-      expect(res).toEqual({ pendientes: 1 });
+      expect(res).toEqual({ pendientes: 1, proximaFecha: null });
       expect(mockPrisma.reserva.count.mock.calls[0][0].where.barberoId).toBe('barbero-1');
     });
 

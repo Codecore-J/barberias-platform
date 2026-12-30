@@ -198,10 +198,11 @@ export class AvisosReservaService {
         .pipe(catchError(() => of([] as NotificacionItem[]))),
       pendientes: this.reservas
         .contarReservasPendientes()
-        .pipe(catchError(() => of(0))),
+        .pipe(catchError(() => of({ pendientes: 0, proximaFecha: null }))),
     }).subscribe(({ lista, pendientes }) => {
-      this.pendientes.set(pendientes);
-      this.procesar(lista, pendientes);
+      const total = pendientes?.pendientes ?? 0;
+      this.pendientes.set(total);
+      this.procesar(lista, total);
     });
   }
 

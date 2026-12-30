@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, resource, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, resource, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { mensajeDeError } from '../../core/utils/error-message';
@@ -624,7 +624,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
     </div>
   `
 })
-export class AdminAgendaComponent {
+export class AdminAgendaComponent implements OnInit {
   protected readonly reservasService = inject(ReservasService);
   protected readonly personalService = inject(PersonalService);
   protected readonly serviciosService = inject(ServiciosService);
@@ -645,6 +645,19 @@ export class AdminAgendaComponent {
    * el recurso.
    */
   readonly fechaFiltro = signal(new Date().toISOString().split('T')[0]);
+
+  async ngOnInit(): Promise<void> {
+    // Al abrir la agenda se carga el día de la próxima reserva pendiente, si la
+    // hay, para que el aviso del sidebar/campana y la agenda coincidan.
+    try {
+      const info = await firstValueFrom(this.reservasService.contarReservasPendientes());
+      if (info?.proximaFecha) {
+        this.fechaFiltro.set(info.proximaFecha);
+      }
+    } catch {
+      // Si falla, se queda en hoy.
+    }
+  }
 
   /**
    * Lectura de la agenda. `resource` reemplaza al `.subscribe()` de montaje: el

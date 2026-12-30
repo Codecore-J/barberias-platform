@@ -200,21 +200,24 @@ export class ReservasService {
    * Contador de reservas pendientes de la sede activa. Solo para staff: el
    * CLIENTE no pide un endpoint que le respondería 403.
    */
-  contarReservasPendientes(): Observable<number> {
+  contarReservasPendientes(): Observable<{ pendientes: number; proximaFecha: string | null }> {
     const roles = this.auth.authState().user?.roles ?? [];
     const esStaff = roles.some((r) =>
       ['ADMINISTRADOR', 'ADMIN_BARBERIA', 'BARBERO'].includes(r),
     );
     const base = this.appointmentsUrl;
-    if (!esStaff || !base) return of(0);
+    if (!esStaff || !base) return of({ pendientes: 0, proximaFecha: null });
 
     return this.http
       .get<{ pendientes?: number }>(`${base}/pending-count`, {
         context: new HttpContext().set(SILENCIAR_TOAST, true),
       })
       .pipe(
-        map((res) => Number(res?.pendientes ?? 0)),
-        catchError(() => of(0)),
+        map((res) => ({
+          pendientes: Number(res?.pendientes ?? 0),
+          proximaFecha: (res as { proximaFecha?: string | null })?.proximaFecha ?? null,
+        })),
+        catchError(() => of({ pendientes: 0, proximaFecha: null })),
       );
   }
 

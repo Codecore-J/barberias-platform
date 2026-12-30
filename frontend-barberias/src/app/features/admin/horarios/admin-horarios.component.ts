@@ -18,7 +18,8 @@ import {
 } from '../../../core/services/horarios.service';
 import { TenantService } from '../../../core/services/tenant.service';
 import { AuthService } from '../../../auth/auth.service';
-import { esAdministradorPlataforma } from '../../../core/utils/rol';
+import { esAdministradorPlataforma, esCuentaDualAdminBarbero } from '../../../core/utils/rol';
+import { BarberoHorariosComponent } from '../../barbero/horarios/barbero-horarios.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { mensajeDeError } from '../../../core/utils/error-message';
 
@@ -68,7 +69,7 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
 @Component({
   selector: 'app-admin-horarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalShellComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalShellComponent, BarberoHorariosComponent],
   template: `
     <div class="space-y-8 pb-12 animate-fade-in relative z-10">
       
@@ -874,6 +875,13 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
       </app-modal-shell>
 
     </div>
+
+    @if (esCuentaDual()) {
+      <div class="mt-8 space-y-4">
+        <h3 class="text-xl font-bold text-white">Mi plantilla como barbero</h3>
+        <app-barbero-horarios />
+      </div>
+    }
   `
 })
 export class AdminHorariosComponent implements OnInit {
@@ -885,6 +893,10 @@ export class AdminHorariosComponent implements OnInit {
   /** 23 dic 2026 · el ADMINISTRADOR global ve la configuración en solo lectura. */
   readonly soloLectura = computed(() =>
     esAdministradorPlataforma(this.authService.authState().user?.roles),
+  );
+
+  readonly esCuentaDual = computed(() =>
+    esCuentaDualAdminBarbero(this.authService.authState().user?.roles),
   );
 
   // Pestaña activa
