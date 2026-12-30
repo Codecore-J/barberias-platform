@@ -183,7 +183,9 @@ interface CitaConfirmada {
                 {{ tenantService.nombreBarberiaActiva() }}
               </p>
               <p class="text-sm text-zinc-400">
-                @if (modoHibrido()) {
+                @if (filtroTipo() === 'combos') {
+                  Elige el combo que quieres reservar.
+                } @else if (modoHibrido()) {
                   Elige una categoría, luego el barbero y por último sus servicios.
                 } @else {
                   Elige los servicios que quieres reservar.
@@ -210,7 +212,23 @@ interface CitaConfirmada {
               </div>
             }
 
-            @if (modoHibrido()) {
+            <!-- Selector de tipo: Servicios individuales o Combos -->
+            <div class="flex items-center gap-2 mb-4" role="tablist" aria-label="Tipo de servicio">
+              <button type="button" role="tab" (click)="filtroTipo.set('servicios')"
+                      [attr.aria-selected]="filtroTipo() === 'servicios'"
+                      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
+                      [ngClass]="filtroTipo() === 'servicios' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'text-zinc-400 hover:text-zinc-200 border border-transparent'">
+                Servicios
+              </button>
+              <button type="button" role="tab" (click)="filtroTipo.set('combos')"
+                      [attr.aria-selected]="filtroTipo() === 'combos'"
+                      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
+                      [ngClass]="filtroTipo() === 'combos' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'text-zinc-400 hover:text-zinc-200 border border-transparent'">
+                Combos
+              </button>
+            </div>
+
+            @if (modoHibrido() && filtroTipo() === 'servicios') {
               <!-- 1 · Categorías -->
               <div class="space-y-3">
                 <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">1 · Categoría</p>
@@ -320,19 +338,7 @@ interface CitaConfirmada {
                 <p class="text-xs text-zinc-400">Trayendo el catálogo disponible de la sede.</p>
               </div>
             } @else {
-              <!-- Catálogo heredado (sede sin servicios híbridos) -->
-              <div class="flex items-center gap-2 mb-4">
-                <button type="button" (click)="filtroTipo.set('servicios')"
-                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
-                        [ngClass]="filtroTipo() === 'servicios' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'text-zinc-400 hover:text-zinc-200 border border-transparent'">
-                  Servicios
-                </button>
-                <button type="button" (click)="filtroTipo.set('combos')"
-                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
-                        [ngClass]="filtroTipo() === 'combos' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'text-zinc-400 hover:text-zinc-200 border border-transparent'">
-                  Combos
-                </button>
-              </div>
+              <!-- Catálogo heredado (servicios individuales) o lista de combos -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 @for (servicio of serviciosHeredadosFiltrados(); track servicio.id) {
                   <div (click)="servicio.esCombo ? null : toggleServicio(servicio)"
@@ -383,8 +389,13 @@ interface CitaConfirmada {
               @if (serviciosHeredadosFiltrados().length === 0) {
                 <div class="rounded-2xl border border-dashed border-white/10 px-4 py-10 text-center space-y-2">
                   <i class="pi pi-briefcase text-2xl text-amber-400/80" aria-hidden="true"></i>
-                  <p class="text-sm font-semibold text-zinc-100">Esta barbería aún no tiene servicios</p>
-                  <p class="text-xs text-zinc-400">Cuando la sede publique su catálogo, aparecerá aquí para reservar.</p>
+                  @if (filtroTipo() === 'combos') {
+                    <p class="text-sm font-semibold text-zinc-100">Esta barbería aún no tiene combos</p>
+                    <p class="text-xs text-zinc-400">Cuando la sede publique un combo, aparecerá aquí para reservar.</p>
+                  } @else {
+                    <p class="text-sm font-semibold text-zinc-100">Esta barbería aún no tiene servicios</p>
+                    <p class="text-xs text-zinc-400">Cuando la sede publique su catálogo, aparecerá aquí para reservar.</p>
+                  }
                 </div>
               }
             }
