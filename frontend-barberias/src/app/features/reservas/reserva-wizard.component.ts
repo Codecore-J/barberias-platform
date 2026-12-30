@@ -321,10 +321,25 @@ interface CitaConfirmada {
               </div>
             } @else {
               <!-- Catálogo heredado (sede sin servicios híbridos) -->
+              <div class="flex items-center gap-2 mb-4">
+                <button type="button" (click)="filtroTipo.set('servicios')"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
+                        [ngClass]="filtroTipo() === 'servicios' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'text-zinc-400 hover:text-zinc-200 border border-transparent'">
+                  Servicios
+                </button>
+                <button type="button" (click)="filtroTipo.set('combos')"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
+                        [ngClass]="filtroTipo() === 'combos' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'text-zinc-400 hover:text-zinc-200 border border-transparent'">
+                  Combos
+                </button>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                @for (servicio of serviciosService.servicios(); track servicio.id) {
-                  <div (click)="toggleServicio(servicio)"
-                       class="card card-hover p-5 rounded-2xl cursor-pointer border transition-all duration-300 transform-style-3d flex items-center gap-4 group hover:scale-[1.02]"
+                @for (servicio of serviciosHeredadosFiltrados(); track servicio.id) {
+                  <div (click)="servicio.esCombo ? null : toggleServicio(servicio)"
+                       class="card p-5 rounded-2xl border transition-all duration-300 transform-style-3d flex items-center gap-4 group"
+                       [class.cursor-pointer]="!servicio.esCombo"
+                       [class.card-hover]="!servicio.esCombo"
+                       [class.hover\:scale-\[1\.02\]]="!servicio.esCombo"
                        [class.border-amber-500]="isSelected(servicio.id)"
                        [class.bg-amber-500/10]="isSelected(servicio.id)"
                        [class.border-zinc-700]="!isSelected(servicio.id)">
@@ -365,7 +380,7 @@ interface CitaConfirmada {
                 }
               </div>
 
-              @if (serviciosService.servicios().length === 0) {
+              @if (serviciosHeredadosFiltrados().length === 0) {
                 <div class="rounded-2xl border border-dashed border-white/10 px-4 py-10 text-center space-y-2">
                   <i class="pi pi-briefcase text-2xl text-amber-400/80" aria-hidden="true"></i>
                   <p class="text-sm font-semibold text-zinc-100">Esta barbería aún no tiene servicios</p>
@@ -584,6 +599,7 @@ export class ReservaWizardComponent implements OnInit {
 
   // ── Paso 1 · catálogo heredado (respaldo) ───────────────────────────────
   selectedServicioIds = signal<Set<string>>(new Set());
+  readonly filtroTipo = signal<'servicios' | 'combos'>('servicios');
 
   // ── Paso 2 ──────────────────────────────────────────────────────────────
   fechaSeleccionada: string = this.hoyLocal();
@@ -653,6 +669,12 @@ export class ReservaWizardComponent implements OnInit {
       }));
   });
 
+  readonly serviciosHeredadosFiltrados = computed(() =>
+    this.serviciosService
+      .servicios()
+      .filter((s) => (this.filtroTipo() === 'combos' ? !!s.esCombo : !s.esCombo)),
+  );
+
   readonly duracionTotal = computed(() =>
     this.serviciosElegidos().reduce((acc, servicio) => acc + servicio.duracionMinutos, 0),
   );
@@ -664,7 +686,7 @@ export class ReservaWizardComponent implements OnInit {
   ngOnInit(): void {
     // El híbrido manda; el heredado se pide igual para poder reservar en las
     // sedes que todavía no migraron su catálogo.
-    this.serviciosService.cargarServicios().subscribe();
+    this.serviciosService.cargarServicios(true).subscribe();
     this.catalogoService.cargarCatalogo().subscribe({
       next: (categorias) => {
         // Si hay catálogo híbrido, se preselecciona la primera categoría: el

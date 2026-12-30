@@ -52,7 +52,7 @@ describe('AvisosReservaService · aviso de reserva pendiente', () => {
         {
           provide: ReservasService,
           useValue: {
-            contarReservasPendientes: vi.fn(() => of(pendientes())),
+            contarReservasPendientes: vi.fn(() => of({ pendientes: pendientes(), proximaFecha: null })),
           },
         },
         { provide: ToastService, useValue: toast },

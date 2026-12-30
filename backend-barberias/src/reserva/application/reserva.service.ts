@@ -1300,15 +1300,26 @@ export class ReservaService {
         (rol) => rol.nombre === ROL_ADMIN_BARBERIA || rol.nombre === ROL_ADMINISTRADOR,
       );
 
-    const pendientes = await this.prisma.reserva.count({
-      where: {
-        barberiaId,
-        estado: { in: [ESTADOS.PENDIENTE, ESTADOS.PROPUESTA_PENDIENTE] },
-        ...(esSoloBarbero ? { barberoId: user.id } : {}),
-      },
-    });
+    const where = {
+      barberiaId,
+      estado: { in: [ESTADOS.PENDIENTE, ESTADOS.PROPUESTA_PENDIENTE] },
+      ...(esSoloBarbero ? { barberoId: user.id } : {}),
+    };
 
-    return { pendientes };
+    const [pendientes, proxima] = await Promise.all([
+      this.prisma.reserva.count({ where }),
+      this.prisma.reserva.findFirst({
+        where,
+        orderBy: { fechaCita: 'asc' },
+        select: { fechaCita: true },
+      }),
+    ]);
+
+    const proximaFecha = proxima?.fechaCita
+      ? proxima.fechaCita.toISOString().slice(0, 10)
+      : null;
+
+    return { pendientes, proximaFecha };
   }
 
   /**
