@@ -206,6 +206,58 @@ interface GrupoDeBarbero {
         </section>
       }
 
+      <!-- Combos disponibles de la sede (catálogo heredado) -->
+      @if (!catalogoService.cargandoCatalogo() && combosCliente().length > 0) {
+        <section class="max-w-6xl mx-auto px-4 space-y-4">
+          <h3 class="text-xl sm:text-2xl font-display font-bold text-white">Combos <span class="gold-gradient-text">disponibles</span></h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            @for (combo of combosCliente(); track combo.id) {
+              <div class="card card-hover rounded-3xl p-5 sm:p-6 border border-amber-500/20 relative overflow-hidden flex flex-col h-full">
+                <div class="flex justify-between items-start gap-3 mb-4">
+                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-600/20 border border-amber-500/30 flex items-center justify-center text-amber-300 text-xl shrink-0">
+                    <i class="pi pi-star" aria-hidden="true"></i>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xl sm:text-2xl font-display font-bold text-amber-300 tabular-nums">
+                      {{ combo.precio | currency:'USD':'symbol':'1.0-2' }}
+                    </div>
+                    <div class="text-xs text-zinc-400 font-medium tracking-wide">{{ combo.duracionMinutos }} MIN</div>
+                  </div>
+                </div>
+                <div class="flex-grow space-y-2">
+                  <h3 class="text-lg sm:text-xl font-bold text-white leading-tight flex flex-wrap items-center gap-2">
+                    {{ combo.nombre }}
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase tracking-wider">COMBO</span>
+                  </h3>
+                  @if (combo.serviciosIncluidos && combo.serviciosIncluidos.length > 0) {
+                    <div class="mt-2 rounded-xl border border-amber-500/20 bg-amber-500/5 p-2.5">
+                      <p class="text-[10px] font-bold uppercase tracking-widest text-amber-400 mb-1.5">Incluye</p>
+                      <ul class="space-y-1">
+                        @for (incluido of combo.serviciosIncluidos; track incluido.id ?? incluido.nombre) {
+                          <li class="flex items-start justify-between gap-2 text-xs text-zinc-200">
+                            <span class="min-w-0 truncate">{{ incluido.nombre }} <span class="text-zinc-400">· {{ incluido.duracionMinutos }} min</span></span>
+                            <span class="shrink-0 text-amber-300/90 font-semibold whitespace-nowrap">{{ incluido.precio | currency:'USD':'symbol':'1.0-0' }}</span>
+                          </li>
+                        }
+                      </ul>
+                      <div class="mt-1.5 pt-1.5 border-t border-amber-500/20 flex items-center justify-between text-xs">
+                        <span class="text-zinc-400 font-semibold uppercase tracking-wider">Total</span>
+                        <span class="text-amber-300 font-bold">{{ combo.precio | currency:'USD':'symbol':'1.0-0' }}</span>
+                      </div>
+                    </div>
+                  }
+                </div>
+                <div class="pt-5 mt-auto">
+                  <a routerLink="/reservas/nueva" class="w-full py-3 rounded-xl text-sm font-bold text-amber-200 border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 transition-colors flex items-center justify-center gap-2">
+                    <i class="pi pi-calendar-plus"></i> Reservar Este Servicio
+                  </a>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
       <!-- Respaldo: catálogo heredado mientras la sede no tenga servicios híbridos -->
       @if (!catalogoService.cargandoCatalogo() && categorias().length === 0) {
         @if (serviciosService.isLoading()) {
@@ -320,6 +372,10 @@ export class CatalogoComponent implements OnInit {
     this.categorias().reduce((acc, categoria) => acc + categoria.servicios.length, 0),
   );
 
+  readonly combosCliente = computed(() =>
+    this.serviciosService.servicios().filter((s) => s.esCombo),
+  );
+
   ngOnInit(): void {
     // El híbrido manda; el heredado solo se pide si vino vacío o falló, para
     // no gastar una petición de más en cada visita.
@@ -333,13 +389,16 @@ export class CatalogoComponent implements OnInit {
   private cargar(): void {
     this.catalogoService.cargarCatalogo().subscribe({
       next: (categorias) => {
-        // La primera categoría se abre sola: el cliente ve contenido sin tener
-        // que adivinar que las filas son desplegables.
         const primera = categorias[0];
         this.categoriasAbiertas.set(primera ? new Set([primera.id]) : new Set());
-        // El catálogo heredado solo se pide si el híbrido vino vacío: antes se
-        // lanzaban las dos peticiones en paralelo y una siempre era de más.
-        if (categorias.length === 0) this.cargarRespaldo();
+        if (categorias.length === 0) {
+          this.cargarRespaldo();
+        } else {
+          // Los combos son del catálogo heredado: se cargan aparte para que el
+          // cliente también los vea (con sus servicios incluidos) aunque la sede
+          // ya tenga categorías híbridas.
+          this.serviciosService.cargarServicios(true).subscribe();
+        }
       },
       error: () => {
         this.categoriasAbiertas.set(new Set());
