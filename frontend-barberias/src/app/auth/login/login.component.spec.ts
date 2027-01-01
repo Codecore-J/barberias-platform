@@ -142,6 +142,34 @@ describe('LoginComponent · un solo formulario activo', () => {
     expect(formularios()[0].querySelector('input[autocomplete="one-time-code"]')).not.toBeNull();
     expect(formularios()[0].querySelector('input[autocomplete="new-password"]')).not.toBeNull();
   });
+
+  it('ROJO: enviar el formulario vacío no llama al backend y muestra los avisos en español', () => {
+    const espia = vi.spyOn(auth, 'login').mockReturnValue(EMPTY);
+
+    fixture.componentInstance.onSubmit();
+    fixture.detectChanges();
+
+    expect(espia).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.loginForm.get('correo')?.touched).toBe(true);
+    expect(fixture.componentInstance.loginForm.get('password')?.touched).toBe(true);
+    expect(document.body.textContent).toContain('Escribe tu correo electrónico.');
+    expect(document.body.textContent).toContain('Escribe tu contraseña.');
+  });
+
+  it('un correo mal formado se avisa en el formulario y no viaja como 400 al backend', () => {
+    const espia = vi.spyOn(auth, 'login').mockReturnValue(EMPTY);
+    fixture.componentInstance.loginForm.setValue({
+      correo: 'no-es-correo',
+      password: 'Password123!',
+    });
+    fixture.detectChanges();
+
+    fixture.componentInstance.onSubmit();
+    fixture.detectChanges();
+
+    expect(espia).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('Ingresa un correo electrónico válido.');
+  });
 });
 
 /**

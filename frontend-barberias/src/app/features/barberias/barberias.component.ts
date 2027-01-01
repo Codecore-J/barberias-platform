@@ -106,8 +106,18 @@ interface CamposEditables {
               <span >Vincular con Código</span>
             </button>
           }
-          <!-- Nuevo flujo: el admin global ya no crea sedes; el admin de barberia crea la suya si no tiene. -->
-          @if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
+          @if (esSuperadmin()) {
+            <button
+              type="button"
+              routerLink="/barberias/nueva"
+              class="shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold text-zinc-950 gold-gradient-bg shadow-lg shadow-amber-500/20 transition-all hover:brightness-110"
+              aria-label="Crear sede"
+              title="Crear sede"
+            >
+              <i class="pi pi-plus" aria-hidden="true"></i>
+              <span>Crear Sede</span>
+            </button>
+          } @else if (userRole() === 'ADMIN_BARBERIA' && tenantService.barberiasVinculadas().length === 0) {
             <button
               type="button"
               routerLink="/barberias/nueva"
@@ -116,7 +126,7 @@ interface CamposEditables {
               title="Crear mi barbería"
             >
               <i class="pi pi-plus" aria-hidden="true"></i>
-              <span >Crear mi Barbería</span>
+              <span>Crear mi Barbería</span>
             </button>
           }
         </div>

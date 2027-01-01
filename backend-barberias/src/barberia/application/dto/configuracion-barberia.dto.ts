@@ -47,6 +47,13 @@ export class ConfiguracionBarberiaDto {
   @Max(60)
   margenGrupalMinutos?: number;
 
+  /** Plan «hora exacta»: minutos de preparación entre citas (5 por defecto). */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(60)
+  margenPreparacionMinutos?: number;
+
   @IsOptional()
   @IsBoolean()
   permiteCancelacionEspecial?: boolean;
@@ -89,6 +96,7 @@ export class ConfiguracionBarberiaResponseDto {
   horizonteReservaDias: number | null;
   nuevasReservasActivas: boolean;
   margenGrupalMinutos: number;
+  margenPreparacionMinutos: number;
   permiteCancelacionEspecial: boolean;
   oportunidadesEspacioActivas: boolean;
   motivoPausa: string | null;

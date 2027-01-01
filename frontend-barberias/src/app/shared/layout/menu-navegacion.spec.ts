@@ -57,6 +57,7 @@ describe('Menú de navegación por rol (T-91)', () => {
   it('un BARBERO ve solo sus entradas de operación personal', () => {
     expect(rutas('BARBERO')).toEqual([
       '/admin/agenda',
+      '/admin/propuestas-horario',
       '/barbero/servicios',
       '/barbero/horarios',
       '/barbero/antecedentes',

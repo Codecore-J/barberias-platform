@@ -8,6 +8,7 @@ import { PagosService } from '../../../core/services/pagos.service';
 import { AuthService } from '../../../auth/auth.service';
 import { rolEfectivo } from '../../../core/utils/rol';
 import { haySede } from '../../../core/utils/sede';
+import { fechaLocalISO } from '../../../core/utils/fecha-local.util';
 
 /**
  * T-15 · Dashboard de SEDE (ADMIN_BARBERIA, o ADMINISTRADOR con sede elegida).
@@ -68,7 +69,7 @@ export class DashboardSedeComponent {
     params: () => ({
       // Dependencia REACTIVA: al cambiar de sede el dashboard vuelve a leer.
       sede: this.tenantService.barberiaActivaId(),
-      hoy: new Date().toISOString().split('T')[0],
+      hoy: fechaLocalISO(),
     }),
     loader: async ({ params }) => {
       if (!haySede(params.sede)) return null;
@@ -92,7 +93,7 @@ export class DashboardSedeComponent {
     },
   });
 
-  readonly hoy = computed(() => new Date().toISOString().split('T')[0]);
+  readonly hoy = computed(() => fechaLocalISO());
 
   /**
    * Estados por tarjeta. Mientras carga no se pintan cifras y si falla se dice

@@ -23,6 +23,8 @@ export interface DiaHorarioBarbero {
   horaFin: string | null;
   horaInicioDescanso: string | null;
   horaFinDescanso: string | null;
+  /** Margen de preparación propio del barbero (min); null = usa el de la sede. */
+  margenPreparacionMinutos?: number | null;
 }
 
 export interface MiHorarioSemana {
@@ -150,6 +152,17 @@ export class HorariosService {
 
   configurarHorarios(barberiaId: string, horarios: Omit<Horario, 'id'>[]): Observable<Horario[]> {
     return this.http.post<Horario[]>(`${API_URL}/shops/${barberiaId}/hours`, horarios);
+  }
+
+  /** Plan «hora exacta»: margen de preparación de la sede. */
+  obtenerMargenSede(barberiaId: string): Observable<{ margenPreparacionMinutos: number }> {
+    return this.http.get<{ margenPreparacionMinutos: number }>(
+      `${API_URL}/shops/${barberiaId}/settings`,
+    );
+  }
+
+  guardarMargenSede(barberiaId: string, margenPreparacionMinutos: number): Observable<any> {
+    return this.http.patch(`${API_URL}/shops/${barberiaId}/settings`, { margenPreparacionMinutos });
   }
 
   /** Semana propia del barbero (días libres y descansos). */

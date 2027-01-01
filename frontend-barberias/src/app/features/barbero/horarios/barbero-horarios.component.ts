@@ -131,6 +131,25 @@ const SEMANA_POR_DEFECTO = [
         <app-barbero-plantilla-base />
       } @else {
 
+      <!-- Plan «hora exacta»: margen de preparación por barbero -->
+      <div class="card rounded-2xl border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-bold text-white">Margen de preparación (minutos)</p>
+          <p class="text-xs text-zinc-400">
+            Tiempo entre una cita y la siguiente. Vacío usa el margen de la sede (5 min por defecto).
+          </p>
+        </div>
+        <input
+          type="number"
+          min="0"
+          max="60"
+          [value]="margenPreparacion() ?? ''"
+          (input)="cambiarMargen($event)"
+          aria-label="Margen de preparación en minutos"
+          class="w-28 bg-zinc-950 border border-amber-500/30 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none focus:border-amber-500"
+        />
+      </div>
+
       <!-- Origen de las horas que se están viendo -->
       @if (heredaHorarioSede() && !cargando()) {
         <div
@@ -390,6 +409,8 @@ export class BarberoHorariosComponent implements OnInit {
   /** Un mensaje por día, indexado por `diaSemana` (1–7). */
   readonly erroresDia = signal<Record<number, string>>({});
   readonly heredaHorarioSede = signal(false);
+  /** Margen de preparación del barbero (null = usa el de la sede). */
+  readonly margenPreparacion = signal<number | null>(null);
 
   /**
    * Qué matriz se está editando. Las dos son del mismo barbero, pero se guardan
@@ -505,6 +526,8 @@ export class BarberoHorariosComponent implements OnInit {
     }
 
     this.heredaHorarioSede.set(Boolean(semana?.heredaHorarioSede));
+    const margenDia = (semana?.dias ?? []).find((d) => d.margenPreparacionMinutos != null)?.margenPreparacionMinutos;
+    this.margenPreparacion.set(margenDia ?? null);
     this.actualizarEstadoHoras();
   }
 
@@ -590,6 +613,18 @@ export class BarberoHorariosComponent implements OnInit {
     this.limpiarErrorDia(grupo);
   }
 
+  cambiarMargen(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value.trim();
+    if (valor === '') {
+      this.margenPreparacion.set(null);
+      return;
+    }
+    const numero = Number(valor);
+    this.margenPreparacion.set(
+      Number.isFinite(numero) ? Math.min(60, Math.max(0, Math.round(numero))) : null,
+    );
+  }
+
   guardar(): void {
     const barberiaId = this.tenantService.barberiaActiva()?.id;
     if (!barberiaId) {
@@ -618,6 +653,7 @@ export class BarberoHorariosComponent implements OnInit {
           ? (grupo.get('horaInicioDescanso')?.value as string)
           : null,
         horaFinDescanso: conDescanso ? (grupo.get('horaFinDescanso')?.value as string) : null,
+        margenPreparacionMinutos: this.margenPreparacion(),
       };
     });
 

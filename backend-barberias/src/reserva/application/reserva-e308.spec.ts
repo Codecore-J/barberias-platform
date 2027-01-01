@@ -498,7 +498,10 @@ describe('ReservaService · E3-08 cancelación especial y propuesta de horario',
         expect.objectContaining({
           where: {
             estado: 'PENDIENTE',
-            reserva: { is: { barberiaId: 'uuid-barberia' } },
+            OR: [
+              { reserva: { is: { barberiaId: 'uuid-barberia' } } },
+              { barberiaId: 'uuid-barberia' },
+            ],
           },
         }),
       );

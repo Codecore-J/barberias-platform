@@ -542,6 +542,8 @@ model HorarioBarbero {
   horaInicioDescanso DateTime? @map("hora_inicio_descanso") @db.Time
   horaFinDescanso    DateTime? @map("hora_fin_descanso") @db.Time
   esDiaLibre         Boolean   @default(false) @map("es_dia_libre")
+  // Margen de preparación propio del barbero en esta sede (NULL = usa el de la sede).
+  margenPreparacionMinutos Int? @map("margen_preparacion_minutos")
 
   barberia Barberia @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
   barbero  Usuario  @relation("HorarioDeBarbero", fields: [barberoId], references: [id], onDelete: Cascade)
@@ -710,6 +712,14 @@ model Reserva {
   // lo que impide que dos ejecuciones solapadas (o dos instancias del API)
   // avisen dos veces de la misma cita.
   recordatorioEnviado        Boolean   @default(false) @map("recordatorio_enviado")
+  // Plan «reserva en cola y hora exacta» (31 dic 2026).
+  // `modalidad`: HORA_EXACTA (ocupa un bloque fijo, nunca se mueve sola) o
+  // COLA (ocupa el siguiente hueco libre del barbero y se recalcula).
+  modalidad                  String    @default("HORA_EXACTA") @map("modalidad") @db.VarChar(20)
+  ordenCola                  Int?      @map("orden_cola")
+  avisoProximoEnviado        Boolean   @default(false) @map("aviso_proximo_enviado")
+  atencionIniciadaAt         DateTime? @map("atencion_iniciada_at") @db.Timestamptz
+  atencionTerminadaAt        DateTime? @map("atencion_terminada_at") @db.Timestamptz
 
   barberia     Barberia @relation(fields: [barberiaId], references: [id])
   cliente      Usuario? @relation("ClienteReserva", fields: [clienteId], references: [id], onDelete: SetNull)
@@ -742,7 +752,8 @@ model Reserva {
 /// hueco propuesto se revalida y se toma solo al aceptarla.
 model PropuestaHorario {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  reservaId  String    @map("reserva_id") @db.Uuid
+  barberiaId String?   @map("barberia_id") @db.Uuid
+  reservaId  String?   @map("reserva_id") @db.Uuid
   fechaCita  DateTime  @map("fecha_cita") @db.Date
   horaInicio DateTime  @map("hora_inicio") @db.Time
   horaFin    DateTime  @map("hora_fin") @db.Time
@@ -751,10 +762,13 @@ model PropuestaHorario {
   expiraAt   DateTime? @map("expira_at") @db.Timestamptz
   creadoPor  String    @map("creado_por") @db.Uuid
   creadoAt   DateTime? @default(now()) @map("creado_at") @db.Timestamptz
+  nota       String?   @map("nota") @db.Text
+  payload    Json?     @map("payload")
 
-  reserva Reserva @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  reserva Reserva? @relation(fields: [reservaId], references: [id], onDelete: Cascade)
   creador Usuario @relation(fields: [creadoPor], references: [id])
 
+  @@index([barberiaId], name: "idx_propuestas_horario_barberia")
   @@index([reservaId], name: "idx_propuestas_horario_reserva")
   @@map("propuestas_horario")
 }
@@ -1008,10 +1022,28 @@ model ConfiguracionBarberia {
   // bandera que gobierna el endpoint de huecos (GET .../disponibilidad/huecos):
   // con FALSE el endpoint responde 200 y la lista VACÍA, nunca 403.
   oportunidadesEspacioActivas Boolean   @default(true) @map("oportunidades_espacio_activas")
+  // Plan «reserva en cola y hora exacta»: margen de preparación de la sede (5 por defecto).
+  margenPreparacionMinutos    Int       @default(5) @map("margen_preparacion_minutos")
 
   barberia Barberia @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
 
   @@map("configuracion_barberia")
+}
+
+/// Plan «reserva en cola y hora exacta» · estado diario de la cola por barbero.
+///
+/// Guarda si el barbero pausó la cola (por ejemplo para almorzar) y el retraso
+/// acumulado que se suma a las horas estimadas de la cola del día.
+model ColaEstado {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  barberiaId     String   @map("barberia_id") @db.Uuid
+  barberoId      String   @map("barbero_id") @db.Uuid
+  fecha          DateTime @db.Date
+  pausada        Boolean  @default(false)
+  retrasoMinutos Int      @default(0) @map("retraso_minutos")
+
+  @@unique([barberiaId, barberoId, fecha])
+  @@map("cola_estados")
 }
 
 /// E3-13 · D26: `solicitudes_cambio_barberia`.

@@ -75,7 +75,7 @@ CREATE TABLE "propuestas_horario" (
     FOREIGN KEY ("creado_por") REFERENCES "usuarios"("id")
     ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT "propuestas_horario_tipo_check"
-    CHECK ("tipo" IN ('PROPUESTA_INICIAL', 'REPROGRAMACION', 'ADELANTO')),
+    CHECK ("tipo" IN ('PROPUESTA_INICIAL', 'REPROGRAMACION', 'ADELANTO', 'EXCEPCIONAL')),
   CONSTRAINT "propuestas_horario_estado_check"
     CHECK ("estado" IN ('PENDIENTE', 'ACEPTADA', 'RECHAZADA', 'EXPIRADA'))
 );

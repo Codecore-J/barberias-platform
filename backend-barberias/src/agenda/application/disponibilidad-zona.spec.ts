@@ -33,8 +33,11 @@ describe('DisponibilidadService · zona horaria de la sede (E2-04)', () => {
     } as any;
   }
 
+  /** Reloj fijo el día de prueba a las 08:00 locales (12:00 UTC). */
+  const relojFijo = new TiempoService(() => new Date('2026-10-10T12:00:00.000Z'));
+
   function servicioConJornada(horaInicio: Date, horaFin: Date) {
-    return new DisponibilidadService(prismaConJornada(horaInicio, horaFin));
+    return new DisponibilidadService(prismaConJornada(horaInicio, horaFin), relojFijo);
   }
 
   it('un turno de 18:00 a 23:59 locales no produce ningún slot que cruce la medianoche', async () => {
@@ -95,6 +98,7 @@ describe('DisponibilidadService · zona horaria de la sede (E2-04)', () => {
     });
 
     expect(slots.length).toBeGreaterThan(0);
-    expect(slots[0].inicio.toISOString()).toBe('2026-10-10T22:00:00.000Z');
+    // A las 19:00 locales el hueco de 19:00 ya empezó: el primero ofrecido es 19:30.
+    expect(slots[0].inicio.toISOString()).toBe('2026-10-10T23:30:00.000Z');
   });
 });

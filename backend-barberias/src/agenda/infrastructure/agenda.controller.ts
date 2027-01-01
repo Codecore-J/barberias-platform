@@ -52,8 +52,9 @@ export class AgendaController {
         // etiqueta con el instante del servidor.
         fecha,
         duracionTotal: duracion,
-        margenRequerido: 0,
         barberoId,
+        // Plan «hora exacta»: el endpoint real ofrece inicios encadenados.
+        encadenado: true,
       },
       user.id,
     );
@@ -136,8 +137,9 @@ export class AgendaController {
         barberiaId,
         fecha: dto.fecha,
         duracionTotal: dto.duracionTotal,
-        margenRequerido: dto.margenRequerido ?? 0,
+        margenRequerido: dto.margenRequerido,
         barberoId: dto.barberoId,
+        encadenado: true,
       },
       user.id,
     );
