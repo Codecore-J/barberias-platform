@@ -99,6 +99,10 @@ export class PushService {
     const titulos: Record<string, string> = {
       RESERVA_CREADA: 'Reserva registrada',
       RESERVA_PENDIENTE: 'Nueva reserva pendiente',
+      PROPUESTA_CITA: 'Nueva propuesta de cita',
+      COLA_ENTRADA: 'Estás en cola',
+      COLA_CAMBIO_HORA: 'Cambió tu hora en cola',
+      COLA_PROXIMO: 'Tu turno está por empezar',
       RESERVA_ASIGNADA: 'Cita asignada',
       RESERVA_CONFIRMADA: 'Reserva confirmada',
       RESERVA_CANCELADA: 'Reserva cancelada',
@@ -115,8 +119,9 @@ export class PushService {
 
   urlDe(tipo?: string): string {
     if (tipo === 'RESERVA_PENDIENTE' || tipo === 'RESERVA_ASIGNADA') return '/admin/agenda';
+    if (tipo === 'PROPUESTA_CITA') return '/admin/propuestas-horario';
     if (tipo === 'PAGO_REGISTRADO' || tipo === 'PAGO_ANULADO') return '/admin/tickets';
-    if (tipo?.startsWith('RESERVA_') || tipo?.includes('RECORDATORIO')) return '/reservas/mis-reservas';
+    if (tipo?.startsWith('RESERVA_') || tipo?.includes('RECORDATORIO') || tipo?.startsWith('COLA_')) return '/reservas/mis-reservas';
     return '/';
   }
 

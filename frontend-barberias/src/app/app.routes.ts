@@ -121,7 +121,7 @@ export const routes: Routes = [
         // propia agenda, así que no entra.
         //
         path: 'admin/propuestas-horario',
-        canActivate: [tenantGuard, roleGuard(['ADMIN_BARBERIA', 'ADMINISTRADOR'])],
+        canActivate: [tenantGuard, roleGuard(['ADMIN_BARBERIA', 'ADMINISTRADOR', 'BARBERO'])],
         loadComponent: () =>
           import('./features/admin/propuestas-horario/propuestas-horario.component').then(
             (m) => m.AdminPropuestasHorarioComponent,

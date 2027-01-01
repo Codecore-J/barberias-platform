@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { ServiciosService, Servicio } from '../../core/services/servicios.service';
-import { ReservasService, DisponibilidadSlot } from '../../core/services/reservas.service';
+import { ReservasService, DisponibilidadSlot, EstimacionCola } from '../../core/services/reservas.service';
 import {
   CatalogoHibridoService,
   CategoriaDelCatalogo,
@@ -35,6 +35,7 @@ interface CitaConfirmada {
   servicios: ServicioElegido[];
   total: number;
   duracion: number;
+  enCola?: boolean;
 }
 
 /**
@@ -108,8 +109,16 @@ interface CitaConfirmada {
               </div>
               <div class="space-y-1.5">
                 <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Reserva registrada</p>
-                <h3 class="text-2xl sm:text-3xl font-display font-bold text-white">¡Tu cita está agendada!</h3>
-                <p class="text-sm text-zinc-300">Te esperamos en {{ cita.barberia }}. La sede confirmará tu cita.</p>
+                <h3 class="text-2xl sm:text-3xl font-display font-bold text-white">
+                  {{ cita.enCola ? '¡Estás en cola!' : '¡Tu cita está agendada!' }}
+                </h3>
+                <p class="text-sm text-zinc-300">
+                  @if (cita.enCola) {
+                    Tu puesto quedó apartado en {{ cita.barberia }}. Te avisaremos si cambia tu hora.
+                  } @else {
+                    Te esperamos en {{ cita.barberia }}. La sede confirmará tu cita.
+                  }
+                </p>
               </div>
 
               <div class="text-left rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-4">
@@ -117,7 +126,11 @@ interface CitaConfirmada {
                   <i class="pi pi-calendar text-amber-400 mt-0.5"></i>
                   <div>
                     <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Fecha y hora</p>
-                    <p class="text-sm font-bold text-white">{{ cita.fecha }} · {{ cita.hora }} h</p>
+                    @if (cita.enCola) {
+                      <p class="text-sm font-bold text-white">En cola · hora estimada {{ cita.hora }}</p>
+                    } @else {
+                      <p class="text-sm font-bold text-white">{{ cita.fecha }} · {{ cita.hora }} h</p>
+                    }
                   </div>
                 </div>
                 <div class="flex items-start gap-3">
@@ -341,11 +354,10 @@ interface CitaConfirmada {
               <!-- Catálogo heredado (servicios individuales) o lista de combos -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 @for (servicio of serviciosHeredadosFiltrados(); track servicio.id) {
-                  <div (click)="servicio.esCombo ? null : toggleServicio(servicio)"
+                  <div (click)="servicio.esCombo ? toggleCombo(servicio) : toggleServicio(servicio)"
                        class="card p-5 rounded-2xl border transition-all duration-300 transform-style-3d flex items-center gap-4 group"
-                       [class.cursor-pointer]="!servicio.esCombo"
-                       [class.card-hover]="!servicio.esCombo"
-                       [class.hover\:scale-\[1\.02\]]="!servicio.esCombo"
+                       [class.cursor-pointer]="true"
+                       [class.card-hover]="true"
                        [class.border-amber-500]="isSelected(servicio.id)"
                        [class.bg-amber-500/10]="isSelected(servicio.id)"
                        [class.border-zinc-700]="!isSelected(servicio.id)">
@@ -415,6 +427,7 @@ interface CitaConfirmada {
               <div class="space-y-4">
                 <label class="text-xs font-bold text-amber-400 uppercase tracking-widest">Día de la cita</label>
                 <input type="date" [(ngModel)]="fechaSeleccionada" (change)="buscarDisponibilidad()"
+                       [disabled]="modoCola()"
                        aria-label="Día de la cita"
                        class="w-full bg-zinc-900/80 border border-amber-500/30 rounded-xl p-4 text-white font-bold outline-none focus:border-amber-500 focus:shadow-[0_0_15px_rgba(212,175,55,0.3)] transition-all">
                 @if (modoHibrido() && grupoSeleccionado(); as grupo) {
@@ -451,6 +464,52 @@ interface CitaConfirmada {
               <div class="space-y-4">
                 <label class="text-xs font-bold text-amber-400 uppercase tracking-widest">Horarios Disponibles</label>
 
+                <!-- Plan «reserva en cola y hora exacta»: dos opciones claras -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="tablist" aria-label="Modalidad de horario">
+                  <button type="button" role="tab" (click)="elegirModoCola()"
+                          [attr.aria-selected]="modoCola()"
+                          class="px-4 py-3 rounded-xl text-sm font-bold border transition-colors flex items-center justify-center gap-2"
+                          [class.border-amber-500]="modoCola()"
+                          [class.bg-amber-500/15]="modoCola()"
+                          [class.text-amber-300]="modoCola()"
+                          [class.border-zinc-700]="!modoCola()"
+                          [class.bg-zinc-900/60]="!modoCola()"
+                          [class.text-zinc-200]="!modoCola()">
+                    <i class="pi pi-users" aria-hidden="true"></i>
+                    <span>En cola (lo antes posible)</span>
+                  </button>
+                  <button type="button" role="tab" (click)="elegirHoraExacta()"
+                          [attr.aria-selected]="!modoCola()"
+                          class="px-4 py-3 rounded-xl text-sm font-bold border transition-colors flex items-center justify-center gap-2"
+                          [class.border-amber-500]="!modoCola()"
+                          [class.bg-amber-500/15]="!modoCola()"
+                          [class.text-amber-300]="!modoCola()"
+                          [class.border-zinc-700]="modoCola()"
+                          [class.bg-zinc-900/60]="modoCola()"
+                          [class.text-zinc-200]="modoCola()">
+                    <i class="pi pi-clock" aria-hidden="true"></i>
+                    <span>Elegir hora</span>
+                  </button>
+                </div>
+
+                @if (modoCola()) {
+                  <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2" role="status">
+                    <p class="text-sm font-bold text-amber-200">En cola (lo antes posible)</p>
+                    <p class="text-xs text-zinc-300">
+                      La cola es solo para hoy y con un barbero elegido. Tu puesto queda apartado en la agenda.
+                    </p>
+                    @if (estimandoCola()) {
+                      <p class="text-xs text-zinc-200">Calculando tu hora estimada…</p>
+                    } @else if (estimacionCola(); as est) {
+                      @if (est.disponible) {
+                        <p class="text-lg font-bold text-white">Tu servicio empieza aproximadamente a las {{ est.horaEstimada }}</p>
+                        <p class="text-xs text-zinc-400">Puesto {{ est.posicion }} en la cola del barbero.</p>
+                      } @else {
+                        <p class="text-sm font-semibold text-rose-300">{{ est.motivo }}</p>
+                      }
+                    }
+                  </div>
+                } @else {
                 @if (reservasService.isLoading()) {
                   <div class="rounded-2xl border border-white/5 bg-zinc-900/50 px-4 py-8 text-center space-y-2" role="status" aria-live="polite">
                     <i class="pi pi-spin pi-spinner text-2xl text-amber-400" aria-hidden="true"></i>
@@ -480,6 +539,62 @@ interface CitaConfirmada {
                     </div>
                   }
                 }
+                }
+
+                <!-- Opción de horario excepcional -->
+                <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
+                  <div class="flex items-start gap-2">
+                    <i class="pi pi-exclamation-circle text-amber-400 mt-0.5"></i>
+                    <div>
+                      <p class="text-sm font-bold text-amber-200">¿Ningún horario te sirve?</p>
+                      <p class="text-xs text-zinc-300">Propón una hora fuera del horario normal. La sede debe aprobarla y tu cita queda pendiente hasta que responda.</p>
+                    </div>
+                  </div>
+                  @if (!modoExcepcional()) {
+                    <button type="button" (click)="modoExcepcional.set(true)"
+                            class="px-4 py-2 rounded-xl text-xs font-bold text-amber-200 border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 transition-colors">
+                      Proponer horario excepcional
+                    </button>
+                  } @else {
+                    <div class="space-y-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                          <label class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Día</label>
+                          <input type="date" [(ngModel)]="fechaExcepcional" class="w-full bg-zinc-900/80 border border-amber-500/30 rounded-xl p-3 text-white text-sm outline-none focus:border-amber-500" />
+                        </div>
+                        <div class="space-y-1">
+                          <label class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Hora aproximada</label>
+                          <input type="time" [(ngModel)]="horaExcepcional" class="w-full bg-zinc-900/80 border border-amber-500/30 rounded-xl p-3 text-white text-sm outline-none focus:border-amber-500" />
+                        </div>
+                      </div>
+                      <div class="rounded-xl border border-amber-500/20 bg-zinc-950/40 p-3 text-xs text-zinc-300">
+                        <span class="font-bold text-amber-300">Servicio:</span>
+                        {{ serviciosElegidos().map((s) => s.nombre).join(', ') || 'Ninguno' }}
+                        · {{ duracionTotal() }} min · US$ {{ precioTotal() }}
+                      </div>
+                      <div class="space-y-1">
+                        <label class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Motivo o nota (opcional)</label>
+                        <textarea [(ngModel)]="notaExcepcional" rows="2" class="w-full bg-zinc-900/80 border border-amber-500/30 rounded-xl p-3 text-white text-sm outline-none focus:border-amber-500" placeholder="Ej.: solo puedo a esa hora"></textarea>
+                      </div>
+                      @if (reservasService.error()) {
+                        <div class="text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl p-3" role="alert">{{ reservasService.error() }}</div>
+                      }
+                      <div class="flex gap-2">
+                        <button type="button" (click)="modoExcepcional.set(false)" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-zinc-300 bg-white/5 hover:bg-white/10 transition-colors">Volver a horarios</button>
+                        <button type="button" (click)="enviarPropuestaExcepcional()" [disabled]="enviandoExcepcional() || !fechaExcepcional() || !horaExcepcional() || serviciosElegidos().length === 0" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-50 flex items-center justify-center gap-2">
+                          @if (enviandoExcepcional()) { <i class="pi pi-spin pi-spinner"></i><span>Enviando…</span> } @else { <i class="pi pi-send"></i><span>Enviar solicitud</span> }
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                @if (solicitudExcepcionalEnviada()) {
+                  <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200" role="status">
+                    <strong class="block">Solicitud enviada</strong>
+                    La sede tiene 10 minutos para responder. Tu cita queda pendiente hasta que la apruebe.
+                  </div>
+                }
               </div>
             </div>
           </div>
@@ -500,7 +615,13 @@ interface CitaConfirmada {
                 </div>
                 <div>
                   <p class="text-xs text-zinc-400 uppercase font-bold">Fecha y Hora</p>
-                  <p class="text-white font-bold">{{ fechaCita() }} a las {{ horaCita() }}</p>
+                  <p class="text-white font-bold">
+                    @if (modoCola()) {
+                      {{ fechaCita() || fechaHoyLarga() }} · En cola, hora estimada {{ estimacionCola()?.horaEstimada }}
+                    } @else {
+                      {{ fechaCita() }} a las {{ horaCita() }}
+                    }
+                  </p>
                 </div>
               </div>
 
@@ -611,11 +732,25 @@ export class ReservaWizardComponent implements OnInit {
   // ── Paso 1 · catálogo heredado (respaldo) ───────────────────────────────
   selectedServicioIds = signal<Set<string>>(new Set());
   readonly filtroTipo = signal<'servicios' | 'combos'>('servicios');
+  readonly comboSeleccionadoId = signal<string | null>(null);
 
   // ── Paso 2 ──────────────────────────────────────────────────────────────
   fechaSeleccionada: string = this.hoyLocal();
   slotsDisponibles = signal<DisponibilidadSlot[]>([]);
   slotSeleccionado = signal<string | null>(null);
+
+  // ── Plan «reserva en cola y hora exacta» ────────────────────────────────
+  readonly modoCola = signal(false);
+  readonly estimandoCola = signal(false);
+  readonly estimacionCola = signal<EstimacionCola | null>(null);
+
+  // ── Horario excepcional ────────────────────────────────────────────────
+  modoExcepcional = signal(false);
+  fechaExcepcional = signal(this.hoyLocal());
+  horaExcepcional = signal('10:00');
+  notaExcepcional = signal('');
+  enviandoExcepcional = signal(false);
+  solicitudExcepcionalEnviada = signal(false);
 
   /** Resumen final tras confirmar la reserva. */
   readonly citaConfirmada = signal<CitaConfirmada | null>(null);
@@ -656,6 +791,20 @@ export class ReservaWizardComponent implements OnInit {
   });
 
   readonly serviciosElegidos = computed<ServicioElegido[]>(() => {
+    const comboId = this.comboSeleccionadoId();
+    if (comboId) {
+      const combo = this.serviciosService.servicios().find((s) => s.id === comboId);
+      if (combo) {
+        return [
+          {
+            id: combo.id,
+            nombre: combo.nombre,
+            precio: combo.precio,
+            duracionMinutos: combo.duracionMinutos,
+          },
+        ];
+      }
+    }
     if (this.modoHibrido()) {
       const ids = this.seleccionHibrida();
       return this.categorias()
@@ -764,6 +913,8 @@ export class ReservaWizardComponent implements OnInit {
   // ── Paso 1 · catálogo heredado ──────────────────────────────────────────
 
   toggleServicio(servicio: Servicio) {
+    // Seleccionar un servicio individual deselecciona cualquier combo previo.
+    this.comboSeleccionadoId.set(null);
     const current = new Set(this.selectedServicioIds());
     if (current.has(servicio.id)) {
       current.delete(servicio.id);
@@ -773,14 +924,80 @@ export class ReservaWizardComponent implements OnInit {
     this.selectedServicioIds.set(current);
   }
 
+  toggleCombo(servicio: Servicio): void {
+    if (this.comboSeleccionadoId() === servicio.id) {
+      this.comboSeleccionadoId.set(null);
+    } else {
+      this.comboSeleccionadoId.set(servicio.id);
+      this.selectedServicioIds.set(new Set());
+    }
+  }
+
   isSelected(id: string): boolean {
+    if (this.comboSeleccionadoId() === id) return true;
     return this.selectedServicioIds().has(id);
   }
 
   // ── Paso 2 ──────────────────────────────────────────────────────────────
 
+  elegirModoCola() {
+    this.modoCola.set(true);
+    this.slotSeleccionado.set(null);
+    this.fechaSeleccionada = this.hoyLocal();
+    this.consultarEstimacionCola();
+  }
+
+  elegirHoraExacta() {
+    this.modoCola.set(false);
+    this.estimacionCola.set(null);
+    if (this.slotsDisponibles().length === 0) {
+      this.buscarDisponibilidad();
+    }
+  }
+
+  consultarEstimacionCola() {
+    const barberoId = this.modoHibrido() ? this.barberoSeleccionadoId() : null;
+    const duracion = this.duracionTotal();
+    if (!barberoId || !this.fechaSeleccionada || duracion === 0) {
+      this.estimacionCola.set({
+        disponible: false,
+        motivo: 'Elige un barbero para entrar en cola.',
+        horaEstimada: null,
+        posicion: null,
+        pausada: false,
+      });
+      return;
+    }
+    this.estimandoCola.set(true);
+    this.reservasService
+      .estimarCola(this.fechaSeleccionada, barberoId, duracion)
+      .subscribe({
+        next: (estimacion) => {
+          this.estimacionCola.set(estimacion);
+          this.estimandoCola.set(false);
+        },
+        error: () => this.estimandoCola.set(false),
+      });
+  }
+
+  fechaHoyLarga(): string {
+    const fecha = new Date(this.fechaSeleccionada + 'T12:00:00');
+    const texto = new Intl.DateTimeFormat('es-DO', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(fecha);
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
   buscarDisponibilidad() {
     if (!this.fechaSeleccionada || this.duracionTotal() === 0) return;
+
+    if (this.modoCola()) {
+      this.consultarEstimacionCola();
+      return;
+    }
 
     this.slotSeleccionado.set(null);
     // En el flujo híbrido los huecos son los del barbero elegido: mostrar los de
@@ -793,16 +1010,56 @@ export class ReservaWizardComponent implements OnInit {
       });
   }
 
+  enviarPropuestaExcepcional(): void {
+    if (this.enviandoExcepcional() || !this.fechaExcepcional() || !this.horaExcepcional()) return;
+
+    const [h, m] = this.horaExcepcional().split(':').map(Number);
+    const finMin = h * 60 + m + this.duracionTotal();
+    const horaFin = `${String(Math.floor(finMin / 60) % 24).padStart(2, '0')}:${String(finMin % 60).padStart(2, '0')}`;
+
+    const base: any = {
+      fecha: this.fechaExcepcional(),
+      horaInicio: this.horaExcepcional(),
+      horaFin,
+      nota: this.notaExcepcional().trim() || undefined,
+    };
+
+    if (this.comboSeleccionadoId()) {
+      base.comboId = this.comboSeleccionadoId();
+    } else if (this.modoHibrido()) {
+      base.serviciosBarberoIds = Array.from(this.seleccionHibrida());
+      base.barberoId = this.barberoSeleccionadoId();
+    } else {
+      base.serviciosIds = Array.from(this.selectedServicioIds());
+    }
+
+    this.enviandoExcepcional.set(true);
+    this.reservasService.proponerHorarioExcepcionalNuevo(base).subscribe({
+      next: () => {
+        this.enviandoExcepcional.set(false);
+        this.solicitudExcepcionalEnviada.set(true);
+      },
+      error: () => {
+        this.enviandoExcepcional.set(false);
+      },
+    });
+  }
+
   // ── Navegación ──────────────────────────────────────────────────────────
 
   canProceed(): boolean {
     if (this.currentStep() === 1) {
-      if (this.modoHibrido()) {
+      if (this.modoHibrido() && !this.comboSeleccionadoId()) {
         return this.seleccionHibrida().size > 0 && !!this.barberoSeleccionadoId();
       }
-      return this.selectedServicioIds().size > 0;
+      if (this.comboSeleccionadoId()) return true;
+      return this.selectedServicioIds().size > 0 || !!this.comboSeleccionadoId();
     }
-    if (this.currentStep() === 2) return this.slotSeleccionado() !== null;
+    if (this.currentStep() === 2) {
+      if (this.modoExcepcional()) return !!this.fechaExcepcional() && !!this.horaExcepcional();
+      if (this.modoCola()) return this.estimacionCola()?.disponible === true;
+      return this.slotSeleccionado() !== null;
+    }
     return true;
   }
 
@@ -827,6 +1084,38 @@ export class ReservaWizardComponent implements OnInit {
    * 400 `CATALOGO_AMBIGUO` y calcula el precio y la duración por su cuenta.
    */
   confirmarReserva() {
+    if (this.modoCola()) {
+      const barberoId = this.modoHibrido() ? this.barberoSeleccionadoId() : null;
+      const estimacion = this.estimacionCola();
+      if (!barberoId || !estimacion?.disponible) return;
+      const baseCola: any = {
+        fecha: this.fechaSeleccionada,
+        barberoId,
+        precioTotalEsperado: this.precioTotal(),
+      };
+      if (this.comboSeleccionadoId()) baseCola.comboId = this.comboSeleccionadoId();
+      else if (this.modoHibrido()) baseCola.serviciosBarberoIds = Array.from(this.seleccionHibrida());
+      else baseCola.serviciosIds = Array.from(this.selectedServicioIds());
+
+      this.reservasService.crearReservaEnCola(baseCola).subscribe({
+        next: (reserva) => {
+          this.citaConfirmada.set({
+            fecha: this.fechaHoyLarga(),
+            hora: reserva?.horaEstimada ?? estimacion.horaEstimada ?? '',
+            barberia: this.tenantService.nombreBarberiaActiva() ?? '',
+            barbero: this.grupoSeleccionado()?.barberoNombre ?? null,
+            servicios: this.serviciosElegidos(),
+            total: this.precioTotal(),
+            duracion: this.duracionTotal(),
+            enCola: true,
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        error: () => undefined,
+      });
+      return;
+    }
+
     if (!this.slotSeleccionado()) return;
 
     // Find the slot to get the end time
@@ -847,16 +1136,21 @@ export class ReservaWizardComponent implements OnInit {
       precioTotalEsperado: this.precioTotal(),
     };
 
-    const dto = this.modoHibrido()
+    const dto = this.comboSeleccionadoId()
       ? {
           ...base,
-          serviciosBarberoIds: Array.from(this.seleccionHibrida()),
-          barberoId: this.barberoSeleccionadoId(),
+          comboId: this.comboSeleccionadoId()!,
         }
-      : {
-          ...base,
-          serviciosIds: Array.from(this.selectedServicioIds()),
-        };
+      : this.modoHibrido()
+        ? {
+            ...base,
+            serviciosBarberoIds: Array.from(this.seleccionHibrida()),
+            barberoId: this.barberoSeleccionadoId(),
+          }
+        : {
+            ...base,
+            serviciosIds: Array.from(this.selectedServicioIds()),
+          };
 
     this.reservasService.crearReserva(dto).subscribe({
       next: () => {

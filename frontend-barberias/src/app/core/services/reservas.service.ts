@@ -38,6 +38,45 @@ export interface DetalleReserva {
   estado?: string;
 }
 
+/** Plan «reserva en cola y hora exacta». */
+export interface EstimacionCola {
+  disponible: boolean;
+  motivo: string | null;
+  horaEstimada: string | null;
+  posicion: number | null;
+  pausada: boolean;
+}
+
+export interface CrearReservaColaDto {
+  fecha: string;
+  barberoId: string;
+  serviciosIds?: string[];
+  serviciosBarberoIds?: string[];
+  comboId?: string;
+  precioTotalEsperado: number;
+}
+
+export interface ItemCola {
+  id: string;
+  ordenCola: number;
+  clienteNombre: string;
+  horaInicio: string;
+  horaFin: string;
+  duracionMinutos: number;
+  estado: string;
+  atencionIniciadaAt: string | null;
+  atencionTerminadaAt: string | null;
+  enCurso: boolean;
+}
+
+export interface ColaBarbero {
+  barberoId: string;
+  barberoNombre: string;
+  pausada: boolean;
+  retrasoMinutos: number;
+  items: ItemCola[];
+}
+
 export interface CrearReservaDto {
   fecha: string;
   horaInicio: string;
@@ -49,6 +88,7 @@ export interface CrearReservaDto {
    * `barberoId` y calcula el precio y la duración sumando su catálogo.
    */
   serviciosBarberoIds?: string[];
+  comboId?: string;
   precioTotalEsperado: number;
   barberoId?: string | null;
   nombreInvitado?: string;
@@ -291,6 +331,109 @@ export class ReservasService {
     );
   }
 
+  /** E3-04 · La sede rechaza una solicitud PENDIENTE con motivo del catálogo §5.5. */
+  rechazarReserva(
+    reservaId: string,
+    dto: { motivoCodigo: string; motivoDetalle?: string },
+  ): Observable<any> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    return this.http.post(`${base}/${reservaId}/reject`, dto).pipe(
+      tap(() => this.isLoading.set(false)),
+      catchError(err => {
+        this.isLoading.set(false);
+        this.error.set(mensajeDeError(err, 'No se pudo rechazar la reserva'));
+        return throwError(() => err);
+      })
+    );
+  }
+
+  /** Plan «reserva en cola y hora exacta» · estimación antes de confirmar. */
+  estimarCola(fecha: string, barberoId: string, duracionMinutos: number): Observable<EstimacionCola> {
+    const base = this.appointmentsUrl;
+    if (!base) {
+      return of({ disponible: false, motivo: MENSAJE_SIN_SEDE, horaEstimada: null, posicion: null, pausada: false });
+    }
+    return this.http
+      .get<EstimacionCola>(`${base}/queue/estimate`, {
+        params: { fecha, barberoId, duracionMinutos: String(duracionMinutos) },
+        context: new HttpContext().set(SILENCIAR_TOAST, true),
+      })
+      .pipe(
+        catchError(() =>
+          of({ disponible: false, motivo: 'No se pudo consultar la cola.', horaEstimada: null, posicion: null, pausada: false }),
+        ),
+      );
+  }
+
+  /** Alta de una reserva en cola (mismo día, hora estimada real). */
+  crearReservaEnCola(dto: CrearReservaColaDto): Observable<any> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+    this.isLoading.set(true);
+    this.error.set(null);
+    return this.http.post(`${base}/queue`, dto).pipe(
+      tap(() => this.isLoading.set(false)),
+      catchError((err) => {
+        this.isLoading.set(false);
+        this.error.set(mensajeDeError(err, 'No se pudo entrar en la cola'));
+        return throwError(() => err);
+      }),
+    );
+  }
+
+  obtenerCola(fecha: string): Observable<ColaBarbero[]> {
+    const base = this.appointmentsUrl;
+    if (!base) return of([]);
+    return this.http
+      .get<ColaBarbero[]>(`${base}/queue`, {
+        params: { fecha },
+        context: new HttpContext().set(SILENCIAR_TOAST, true),
+      })
+      .pipe(catchError(() => of([])));
+  }
+
+  accionCola(reservaId: string, accion: 'start' | 'finish' | 'to-exact'): Observable<any> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+    return this.http.post(`${base}/queue/${reservaId}/${accion}`, {}).pipe(
+      catchError((err) => {
+        this.error.set(mensajeDeError(err, 'No se pudo actualizar la cola'));
+        return throwError(() => err);
+      }),
+    );
+  }
+
+  retrasoCola(barberoId: string, minutos: number, fecha?: string): Observable<any> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+    const body: any = { barberoId, minutos };
+    if (fecha) body.fecha = fecha;
+    return this.http.post(`${base}/queue/delay`, body).pipe(
+      catchError((err) => {
+        this.error.set(mensajeDeError(err, 'No se pudo aplicar el retraso'));
+        return throwError(() => err);
+      }),
+    );
+  }
+
+  pausarCola(barberoId: string, pausada: boolean, fecha?: string): Observable<any> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+    const body: any = { barberoId, pausada };
+    if (fecha) body.fecha = fecha;
+    return this.http.post(`${base}/queue/pause`, body).pipe(
+      catchError((err) => {
+        this.error.set(mensajeDeError(err, 'No se pudo cambiar la pausa de la cola'));
+        return throwError(() => err);
+      }),
+    );
+  }
+
   /**
    * Detalle de una cita propia. Sirve para leer el barbero asignado que
    * `/appointments/mine` no devuelve.
@@ -300,6 +443,51 @@ export class ReservasService {
     if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
 
     return this.http.get<DetalleReserva>(`${base}/${reservaId}`);
+  }
+
+  /**
+   * Propone un horario excepcional para una cita ya existente.
+   */
+  proponerHorarioExcepcionalExistente(reservaId: string, dto: any): Observable<any> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+    this.error.set(null);
+    return this.http.post(`${base}/${reservaId}/propose-exceptional-time`, dto).pipe(
+      catchError(err => {
+        this.error.set(mensajeDeError(err, 'No se pudo enviar la solicitud de horario excepcional'));
+        return throwError(() => err);
+      })
+    );
+  }
+
+  /**
+   * Solicita una cita nueva en un horario excepcional.
+   */
+  proponerHorarioExcepcionalNuevo(dto: any): Observable<any> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+    this.error.set(null);
+    return this.http.post(`${base}/exceptional-proposals`, dto).pipe(
+      catchError(err => {
+        this.error.set(mensajeDeError(err, 'No se pudo enviar la solicitud de horario excepcional'));
+        return throwError(() => err);
+      })
+    );
+  }
+
+  /**
+   * El cliente retira su solicitud de horario excepcional.
+   */
+  retirarPropuestaExcepcional(propuestaId: string): Observable<any> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+    this.error.set(null);
+    return this.http.post(`${base}/proposals/${propuestaId}/withdraw`, {}).pipe(
+      catchError(err => {
+        this.error.set(mensajeDeError(err, 'No se pudo retirar la solicitud'));
+        return throwError(() => err);
+      })
+    );
   }
 
   /**

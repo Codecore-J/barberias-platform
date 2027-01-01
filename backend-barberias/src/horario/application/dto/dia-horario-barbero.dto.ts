@@ -38,4 +38,11 @@ export class DiaHorarioBarberoDto {
   @IsOptional()
   @Matches(HORA_HHMM, { message: 'horaFinDescanso debe tener formato HH:mm.' })
   horaFinDescanso?: string | null;
+
+  /** Margen de preparación propio del barbero (minutos); null/omitido = usa el de la sede. */
+  @IsOptional()
+  @IsInt({ message: 'margenPreparacionMinutos debe ser un número entero.' })
+  @Min(0, { message: 'margenPreparacionMinutos debe ser >= 0.' })
+  @Max(60, { message: 'margenPreparacionMinutos debe ser <= 60.' })
+  margenPreparacionMinutos?: number | null;
 }

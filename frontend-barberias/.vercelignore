@@ -1,0 +1,16 @@
+# QA artifacts and screenshots (not needed for build)
+qa/
+qa-capturas/
+screenshots/
+qa-frames/
+qa-frames-full/
+.audit-tmp/
+/*.png
+.git/
+.github/
+
+# Local caches
+.angular/cache/
+node_modules/
+dist/
+tmp/

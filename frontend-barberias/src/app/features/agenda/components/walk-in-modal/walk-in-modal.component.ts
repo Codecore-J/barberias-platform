@@ -397,11 +397,17 @@ export class WalkInModalComponent {
     }
   }
 
-  /** Hora actual redondeada al siguiente cuarto de hora, como punto de partida. */
+  /**
+   * Hora actual redondeada al SIGUIENTE cuarto de hora (siempre en el futuro),
+   * como punto de partida. Antes, si eran las 12:00:30, devolvía 12:00: una hora
+   * ya pasada que el backend rechaza.
+   */
   private horaRedondeada(): string {
     const ahora = new Date();
-    const minutos = Math.ceil(ahora.getMinutes() / 15) * 15;
-    const total = (ahora.getHours() * 60 + minutos) % (24 * 60);
+    const minutosDelDia =
+      ahora.getHours() * 60 + ahora.getMinutes() + ahora.getSeconds() / 60;
+    const siguienteCuarto = (Math.floor(minutosDelDia / 15) + 1) * 15;
+    const total = siguienteCuarto % (24 * 60);
     return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
   }
 }

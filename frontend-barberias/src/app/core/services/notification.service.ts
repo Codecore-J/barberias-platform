@@ -121,6 +121,10 @@ export class NotificationService {
     const etiquetas: Record<string, string> = {
       RESERVA_CREADA: 'Reserva registrada',
       RESERVA_PENDIENTE: 'Nueva reserva pendiente',
+      PROPUESTA_CITA: 'Nueva propuesta de cita',
+      COLA_ENTRADA: 'Estás en cola',
+      COLA_CAMBIO_HORA: 'Cambió tu hora en cola',
+      COLA_PROXIMO: 'Tu turno está por empezar',
       RESERVA_ASIGNADA: 'Cita asignada',
       RESERVA_CONFIRMADA: 'Reserva confirmada',
       RESERVA_CANCELADA: 'Reserva cancelada',

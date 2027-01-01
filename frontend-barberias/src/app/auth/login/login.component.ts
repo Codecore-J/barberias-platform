@@ -76,6 +76,12 @@ const SONDA_LIMITE_MS = 90_000;
                 <input id="correo" name="correo" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"
                        formControlName="correo" placeholder="tu@correo.com"
                        class="v" [class.ph]="!loginForm.get('correo')?.value" />
+                @if (loginForm.get('correo')?.touched && loginForm.get('correo')?.invalid) {
+                  <p class="font-display italic text-xs text-[#d08a74] mt-1">
+                    @if (loginForm.get('correo')?.hasError('required')) { Escribe tu correo electrónico. }
+                    @else { Ingresa un correo electrónico válido. }
+                  </p>
+                }
               </label>
 
               <label>
@@ -88,6 +94,9 @@ const SONDA_LIMITE_MS = 90_000;
                     <i class="pi" [ngClass]="showPassword() ? 'pi-eye-slash' : 'pi-eye'"></i>
                   </button>
                 </span>
+                @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
+                  <p class="font-display italic text-xs text-[#d08a74] mt-1">Escribe tu contraseña.</p>
+                }
               </label>
 
               <div class="fila">
@@ -569,6 +578,15 @@ export class LoginComponent {
       },
       { emitEvent: false },
     );
+
+    // Formulario inválido: se marcan los campos para que el usuario vea qué
+    // falta en vez de que el botón parezca no responder. También se evita el
+    // POST con un correo mal formado (el backend respondería 400).
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      this.authService.limpiarError();
+      return;
+    }
 
     // F8 / T-83 · con el servidor despertando o caído no se envía: el POST
     // quedaría colgado y el usuario creería que su contraseña es la incorrecta.

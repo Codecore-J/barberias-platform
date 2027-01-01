@@ -10,7 +10,7 @@ import { API_URL } from '../constants/api.constants.js';
 
 const INTERVALO_MS = 15_000;
 const STORAGE_ACTIVOS = 'avisos_reserva_activos';
-const TIPOS_AVISO = new Set(['RESERVA_PENDIENTE', 'RESERVA_ASIGNADA']);
+const TIPOS_AVISO = new Set(['RESERVA_PENDIENTE', 'RESERVA_ASIGNADA', 'PROPUESTA_CITA']);
 
 /**
  * Avisos de nuevas reservas para el staff de la sede.
@@ -224,25 +224,20 @@ export class AvisosReservaService {
     if (nuevos.length === 0) return;
 
     const aviso = nuevos[0];
+    const esPropuesta = aviso.tipo === 'PROPUESTA_CITA';
+    const titulo = esPropuesta ? 'Nueva propuesta de cita' : 'Nueva reserva pendiente';
     const total = pendientes > 0 ? pendientes : null;
     const textoPendientes =
-      total === null
-        ? ''
-        : ` Tienes ${total} ${total === 1 ? 'reserva pendiente' : 'reservas pendientes'}.`;
+      !esPropuesta && total !== null
+        ? ` Tienes ${total} ${total === 1 ? 'reserva pendiente' : 'reservas pendientes'}.`
+        : '';
     const cuerpo = `${aviso.mensaje}${textoPendientes}`.trim();
 
     this.avisoTick.update((n) => n + 1);
-    this.toast.warning(cuerpo, 'Nueva reserva pendiente');
+    this.toast.warning(cuerpo, titulo);
     this.sonarAviso();
     this.vibrar();
-    void this.mostrarNotificacionSistema(
-      total === null
-        ? 'Nueva reserva pendiente'
-        : total === 1
-          ? 'Tienes 1 reserva pendiente'
-          : `Tienes ${total} reservas pendientes`,
-      cuerpo,
-    );
+    void this.mostrarNotificacionSistema(titulo, cuerpo);
   }
 
   private vibrar(): void {

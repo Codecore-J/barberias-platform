@@ -220,6 +220,8 @@ describe('DisponibilidadService · prioridad de las excepciones (regla 4.3 · H6
   const tz = ZONA_POR_DEFECTO;
   const tiempo = new TiempoService();
   const FECHA = '2026-10-05';
+  /** Reloj fijo antes de las fechas de prueba: 08:00 en Santo Domingo (12:00 UTC). */
+  const relojFijo = new TiempoService(() => new Date('2026-10-04T12:00:00.000Z'));
 
   /** `TIME` tal como lo devuelve Prisma: 1970-01-01 en UTC con la hora tecleada. */
   function time(h: number, m: number): Date {
@@ -245,7 +247,7 @@ describe('DisponibilidadService · prioridad de las excepciones (regla 4.3 · H6
   }
 
   function servicioCon(excepcion: any, horario?: any) {
-    return new DisponibilidadService(prismaCon(excepcion, horario));
+    return new DisponibilidadService(prismaCon(excepcion, horario), relojFijo);
   }
 
   const consulta = { barberiaId: 'sede', fecha: FECHA, duracionTotal: 30, margenRequerido: 0 };
@@ -338,6 +340,8 @@ describe('DisponibilidadService · horario propio del barbero (V3 fase 5)', () =
   const tz = ZONA_POR_DEFECTO;
   const tiempo = new TiempoService();
   const FECHA = '2026-10-05';
+  /** Reloj fijo antes de la fecha de prueba: 08:00 en Santo Domingo (12:00 UTC). */
+  const relojFijo = new TiempoService(() => new Date('2026-10-04T12:00:00.000Z'));
   const LUNES = 1;
 
   function time(h: number, m: number): Date {
@@ -398,7 +402,7 @@ describe('DisponibilidadService · horario propio del barbero (V3 fase 5)', () =
   }
 
   it('control: sin horario propio del barbero se hereda el de la sede', async () => {
-    const slots = await new DisponibilidadService(prismaConBarbero([])).calcularDisponibilidad(
+    const slots = await new DisponibilidadService(prismaConBarbero([]), relojFijo).calcularDisponibilidad(
       consulta,
     );
 
@@ -412,7 +416,7 @@ describe('DisponibilidadService · horario propio del barbero (V3 fase 5)', () =
     ]);
 
     await expect(
-      new DisponibilidadService(prisma).calcularDisponibilidad(consulta),
+      new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta),
     ).resolves.toEqual([]);
   });
 
@@ -421,7 +425,7 @@ describe('DisponibilidadService · horario propio del barbero (V3 fase 5)', () =
       fila(LUNES, { horaInicio: time(10, 0), horaFin: time(14, 0) }),
     ]);
 
-    const slots = await new DisponibilidadService(prisma).calcularDisponibilidad(consulta);
+    const slots = await new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta);
 
     expect(slots).toHaveLength(8);
     expect(etiquetas([slots[0]])).toEqual(['10:00-10:30']);
@@ -435,7 +439,7 @@ describe('DisponibilidadService · horario propio del barbero (V3 fase 5)', () =
       fila(LUNES, { horaInicio: time(7, 0), horaFin: time(20, 0) }),
     ]);
 
-    const slots = await new DisponibilidadService(prisma).calcularDisponibilidad(consulta);
+    const slots = await new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta);
 
     expect(slots).toHaveLength(18);
     expect(etiquetas([slots[0]])).toEqual(['09:00-09:30']);
@@ -447,7 +451,7 @@ describe('DisponibilidadService · horario propio del barbero (V3 fase 5)', () =
       fila(LUNES, { horaInicioDescanso: time(12, 0), horaFinDescanso: time(13, 0) }),
     ]);
 
-    const slots = await new DisponibilidadService(prisma).calcularDisponibilidad(consulta);
+    const slots = await new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta);
     const horas = etiquetas(slots);
 
     expect(slots).toHaveLength(16);
@@ -464,7 +468,7 @@ describe('DisponibilidadService · horario propio del barbero (V3 fase 5)', () =
     ]);
 
     await expect(
-      new DisponibilidadService(prisma).calcularDisponibilidad(consulta),
+      new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta),
     ).resolves.toEqual([]);
   });
 
@@ -473,7 +477,7 @@ describe('DisponibilidadService · horario propio del barbero (V3 fase 5)', () =
       fila(LUNES, { horaInicioDescanso: time(12, 0), horaFinDescanso: time(13, 0) }),
     ]);
 
-    const alternativas = await new DisponibilidadService(prisma).buscarAlternativas({
+    const alternativas = await new DisponibilidadService(prisma, relojFijo).buscarAlternativas({
       barberiaId: 'sede',
       fecha: FECHA,
       duracionRequeridaMinutos: 30,
@@ -506,6 +510,8 @@ describe('DisponibilidadService · plantilla base semanal del barbero (V3)', () 
   const tiempo = new TiempoService();
   const LUNES = '2026-10-05';
   const DOMINGO = '2026-10-04';
+  /** Reloj fijo el domingo a las 08:00 locales (12:00 UTC). */
+  const relojFijo = new TiempoService(() => new Date('2026-10-04T12:00:00.000Z'));
 
   function time(h: number, m: number): Date {
     const d = new Date('1970-01-01T00:00:00Z');
@@ -573,7 +579,7 @@ describe('DisponibilidadService · plantilla base semanal del barbero (V3)', () 
   }
 
   it('sin plantilla ni semana propia se sigue heredando el horario de la sede', async () => {
-    const slots = await new DisponibilidadService(prismaConBarbero([])).calcularDisponibilidad(
+    const slots = await new DisponibilidadService(prismaConBarbero([]), relojFijo).calcularDisponibilidad(
       consulta(),
     );
 
@@ -584,7 +590,7 @@ describe('DisponibilidadService · plantilla base semanal del barbero (V3)', () 
   it('la plantilla dicta la jornada cuando el barbero no declaró semana en la sede', async () => {
     const prisma = prismaConBarbero([], { plantilla: plantilla(1, '10:00', '14:00') });
 
-    const slots = await new DisponibilidadService(prisma).calcularDisponibilidad(consulta());
+    const slots = await new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta());
 
     expect(slots).toHaveLength(8);
     expect(etiquetas([slots[0]])).toEqual(['10:00-10:30']);
@@ -595,7 +601,7 @@ describe('DisponibilidadService · plantilla base semanal del barbero (V3)', () 
     // La plantilla propone 07:00–20:00 y la sede abre 09:00–18:00.
     const prisma = prismaConBarbero([], { plantilla: plantilla(1, '07:00', '20:00') });
 
-    const slots = await new DisponibilidadService(prisma).calcularDisponibilidad(consulta());
+    const slots = await new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta());
 
     expect(slots).toHaveLength(18);
     expect(etiquetas([slots[0]])).toEqual(['09:00-09:30']);
@@ -608,7 +614,7 @@ describe('DisponibilidadService · plantilla base semanal del barbero (V3)', () 
     });
 
     await expect(
-      new DisponibilidadService(prisma).calcularDisponibilidad(consulta()),
+      new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta()),
     ).resolves.toEqual([]);
   });
 
@@ -617,7 +623,7 @@ describe('DisponibilidadService · plantilla base semanal del barbero (V3)', () 
       plantilla: plantilla(1, '10:00', '14:00'),
     });
 
-    const slots = await new DisponibilidadService(prisma).calcularDisponibilidad(consulta());
+    const slots = await new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta());
 
     expect(slots).toHaveLength(4);
     expect(etiquetas([slots[0]])).toEqual(['09:00-09:30']);
@@ -629,7 +635,7 @@ describe('DisponibilidadService · plantilla base semanal del barbero (V3)', () 
       plantilla: plantilla(1, '09:00', '18:00', false),
     });
 
-    const slots = await new DisponibilidadService(prisma).calcularDisponibilidad(consulta());
+    const slots = await new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta());
 
     expect(slots).toHaveLength(18);
   });
@@ -641,7 +647,7 @@ describe('DisponibilidadService · plantilla base semanal del barbero (V3)', () 
     });
 
     await expect(
-      new DisponibilidadService(prisma).calcularDisponibilidad(consulta()),
+      new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta()),
     ).resolves.toEqual([]);
   });
 
@@ -655,7 +661,7 @@ describe('DisponibilidadService · plantilla base semanal del barbero (V3)', () 
       },
     });
 
-    const slots = await new DisponibilidadService(prisma).calcularDisponibilidad(consulta());
+    const slots = await new DisponibilidadService(prisma, relojFijo).calcularDisponibilidad(consulta());
 
     expect(etiquetas(slots)).toEqual([
       '11:00-11:30',
@@ -667,7 +673,7 @@ describe('DisponibilidadService · plantilla base semanal del barbero (V3)', () 
 
   it('resuelve el día ISO de la fecha: el domingo busca el 7, no el 0', async () => {
     const prisma = prismaConBarbero([], { plantilla: plantilla(7, '10:00', '12:00') });
-    const service = new DisponibilidadService(prisma);
+    const service = new DisponibilidadService(prisma, relojFijo);
 
     // 2026-10-04 es domingo. Con la numeración ISO la plantilla del 7 aplica...
     const domingo = await service.calcularDisponibilidad(consulta(DOMINGO));

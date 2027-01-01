@@ -14,6 +14,8 @@ export interface DiaHorarioBarberoResponse {
   horaFin: string | null;
   horaInicioDescanso: string | null;
   horaFinDescanso: string | null;
+  /** Margen de preparación propio del barbero (null = usa el de la sede). */
+  margenPreparacionMinutos?: number | null;
 }
 
 export interface MiHorarioResponse {

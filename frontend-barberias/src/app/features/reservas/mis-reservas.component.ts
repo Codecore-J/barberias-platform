@@ -10,6 +10,7 @@ import { ModalShellComponent } from '../../shared/ui/modal-shell/modal-shell.com
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { etiquetaHoraReserva } from './cola.util';
 
 /** Detalle mínimo que devuelve `GET /shops/:shopId/appointments/:id`. */
 interface DetalleReservaApi {
@@ -104,11 +105,19 @@ interface ReservaVista extends ReservaCliente {
               <article class="card card-solida card-hover rounded-3xl border border-white/10 bg-zinc-900/90 p-5 sm:p-6 space-y-5"
                        [class.opacity-70]="!esVigente(reserva.estado)">
                 <div class="flex flex-wrap items-start justify-between gap-3">
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
-                        [ngClass]="claseEstado(reserva.estado)">
-                    <i class="pi text-[10px]" [ngClass]="iconoEstado(reserva.estado)"></i>
-                    {{ etiquetaEstado(reserva.estado) }}
-                  </span>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                          [ngClass]="claseEstado(estadoVisible(reserva))">
+                      <i class="pi text-[10px]" [ngClass]="iconoEstado(estadoVisible(reserva))"></i>
+                      {{ etiquetaEstado(estadoVisible(reserva)) }}
+                    </span>
+                    @if (reserva.modalidad === 'COLA') {
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border border-amber-500/40 bg-amber-500/15 text-amber-300">
+                        <i class="pi pi-users text-[10px]" aria-hidden="true"></i>
+                        En cola
+                      </span>
+                    }
+                  </div>
                   <span class="text-xl font-bold text-amber-300 tabular-nums">
                     {{ reserva.precioTotalHist | currency:'USD':'symbol':'1.0-2' }}
                   </span>
@@ -123,7 +132,8 @@ interface ReservaVista extends ReservaCliente {
                       <p class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Fecha y hora</p>
                       <p class="text-base sm:text-lg font-bold text-white leading-snug">{{ fechaLarga(reserva.fechaHoraInicio) }}</p>
                       <p class="text-sm font-bold text-amber-300">
-                        <i class="pi pi-clock text-xs mr-1"></i>{{ reserva.fechaHoraInicio | date:'HH:mm' }} h
+                        <i class="pi pi-clock text-xs mr-1"></i>
+                        {{ etiquetaHoraReserva(reserva.modalidad, (reserva.fechaHoraInicio | date:'HH:mm') ?? '') }}
                       </p>
                     </div>
                   </div>
@@ -164,7 +174,17 @@ interface ReservaVista extends ReservaCliente {
                 </div>
 
                 @if (esVigente(reserva.estado)) {
+                  @if (reserva.propuestaPendiente) {
+                    <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200 flex items-start gap-2" role="status">
+                      <i class="pi pi-clock mt-0.5" aria-hidden="true"></i>
+                      <span>
+                        <strong class="block">Propuesta de horario pendiente</strong>
+                        Ya enviaste una propuesta. Espera la respuesta de la sede o cancela la cita.
+                      </span>
+                    </div>
+                  }
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    @if (!reserva.propuestaPendiente) {
                     <button
                       type="button"
                       (click)="abrirPropuesta(reserva)"
@@ -176,6 +196,7 @@ interface ReservaVista extends ReservaCliente {
                       <i class="pi pi-calendar" aria-hidden="true"></i>
                       <span class="btn-icono__texto">Proponer cambio</span>
                     </button>
+                    }
                     <button
                       type="button"
                       (click)="cancelar(reserva)"
@@ -263,6 +284,40 @@ interface ReservaVista extends ReservaCliente {
                 {{ errorPropuesta() }}
               </div>
             }
+
+            <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
+              <div class="flex items-start gap-2">
+                <i class="pi pi-exclamation-circle text-amber-400 mt-0.5"></i>
+                <div>
+                  <p class="text-sm font-bold text-amber-200">¿Ningún horario disponible te sirve?</p>
+                  <p class="text-xs text-zinc-300">Propón una hora fuera del horario normal. La sede debe aprobarla.</p>
+                </div>
+              </div>
+              @if (!modoExcepcionalPropuesta()) {
+                <button type="button" (click)="modoExcepcionalPropuesta.set(true)"
+                        class="px-4 py-2 rounded-xl text-xs font-bold text-amber-200 border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 transition-colors">
+                  Proponer horario excepcional
+                </button>
+              } @else {
+                <div class="space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                      <label class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Día</label>
+                      <input type="date" [(ngModel)]="fechaExcepcionalPropuesta" class="w-full bg-zinc-950 border border-amber-500/30 rounded-xl px-4 py-3 text-sm font-bold text-white outline-none focus:border-amber-500 transition-colors" />
+                    </div>
+                    <div class="space-y-1">
+                      <label class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Hora aproximada</label>
+                      <input type="time" [(ngModel)]="horaExcepcionalPropuesta" class="w-full bg-zinc-950 border border-amber-500/30 rounded-xl px-4 py-3 text-sm font-bold text-white outline-none focus:border-amber-500 transition-colors" />
+                    </div>
+                  </div>
+                  <div class="space-y-1">
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Motivo o nota (opcional)</label>
+                    <textarea [(ngModel)]="notaExcepcionalPropuesta" rows="2" class="w-full bg-zinc-950 border border-amber-500/30 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-amber-500 transition-colors"></textarea>
+                  </div>
+                  <button type="button" (click)="modoExcepcionalPropuesta.set(false)" class="text-xs text-zinc-400 hover:text-zinc-200">Volver a horarios disponibles</button>
+                </div>
+              }
+            </div>
           </div>
         }
         <div modal-footer class="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-zinc-800">
@@ -270,16 +325,29 @@ interface ReservaVista extends ReservaCliente {
                   class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-zinc-300 bg-white/5 hover:bg-white/10 transition-colors disabled:opacity-50">
             Cancelar
           </button>
-          <button type="button" (click)="enviarPropuesta()" [disabled]="!slotPropuesta() || enviandoPropuesta() || cargandoSlotsPropuesta()"
-                  class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
-            @if (enviandoPropuesta()) {
-              <i class="pi pi-spin pi-spinner"></i>
-              <span>Enviando…</span>
-            } @else {
-              <i class="pi pi-send"></i>
-              <span>Enviar propuesta</span>
-            }
-          </button>
+          @if (!modoExcepcionalPropuesta()) {
+            <button type="button" (click)="enviarPropuesta()" [disabled]="!slotPropuesta() || enviandoPropuesta() || cargandoSlotsPropuesta()"
+                    class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+              @if (enviandoPropuesta()) {
+                <i class="pi pi-spin pi-spinner"></i>
+                <span>Enviando…</span>
+              } @else {
+                <i class="pi pi-send"></i>
+                <span>Enviar propuesta</span>
+              }
+            </button>
+          } @else {
+            <button type="button" (click)="enviarPropuestaExcepcional()" [disabled]="enviandoPropuesta() || !fechaExcepcionalPropuesta() || !horaExcepcionalPropuesta()"
+                    class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+              @if (enviandoPropuesta()) {
+                <i class="pi pi-spin pi-spinner"></i>
+                <span>Enviando…</span>
+              } @else {
+                <i class="pi pi-send"></i>
+                <span>Enviar solicitud excepcional</span>
+              }
+            </button>
+          }
         </div>
       </app-modal-shell>
     </div>
@@ -303,6 +371,12 @@ export class MisReservasComponent {
   readonly cargandoSlotsPropuesta = signal(false);
   readonly enviandoPropuesta = signal(false);
   readonly errorPropuesta = signal<string | null>(null);
+
+  // Horario excepcional
+  readonly modoExcepcionalPropuesta = signal(false);
+  readonly fechaExcepcionalPropuesta = signal(this.hoyLocal());
+  readonly horaExcepcionalPropuesta = signal('10:00');
+  readonly notaExcepcionalPropuesta = signal('');
 
   /**
    * `/appointments/mine` no trae barbo ni barbería: se enriquece cada cita con
@@ -358,6 +432,8 @@ export class MisReservasComponent {
     void this.reservasResource.reload();
   }
 
+  readonly etiquetaHoraReserva = etiquetaHoraReserva;
+
   fechaLarga(iso: string): string {
     const fecha = new Date(iso);
     if (Number.isNaN(fecha.getTime())) return '';
@@ -374,10 +450,17 @@ export class MisReservasComponent {
     return estado === 'PENDIENTE' || estado === 'CONFIRMADA';
   }
 
+  /** La insignia muestra «Propuesta pendiente» mientras la sede no responda. */
+  estadoVisible(reserva: ReservaVista): ReservaVista['estado'] {
+    return reserva.propuestaPendiente && this.esVigente(reserva.estado)
+      ? 'PROPUESTA_PENDIENTE'
+      : reserva.estado;
+  }
+
   etiquetaEstado(estado: string): string {
     const etiquetas: Record<string, string> = {
       PENDIENTE: 'Pendiente',
-      PROPUESTA_PENDIENTE: 'Propuesta enviada',
+      PROPUESTA_PENDIENTE: 'Propuesta pendiente',
       CONFIRMADA: 'Confirmada',
       COMPLETADA: 'Completada',
       CANCELADA: 'Cancelada',
@@ -440,6 +523,10 @@ export class MisReservasComponent {
     this.slotsPropuesta.set([]);
     this.slotPropuesta.set(null);
     this.errorPropuesta.set(null);
+    this.modoExcepcionalPropuesta.set(false);
+    this.fechaExcepcionalPropuesta.set(this.hoyLocal());
+    this.horaExcepcionalPropuesta.set('10:00');
+    this.notaExcepcionalPropuesta.set('');
     this.propuestaAbierta.set(true);
     this.cargarSlotsPropuesta();
   }
@@ -473,6 +560,44 @@ export class MisReservasComponent {
           if (this.reservasService.error()) {
             this.errorPropuesta.set(this.reservasService.error());
           }
+        },
+      });
+  }
+
+  enviarPropuestaExcepcional(): void {
+    const reserva = this.reservaPropuesta();
+    if (!reserva || this.enviandoPropuesta()) return;
+    const fecha = this.fechaExcepcionalPropuesta();
+    const hora = this.horaExcepcionalPropuesta();
+    if (!fecha || !hora) return;
+
+    const [h, m] = hora.split(':').map(Number);
+    const duracion = reserva.detalles.reduce((total, d) => total + (d.duracionMinutosHist || 0), 0) || 30;
+    const finMin = h * 60 + m + duracion;
+    const horaFin = `${String(Math.floor(finMin / 60) % 24).padStart(2, '0')}:${String(finMin % 60).padStart(2, '0')}`;
+
+    const dto: any = {
+      fecha,
+      horaInicio: hora,
+      horaFin,
+      nota: this.notaExcepcionalPropuesta().trim() || undefined,
+    };
+
+    this.errorPropuesta.set(null);
+    this.enviandoPropuesta.set(true);
+    this.reservasService
+      .proponerHorarioExcepcionalExistente(reserva.id, dto)
+      .pipe(finalize(() => this.enviandoPropuesta.set(false)))
+      .subscribe({
+        next: () => {
+          this.toast.success('La sede tiene 10 minutos para responder.', 'Solicitud enviada');
+          this.propuestaAbierta.set(false);
+          this.recargar();
+        },
+        error: () => {
+          const mensaje = this.reservasService.error() ?? 'No se pudo enviar la solicitud.';
+          this.errorPropuesta.set(mensaje);
+          this.toast.error(mensaje, 'No se pudo enviar');
         },
       });
   }

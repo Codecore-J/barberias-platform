@@ -16,7 +16,7 @@ import { TenantService } from './tenant.service.js';
  * mismas de E3-08, no una copia: aceptar mueve la cita de forma transaccional.
  */
 
-export type TipoPropuestaHorario = 'PROPUESTA_INICIAL' | 'REPROGRAMACION' | 'ADELANTO';
+export type TipoPropuestaHorario = 'PROPUESTA_INICIAL' | 'REPROGRAMACION' | 'ADELANTO' | 'EXCEPCIONAL';
 
 export interface ClientePropuestaHorario {
   id: string;
@@ -27,7 +27,7 @@ export interface ClientePropuestaHorario {
 
 export interface PropuestaHorarioPendiente {
   id: string;
-  reservaId: string;
+  reservaId: string | null;
   tipo: TipoPropuestaHorario | string;
   estado: string;
   motivo: string;
@@ -37,16 +37,22 @@ export interface PropuestaHorarioPendiente {
   expiraAt: string | null;
   expirada: boolean;
   creadoAt: string | null;
+  excepcional?: boolean;
+  esNueva?: boolean;
+  nota?: string | null;
+  duracionMinutos?: number;
+  servicios?: string[];
+  precioEstimado?: number | null;
   solicitante: { id: string; nombre: string };
   reserva: {
-    id: string;
-    estado: string;
-    fechaActual: string;
-    horaInicioActual: string;
-    horaFinActual: string;
-    cliente: ClientePropuestaHorario;
+    id: string | null;
+    estado: string | null;
+    fechaActual: string | null;
+    horaInicioActual: string | null;
+    horaFinActual: string | null;
+    cliente: ClientePropuestaHorario | null;
     barbero: { id: string; nombre: string } | null;
-  };
+  } | null;
 }
 
 @Injectable({
@@ -119,6 +125,46 @@ export class PropuestasHorarioService {
   /** `POST .../proposed-time/reject` · cierra la propuesta sin mover la cita. */
   rechazar(propuesta: PropuestaHorarioPendiente): Observable<unknown> {
     return this.resolver(propuesta, 'reject');
+  }
+
+  /** Aprueba una solicitud de horario excepcional. */
+  aprobarExcepcional(propuesta: PropuestaHorarioPendiente): Observable<unknown> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+    this.procesandoId.set(propuesta.id);
+    this.error.set(null);
+    return this.http.post(`${base}/proposals/${propuesta.id}/exceptional/accept`, {}).pipe(
+      tap(() => {
+        this.propuestas.update((lista) => lista.filter((fila) => fila.id !== propuesta.id));
+        this.procesandoId.set(null);
+        this.revision.update((n) => n + 1);
+      }),
+      catchError((err) => {
+        this.procesandoId.set(null);
+        this.error.set(mensajeDeError(err, 'No se pudo aprobar la solicitud'));
+        return throwError(() => err);
+      }),
+    );
+  }
+
+  /** Rechaza una solicitud de horario excepcional. */
+  rechazarExcepcional(propuesta: PropuestaHorarioPendiente): Observable<unknown> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+    this.procesandoId.set(propuesta.id);
+    this.error.set(null);
+    return this.http.post(`${base}/proposals/${propuesta.id}/exceptional/reject`, {}).pipe(
+      tap(() => {
+        this.propuestas.update((lista) => lista.filter((fila) => fila.id !== propuesta.id));
+        this.procesandoId.set(null);
+        this.revision.update((n) => n + 1);
+      }),
+      catchError((err) => {
+        this.procesandoId.set(null);
+        this.error.set(mensajeDeError(err, 'No se pudo rechazar la solicitud'));
+        return throwError(() => err);
+      }),
+    );
   }
 
   private resolver(

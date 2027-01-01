@@ -109,4 +109,23 @@ describe('AdminAgendaComponent · equipo según rol (QA prod)', () => {
     const { componente } = montar(['ADMINISTRADOR', 'ADMIN_BARBERIA']);
     expect(componente.esAdminPlataforma()).toBe(false);
   });
+
+  it('ADMINISTRADOR global con sede ve la agenda en solo lectura: sin Walk-In ni acciones de turno', () => {
+    const { componente } = montar(['ADMINISTRADOR'], [turno]);
+    expect(componente.esAdminPlataforma()).toBe(true);
+    expect(componente.puedeGestionarSede()).toBe(false);
+    expect(componente.puedeMarcarInasistencia()).toBe(false);
+  });
+
+  it('ADMIN_BARBERIA conserva las acciones de sede y la inasistencia', () => {
+    const { componente } = montar(['ADMIN_BARBERIA'], [turno]);
+    expect(componente.puedeGestionarSede()).toBe(true);
+    expect(componente.puedeMarcarInasistencia()).toBe(true);
+  });
+
+  it('BARBERO no confirma ni cancela turnos ajenos y no marca inasistencia', () => {
+    const { componente } = montar(['BARBERO'], [turno]);
+    expect(componente.puedeGestionarSede()).toBe(false);
+    expect(componente.puedeMarcarInasistencia()).toBe(false);
+  });
 });
