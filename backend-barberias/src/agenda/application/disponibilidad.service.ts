@@ -80,6 +80,20 @@ export interface AlternativaEtiquetada {
   horaFin: string;
 }
 
+/** Motivo por el que un tramo no se ofrece en la hora exacta. */
+export type MotivoBloqueo = 'COLA' | 'RESERVA' | 'BLOQUEO' | 'DESCANSO';
+
+export interface BloqueoDetallado {
+  inicio: Date;
+  fin: Date;
+  motivo: MotivoBloqueo;
+}
+
+export interface DisponibilidadDetallada {
+  slots: Intervalo[];
+  bloqueados: BloqueoDetallado[];
+}
+
 @Injectable()
 export class DisponibilidadService {
   private readonly logger = new Logger(DisponibilidadService.name);
@@ -112,6 +126,8 @@ export class DisponibilidadService {
       fechaEtiqueta,
       jornada: null as Intervalo | null,
       ocupados: [] as Intervalo[],
+      fijos: [] as Intervalo[],
+      ocupadosDetallados: [] as BloqueoDetallado[],
     };
   }
 
@@ -157,6 +173,103 @@ export class DisponibilidadService {
     }
 
     return this.calcularDisponibilidad({ ...solicitud, margenRequerido: margen }, txClient);
+  }
+
+  /**
+   * Plan «hora exacta» · mismas reglas que `calcularDisponibilidadDeSolicitante`
+   * más los tramos ocupados con su motivo, para que el cliente entienda por qué
+   * una hora no aparece (cola, cita, bloqueo o descanso).
+   *
+   * La cola ya ocupa agenda: sus reservas `COLA` entran en `ocupados` con su
+   * hora estimada y su margen, así que la proyección no ofrece ninguna hora que
+   * choque con ellas. Una cita en cola terminada ya no bloquea.
+   */
+  async disponibilidadDetalladaDeSolicitante(
+    solicitud: SolicitudDisponibilidad,
+    solicitanteId: string,
+  ): Promise<DisponibilidadDetallada> {
+    await this.exigirPertenencia(this.prisma, solicitud.barberiaId, solicitanteId);
+    await exigirSedeActiva(this.prisma, solicitud.barberiaId);
+
+    let margen = solicitud.margenRequerido;
+    if (margen === undefined) {
+      const config = await this.prisma.configuracionBarberia?.findUnique({
+        where: { barberiaId: solicitud.barberiaId },
+        select: { margenGrupalMinutos: true },
+      });
+      margen = config?.margenGrupalMinutos ?? 10;
+    }
+
+    const datos = await this.datosDelDia(
+      this.prisma,
+      solicitud.barberiaId,
+      solicitud.fecha,
+      solicitud.excluirReservaId,
+      solicitud.barberoId,
+    );
+    if (!datos.jornada) {
+      return { slots: [], bloqueados: [] };
+    }
+
+    const inicioJornada = datos.jornada.inicio;
+    const finJornada = datos.jornada.fin;
+    const finEfectivo = new Date(finJornada.getTime() - margen * 60000);
+    let slots: Intervalo[] = [];
+    if (inicioJornada.getTime() < finEfectivo.getTime()) {
+      const margenPreparacion = await this.margenPreparacionDe(
+        this.prisma,
+        solicitud.barberiaId,
+        solicitud.barberoId,
+        solicitud.margenPreparacion,
+      );
+      slots = proyectarIniciosEncadenados(
+        { inicio: inicioJornada, fin: finEfectivo },
+        datos.ocupados,
+        solicitud.duracionTotal,
+        margenPreparacion,
+        this.tiempo.ahora(),
+      );
+    }
+
+    const bloqueados = this.agruparBloqueos(
+      (datos.ocupadosDetallados ?? []).filter(
+        (bloqueo) =>
+          bloqueo.fin.getTime() > inicioJornada.getTime() &&
+          bloqueo.inicio.getTime() < finJornada.getTime(),
+      ),
+      inicioJornada,
+      finJornada,
+    );
+
+    return { slots, bloqueados };
+  }
+
+  /** Une tramos contiguos del mismo motivo para no repetir la misma explicación. */
+  private agruparBloqueos(
+    bloqueados: BloqueoDetallado[],
+    inicioJornada: Date,
+    finJornada: Date,
+  ): BloqueoDetallado[] {
+    const ordenados = [...bloqueados].sort(
+      (a, b) => a.inicio.getTime() - b.inicio.getTime(),
+    );
+    const agrupados: BloqueoDetallado[] = [];
+    for (const item of ordenados) {
+      const inicio = new Date(Math.max(item.inicio.getTime(), inicioJornada.getTime()));
+      const fin = new Date(Math.min(item.fin.getTime(), finJornada.getTime()));
+      if (fin.getTime() <= inicio.getTime()) continue;
+      const ultimo = agrupados[agrupados.length - 1];
+      if (
+        ultimo &&
+        ultimo.motivo === item.motivo &&
+        inicio.getTime() <= ultimo.fin.getTime()
+      ) {
+        if (fin.getTime() > ultimo.fin.getTime()) ultimo.fin = fin;
+        continue;
+      }
+      agrupados.push({ inicio, fin, motivo: item.motivo });
+    }
+    return agrupados;
   }
 
   /** E4-02: misma pertenencia que `calcularDisponibilidadDeSolicitante`. */
@@ -220,7 +333,7 @@ export class DisponibilidadService {
     });
 
     if (excepcion && excepcion.tipo === TipoExcepcionHorario.CERRADA) {
-      return { tz, fechaIso, fechaEtiqueta, jornada: null as Intervalo | null, ocupados: [] as Intervalo[] };
+      return this.diaSinJornada(tz, fechaIso, fechaEtiqueta);
     }
 
     let inicioJornada = horarioBase ? this.instanteDeEtiqueta(fechaIso, horarioBase.horaInicio, tz) : null;
@@ -234,7 +347,7 @@ export class DisponibilidadService {
     }
 
     if (!inicioJornada || !finJornada) {
-      return { tz, fechaIso, fechaEtiqueta, jornada: null as Intervalo | null, ocupados: [] as Intervalo[] };
+      return this.diaSinJornada(tz, fechaIso, fechaEtiqueta);
     }
 
     // V3 fase 5 · el horario PROPIO del barbero manda dentro del de la sede.
@@ -378,6 +491,7 @@ export class DisponibilidadService {
 
     // 5. Construir los rangos ocupados
     const ocupados: Intervalo[] = [];
+    const ocupadosDetallados: BloqueoDetallado[] = [];
     // Bloqueos y descansos del barbero: ocupan agenda fija, sin ser reservas.
     // La cola también debe respetarlos para no prometer horas irreales.
     const fijos: Intervalo[] = [];
@@ -389,6 +503,7 @@ export class DisponibilidadService {
       };
       ocupados.push(intervalo);
       fijos.push(intervalo);
+      ocupadosDetallados.push({ ...intervalo, motivo: 'BLOQUEO' });
     }
 
     // El almuerzo/descanso del barbero ocupa agenda igual que una reserva: el
@@ -396,13 +511,22 @@ export class DisponibilidadService {
     if (descansoBarbero) {
       ocupados.push(descansoBarbero);
       fijos.push(descansoBarbero);
+      ocupadosDetallados.push({ ...descansoBarbero, motivo: 'DESCANSO' });
     }
 
     for (const r of reservas) {
+      // Una cita en cola ya terminada no ocupa agenda: la cola deja de contarla
+      // y la hora exacta tampoco debe quedar bloqueada por ella.
+      if ((r.modalidad ?? 'HORA_EXACTA') === 'COLA' && r.atencionTerminadaAt) continue;
       const inicioOcupado = this.instanteDeEtiqueta(fechaIso, r.horaInicio, tz);
       const finBase = this.instanteDeEtiqueta(fechaIso, r.horaFin, tz);
       const finOcupado = new Date(finBase.getTime() + (r.margenGrupalHistorico ?? 0) * 60000);
       ocupados.push({ inicio: inicioOcupado, fin: finOcupado });
+      ocupadosDetallados.push({
+        inicio: inicioOcupado,
+        fin: finOcupado,
+        motivo: (r.modalidad ?? 'HORA_EXACTA') === 'COLA' ? 'COLA' : 'RESERVA',
+      });
     }
 
     return {
@@ -412,6 +536,7 @@ export class DisponibilidadService {
       jornada: { inicio: inicioJornada, fin: finJornada } as Intervalo,
       ocupados,
       fijos,
+      ocupadosDetallados,
     };
   }
 

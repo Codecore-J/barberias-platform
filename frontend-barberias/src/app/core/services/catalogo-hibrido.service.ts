@@ -122,6 +122,11 @@ export class CatalogoHibridoService {
     return `${API_URL}/shops/${this.tenant.barberiaActivaId()}/categorias`;
   }
 
+  /** Ruta de plataforma: el ADMINISTRADOR gestiona la taxonomía global sin sede. */
+  private get categoriasGlobalesUrl(): string {
+    return `${API_URL}/categorias`;
+  }
+
   private get misServiciosUrl(): string {
     return `${API_URL}/shops/${this.tenant.barberiaActivaId()}/mis-servicios`;
   }
@@ -212,6 +217,87 @@ export class CatalogoHibridoService {
         return of([]);
       }),
     );
+  }
+
+  /** Listado global desde `/categorias` (sin sede activa). */
+  cargarCategoriasGlobales(): Observable<CategoriaServicio[]> {
+    this.cargandoCategorias.set(true);
+    this.errorCategorias.set(null);
+
+    return this.http.get<CategoriaServicio[]>(this.categoriasGlobalesUrl).pipe(
+      tap((categorias) => {
+        this.categorias.set(Array.isArray(categorias) ? categorias : []);
+        this.cargandoCategorias.set(false);
+      }),
+      catchError((error) => {
+        this.cargandoCategorias.set(false);
+        this.errorCategorias.set(
+          CatalogoHibridoService.mensajeDeError(error, 'No se pudieron cargar las categorías.'),
+        );
+        return of([]);
+      }),
+    );
+  }
+
+  crearCategoriaGlobal(dto: CrearCategoriaDto): Observable<CategoriaServicio> {
+    this.guardandoCategoria.set(true);
+    this.errorCategorias.set(null);
+
+    return this.http.post<CategoriaServicio>(this.categoriasGlobalesUrl, dto).pipe(
+      tap(() => {
+        this.guardandoCategoria.set(false);
+        this.cargarCategoriasGlobales().subscribe();
+      }),
+      catchError((error) => {
+        this.guardandoCategoria.set(false);
+        this.errorCategorias.set(
+          CatalogoHibridoService.mensajeDeError(error, 'No se pudo crear la categoría.'),
+        );
+        return throwError(() => error);
+      }),
+    );
+  }
+
+  actualizarCategoriaGlobal(id: string, dto: ActualizarCategoriaDto): Observable<CategoriaServicio> {
+    this.guardandoCategoria.set(true);
+    this.errorCategorias.set(null);
+
+    return this.http.patch<CategoriaServicio>(`${this.categoriasGlobalesUrl}/${id}`, dto).pipe(
+      tap(() => {
+        this.guardandoCategoria.set(false);
+        this.cargarCategoriasGlobales().subscribe();
+      }),
+      catchError((error) => {
+        this.guardandoCategoria.set(false);
+        this.errorCategorias.set(
+          CatalogoHibridoService.mensajeDeError(error, 'No se pudo actualizar la categoría.'),
+        );
+        return throwError(() => error);
+      }),
+    );
+  }
+
+  eliminarCategoriaGlobal(id: string): Observable<{ id: string; nombre: string; eliminada: boolean }> {
+    this.guardandoCategoria.set(true);
+    this.errorCategorias.set(null);
+
+    return this.http
+      .delete<{ id: string; nombre: string; eliminada: boolean }>(
+        `${this.categoriasGlobalesUrl}/${id}`,
+      )
+      .pipe(
+        tap(() => {
+          this.guardandoCategoria.set(false);
+          this.cargarCategoriasGlobales().subscribe();
+        }),
+        catchError((error) => {
+          this.guardandoCategoria.set(false);
+          this.errorCategorias.set(
+            CatalogoHibridoService.mensajeDeError(error, 'No se pudo retirar la categoría.'),
+          );
+          return throwError(() => error);
+        }),
+      );
   }
 
   crearCategoria(dto: CrearCategoriaDto): Observable<CategoriaServicio> {

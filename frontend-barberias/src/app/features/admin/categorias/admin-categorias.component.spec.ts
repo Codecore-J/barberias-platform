@@ -208,10 +208,24 @@ describe('AdminCategoriasComponent · gestión global', () => {
     expect(boton(fixture, 'Desactivar en su lugar')).toBeFalsy();
   });
 
-  it('sin sede activa muestra el mensaje orientador y no consulta la API', async () => {
-    const fixture = await montar(['ADMINISTRADOR'], false);
+  it('el ADMINISTRADOR sin sede activa carga y crea categorías globales', async () => {
+    const cargarCategoriasGlobales = vi.fn(() => of([categoria]));
+    const crearCategoriaGlobal = vi.fn(() => of(categoria));
+    const fixture = await montar(['ADMINISTRADOR'], false, {
+      cargarCategoriasGlobales,
+      crearCategoriaGlobal,
+    } as any);
+    const componente = fixture.componentInstance as any;
 
-    expect(texto(fixture)).toContain('Selecciona una sede para ver sus categorías');
+    expect(cargarCategoriasGlobales).toHaveBeenCalled();
     expect(cargarCategorias).not.toHaveBeenCalled();
+    expect(texto(fixture)).toContain('Gestionando el catálogo global');
+    expect(texto(fixture)).not.toContain('Selecciona una sede');
+
+    componente.abrirFormulario();
+    componente.form.setValue({ nombre: 'Barba', descripcion: '' });
+    componente.guardar();
+
+    expect(crearCategoriaGlobal).toHaveBeenCalledWith({ nombre: 'Barba', descripcion: undefined });
   });
 });

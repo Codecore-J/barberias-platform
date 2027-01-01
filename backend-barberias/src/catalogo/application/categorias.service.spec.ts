@@ -110,6 +110,23 @@ describe('CategoriasService', () => {
       expect(prisma.categoriaServicio.create).not.toHaveBeenCalled();
     });
 
+    it('la ruta de plataforma (barberiaId null) crea la categoría global sin sede', async () => {
+      prisma.categoriaServicio.findFirst.mockResolvedValue(null);
+      prisma.categoriaServicio.create.mockResolvedValue(categoriaBase({ barberiaId: null }));
+
+      const resultado = await service.crear(null, { nombre: 'Barba' });
+
+      expect(prisma.categoriaServicio.create).toHaveBeenCalledWith({
+        data: {
+          barberiaId: null,
+          nombre: 'Barba',
+          descripcion: null,
+          orden: 0,
+        },
+      });
+      expect(resultado.barberiaId).toBeNull();
+    });
+
     it('un nombre en blanco es un 400, no una categoría vacía', async () => {
       await expect(service.crear(SEDE, { nombre: '   ' })).rejects.toBeInstanceOf(
         BadRequestException,

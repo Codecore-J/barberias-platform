@@ -518,4 +518,42 @@ describe('AdminUsuariosComponent · Fase 2', () => {
     expect(router.url).toContain('estado=SUSPENDIDO');
     expect(router.url).not.toContain('page=3');
   });
+
+  // ── Colisiones de la tabla de usuarios ──────────────────────────────
+
+  it('las insignias de rol no se parten y el menú de acciones se pinta fuera de la tabla', () => {
+    const usuarioConRoles: UsuarioListResponse = {
+      ...ana,
+      id: 'usuario-roles',
+      nombreCompleto: 'Admin Demo',
+      roles: ['ADMIN_BARBERIA', 'ADMINISTRADOR'],
+    };
+    usuarios.set([usuarioConRoles, { ...ana, id: 'usuario-otro', nombreCompleto: 'Cliente Demo' }]);
+    fixture.detectChanges();
+
+    const insignias = document.body.querySelectorAll('table td span.whitespace-nowrap');
+    expect(insignias.length).toBeGreaterThan(0);
+
+    const botonMenu = document.body.querySelector(
+      'button[aria-label="Más acciones de Admin Demo"]',
+    ) as HTMLButtonElement;
+    expect(botonMenu).toBeTruthy();
+    botonMenu.click();
+    fixture.detectChanges();
+
+    const menu = document.body.querySelector('[data-testid="menu-acciones-usuario"]');
+    expect(menu).toBeTruthy();
+    // Fuera de la tabla: ningún overflow ni fila puede taparlo.
+    expect(menu?.closest('table')).toBeNull();
+    expect(menu?.textContent).toContain('Cambiar Estado');
+
+    // Al elegir una acción el menú se cierra y abre el modal de estado.
+    const accion = [...menu!.querySelectorAll('button')].find((boton) =>
+      boton.textContent?.includes('Cambiar Estado'),
+    ) as HTMLButtonElement;
+    accion.click();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[data-testid="menu-acciones-usuario"]')).toBeNull();
+    expect(component.isModalOpen()).toBe(true);
+  });
 });

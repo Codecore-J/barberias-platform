@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  HostListener,
   OnDestroy,
   ViewChild,
   computed,
@@ -462,7 +463,7 @@ interface TarjetaSede {
                   @if (usuario.roles.length > 0) {
                     @for (rol of usuario.roles; track rol) {
                       <span
-                        class="rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+                        class="whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
                         [ngClass]="claseRol(rol)"
                       >
                         {{ rol | rolLabel }}
@@ -533,13 +534,13 @@ interface TarjetaSede {
           </div>
 
           <!-- Escritorio: tabla completa (sin cambios) -->
-          <div class="hidden sm:block overflow-x-auto pb-2">
+          <div class="hidden sm:block overflow-x-auto pb-2" (scroll)="cerrarMenuAcciones()">
             <!--
               La tabla conserva un ancho mínimo para que las columnas no se
               compriman; si no cabe, el contenedor desplaza horizontalmente
               sin desbordar la página ni cortar el texto.
             -->
-            <table class="w-full min-w-[720px] table-fixed text-left border-collapse text-xs">
+            <table class="w-full min-w-[900px] table-fixed text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-white/5 bg-zinc-900/60">
                   <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap">
@@ -551,10 +552,10 @@ interface TarjetaSede {
                   <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[160px] hidden xl:table-cell">
                     Fecha de Registro
                   </th>
-                  <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[190px]">
+                  <th class="p-3 font-bold text-amber-400 uppercase tracking-widest whitespace-nowrap w-[240px]">
                     Roles
                   </th>
-                  <th class="p-2 sm:p-3 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap w-[170px] sticky right-0 z-10">
+                  <th class="p-2 sm:p-3 font-bold text-amber-400 uppercase tracking-widest text-right whitespace-nowrap w-[200px] sticky right-0 z-10">
                     Acciones
                   </th>
                 </tr>
@@ -587,12 +588,12 @@ interface TarjetaSede {
                     <td class="p-3 align-top text-zinc-400 whitespace-nowrap hidden xl:table-cell">
                       {{ usuario.fechaRegistro ? (usuario.fechaRegistro | date: 'dd MMM yyyy') : '—' }}
                     </td>
-                    <td class="p-3 align-top overflow-hidden">
+                    <td class="p-3 align-top min-w-0">
                       @if (usuario.roles.length > 0) {
-                        <div class="flex flex-wrap gap-1.5 min-w-0">
+                        <div class="flex flex-col items-start gap-1">
                           @for (rol of usuario.roles; track rol) {
                             <span
-                              class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border inline-block"
+                              class="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border inline-block"
                               [ngClass]="claseRol(rol)"
                               [title]="rol | rolLabel"
                             >
@@ -605,13 +606,13 @@ interface TarjetaSede {
                       }
                     </td>
                     <td class="p-2 sm:p-3 sticky right-0 z-10 align-top">
-                      <div class="flex items-center justify-end gap-1 whitespace-nowrap">
+                      <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <button
                           type="button"
                           (click)="abrirHistorial(usuario)"
                           [attr.aria-label]="'Historial de ' + usuario.nombreCompleto"
                           title="Historial"
-                          class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
+                          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
                         >
                           <i class="pi pi-history text-[11px]" aria-hidden="true"></i>
                         </button>
@@ -620,7 +621,7 @@ interface TarjetaSede {
                           (click)="verTarjeta(usuario)"
                           [attr.aria-label]="'Tarjeta de ' + usuario.nombreCompleto"
                           title="Tarjeta"
-                          class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
+                          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
                         >
                           <i class="pi pi-id-card text-[11px]" aria-hidden="true"></i>
                         </button>
@@ -635,41 +636,21 @@ interface TarjetaSede {
                           (click)="abrirRoles(usuario)"
                           [attr.aria-label]="'Roles de ' + usuario.nombreCompleto"
                           title="Roles"
-                          class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
+                          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
                         >
                           <i class="pi pi-shield text-[11px]" aria-hidden="true"></i>
                         </button>
-                        <div class="relative">
-                          <button
-                            type="button"
-                            (click)="menuAccionesAbierto.set(menuAccionesAbierto() === usuario.id ? null : usuario.id)"
-                            [attr.aria-label]="'Más acciones de ' + usuario.nombreCompleto"
-                            title="Más acciones"
-                            class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
-                          >
-                            <i class="pi pi-ellipsis-v text-[11px]" aria-hidden="true"></i>
-                          </button>
-                          @if (menuAccionesAbierto() === usuario.id) {
-                            <div class="absolute right-0 top-full mt-1 z-30 w-40 rounded-xl border border-zinc-700 bg-zinc-900 shadow-xl overflow-hidden">
-                              <button
-                                type="button"
-                                (click)="abrirModal(usuario); menuAccionesAbierto.set(null)"
-                                class="w-full px-3 py-2 text-left text-[11px] font-semibold text-amber-300 hover:bg-amber-500/10 flex items-center gap-2"
-                              >
-                                <i class="pi pi-sync text-[10px]"></i> Cambiar Estado
-                              </button>
-                              @if (puedeEliminarUsuario(usuario)) {
-                                <button
-                                  type="button"
-                                  (click)="abrirEliminacion(usuario); menuAccionesAbierto.set(null)"
-                                  class="w-full px-3 py-2 text-left text-[11px] font-semibold text-rose-300 hover:bg-rose-500/10 flex items-center gap-2"
-                                >
-                                  <i class="pi pi-trash text-[10px]"></i> Eliminar
-                                </button>
-                              }
-                            </div>
-                          }
-                        </div>
+                        <button
+                          type="button"
+                          (click)="abrirMenuAcciones(usuario, $event)"
+                          [attr.aria-label]="'Más acciones de ' + usuario.nombreCompleto"
+                          [attr.aria-expanded]="menuAccionesAbierto()?.usuario?.id === usuario.id"
+                          aria-haspopup="menu"
+                          title="Más acciones"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-300 transition-all hover:border-amber-500/40 hover:text-amber-300"
+                        >
+                          <i class="pi pi-ellipsis-v text-[11px]" aria-hidden="true"></i>
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -1492,6 +1473,41 @@ interface TarjetaSede {
           </div>
         </app-modal-shell>
       }
+
+      <!-- Menú de acciones en una capa superior, fuera de la tabla -->
+      @if (menuAccionesAbierto(); as menu) {
+        <div
+          class="fixed inset-0 z-[990]"
+          aria-hidden="true"
+          (click)="cerrarMenuAcciones()"
+        ></div>
+        <div
+          role="menu"
+          data-testid="menu-acciones-usuario"
+          class="fixed z-[991] w-44 rounded-xl border border-zinc-700 bg-zinc-900 shadow-2xl overflow-hidden"
+          [style.top.px]="menu.top"
+          [style.right.px]="menu.right"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            (click)="abrirModal(menu.usuario); cerrarMenuAcciones()"
+            class="w-full px-3 py-2.5 text-left text-[11px] font-semibold text-amber-300 hover:bg-amber-500/10 flex items-center gap-2"
+          >
+            <i class="pi pi-sync text-[10px]" aria-hidden="true"></i> Cambiar Estado
+          </button>
+          @if (puedeEliminarUsuario(menu.usuario)) {
+            <button
+              type="button"
+              role="menuitem"
+              (click)="abrirEliminacion(menu.usuario); cerrarMenuAcciones()"
+              class="w-full px-3 py-2.5 text-left text-[11px] font-semibold text-rose-300 hover:bg-rose-500/10 flex items-center gap-2 border-t border-white/5"
+            >
+              <i class="pi pi-trash text-[10px]" aria-hidden="true"></i> Eliminar
+            </button>
+          }
+        </div>
+      }
     </div>
   `,
 })
@@ -1509,7 +1525,53 @@ export class AdminUsuariosComponent implements OnDestroy, AfterViewInit {
 
   readonly tarjetaCuenta = signal<any | null>(null);
   readonly cargandoTarjeta = signal(false);
-  readonly menuAccionesAbierto = signal<string | null>(null);
+  /**
+   * Menú de acciones fuera de la tabla: se posiciona en `fixed` desde el botón
+   * que lo abre. Así ningún `overflow` ni el apilado de filas puede taparlo.
+   */
+  readonly menuAccionesAbierto = signal<{
+    usuario: UsuarioListResponse;
+    top: number;
+    right: number;
+  } | null>(null);
+
+  abrirMenuAcciones(usuario: UsuarioListResponse, evento: MouseEvent): void {
+    const actual = this.menuAccionesAbierto();
+    if (actual?.usuario.id === usuario.id) {
+      this.menuAccionesAbierto.set(null);
+      return;
+    }
+    const boton = evento.currentTarget as HTMLElement | null;
+    if (!boton) return;
+    const rect = boton.getBoundingClientRect();
+    const ancho = 176;
+    const alto = 96;
+    const right = Math.max(8, window.innerWidth - rect.right);
+    let top = rect.bottom + 4;
+    if (top + alto > window.innerHeight - 8) {
+      top = Math.max(8, rect.top - alto - 4);
+    }
+    this.menuAccionesAbierto.set({ usuario, top, right });
+  }
+
+  cerrarMenuAcciones(): void {
+    this.menuAccionesAbierto.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  alPulsarEscape(): void {
+    this.cerrarMenuAcciones();
+  }
+
+  @HostListener('window:resize')
+  alRedimensionar(): void {
+    this.cerrarMenuAcciones();
+  }
+
+  @HostListener('window:scroll')
+  alDesplazar(): void {
+    this.cerrarMenuAcciones();
+  }
 
   // ── Permiso de sedes (límite) ─────────────────────────────────────────────
   readonly limiteModalAbierto = signal(false);

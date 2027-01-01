@@ -2,13 +2,18 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { ServiciosService, Servicio } from '../../core/services/servicios.service';
-import { ReservasService, DisponibilidadSlot, EstimacionCola } from '../../core/services/reservas.service';
+import {
+  ReservasService,
+  DisponibilidadSlot,
+  EstimacionCola,
+  BloqueoDisponibilidad,
+} from '../../core/services/reservas.service';
 import {
   CatalogoHibridoService,
   CategoriaDelCatalogo,
   ServicioDeCatalogo,
 } from '../../core/services/catalogo-hibrido.service';
-import { TenantService } from '../../core/services/tenant.service';
+import { TenantService, type BarberiaResumen } from '../../core/services/tenant.service';
 import { FormsModule } from '@angular/forms';
 
 /** Servicio elegido, ya sea del catálogo híbrido o del heredado. */
@@ -19,11 +24,16 @@ interface ServicioElegido {
   duracionMinutos: number;
 }
 
-/** Los servicios de una categoría agrupados por el barbero que los realiza. */
+/** Servicio del barbero con la categoría de la que cuelga, para mostrarla. */
+interface ServicioDeBarbero extends ServicioDeCatalogo {
+  categoriaNombre?: string;
+}
+
+/** Los servicios de la sede agrupados por el barbero que los realiza. */
 interface GrupoDeBarbero {
   barberoId: string;
   barberoNombre: string;
-  servicios: ServicioDeCatalogo[];
+  servicios: ServicioDeBarbero[];
 }
 
 /** Resumen que se muestra cuando la reserva ya quedó registrada. */
@@ -190,20 +200,40 @@ interface CitaConfirmada {
           <div class="card card-solida rounded-3xl p-6 sm:p-8 border border-amber-500/20 space-y-6">
             <div class="page-header-velo">
               <h3 class="text-2xl font-bold text-white mb-1">
-                ¿Qué te vas a hacer?
+                Reserva tu cita
               </h3>
-              <p class="text-sm font-semibold text-amber-300">
-                {{ tenantService.nombreBarberiaActiva() }}
-              </p>
               <p class="text-sm text-zinc-400">
-                @if (filtroTipo() === 'combos') {
-                  Elige el combo que quieres reservar.
-                } @else if (modoHibrido()) {
-                  Elige una categoría, luego el barbero y por último sus servicios.
-                } @else {
-                  Elige los servicios que quieres reservar.
-                }
+                Sigue este orden: sede o barbería, barbero, servicio o combo.
               </p>
+            </div>
+
+            <!-- 1 · Sede o barbería -->
+            <div class="space-y-3" data-testid="paso-sede">
+              <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">1 · Sede o barbería</p>
+              @if (sedesDisponibles().length > 1) {
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  @for (sede of sedesDisponibles(); track sede.id) {
+                    <button type="button" (click)="elegirSede(sede.id)"
+                            [disabled]="cambiandoSede()"
+                            class="flex items-center gap-3 px-4 py-3 rounded-2xl border text-left transition-all disabled:opacity-60"
+                            [class.border-amber-500]="tenantService.barberiaActivaId() === sede.id"
+                            [class.bg-amber-500/10]="tenantService.barberiaActivaId() === sede.id"
+                            [class.border-zinc-700]="tenantService.barberiaActivaId() !== sede.id"
+                            [class.bg-zinc-900/50]="tenantService.barberiaActivaId() !== sede.id">
+                      <i class="pi pi-shop text-amber-400" aria-hidden="true"></i>
+                      <span class="min-w-0 flex-1 text-sm font-bold text-white truncate">{{ sede.nombre }}</span>
+                      @if (tenantService.barberiaActivaId() === sede.id) {
+                        <i class="pi pi-check-circle text-amber-400" aria-hidden="true"></i>
+                      }
+                    </button>
+                  }
+                </div>
+              } @else {
+                <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 flex items-center gap-2 text-sm font-bold text-white">
+                  <i class="pi pi-shop text-amber-400" aria-hidden="true"></i>
+                  <span>{{ tenantService.nombreBarberiaActiva() }}</span>
+                </div>
+              }
             </div>
 
             <!-- Cargando catálogo híbrido -->
@@ -225,76 +255,62 @@ interface CitaConfirmada {
               </div>
             }
 
-            <!-- Selector de tipo: Servicios individuales o Combos -->
-            <div class="flex items-center gap-2 mb-4" role="tablist" aria-label="Tipo de servicio">
-              <button type="button" role="tab" (click)="filtroTipo.set('servicios')"
-                      [attr.aria-selected]="filtroTipo() === 'servicios'"
-                      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
-                      [ngClass]="filtroTipo() === 'servicios' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'text-zinc-400 hover:text-zinc-200 border border-transparent'">
-                Servicios
-              </button>
-              <button type="button" role="tab" (click)="filtroTipo.set('combos')"
-                      [attr.aria-selected]="filtroTipo() === 'combos'"
-                      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
-                      [ngClass]="filtroTipo() === 'combos' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'text-zinc-400 hover:text-zinc-200 border border-transparent'">
-                Combos
-              </button>
-            </div>
+            <!-- Selector de tipo: Servicios individuales o Combos.
+                 En el catálogo híbrido aparece tras elegir barbero (paso 3). -->
+            @if (!modoHibrido() || barberoSeleccionadoId()) {
+              <div class="flex items-center gap-2 mb-4" role="tablist" aria-label="Tipo de servicio">
+                <button type="button" role="tab" (click)="filtroTipo.set('servicios')"
+                        [attr.aria-selected]="filtroTipo() === 'servicios'"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
+                        [ngClass]="filtroTipo() === 'servicios' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'text-zinc-400 hover:text-zinc-200 border border-transparent'">
+                  Servicios
+                </button>
+                <button type="button" role="tab" (click)="filtroTipo.set('combos')"
+                        [attr.aria-selected]="filtroTipo() === 'combos'"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
+                        [ngClass]="filtroTipo() === 'combos' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'text-zinc-400 hover:text-zinc-200 border border-transparent'">
+                  Combos
+                </button>
+              </div>
+            }
 
             @if (modoHibrido() && filtroTipo() === 'servicios') {
-              <!-- 1 · Categorías -->
-              <div class="space-y-3">
-                <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">1 · Categoría</p>
-                <div class="flex flex-wrap gap-2">
-                  @for (categoria of categorias(); track categoria.id) {
-                    <button (click)="elegirCategoria(categoria.id)"
-                            class="px-4 py-2 rounded-xl text-sm font-bold border transition-all"
-                            [class.border-amber-500]="categoriaSeleccionadaId() === categoria.id"
-                            [class.bg-amber-500/15]="categoriaSeleccionadaId() === categoria.id"
-                            [class.text-amber-300]="categoriaSeleccionadaId() === categoria.id"
-                            [class.border-zinc-700]="categoriaSeleccionadaId() !== categoria.id"
-                            [class.text-zinc-300]="categoriaSeleccionadaId() !== categoria.id"
-                            [class.bg-zinc-900/60]="categoriaSeleccionadaId() !== categoria.id">
-                      {{ categoria.nombre }}
-                      <span class="text-[10px] text-zinc-400 font-medium">({{ categoria.servicios.length }})</span>
+              <!-- 2 · Barbero -->
+              <div class="space-y-3" data-testid="paso-barbero">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">2 · Barbero</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  @for (grupo of barberos(); track grupo.barberoId) {
+                    <button type="button" (click)="elegirBarbero(grupo.barberoId)"
+                            class="flex items-center gap-3 px-4 py-3 rounded-2xl border text-left transition-all"
+                            [class.border-amber-500]="barberoSeleccionadoId() === grupo.barberoId"
+                            [class.bg-amber-500/10]="barberoSeleccionadoId() === grupo.barberoId"
+                            [class.border-zinc-700]="barberoSeleccionadoId() !== grupo.barberoId"
+                            [class.bg-zinc-900/50]="barberoSeleccionadoId() !== grupo.barberoId">
+                      <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/25 to-amber-600/25 border border-amber-500/30 flex items-center justify-center text-amber-300 text-xs font-bold shrink-0">
+                        {{ inicial(grupo.barberoNombre) }}
+                      </span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block text-sm font-bold text-white truncate">{{ grupo.barberoNombre }}</span>
+                        <span class="block text-[11px] text-zinc-400">
+                          {{ grupo.servicios.length }} servicio{{ grupo.servicios.length === 1 ? '' : 's' }}
+                        </span>
+                      </span>
+                      @if (barberoSeleccionadoId() === grupo.barberoId) {
+                        <i class="pi pi-check-circle text-amber-400" aria-hidden="true"></i>
+                      }
                     </button>
                   }
                 </div>
+                @if (barberos().length === 0) {
+                  <p class="rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-zinc-300">
+                    Esta barbería todavía no tiene barberos con servicios publicados.
+                  </p>
+                }
               </div>
 
-              @if (categoriaActiva(); as categoria) {
-                <!-- 2 · Barbero -->
-                <div class="space-y-3">
-                  <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">2 · Barbero</p>
-                  <div class="grid grid-cols-1 gap-3">
-                    @for (grupo of gruposDeBarbero(categoria); track grupo.barberoId) {
-                      <button (click)="elegirBarbero(grupo.barberoId)"
-                              class="flex items-center gap-3 px-4 py-3 rounded-2xl border text-left transition-all"
-                              [class.border-amber-500]="barberoSeleccionadoId() === grupo.barberoId"
-                              [class.bg-amber-500/10]="barberoSeleccionadoId() === grupo.barberoId"
-                              [class.border-zinc-700]="barberoSeleccionadoId() !== grupo.barberoId"
-                              [class.bg-zinc-900/50]="barberoSeleccionadoId() !== grupo.barberoId">
-                        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/25 to-amber-600/25 border border-amber-500/30 flex items-center justify-center text-amber-300 text-xs font-bold shrink-0">
-                          {{ inicial(grupo.barberoNombre) }}
-                        </span>
-                        <span class="min-w-0 flex-1">
-                          <span class="block text-sm font-bold text-white truncate">{{ grupo.barberoNombre }}</span>
-                          <span class="block text-[11px] text-zinc-400">
-                            {{ grupo.servicios.length }} servicio{{ grupo.servicios.length === 1 ? '' : 's' }}
-                          </span>
-                        </span>
-                        @if (barberoSeleccionadoId() === grupo.barberoId) {
-                          <i class="pi pi-check-circle text-amber-400"></i>
-                        }
-                      </button>
-                    }
-                  </div>
-                </div>
-              }
-
               @if (grupoSeleccionado(); as grupo) {
-                <!-- 3 · Servicios del barbero -->
-                <div class="space-y-3">
+                <!-- 3 · Servicios del barbero (y combos en la pestaña Combos) -->
+                <div class="space-y-3" data-testid="paso-servicio">
                   <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">
                     3 · Servicios de {{ grupo.barberoNombre }}
                   </p>
@@ -322,7 +338,12 @@ interface CitaConfirmada {
                         }
                         <div class="flex-grow min-w-0">
                           <h4 class="font-bold text-white group-hover:text-amber-300 transition-colors truncate">{{ servicio.nombre }}</h4>
-                          <p class="text-xs text-zinc-400">{{ servicio.duracionMinutos }} min</p>
+                          <p class="text-xs text-zinc-400">
+                            {{ servicio.duracionMinutos }} min
+                            @if (servicio.categoriaNombre) {
+                              <span class="text-zinc-500">· {{ servicio.categoriaNombre }}</span>
+                            }
+                          </p>
                         </div>
                         <div class="font-bold text-amber-400 shrink-0">
                           {{ servicio.precio | currency:'USD':'symbol':'1.0-2' }}
@@ -331,15 +352,9 @@ interface CitaConfirmada {
                     }
                   </div>
                 </div>
-              }
-
-              @if (!categoriaSeleccionadaId()) {
+              } @else {
                 <p class="rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-6 text-zinc-100 text-sm italic text-center">
-                  Selecciona una categoría para ver los barberos que la ofrecen.
-                </p>
-              } @else if (!barberoSeleccionadoId()) {
-                <p class="rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-6 text-zinc-100 text-sm italic text-center">
-                  Elige un barbero para ver sus servicios.
+                  Elige un barbero para ver sus servicios y combos.
                 </p>
               }
             } @else if (serviciosService.isLoading()) {
@@ -419,9 +434,44 @@ interface CitaConfirmada {
 
           <div class="card card-solida rounded-3xl p-6 sm:p-8 border border-amber-500/20 space-y-6">
             <div class="page-header-velo">
-              <h3 class="text-2xl font-bold text-white mb-1">Selecciona Fecha y Hora</h3>
+              <h3 class="text-2xl font-bold text-white mb-1">¿Cómo quieres tu cita?</h3>
+              <p class="text-sm text-zinc-400">
+                Elige entre ponerte en cola con el turno disponible más rápido o reservar una hora específica.
+              </p>
             </div>
 
+            <!-- 4 · Pregunta: cola o hora específica -->
+            <div class="space-y-3" data-testid="pregunta-modalidad">
+              <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">4 · ¿Cola o hora específica?</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="tablist" aria-label="Modalidad de horario">
+                <button type="button" role="tab" (click)="elegirModoCola()"
+                        [attr.aria-selected]="modalidadElegida() === 'COLA'"
+                        class="px-4 py-3 rounded-xl text-sm font-bold border transition-colors flex flex-col items-center justify-center gap-1"
+                        [class.border-amber-500]="modalidadElegida() === 'COLA'"
+                        [class.bg-amber-500/15]="modalidadElegida() === 'COLA'"
+                        [class.text-amber-300]="modalidadElegida() === 'COLA'"
+                        [class.border-zinc-700]="modalidadElegida() !== 'COLA'"
+                        [class.bg-zinc-900/60]="modalidadElegida() !== 'COLA'"
+                        [class.text-zinc-200]="modalidadElegida() !== 'COLA'">
+                  <span class="flex items-center gap-2"><i class="pi pi-users" aria-hidden="true"></i> En cola (lo antes posible)</span>
+                  <span class="text-[11px] font-normal text-zinc-400">Te asignamos la hora más rápida disponible</span>
+                </button>
+                <button type="button" role="tab" (click)="elegirHoraExacta()"
+                        [attr.aria-selected]="modalidadElegida() === 'HORA'"
+                        class="px-4 py-3 rounded-xl text-sm font-bold border transition-colors flex flex-col items-center justify-center gap-1"
+                        [class.border-amber-500]="modalidadElegida() === 'HORA'"
+                        [class.bg-amber-500/15]="modalidadElegida() === 'HORA'"
+                        [class.text-amber-300]="modalidadElegida() === 'HORA'"
+                        [class.border-zinc-700]="modalidadElegida() !== 'HORA'"
+                        [class.bg-zinc-900/60]="modalidadElegida() !== 'HORA'"
+                        [class.text-zinc-200]="modalidadElegida() !== 'HORA'">
+                  <span class="flex items-center gap-2"><i class="pi pi-clock" aria-hidden="true"></i> Elegir una hora específica</span>
+                  <span class="text-[11px] font-normal text-zinc-400">Tú eliges entre las horas disponibles</span>
+                </button>
+              </div>
+            </div>
+
+            @if (modalidadElegida()) {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
               <!-- Calendario Básico -->
               <div class="space-y-4">
@@ -463,34 +513,6 @@ interface CitaConfirmada {
               <!-- Slots -->
               <div class="space-y-4">
                 <label class="text-xs font-bold text-amber-400 uppercase tracking-widest">Horarios Disponibles</label>
-
-                <!-- Plan «reserva en cola y hora exacta»: dos opciones claras -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="tablist" aria-label="Modalidad de horario">
-                  <button type="button" role="tab" (click)="elegirModoCola()"
-                          [attr.aria-selected]="modoCola()"
-                          class="px-4 py-3 rounded-xl text-sm font-bold border transition-colors flex items-center justify-center gap-2"
-                          [class.border-amber-500]="modoCola()"
-                          [class.bg-amber-500/15]="modoCola()"
-                          [class.text-amber-300]="modoCola()"
-                          [class.border-zinc-700]="!modoCola()"
-                          [class.bg-zinc-900/60]="!modoCola()"
-                          [class.text-zinc-200]="!modoCola()">
-                    <i class="pi pi-users" aria-hidden="true"></i>
-                    <span>En cola (lo antes posible)</span>
-                  </button>
-                  <button type="button" role="tab" (click)="elegirHoraExacta()"
-                          [attr.aria-selected]="!modoCola()"
-                          class="px-4 py-3 rounded-xl text-sm font-bold border transition-colors flex items-center justify-center gap-2"
-                          [class.border-amber-500]="!modoCola()"
-                          [class.bg-amber-500/15]="!modoCola()"
-                          [class.text-amber-300]="!modoCola()"
-                          [class.border-zinc-700]="modoCola()"
-                          [class.bg-zinc-900/60]="modoCola()"
-                          [class.text-zinc-200]="modoCola()">
-                    <i class="pi pi-clock" aria-hidden="true"></i>
-                    <span>Elegir hora</span>
-                  </button>
-                </div>
 
                 @if (modoCola()) {
                   <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2" role="status">
@@ -536,6 +558,28 @@ interface CitaConfirmada {
                       <i class="pi pi-clock text-xl text-amber-400/80" aria-hidden="true"></i>
                       <p class="text-sm font-semibold text-zinc-100">Sin horarios para este día</p>
                       <p class="text-xs text-zinc-400">Prueba con otra fecha o elige otro barbero.</p>
+                    </div>
+                  }
+                  @if (bloqueosDisponibles().length > 0) {
+                    <div
+                      class="rounded-2xl border border-white/10 bg-zinc-900/50 p-3 space-y-1.5"
+                      data-testid="horas-no-disponibles"
+                      role="status"
+                    >
+                      <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                        Horas no disponibles y por qué
+                      </p>
+                      @for (bloqueo of bloqueosDisponibles(); track bloqueo.inicio + bloqueo.motivo) {
+                        <p class="text-[11px] text-zinc-300 flex items-center justify-between gap-2">
+                          <span class="font-semibold">
+                            {{ bloqueo.inicio | date:'HH:mm' }}–{{ bloqueo.fin | date:'HH:mm' }}
+                          </span>
+                          <span class="text-zinc-400">{{ motivoBloqueo(bloqueo.motivo) }}</span>
+                        </p>
+                      }
+                      <p class="text-[10px] text-zinc-500">
+                        No se muestran las horas que ocuparía la cola ni las que ya tienen una cita.
+                      </p>
                     </div>
                   }
                 }
@@ -597,6 +641,7 @@ interface CitaConfirmada {
                 }
               </div>
             </div>
+            }
           </div>
         </div>
 
@@ -717,7 +762,7 @@ export class ReservaWizardComponent implements OnInit {
   private readonly router = inject(Router);
 
   steps = [
-    { num: 1, title: 'Servicios' },
+    { num: 1, title: 'Reserva' },
     { num: 2, title: 'Horario' },
     { num: 3, title: 'Confirmar' }
   ];
@@ -728,6 +773,7 @@ export class ReservaWizardComponent implements OnInit {
   readonly categoriaSeleccionadaId = signal<string | null>(null);
   readonly barberoSeleccionadoId = signal<string | null>(null);
   readonly seleccionHibrida = signal<Set<string>>(new Set());
+  readonly cambiandoSede = signal(false);
 
   // ── Paso 1 · catálogo heredado (respaldo) ───────────────────────────────
   selectedServicioIds = signal<Set<string>>(new Set());
@@ -740,7 +786,10 @@ export class ReservaWizardComponent implements OnInit {
   slotSeleccionado = signal<string | null>(null);
 
   // ── Plan «reserva en cola y hora exacta» ────────────────────────────────
-  readonly modoCola = signal(false);
+  /** La pregunta «cola o hora» no tiene opción por defecto: el cliente elige. */
+  readonly modalidadElegida = signal<'COLA' | 'HORA' | null>(null);
+  readonly modoCola = computed(() => this.modalidadElegida() === 'COLA');
+  readonly bloqueosDisponibles = signal<BloqueoDisponibilidad[]>([]);
   readonly estimandoCola = signal(false);
   readonly estimacionCola = signal<EstimacionCola | null>(null);
 
@@ -775,19 +824,38 @@ export class ReservaWizardComponent implements OnInit {
 
   readonly categorias = computed(() => this.catalogoService.catalogo());
 
-  /** Con catálogo híbrido el paso 1 es categoría → barbero → servicios. */
+  /** Con catálogo híbrido el paso 1 es sede → barbero → servicio o combo. */
   readonly modoHibrido = computed(() => this.categorias().length > 0);
 
-  readonly categoriaActiva = computed<CategoriaDelCatalogo | null>(() => {
-    const id = this.categoriaSeleccionadaId();
-    return this.categorias().find((categoria) => categoria.id === id) ?? null;
+  readonly sedesDisponibles = computed<BarberiaResumen[]>(() => {
+    const lista = this.tenantService.barberiasVinculadas();
+    if (lista.length > 0) return lista;
+    const activa = this.tenantService.barberiaActiva();
+    return activa ? [activa] : [];
+  });
+
+  /** Barberos de TODAS las categorías de la sede (la categoría ya no va primero). */
+  readonly barberos = computed<GrupoDeBarbero[]>(() => {
+    const porBarbero = new Map<string, GrupoDeBarbero>();
+    for (const categoria of this.categorias()) {
+      for (const servicio of categoria.servicios) {
+        const id = servicio.barbero.id || servicio.barbero.nombre;
+        const grupo = porBarbero.get(id) ?? {
+          barberoId: id,
+          barberoNombre: servicio.barbero.nombre,
+          servicios: [],
+        };
+        grupo.servicios.push({ ...servicio, categoriaNombre: categoria.nombre });
+        porBarbero.set(id, grupo);
+      }
+    }
+    return Array.from(porBarbero.values());
   });
 
   readonly grupoSeleccionado = computed<GrupoDeBarbero | null>(() => {
-    const categoria = this.categoriaActiva();
     const barberoId = this.barberoSeleccionadoId();
-    if (!categoria || !barberoId) return null;
-    return this.gruposDeBarbero(categoria).find((grupo) => grupo.barberoId === barberoId) ?? null;
+    if (!barberoId) return null;
+    return this.barberos().find((grupo) => grupo.barberoId === barberoId) ?? null;
   });
 
   readonly serviciosElegidos = computed<ServicioElegido[]>(() => {
@@ -847,35 +915,55 @@ export class ReservaWizardComponent implements OnInit {
     // El híbrido manda; el heredado se pide igual para poder reservar en las
     // sedes que todavía no migraron su catálogo.
     this.serviciosService.cargarServicios(true).subscribe();
-    this.catalogoService.cargarCatalogo().subscribe({
-      next: (categorias) => {
-        // Si hay catálogo híbrido, se preselecciona la primera categoría: el
-        // cliente ve contenido en vez de tres bloques vacíos.
-        this.categoriaSeleccionadaId.set(categorias[0]?.id ?? null);
-        this.barberoSeleccionadoId.set(null);
-        this.seleccionHibrida.set(new Set());
-      },
-    });
+    this.catalogoService.cargarCatalogo().subscribe();
   }
 
   // ── Paso 1 · navegación por el catálogo híbrido ─────────────────────────
 
-  elegirCategoria(id: string): void {
-    this.categoriaSeleccionadaId.set(id);
-    // Cambiar de categoría invalida el barbero y la selección: los servicios
-    // elegidos podrían no existir en la nueva.
-    this.barberoSeleccionadoId.set(null);
-    this.seleccionHibrida.set(new Set());
+  /** Cambia la sede activa desde el propio asistente y recarga su catálogo. */
+  elegirSede(id: string): void {
+    if (this.cambiandoSede() || this.tenantService.barberiaActivaId() === id) return;
+    this.cambiandoSede.set(true);
+    this.tenantService.cambiarSedeActiva(id).subscribe({
+      next: () => {
+        this.barberoSeleccionadoId.set(null);
+        this.seleccionHibrida.set(new Set());
+        this.comboSeleccionadoId.set(null);
+        this.selectedServicioIds.set(new Set());
+        this.filtroTipo.set('servicios');
+        this.reiniciarHorario();
+        this.catalogoService.cargarCatalogo().subscribe();
+        this.serviciosService.cargarServicios(true).subscribe();
+        this.cambiandoSede.set(false);
+      },
+      error: () => this.cambiandoSede.set(false),
+    });
+  }
+
+  private reiniciarHorario(): void {
+    this.modalidadElegida.set(null);
+    this.fechaSeleccionada = this.hoyLocal();
+    this.slotsDisponibles.set([]);
+    this.bloqueosDisponibles.set([]);
+    this.slotSeleccionado.set(null);
+    this.estimacionCola.set(null);
+    this.estimandoCola.set(false);
+    this.modoExcepcional.set(false);
+    this.solicitudExcepcionalEnviada.set(false);
   }
 
   elegirBarbero(id: string): void {
+    if (this.barberoSeleccionadoId() === id) return;
     this.barberoSeleccionadoId.set(id);
     // Los servicios de otro barbero no se pueden mezclar en una misma cita
     // híbrida: la reserva declara un único `barberoId`.
     this.seleccionHibrida.set(new Set());
+    this.comboSeleccionadoId.set(null);
+    this.reiniciarHorario();
   }
 
   toggleServicioHibrido(id: string): void {
+    this.comboSeleccionadoId.set(null);
     const seleccion = new Set(this.seleccionHibrida());
     if (seleccion.has(id)) {
       seleccion.delete(id);
@@ -930,6 +1018,7 @@ export class ReservaWizardComponent implements OnInit {
     } else {
       this.comboSeleccionadoId.set(servicio.id);
       this.selectedServicioIds.set(new Set());
+      this.seleccionHibrida.set(new Set());
     }
   }
 
@@ -941,18 +1030,20 @@ export class ReservaWizardComponent implements OnInit {
   // ── Paso 2 ──────────────────────────────────────────────────────────────
 
   elegirModoCola() {
-    this.modoCola.set(true);
+    this.modalidadElegida.set('COLA');
     this.slotSeleccionado.set(null);
+    this.slotsDisponibles.set([]);
+    this.bloqueosDisponibles.set([]);
+    this.modoExcepcional.set(false);
     this.fechaSeleccionada = this.hoyLocal();
     this.consultarEstimacionCola();
   }
 
   elegirHoraExacta() {
-    this.modoCola.set(false);
+    this.modalidadElegida.set('HORA');
     this.estimacionCola.set(null);
-    if (this.slotsDisponibles().length === 0) {
-      this.buscarDisponibilidad();
-    }
+    this.slotSeleccionado.set(null);
+    this.buscarDisponibilidad();
   }
 
   consultarEstimacionCola() {
@@ -993,21 +1084,38 @@ export class ReservaWizardComponent implements OnInit {
 
   buscarDisponibilidad() {
     if (!this.fechaSeleccionada || this.duracionTotal() === 0) return;
-
-    if (this.modoCola()) {
+    if (this.modalidadElegida() === 'COLA') {
       this.consultarEstimacionCola();
       return;
     }
+    if (this.modalidadElegida() !== 'HORA') return;
 
     this.slotSeleccionado.set(null);
     // En el flujo híbrido los huecos son los del barbero elegido: mostrar los de
     // la sede entera llevaría al cliente a un 409 al confirmar.
     const barberoId = this.modoHibrido() ? (this.barberoSeleccionadoId() ?? undefined) : undefined;
 
-    this.reservasService.obtenerDisponibilidad(this.fechaSeleccionada, this.duracionTotal(), barberoId)
-      .subscribe(slots => {
-        this.slotsDisponibles.set(slots);
+    this.reservasService
+      .obtenerDisponibilidadDetalle(this.fechaSeleccionada, this.duracionTotal(), barberoId)
+      .subscribe((detalle) => {
+        this.slotsDisponibles.set(detalle.slots ?? []);
+        this.bloqueosDisponibles.set(detalle.bloqueados ?? []);
       });
+  }
+
+  motivoBloqueo(motivo: BloqueoDisponibilidad['motivo']): string {
+    switch (motivo) {
+      case 'COLA':
+        return 'Ocupado por la cola';
+      case 'RESERVA':
+        return 'Cita de hora exacta';
+      case 'BLOQUEO':
+        return 'Bloqueo de agenda';
+      case 'DESCANSO':
+        return 'Descanso del barbero';
+      default:
+        return 'No disponible';
+    }
   }
 
   enviarPropuestaExcepcional(): void {
@@ -1049,15 +1157,18 @@ export class ReservaWizardComponent implements OnInit {
 
   canProceed(): boolean {
     if (this.currentStep() === 1) {
-      if (this.modoHibrido() && !this.comboSeleccionadoId()) {
-        return this.seleccionHibrida().size > 0 && !!this.barberoSeleccionadoId();
+      if (this.modoHibrido()) {
+        if (!this.barberoSeleccionadoId()) return false;
+        return this.seleccionHibrida().size > 0 || !!this.comboSeleccionadoId();
       }
       if (this.comboSeleccionadoId()) return true;
-      return this.selectedServicioIds().size > 0 || !!this.comboSeleccionadoId();
+      return this.selectedServicioIds().size > 0;
     }
     if (this.currentStep() === 2) {
       if (this.modoExcepcional()) return !!this.fechaExcepcional() && !!this.horaExcepcional();
-      if (this.modoCola()) return this.estimacionCola()?.disponible === true;
+      const modalidad = this.modalidadElegida();
+      if (!modalidad) return false;
+      if (modalidad === 'COLA') return this.estimacionCola()?.disponible === true;
       return this.slotSeleccionado() !== null;
     }
     return true;
@@ -1065,9 +1176,6 @@ export class ReservaWizardComponent implements OnInit {
 
   nextStep() {
     if (this.canProceed() && this.currentStep() < 3) {
-      if (this.currentStep() === 1) {
-        this.buscarDisponibilidad();
-      }
       this.currentStep.update(s => s + 1);
     }
   }

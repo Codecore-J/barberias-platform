@@ -15,6 +15,19 @@ export interface DisponibilidadSlot {
   fin: string;
 }
 
+export interface BloqueoDisponibilidad {
+  inicio: string;
+  fin: string;
+  motivo: 'COLA' | 'RESERVA' | 'BLOQUEO' | 'DESCANSO';
+}
+
+export interface DisponibilidadDetalle {
+  fecha: string | null;
+  duracionMinutos: number;
+  slots: DisponibilidadSlot[];
+  bloqueados: BloqueoDisponibilidad[];
+}
+
 /**
  * E3-contrato: el backend exige `tipo` en `CreateReservaDto`
  * (@IsIn(['INDIVIDUAL','GRUPAL','AUTOMATICO','MANUAL'])) y su ValidationPipe
@@ -151,6 +164,46 @@ export class ReservasService {
         this.error.set(mensajeDeError(err, 'Error al consultar disponibilidad'));
         return of([]);
       })
+    );
+  }
+
+  /**
+   * Plan «hora exacta» · disponibilidad con el motivo de cada tramo ocupado.
+   * Los `slots` ya excluyen las horas bloqueadas por la cola y las citas.
+   */
+  obtenerDisponibilidadDetalle(
+    fecha: string,
+    duracionTotalMinutos: number,
+    barberoId?: string,
+  ): Observable<DisponibilidadDetalle> {
+    const base = this.appointmentsUrl;
+    const vacio: DisponibilidadDetalle = {
+      fecha: fecha ?? null,
+      duracionMinutos: duracionTotalMinutos,
+      slots: [],
+      bloqueados: [],
+    };
+    if (!base) {
+      this.isLoading.set(false);
+      this.error.set(MENSAJE_SIN_SEDE);
+      return of(vacio);
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    let url = `${base}/schedule/availability/detail?fecha=${fecha}&duracionMinutos=${duracionTotalMinutos}`;
+    if (barberoId) {
+      url += `&barberoId=${barberoId}`;
+    }
+
+    return this.http.get<DisponibilidadDetalle>(url).pipe(
+      tap(() => this.isLoading.set(false)),
+      catchError((err) => {
+        this.isLoading.set(false);
+        this.error.set(mensajeDeError(err, 'Error al consultar disponibilidad'));
+        return of(vacio);
+      }),
     );
   }
 
