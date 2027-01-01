@@ -331,6 +331,27 @@ export class ReservasService {
     );
   }
 
+  /** E3-04 · La sede rechaza una solicitud PENDIENTE con motivo del catálogo §5.5. */
+  rechazarReserva(
+    reservaId: string,
+    dto: { motivoCodigo: string; motivoDetalle?: string },
+  ): Observable<any> {
+    const base = this.appointmentsUrl;
+    if (!base) return throwError(() => new Error(MENSAJE_SIN_SEDE));
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    return this.http.post(`${base}/${reservaId}/reject`, dto).pipe(
+      tap(() => this.isLoading.set(false)),
+      catchError(err => {
+        this.isLoading.set(false);
+        this.error.set(mensajeDeError(err, 'No se pudo rechazar la reserva'));
+        return throwError(() => err);
+      })
+    );
+  }
+
   /** Plan «reserva en cola y hora exacta» · estimación antes de confirmar. */
   estimarCola(fecha: string, barberoId: string, duracionMinutos: number): Observable<EstimacionCola> {
     const base = this.appointmentsUrl;

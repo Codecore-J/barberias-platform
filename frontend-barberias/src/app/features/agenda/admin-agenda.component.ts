@@ -1124,7 +1124,9 @@ export class AdminAgendaComponent implements OnInit {
 
   /** Estados terminales: ya no se pueden cancelar ni confirmar. */
   puedeCancelar(estado: EstadoReserva | undefined): boolean {
-    return !!estado && !ESTADOS_TERMINALES.includes(estado);
+    // PROPUESTA_PENDIENTE espera respuesta del cliente/propuesta, no una
+    // cancelación de la sede desde la agenda.
+    return !!estado && !ESTADOS_TERMINALES.includes(estado) && estado !== 'PROPUESTA_PENDIENTE';
   }
 
   etiquetaEstado(estado: EstadoReserva | undefined): string {
@@ -1175,9 +1177,15 @@ export class AdminAgendaComponent implements OnInit {
   }
 
   async cancelarTurno(turno: Turno): Promise<void> {
+    // §5.2: la sede no puede pasar una PENDIENTE a CANCELADA; la rechaza
+    // (PENDIENTE → RECHAZADA) con motivo del catálogo. Las CONFIRMADAS sí se
+    // cancelan por la sede.
+    const esPendiente = turno.estado === 'PENDIENTE';
     const confirmado = await this.confirmDialog.confirm({
       titulo: 'Cancelar turno',
-      mensaje: `¿Cancelar el turno de ${turno.cliente?.nombre ?? 'este cliente'}? La cita dejará de ocupar la agenda y la franja quedará libre para otro cliente.`,
+      mensaje: esPendiente
+        ? `¿Cancelar la solicitud pendiente de ${turno.cliente?.nombre ?? 'este cliente'}? Quedará rechazada y la franja quedará libre para otro cliente.`
+        : `¿Cancelar el turno de ${turno.cliente?.nombre ?? 'este cliente'}? La cita dejará de ocupar la agenda y la franja quedará libre para otro cliente.`,
       textoConfirmar: 'Sí, cancelar',
       tono: 'peligro',
       icono: 'pi pi-calendar-minus',
@@ -1186,13 +1194,20 @@ export class AdminAgendaComponent implements OnInit {
 
     this.procesandoId.set(turno.id);
     this.errorAccion.set(null);
-    this.reservasService
-      .cancelarReserva(turno.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
+    const peticion = esPendiente
+      ? this.reservasService.rechazarReserva(turno.id, {
+          motivoCodigo: 'OTRO',
+          motivoDetalle: 'Cancelada por la sede desde la agenda',
+        })
+      : this.reservasService.cancelarReserva(turno.id);
+    peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.procesandoId.set(null);
-        this.mensajeAccion.set('Turno cancelado. La franja quedó liberada.');
+        this.mensajeAccion.set(
+          esPendiente
+            ? 'Solicitud rechazada. La franja quedó liberada.'
+            : 'Turno cancelado. La franja quedó liberada.',
+        );
         setTimeout(() => this.mensajeAccion.set(null), 4000);
         this.recargar();
       },
