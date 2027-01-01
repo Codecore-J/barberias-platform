@@ -31,12 +31,13 @@ import { PrismaExceptionFilter } from '../src/shared/filters/prisma-exception.fi
  *
  * Dos decisiones que el test hace explícitas:
  *
- *  - La cita se crea HOY y en una hora que ya pasó. Es la única forma de
- *    recorrer el ciclo completo por HTTP: §5.2 fila 11 prohíbe cobrar una cita
- *    que no ha empezado, así que una reserva futura no puede llegar a caja. Las
- *    etiquetas `DATE`/`TIME` se calculan en el reloj de la SEDE (E2-04), aquí
- *    `America/Santo_Domingo`, la única zona que admite el CHECK de D15. Que el
- *    alta acepte un hueco ya pasado es una observación aparte (ver reporte).
+ *  - La cita se crea por HTTP en un hueco FUTURO válido (el alta ya rechaza
+ *    huecos pasados) y, justo después, la prueba mueve la fila en BD a una hora
+ *    ya pasada. Es la única forma de recorrer el ciclo completo por HTTP: §5.2
+ *    fila 11 prohíbe cobrar una cita que no ha empezado, así que una reserva
+ *    futura no puede llegar a caja. Las etiquetas `DATE`/`TIME` se calculan en
+ *    el reloj de la SEDE (E2-04), aquí `America/Santo_Domingo`, la única zona
+ *    que admite el CHECK de D15.
  *  - El motivo "sin motivo" se envía con espacios, NO ausente: un campo ausente
  *    lo corta el DTO con 400, y el 422 `MOTIVO_REQUERIDO` es la regla de negocio
  *    de `PagoService.anularPago`. Se comprueban los dos, porque son contratos
@@ -133,20 +134,40 @@ describe('H76 · ciclo HTTP completo de la anulación de un cobro', () => {
     'x-barberia-id': barberiaId,
   });
 
-  /** Alta de reserva por el wizard del CLIENTE (E3-03). `inicioSede` va en el reloj de la sede. */
-  function crearReserva(token: string, inicioSede: Date) {
-    const { fecha, horaInicio, horaFin } = cita(inicioSede);
-    return request(app.getHttpServer())
+  /**
+   * Alta de reserva por el wizard del CLIENTE (E3-03) en el primer hueco futuro
+   * válido (mañana a las 10:00 en la sede) y, si el alta pasa, la fila se mueve
+   * al instante `inicioSede` (reloj de la sede) para que la cita ya haya
+   * empezado y se pueda cobrar (§5.2 fila 11). El alta en sí va siempre por HTTP.
+   */
+  async function crearReserva(token: string, inicioSede: Date) {
+    const futuraSede = new Date(medianocheSede.getTime() + (24 + 10) * 3600_000);
+    const futura = cita(futuraSede);
+    const res = await request(app.getHttpServer())
       .post(`${api}/shops/${sedeA}/appointments`)
       .set(header(token, sedeA))
       .send({
-        fecha,
-        horaInicio,
-        horaFin,
+        fecha: futura.fecha,
+        horaInicio: futura.horaInicio,
+        horaFin: futura.horaFin,
         serviciosIds: [servicioA],
         precioTotalEsperado: 30,
         tipo: 'INDIVIDUAL',
       });
+
+    if (res.status === 201) {
+      const { fecha, horaInicio, horaFin } = cita(inicioSede);
+      await prisma.reserva.update({
+        where: { id: res.body.id },
+        data: {
+          fechaCita: new Date(`${fecha}T00:00:00.000Z`),
+          horaInicio: new Date(`1970-01-01T${horaInicio}:00.000Z`),
+          horaFin: new Date(`1970-01-01T${horaFin}:00.000Z`),
+        },
+      });
+    }
+
+    return res;
   }
 
   function cobrar(token: string, reservaId: string, extra: Record<string, unknown> = {}) {
