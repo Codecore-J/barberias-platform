@@ -277,6 +277,7 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   'POST /shops/:shopId/appointments/schedule/blocks/:id/release': [ROL_ADMIN_BARBERIA],
   'GET /shops/:shopId/appointments/schedule/availability': TODOS,
   'POST /shops/:shopId/appointments/schedule/availability': TODOS,
+  'GET /shops/:shopId/appointments/schedule/availability/detail': TODOS,
   // E4-02 (2026-10): los huecos de espacio son lectura de la capacidad de venta
   // de la sede, no gestión de agenda, así que el BARBERO queda fuera (§E4-02/2).
   // El CLIENTE los consulta para su propia reserva y el ADMINISTRADOR es
@@ -478,6 +479,14 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // T-17 · detalle de categoría: misma política de lectura que el listado
   // (el ADMINISTRADOR global entra por la jerarquía de E1-04, en solo lectura).
   'GET /shops/:shopId/categorias/:id': [ROL_CLIENTE, ROL_BARBERO, ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
+
+  // V3 · catálogo de plataforma (ADMINISTRADOR global, sin sede). La taxonomía
+  // es global: nace con barberiaId = null y aplica a todas las sedes.
+  'POST /categorias/': [ROL_ADMINISTRADOR],
+  'GET /categorias/': [ROL_ADMINISTRADOR],
+  'GET /categorias/:id': [ROL_ADMINISTRADOR],
+  'PATCH /categorias/:id': [ROL_ADMINISTRADOR],
+  'DELETE /categorias/:id': [ROL_ADMINISTRADOR],
 
   // V3 · el catálogo anidado que consume el frontend del cliente. Se declaran los
   // cuatro roles porque es la vitrina (como GET /shops/:shopId/services): la
@@ -903,7 +912,7 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
     // KPI de la bandeja en su propia ruta: 140 × 4 = 560.
     // El aviso de reservas suma el contador de pendientes, el push (clave,
     // suscribir y desuscribir) y la firma de sincronización: 152 × 4 = 608.
-    expect(evaluaciones).toBe(660);
+    expect(evaluaciones).toBe(684);
 
     const resumen =
       desviaciones.length > 40

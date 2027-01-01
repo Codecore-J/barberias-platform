@@ -5,6 +5,7 @@ import { CombosController } from './infrastructure/combos.controller.js';
 import { CombosService } from './application/combos.service.js';
 // V3 · catálogo híbrido: categorías de la sede + servicios propios del barbero.
 import { CategoriasController } from './infrastructure/categorias.controller.js';
+import { CategoriasPlataformaController } from './infrastructure/categorias-plataforma.controller.js';
 import { CategoriasService } from './application/categorias.service.js';
 import { ServiciosBarberoController } from './infrastructure/servicios-barbero.controller.js';
 import { ServiciosBarberoService } from './application/servicios-barbero.service.js';
@@ -22,6 +23,7 @@ import { CloudinaryService } from '../shared/cloudinary/cloudinary.service.js';
     ServiciosController,
     CombosController,
     CategoriasController,
+    CategoriasPlataformaController,
     ServiciosBarberoController,
     SolicitudesServicioController,
   ],

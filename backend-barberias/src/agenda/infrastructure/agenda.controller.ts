@@ -32,6 +32,38 @@ export class AgendaController {
    * E1-06: el decorador fija la sede y el servicio comprueba que el solicitante
    * pertenece a ella. Antes bastaba con la cabecera `x-barberia-id` de otra sede.
    */
+  /**
+   * Plan «hora exacta» · disponibilidad con el motivo de cada tramo ocupado.
+   * Devuelve `slots` (inicios reales libres, ya sin la cola) y `bloqueados`
+   * (tramos ocupados por cola, cita, bloqueo o descanso).
+   */
+  @Roles('CLIENTE', 'BARBERO', 'ADMIN_BARBERIA', 'ADMINISTRADOR')
+  @Get('availability/detail')
+  async consultarDisponibilidadDetalladaGet(
+    @CurrentBarberiaId() barberiaId: string,
+    @CurrentUser() user: UsuarioAutenticado,
+    @Query('fecha') fecha: string,
+    @Query('duracionMinutos') duracionMinutos?: string,
+    @Query('barberoId', new ParseUUIDPipe({ optional: true })) barberoId?: string,
+  ) {
+    const duracion = duracionMinutos ? parseInt(duracionMinutos, 10) : 30;
+    const resultado = await this.disponibilidadService.disponibilidadDetalladaDeSolicitante(
+      {
+        barberiaId,
+        fecha,
+        duracionTotal: duracion,
+        barberoId,
+      },
+      user.id,
+    );
+    return {
+      fecha: fecha ?? null,
+      duracionMinutos: duracion,
+      slots: resultado.slots,
+      bloqueados: resultado.bloqueados,
+    };
+  }
+
   @Roles('CLIENTE', 'BARBERO', 'ADMIN_BARBERIA', 'ADMINISTRADOR')
   @Get('availability')
   async consultarDisponibilidadGet(

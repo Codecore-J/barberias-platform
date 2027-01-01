@@ -24,14 +24,20 @@ export class CategoriasService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Sin sede no hay consulta: un `where` sin `barberiaId` es una fuga. */
-  private static exigirSede(barberiaId: string | undefined | null): string {
+  /**
+   * La sede de la ruta autoriza el vínculo (VinculoBarberiaGuard) y nunca
+   * acota el catálogo, porque las categorías son globales (`barberiaId: null`).
+   * `null` identifica la ruta de PLATAFORMA (`/categorias`): el ADMINISTRADOR
+   * crea y edita sin elegir sede. Un texto vacío sigue siendo un 400 para no
+   * aceptar `/shops//categorias`.
+   */
+  private static exigirSede(barberiaId: string | null | undefined): void {
+    if (barberiaId === null) return;
     if (typeof barberiaId !== 'string' || barberiaId.trim() === '') {
       throw new BadRequestException(
         'No se indicó la barbería: es obligatorio acotar las categorías a una sede.',
       );
     }
-    return barberiaId.trim();
   }
 
   /**
@@ -77,7 +83,7 @@ export class CategoriasService {
     );
   }
 
-  async crear(barberiaId: string, dto: CreateCategoriaServicioDto) {
+  async crear(barberiaId: string | null, dto: CreateCategoriaServicioDto) {
     // La sede solo valida el parámetro de la ruta; la fila nace global.
     CategoriasService.exigirSede(barberiaId);
     const nombre = CategoriasService.normalizarNombre(dto.nombre);
@@ -102,7 +108,7 @@ export class CategoriasService {
    * reactivarlas, igual que el catálogo de E2-07) y el número de servicios
    * activos de cada una, que es lo que la pantalla muestra.
    */
-  async listar(barberiaId: string) {
+  async listar(barberiaId: string | null) {
     CategoriasService.exigirSede(barberiaId);
 
     const categorias = await this.prisma.categoriaServicio.findMany({
@@ -119,7 +125,7 @@ export class CategoriasService {
     }));
   }
 
-  async obtener(barberiaId: string, id: string) {
+  async obtener(barberiaId: string | null, id: string) {
     CategoriasService.exigirSede(barberiaId);
 
     const categoria = await this.prisma.categoriaServicio.findFirst({
@@ -135,7 +141,7 @@ export class CategoriasService {
     return { ...resto, serviciosActivos: servicios.length };
   }
 
-  async actualizar(barberiaId: string, id: string, dto: UpdateCategoriaServicioDto) {
+  async actualizar(barberiaId: string | null, id: string, dto: UpdateCategoriaServicioDto) {
     const actual = await this.obtener(barberiaId, id);
 
     const datos: { nombre?: string; descripcion?: string | null; activa?: boolean } = {};
@@ -179,7 +185,7 @@ export class CategoriasService {
    * borrarla lo dejaría huérfano. El 409 devuelve `servicios` para que el panel
    * pueda decir cuántos la bloquean.
    */
-  async eliminar(barberiaId: string, id: string) {
+  async eliminar(barberiaId: string | null, id: string) {
     CategoriasService.exigirSede(barberiaId);
 
     const categoria = await this.prisma.categoriaServicio.findFirst({

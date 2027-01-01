@@ -37,15 +37,15 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
         <div class="space-y-1">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
             <i class="pi pi-tags text-xs"></i>
-            <span>Catálogo de la sede</span>
+            <span>Catálogo global</span>
           </div>
           <h2 class="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight">
             Categorías de <span class="gold-gradient-text">Servicios</span>
           </h2>
           <p class="text-sm text-zinc-400">
             @if (puedeGestionar()) {
-              Define las categorías del catálogo global. Los barberos publican sus servicios dentro de
-              ellas.
+              Define las categorías universales del catálogo. Aplican a todas las sedes y los barberos
+              publican sus servicios dentro de ellas.
             } @else {
               Catálogo global · modo lectura (lo gestiona el administrador de la plataforma).
             }
@@ -73,9 +73,8 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
         }
       </div>
 
-      <!-- T-17 · sin sede activa no hay nada que listar: se orienta en vez de
-           redirigir en silencio. -->
-      @if (!tieneSede()) {
+      <!-- El ADMINISTRADOR global gestiona la taxonomía sin elegir sede. -->
+      @if (!tieneSede() && !puedeGestionar()) {
         <div
           id="categorias-sin-sede"
           class="text-sm text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-start gap-2"
@@ -83,6 +82,17 @@ import { ToastService } from '../../../shared/ui/toast/toast.service.js';
         >
           <i class="pi pi-info-circle mt-0.5"></i>
           <span class="flex-1">Selecciona una sede para ver sus categorías.</span>
+        </div>
+      } @else if (!tieneSede() && puedeGestionar()) {
+        <div
+          id="categorias-globales-info"
+          class="text-sm text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 flex items-start gap-2"
+          role="status"
+        >
+          <i class="pi pi-globe mt-0.5"></i>
+          <span class="flex-1">
+            Gestionando el catálogo global: las categorías que crees aplicarán a todas las sedes.
+          </span>
         </div>
       }
 
@@ -467,11 +477,15 @@ export class AdminCategoriasComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    if (this.tieneSede()) this.recargar();
+    if (this.tieneSede() || this.puedeGestionar()) this.recargar();
   }
 
   recargar(): void {
-    this.catalogoService.cargarCategorias().subscribe();
+    if (this.tieneSede()) {
+      this.catalogoService.cargarCategorias().subscribe();
+    } else if (this.puedeGestionar()) {
+      this.catalogoService.cargarCategoriasGlobales().subscribe();
+    }
   }
 
   abrirFormulario(categoria?: CategoriaServicio): void {
@@ -507,9 +521,14 @@ export class AdminCategoriasComponent implements OnInit {
     const descripcion = (this.form.value.descripcion ?? '').trim();
     const id = this.editandoId();
 
+    const conSede = this.tieneSede();
     const peticion$ = id
-      ? this.catalogoService.actualizarCategoria(id, { nombre, descripcion })
-      : this.catalogoService.crearCategoria({ nombre, descripcion: descripcion || undefined });
+      ? conSede
+        ? this.catalogoService.actualizarCategoria(id, { nombre, descripcion })
+        : this.catalogoService.actualizarCategoriaGlobal(id, { nombre, descripcion })
+      : conSede
+        ? this.catalogoService.crearCategoria({ nombre, descripcion: descripcion || undefined })
+        : this.catalogoService.crearCategoriaGlobal({ nombre, descripcion: descripcion || undefined });
 
     peticion$.subscribe({
       next: () => {
@@ -537,7 +556,7 @@ export class AdminCategoriasComponent implements OnInit {
     if (!confirmado) return;
 
     this.procesandoId.set(categoria.id);
-    this.catalogoService.actualizarCategoria(categoria.id, { activa: !categoria.activa }).subscribe({
+    this.actualizarCategoria(categoria.id, { activa: !categoria.activa }).subscribe({
       next: () => {
         this.procesandoId.set(null);
         this.mostrarExito(
@@ -568,7 +587,7 @@ export class AdminCategoriasComponent implements OnInit {
     this.bloqueoBorrado.set(null);
     this.eliminandoId.set(categoria.id);
 
-    this.catalogoService.eliminarCategoria(categoria.id).subscribe({
+    this.eliminarCategoria(categoria.id).subscribe({
       next: () => {
         this.eliminandoId.set(null);
         this.mostrarExito('Categoría eliminada.');
@@ -596,7 +615,7 @@ export class AdminCategoriasComponent implements OnInit {
     if (!bloqueo || !this.puedeGestionar()) return;
 
     this.procesandoId.set(bloqueo.id);
-    this.catalogoService.actualizarCategoria(bloqueo.id, { activa: false }).subscribe({
+    this.actualizarCategoria(bloqueo.id, { activa: false }).subscribe({
       next: () => {
         this.procesandoId.set(null);
         this.bloqueoBorrado.set(null);
@@ -604,6 +623,21 @@ export class AdminCategoriasComponent implements OnInit {
       },
       error: () => this.procesandoId.set(null),
     });
+  }
+
+  private actualizarCategoria(
+    id: string,
+    dto: { nombre?: string; descripcion?: string; activa?: boolean },
+  ) {
+    return this.tieneSede()
+      ? this.catalogoService.actualizarCategoria(id, dto)
+      : this.catalogoService.actualizarCategoriaGlobal(id, dto);
+  }
+
+  private eliminarCategoria(id: string) {
+    return this.tieneSede()
+      ? this.catalogoService.eliminarCategoria(id)
+      : this.catalogoService.eliminarCategoriaGlobal(id);
   }
 
   private mostrarExito(mensaje: string): void {

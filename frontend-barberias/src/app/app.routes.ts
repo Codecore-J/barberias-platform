@@ -252,7 +252,7 @@ export const routes: Routes = [
         //
         path: 'admin/categorias',
         canActivate: [
-          tenantGuard,
+          tenantGuardPermiteConsolidado,
           roleGuard(['ADMINISTRADOR'], {
             mensajeAlDenegar:
               'Las categorías del catálogo las gestiona el administrador de la plataforma.',

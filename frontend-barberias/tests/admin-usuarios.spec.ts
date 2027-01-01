@@ -113,9 +113,13 @@ test.describe('/admin/usuarios · gestión de cuentas de la plataforma', () => {
     await test.step('4 · Suspensión de la cuenta con motivo y auditoría', async () => {
       const fila = page.locator('tbody tr').filter({ hasText: correo });
 
-      // En escritorio las acciones viven en el menú «Más acciones».
-      await fila.getByRole('button', { name: `Más acciones de ${nombre}` }).click();
-      await fila.getByRole('button', { name: 'Cambiar Estado' }).click();
+      // En escritorio las acciones viven en el menú «Más acciones», que se pinta
+      // fuera de la tabla en una capa `position: fixed`. Se busca en la página,
+      // no dentro de la fila.
+      await page.getByRole('button', { name: `Más acciones de ${nombre}` }).click();
+      const menuAcciones = page.getByTestId('menu-acciones-usuario');
+      await expect(menuAcciones).toBeVisible();
+      await menuAcciones.getByRole('menuitem', { name: 'Cambiar Estado' }).click();
 
       const dialogo = page.getByRole('dialog');
       await expect(

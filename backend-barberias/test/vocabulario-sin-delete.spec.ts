@@ -70,6 +70,8 @@ const MOTIVO_MINIMO = 40;
 const RUTAS_DELETE_AUTORIZADAS: Record<string, string> = {
   "catalogo/infrastructure/categorias.controller.ts:@Delete(':id')":
     'T-21 (backlog de catálogo) · la categoría GLOBAL solo se borra si ningún servicio de barbero la usa: el servicio responde 409 CATEGORIA_CON_SERVICIOS con la cuenta. No es un cambio de estado encubierto ni afecta a datos de negocio, porque desactivar (activa = false) sigue siendo el camino normal del §9 y el borrado solo retira una categoría creada por error.',
+  "catalogo/infrastructure/categorias-plataforma.controller.ts:@Delete(':id')":
+    'T-21 (backlog de catálogo) · mismo borrado físico de categoría global desde la ruta de plataforma (/categorias), sin sede: solo procede si ningún servicio de barbero la usa (409 CATEGORIA_CON_SERVICIOS). No es un cambio de estado encubierto.',
   "iam/infrastructure/plataforma-usuarios.controller.ts:@Delete(':id')":
     'F7 / T-72 · eliminación REAL de una cuenta pedida por el dueño, no un cambio de estado: exige `{ confirmacion }` con el correo exacto, guarda un respaldo completo antes de tocar nada y devuelve 409 si es el último administrador, si administra una sede o si figura como responsable. Suspender/reactivar sigue siendo PATCH :id/estado; este DELETE solo existe para el borrado definitivo y jamás destruye historial (pagos, cajas y auditoría quedan desvinculados con su snapshot).',
   "barberia/infrastructure/barberia.controller.ts:@Delete(':shopId')":
@@ -131,6 +133,8 @@ const VOCABULARIO_FRONTEND_AUTORIZADO: Record<string, string> = {
     'Es el verbo HTTP de `eliminarCategoria`, el mismo borrado autorizado de T-21: `DELETE /shops/:shopId/categorias/:id` solo retira una categoría que ningún servicio de barbero usa y el 409 CATEGORIA_CON_SERVICIOS manda a desactivar. No es un cambio de estado encubierto.',
   'catalogo-hibrido.service.ts:eliminarCategoria':
     'T-21 · `DELETE /shops/:shopId/categorias/:id` solo procede cuando ningún servicio de barbero usa la categoría; el 409 CATEGORIA_CON_SERVICIOS devuelve la cuenta y la pantalla ofrece desactivarla. El nombre es el del contrato, no un cambio de estado encubierto.',
+  'catalogo-hibrido.service.ts:eliminarCategoriaGlobal':
+    'T-21 · mismo borrado físico de categoría global desde la ruta de plataforma (/categorias), sin sede: solo procede cuando ningún servicio de barbero la usa; el 409 CATEGORIA_CON_SERVICIOS ofrece desactivarla. El nombre es el del contrato.',
   'servicios.service.ts:eliminarServicio':
     'Alias del nombre antiguo que delega en `desactivarServicio` (`PATCH .../desactivar`). No borra nada: conserva el nombre solo para no romper las llamadas que ya existen, y el backend responde 422 si la desactivación no procede.',
   'horarios.service.ts:eliminarBloqueo':
