@@ -43,7 +43,7 @@ const SONDA_LIMITE_MS = 90_000;
   template: `
     <div class="relative min-h-screen grid min-[820px]:grid-cols-[52%_48%] bg-[#0d0c0b] text-[#ece4d4] font-sans">
 
-      <app-auth-showcase class="hidden min-[820px]:block"></app-auth-showcase>
+      <app-auth-showcase class="hidden min-[820px]:block" [conComercial]="true"></app-auth-showcase>
 
       <!-- Móvil: fondo rotatorio simple -->
       <div class="absolute inset-0 min-[820px]:hidden">
