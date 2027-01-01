@@ -13,6 +13,7 @@ import {
 import {
   PASO_DISPONIBILIDAD_MINUTOS,
   elegirAlternativas,
+  proyectarIniciosEncadenados,
   proyectarTramosLibres,
   type Intervalo,
 } from '../domain/huecos.js';
@@ -28,7 +29,14 @@ export interface SolicitudDisponibilidad {
    */
   fecha?: Date | string;
   duracionTotal: number; // en minutos
-  margenRequerido: number; // en minutos (solo al final de todo el bloque)
+  /**
+   * Minutos reservados al final del bloque (solo al final de todo el bloque).
+   * Si no se indica, la puerta de solicitante usa el margen configurado de la
+   * sede (`margen_grupal_minutos`, 10 por defecto), que es el mismo que exige
+   * el alta de la reserva. Así la rejilla no ofrece un último hueco que el
+   * alta rechazaría por cruzarse con el cierre.
+   */
+  margenRequerido?: number;
   /**
    * V3 fase 5 · barbero cuya agenda se consulta.
    *
@@ -48,6 +56,10 @@ export interface SolicitudDisponibilidad {
    * bloquearía a sí misma y un aceptar legítimo daría siempre 409.
    */
   excluirReservaId?: string;
+  /** Plan «hora exacta»: margen de preparación explícito (si no, barbero → sede → 5). */
+  margenPreparacion?: number;
+  /** Plan «hora exacta»: genera inicios reales encadenados en vez de la rejilla fija. */
+  encadenado?: boolean;
 }
 
 /** E4-02 · solicitud de alternativas para UN día. */
@@ -135,7 +147,16 @@ export class DisponibilidadService {
     // 403 y no puede usar el 422 para sondear el estado de una sede ajena.
     await exigirSedeActiva(db, solicitud.barberiaId);
 
-    return this.calcularDisponibilidad(solicitud, txClient);
+    let margen = solicitud.margenRequerido;
+    if (margen === undefined) {
+      const config = await db.configuracionBarberia?.findUnique({
+        where: { barberiaId: solicitud.barberiaId },
+        select: { margenGrupalMinutos: true },
+      });
+      margen = config?.margenGrupalMinutos ?? 10;
+    }
+
+    return this.calcularDisponibilidad({ ...solicitud, margenRequerido: margen }, txClient);
   }
 
   /** E4-02: misma pertenencia que `calcularDisponibilidadDeSolicitante`. */
@@ -325,8 +346,15 @@ export class DisponibilidadService {
     // 3. Obtener bloqueos de agenda
     // E2-07 · D29: un bloqueo LIBERADO ya no ocupa agenda. La fila se conserva
     // (para la auditoría), así que el filtro tiene que ser explícito.
+    // Con `barberoId`, la agenda es la de ESE barbero: un bloqueo de otro
+    // barbero no le ocupa, y uno de sede (barberoId nulo) los ocupa a todos.
     const bloqueos = await db.bloqueosAgenda.findMany({
-      where: { barberiaId, fecha: fechaEtiqueta, liberadoAt: null },
+      where: {
+        barberiaId,
+        fecha: fechaEtiqueta,
+        liberadoAt: null,
+        ...(barberoId ? { OR: [{ barberoId: null }, { barberoId }] } : {}),
+      },
     });
 
     // 4. Obtener reservas confirmadas/pendientes
@@ -339,6 +367,9 @@ export class DisponibilidadService {
         // (§5.3). El conjunto NO cambia aquí: sumar PROPUESTA_PENDIENTE es la
         // decisión de D37/E3-02, documentada como H41.
         estado: { in: [ESTADOS.PENDIENTE, ESTADOS.CONFIRMADA] },
+        // La agenda de un barbero concreto no la ocupan las citas de otro:
+        // sin este filtro, una cita de Luis bloqueaba los huecos de Rafael.
+        ...(barberoId ? { barberoId } : {}),
         // E3-04: la reserva que se está revalidando sigue PENDIENTE mientras se
         // revalida su propio hueco; sin excluirla se bloquearía a sí misma.
         ...(excluirReservaId ? { id: { not: excluirReservaId } } : {}),
@@ -347,18 +378,24 @@ export class DisponibilidadService {
 
     // 5. Construir los rangos ocupados
     const ocupados: Intervalo[] = [];
+    // Bloqueos y descansos del barbero: ocupan agenda fija, sin ser reservas.
+    // La cola también debe respetarlos para no prometer horas irreales.
+    const fijos: Intervalo[] = [];
 
     for (const b of bloqueos) {
-      ocupados.push({
+      const intervalo = {
         inicio: this.instanteDeEtiqueta(fechaIso, b.horaInicio, tz),
         fin: this.instanteDeEtiqueta(fechaIso, b.horaFin, tz),
-      });
+      };
+      ocupados.push(intervalo);
+      fijos.push(intervalo);
     }
 
     // El almuerzo/descanso del barbero ocupa agenda igual que una reserva: el
     // cliente no ve huecos dentro de él.
     if (descansoBarbero) {
       ocupados.push(descansoBarbero);
+      fijos.push(descansoBarbero);
     }
 
     for (const r of reservas) {
@@ -374,6 +411,30 @@ export class DisponibilidadService {
       fechaEtiqueta,
       jornada: { inicio: inicioJornada, fin: finJornada } as Intervalo,
       ocupados,
+      fijos,
+    };
+  }
+
+  /**
+   * Plan «cola y hora exacta» · límites reales del día para la cola: jornada
+   * efectiva del barbero (ya intersectada con la sede), margen de cierre y
+   * bloqueos/descansos fijos que la cola debe saltar. Devuelve `null` si el
+   * barbero no trabaja ese día.
+   */
+  async restriccionesParaCola(
+    db: any,
+    barberiaId: string,
+    fechaIso: string,
+    barberoId: string,
+    margenCierreMinutos = 10,
+  ): Promise<{ inicioMs: number; finCierreMs: number; fijos: Intervalo[] } | null> {
+    const datos = await this.datosDelDia(db, barberiaId, fechaIso, undefined, barberoId);
+    if (!datos.jornada) return null;
+    const cierre = Math.max(0, margenCierreMinutos) * 60000;
+    return {
+      inicioMs: datos.jornada.inicio.getTime(),
+      finCierreMs: datos.jornada.fin.getTime() - cierre,
+      fijos: (datos as any).fijos ?? [],
     };
   }
 
@@ -385,10 +446,126 @@ export class DisponibilidadService {
    * proceso en `America/Santo_Domingo`) devolvía el día anterior; los slots se
    * componían con `setHours` del servidor, no como instantes reales.
    */
+  /**
+   * Comprueba si un bloque EXACTO (inicio/fin ya en instantes reales) cabe en
+   * la jornada efectiva del día y no se solapa con bloqueos, descansos ni
+   * reservas. Es la misma fuente de datos que `calcularDisponibilidad`, pero
+   * sin rejilla de 30 minutos: sirve para el Walk-In, donde el staff teclea la
+   * hora real de llegada (p. ej. 15:15) y no un hueco de la rejilla.
+   *
+   * También rechaza bloques que ya empezaron: la hora es la del servidor.
+   */
+  async estaBloqueLibre(
+    solicitud: {
+      barberiaId: string;
+      fecha?: Date | string;
+      inicio: Date;
+      fin: Date;
+      barberoId?: string;
+      excluirReservaId?: string;
+    },
+    txClient?: any,
+  ): Promise<boolean> {
+    const db = txClient ?? this.prisma;
+    if (solicitud.inicio.getTime() <= this.tiempo.ahora().getTime()) {
+      return false;
+    }
+
+    const datos = await this.datosDelDia(
+      db,
+      solicitud.barberiaId,
+      solicitud.fecha,
+      solicitud.excluirReservaId,
+      solicitud.barberoId,
+    );
+    if (!datos.jornada) return false;
+
+    if (solicitud.inicio.getTime() < datos.jornada.inicio.getTime()) return false;
+    if (solicitud.fin.getTime() > datos.jornada.fin.getTime()) return false;
+
+    return !datos.ocupados.some(
+      (ocupado) =>
+        solicitud.inicio.getTime() < ocupado.fin.getTime() &&
+        solicitud.fin.getTime() > ocupado.inicio.getTime(),
+    );
+  }
+
+  /**
+   * Plan «hora exacta» · comprueba un bloque exacto en la agenda del día:
+   * empieza después de «ahora», cabe antes del cierre (con el margen de cierre
+   * de la sede) y no se solapa con reservas, bloqueos ni descansos.
+   *
+   * Sirve para confirmar una hora que el cliente vio en la rejilla encadenada:
+   * la rejilla se recalcula con el reloj actual, así que la comprobación no
+   * puede depender de que el inicio siga en la proyección de este minuto.
+   */
+  async estaBloqueExactoLibre(
+    solicitud: {
+      barberiaId: string;
+      fecha?: Date | string;
+      inicio: Date;
+      fin: Date;
+      barberoId?: string;
+      excluirReservaId?: string;
+      margenCierreMinutos?: number;
+    },
+    txClient?: any,
+  ): Promise<boolean> {
+    const db = txClient ?? this.prisma;
+    if (!(solicitud.fin.getTime() > solicitud.inicio.getTime())) return false;
+    if (solicitud.inicio.getTime() <= this.tiempo.ahora().getTime()) return false;
+
+    const datos = await this.datosDelDia(
+      db,
+      solicitud.barberiaId,
+      solicitud.fecha,
+      solicitud.excluirReservaId,
+      solicitud.barberoId,
+    );
+    if (!datos.jornada) return false;
+
+    const cierre = Math.max(0, solicitud.margenCierreMinutos ?? 10) * 60000;
+    if (solicitud.inicio.getTime() < datos.jornada.inicio.getTime()) return false;
+    if (solicitud.fin.getTime() > datos.jornada.fin.getTime() - cierre) return false;
+
+    return !datos.ocupados.some(
+      (ocupado) =>
+        solicitud.inicio.getTime() < ocupado.fin.getTime() &&
+        solicitud.fin.getTime() > ocupado.inicio.getTime(),
+    );
+  }
+
+  /** Margen de preparación: barbero (su horario en la sede) → sede → 5 min. */
+  async margenPreparacionDe(
+    db: any,
+    barberiaId: string,
+    barberoId?: string,
+    override?: number,
+  ): Promise<number> {
+    if (override !== undefined && override !== null) return Math.max(0, override);
+    if (barberoId && db.horarioBarbero && typeof db.horarioBarbero.findFirst === 'function') {
+      const fila = await db.horarioBarbero.findFirst({
+        where: { barberiaId, barberoId, margenPreparacionMinutos: { not: null } },
+        select: { margenPreparacionMinutos: true },
+      });
+      if (fila && fila.margenPreparacionMinutos != null) {
+        return Math.max(0, fila.margenPreparacionMinutos);
+      }
+    }
+    const config =
+      db.configuracionBarberia && typeof db.configuracionBarberia.findUnique === 'function'
+        ? await db.configuracionBarberia.findUnique({
+            where: { barberiaId },
+            select: { margenPreparacionMinutos: true },
+          })
+        : null;
+    return Math.max(0, config?.margenPreparacionMinutos ?? 5);
+  }
+
   async calcularDisponibilidad(solicitud: SolicitudDisponibilidad, txClient?: any): Promise<Intervalo[]> {
     const db = txClient ?? this.prisma;
-    const { barberiaId, fecha, duracionTotal, margenRequerido, excluirReservaId } = solicitud;
-    const duracionConMargen = duracionTotal + margenRequerido;
+    const { barberiaId, fecha, duracionTotal, excluirReservaId } = solicitud;
+    const margenRequerido = solicitud.margenRequerido ?? 0;
 
     const datos = await this.datosDelDia(
       db,
@@ -401,14 +578,43 @@ export class DisponibilidadService {
       return [];
     }
 
-    // E4-02/D47: la proyección es la función pura del dominio, la misma que
-    // alimenta las alternativas. El paso sigue siendo el histórico de 30 min.
+    // Plan «reserva en cola y hora exacta»: inicios REALES encadenados con la
+    // duración del servicio y el margen de preparación (barbero → sede → 5).
+    // El margen de cierre (`margen_grupal_minutos`) se resta del final de la
+    // jornada para que el último hueco no se cruce con el cierre.
+    if (solicitud.encadenado) {
+      const jornadaEfectiva: Intervalo = {
+        inicio: datos.jornada.inicio,
+        fin: new Date(datos.jornada.fin.getTime() - margenRequerido * 60000),
+      };
+      if (jornadaEfectiva.inicio.getTime() >= jornadaEfectiva.fin.getTime()) {
+        return [];
+      }
+      const margenPreparacion = await this.margenPreparacionDe(
+        db,
+        barberiaId,
+        solicitud.barberoId,
+        solicitud.margenPreparacion,
+      );
+      const ahora = this.tiempo.ahora();
+      return proyectarIniciosEncadenados(
+        jornadaEfectiva,
+        datos.ocupados,
+        duracionTotal,
+        margenPreparacion,
+        ahora,
+      );
+    }
+
+    // Rejilla histórica (pruebas/retrocompatibilidad): paso fijo de 30 min.
+    const duracionConMargen = duracionTotal + margenRequerido;
+    const ahora = this.tiempo.ahora().getTime();
     return proyectarTramosLibres(
       datos.jornada,
       datos.ocupados,
       duracionConMargen,
       PASO_DISPONIBILIDAD_MINUTOS,
-    );
+    ).filter((slot) => slot.inicio.getTime() > ahora);
   }
 
   /**

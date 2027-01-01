@@ -144,6 +144,39 @@ import { ConfirmDialogService } from '../../../shared/ui/confirm-dialog/confirm-
         </div>
       }
 
+      <!-- Plan «hora exacta»: margen de preparación de la sede -->
+      <div class="card p-4 sm:p-5 rounded-2xl border border-white/10 flex flex-col sm:flex-row sm:items-center gap-4">
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-bold text-white">Margen de preparación de la sede (minutos)</p>
+          <p class="text-xs text-zinc-400">
+            Tiempo que se deja entre una cita y la siguiente al generar las horas disponibles. Por defecto 5 minutos.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input
+            type="number"
+            min="0"
+            max="60"
+            [value]="margenPreparacionSede()"
+            (input)="cambiarMargenSede($event)"
+            [disabled]="soloLectura()"
+            aria-label="Margen de preparación de la sede en minutos"
+            class="w-24 bg-zinc-950 border border-amber-500/30 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none focus:border-amber-500 disabled:opacity-50"
+          />
+          @if (!soloLectura()) {
+            <button
+              type="button"
+              (click)="guardarMargenSede()"
+              [disabled]="guardandoMargen()"
+              class="btn-icono rounded-xl px-4 py-2 text-sm font-bold text-zinc-950 gold-gradient-bg disabled:opacity-50"
+            >
+              <i class="pi" [ngClass]="guardandoMargen() ? 'pi-spin pi-spinner' : 'pi-save'" aria-hidden="true"></i>
+              <span class="btn-icono__texto">{{ guardandoMargen() ? 'Guardando...' : 'Guardar margen' }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
       <!-- AVISO DE ALCANCE: el horario semanal es el de la SEDE, no el del barbero -->
       <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs sm:text-sm text-amber-200 flex items-start gap-3">
         <i class="pi pi-info-circle text-amber-400 text-base mt-0.5 shrink-0"></i>
@@ -904,6 +937,9 @@ export class AdminHorariosComponent implements OnInit {
 
   // Estados generales
   guardando = signal(false);
+  /** Plan «hora exacta»: margen de preparación de la sede. */
+  readonly margenPreparacionSede = signal<number>(5);
+  readonly guardandoMargen = signal(false);
   private readonly toast = inject(ToastService);
 
   // Tab 1: Horarios Semanales (semana ISO 1–7 en formulario reactivo)
@@ -1005,6 +1041,45 @@ export class AdminHorariosComponent implements OnInit {
     this.cargarHorariosActuales();
     this.cargarExcepciones();
     this.cargarBloqueos();
+    this.cargarMargenSede();
+  }
+
+  private cargarMargenSede(): void {
+    const barberia = this.tenantService.barberiaActiva();
+    if (!barberia || typeof this.horariosService.obtenerMargenSede !== 'function') return;
+    this.horariosService.obtenerMargenSede(barberia.id).subscribe({
+      next: (respuesta) => this.margenPreparacionSede.set(Number(respuesta?.margenPreparacionMinutos ?? 5)),
+      error: () => undefined,
+    });
+  }
+
+  cambiarMargenSede(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value.trim();
+    const numero = Number(valor);
+    if (!valor || !Number.isFinite(numero)) return;
+    this.margenPreparacionSede.set(Math.min(60, Math.max(0, Math.round(numero))));
+  }
+
+  guardarMargenSede(): void {
+    if (this.soloLectura()) return;
+    const barberia = this.tenantService.barberiaActiva();
+    if (!barberia) {
+      this.mostrarError('No hay una sede activa: elige una para configurar su margen.');
+      return;
+    }
+    this.guardandoMargen.set(true);
+    this.horariosService.guardarMargenSede(barberia.id, this.margenPreparacionSede()).subscribe({
+      next: () => {
+        this.guardandoMargen.set(false);
+        this.mostrarExito('Margen de preparación de la sede guardado.');
+      },
+      error: (err) => {
+        this.guardandoMargen.set(false);
+        this.mostrarError(
+          this.mensajeDeError(err, 'No se pudo guardar el margen de preparación de la sede.'),
+        );
+      },
+    });
   }
 
   cambiarTab(tab: TabActiva) {

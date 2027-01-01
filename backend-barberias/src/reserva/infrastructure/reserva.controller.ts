@@ -15,6 +15,7 @@ import { CreateReservaDto } from '../application/dto/create-reserva.dto.js';
 import { WalkInCobroDto } from '../application/dto/walk-in-cobro.dto.js';
 import { RechazarReservaDto } from '../application/dto/rechazar-reserva.dto.js';
 import { ReprogramarReservaDto } from '../application/dto/reprogramar-reserva.dto.js';
+import { PropuestaHorarioExcepcionalDto } from '../application/dto/propuesta-horario-excepcional.dto.js';
 import { CancelacionEspecialDto } from '../application/dto/cancelacion-especial.dto.js';
 import { CurrentUser } from '../../iam/infrastructure/current-user.decorator.js';
 import { CurrentBarberiaId } from '../../iam/infrastructure/current-barberia.decorator.js';
@@ -317,6 +318,86 @@ export class ReservaController {
     @CurrentUser() user: UsuarioAutenticado,
   ) {
     return this.reservaService.listarPropuestasHorarioPendientes(barberiaId, user);
+  }
+
+  /**
+   * POST /shops/:shopId/appointments/exceptional-proposals
+   * El CLIENTE solicita una cita nueva en un horario excepcional (fuera del
+   * horario normal). No crea la cita: deja una propuesta PENDIENTE que la sede
+   * aprueba o rechaza.
+   */
+  @Post('exceptional-proposals')
+  @Roles('CLIENTE')
+  @RequireVerification()
+  @UseGuards(VerificacionGuard)
+  proponerHorarioExcepcionalNuevo(
+    @CurrentBarberiaId() barberiaId: string,
+    @Body() dto: PropuestaHorarioExcepcionalDto,
+    @CurrentUser() user: UsuarioAutenticado,
+  ) {
+    return this.reservaService.proponerHorarioExcepcionalNuevo(barberiaId, dto, user);
+  }
+
+  /**
+   * POST /shops/:shopId/appointments/:id/propose-exceptional-time
+   * El CLIENTE propone mover su cita a un horario excepcional.
+   */
+  @Post(':id/propose-exceptional-time')
+  @Roles('CLIENTE')
+  proponerHorarioExcepcionalExistente(
+    @CurrentBarberiaId() barberiaId: string,
+    @Param('id', ParseUUIDPipe) reservaId: string,
+    @Body() dto: PropuestaHorarioExcepcionalDto,
+    @CurrentUser() user: UsuarioAutenticado,
+  ) {
+    return this.reservaService.proponerHorarioExcepcionalExistente(
+      barberiaId,
+      reservaId,
+      dto,
+      user,
+    );
+  }
+
+  /**
+   * POST /shops/:shopId/appointments/proposals/:proposalId/exceptional/accept
+   * La sede aprueba una solicitud de horario excepcional.
+   */
+  @Post('proposals/:proposalId/exceptional/accept')
+  @Roles('BARBERO', 'ADMIN_BARBERIA')
+  aceptarPropuestaExcepcional(
+    @CurrentBarberiaId() barberiaId: string,
+    @Param('proposalId', ParseUUIDPipe) propuestaId: string,
+    @CurrentUser() user: UsuarioAutenticado,
+  ) {
+    return this.reservaService.aceptarPropuestaExcepcional(barberiaId, propuestaId, user);
+  }
+
+  /**
+   * POST /shops/:shopId/appointments/proposals/:proposalId/exceptional/reject
+   * La sede rechaza una solicitud de horario excepcional.
+   */
+  @Post('proposals/:proposalId/exceptional/reject')
+  @Roles('BARBERO', 'ADMIN_BARBERIA')
+  rechazarPropuestaExcepcional(
+    @CurrentBarberiaId() barberiaId: string,
+    @Param('proposalId', ParseUUIDPipe) propuestaId: string,
+    @CurrentUser() user: UsuarioAutenticado,
+  ) {
+    return this.reservaService.rechazarPropuestaExcepcional(barberiaId, propuestaId, user);
+  }
+
+  /**
+   * POST /shops/:shopId/appointments/proposals/:proposalId/withdraw
+   * El cliente retira su solicitud de horario excepcional.
+   */
+  @Post('proposals/:proposalId/withdraw')
+  @Roles('CLIENTE')
+  retirarPropuestaExcepcional(
+    @CurrentBarberiaId() barberiaId: string,
+    @Param('proposalId', ParseUUIDPipe) propuestaId: string,
+    @CurrentUser() user: UsuarioAutenticado,
+  ) {
+    return this.reservaService.retirarPropuestaExcepcional(barberiaId, propuestaId, user);
   }
 
   @Get(':id')

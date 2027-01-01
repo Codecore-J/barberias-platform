@@ -89,6 +89,14 @@ export interface Turno {
    * la ficha del OPERADOR, que es el `cliente.id` de la reserva.
    */
   esWalkIn?: boolean;
+  /** Plan «hora exacta / en cola». */
+  modalidad?: 'HORA_EXACTA' | 'COLA';
+  ordenCola?: number | null;
+  atencionIniciadaAt?: string | null;
+  atencionTerminadaAt?: string | null;
+  margenGrupalHistorico?: number;
+  duracionMinutos?: number;
+  horaFin?: string | null;
   cliente: TurnoCliente;
   barbero: TurnoBarbero | null;
   detalles: TurnoDetalle[];
@@ -107,6 +115,11 @@ export interface ReservaCliente {
   precioTotalHist: number | string;
   barberiaNombre: string;
   detalles: TurnoDetalle[];
+  /** La reserva tiene una propuesta de horario viva esperando respuesta de la sede. */
+  propuestaPendiente?: boolean;
+  /** Plan «hora exacta / en cola». */
+  modalidad?: 'HORA_EXACTA' | 'COLA';
+  ordenCola?: number | null;
   /** Se completa en la pantalla con el detalle de la cita y el catálogo. */
   barberoId?: string | null;
   barberoNombre?: string | null;

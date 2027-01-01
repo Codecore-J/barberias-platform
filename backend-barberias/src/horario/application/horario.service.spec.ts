@@ -117,6 +117,7 @@ describe('HorarioService · mi-horario (V3 fase 5)', () => {
       horaFin: '18:00',
       horaInicioDescanso: '12:00',
       horaFinDescanso: '13:00',
+      margenPreparacionMinutos: null,
     });
     expect(semana.heredaHorarioSede).toBe(false);
   });

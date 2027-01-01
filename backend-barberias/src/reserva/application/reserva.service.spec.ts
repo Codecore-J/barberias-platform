@@ -58,6 +58,7 @@ describe('ReservaService', () => {
     barberia: { findUnique: vi.fn() },
     usuarioRol: { findFirst: vi.fn(), findMany: vi.fn() },
     antecedente: { deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    propuestaHorario: { findMany: vi.fn().mockResolvedValue([]) },
     $transaction: vi.fn(async (cb, _options) => {
       return cb(mockPrismaService);
     }),
@@ -150,6 +151,41 @@ describe('ReservaService', () => {
       expect(mockPrismaService.reserva.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ skip: 0, take: 100 }),
       );
+    });
+
+    it('marca propuestaPendiente solo en la reserva con una propuesta viva', async () => {
+      const base = {
+        estado: 'PENDIENTE',
+        fechaCita: new Date('2026-12-31T00:00:00.000Z'),
+        horaInicio: hora(11, 0),
+        totalPagar: 15000,
+        barberia: { nombre: 'Sede QA' },
+        participantes: [],
+      };
+      mockPrismaService.reserva.findMany.mockResolvedValueOnce([
+        { ...base, id: 'r-con-propuesta' },
+        { ...base, id: 'r-sin-propuesta' },
+      ]);
+      mockPrismaService.propuestaHorario.findMany.mockResolvedValueOnce([
+        { reservaId: 'r-con-propuesta' },
+      ]);
+
+      const resultado = await service.obtenerMisReservas('cliente-1');
+
+      expect(
+        mockPrismaService.propuestaHorario.findMany,
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            reservaId: { in: ['r-con-propuesta', 'r-sin-propuesta'] },
+            estado: 'PENDIENTE',
+          }),
+        }),
+      );
+      expect(resultado.map((r) => [r.id, r.propuestaPendiente])).toEqual([
+        ['r-con-propuesta', true],
+        ['r-sin-propuesta', false],
+      ]);
     });
   });
 

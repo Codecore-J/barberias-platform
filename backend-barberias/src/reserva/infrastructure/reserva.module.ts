@@ -5,6 +5,8 @@ import { CrearWalkInYCobrarService } from '../application/crear-walkin-y-cobrar.
 import { ReservaProcessor } from '../application/reserva.processor.js';
 import { ExpiracionReservaService } from '../application/expiracion-reserva.service.js';
 import { ReservaController } from './reserva.controller.js';
+import { ColaService } from '../application/cola.service.js';
+import { ColaController } from './cola.controller.js';
 // V3 · reasignación de barbero: contrato `PATCH /reservas/:id/asignar-barbero`.
 import { ReservaAsignacionController } from './reserva-asignacion.controller.js';
 import { AgendaModule } from '../../agenda/infrastructure/agenda.module.js';
@@ -36,8 +38,9 @@ import { PagoModule } from '../../pago/infrastructure/pago.module.js';
     }),
     PagoModule,
   ],
-  controllers: [ReservaController, ReservaAsignacionController],
+  controllers: [ColaController, ReservaController, ReservaAsignacionController],
   providers: [
+    ColaService,
     ReservaService,
     ReservaProcessor,
     ExpiracionReservaService,

@@ -112,6 +112,65 @@ export function proyectarTramosLibres(
   return libres;
 }
 
+/**
+ * Plan «reserva en cola y hora exacta» · inicios REALES encadenados.
+ *
+ * Ya no se ofrece una rejilla fija (9:00, 9:30, 10:00…): cada cita empieza
+ * cuando termina la anterior más el margen de preparación del barbero/sede.
+ * La duración es la real del servicio y el margen va entre citas.
+ *
+ * - Se avanza desde el inicio de la jornada (o desde «ahora» si ya pasó).
+ * - Si el bloque choca con una ocupación (reserva, bloqueo, descanso), el
+ *   cursor salta al final de esa ocupación.
+ * - Tras un hueco ofrecido, el siguiente empieza en `fin + margenPreparacion`.
+ *
+ * Todo puro: sin Prisma, sin reloj propio.
+ */
+export function proyectarIniciosEncadenados(
+  jornada: Intervalo,
+  ocupados: readonly Intervalo[],
+  duracionMinutos: number,
+  margenPreparacionMinutos: number,
+  ahora: Date,
+): Intervalo[] {
+  const duracion = duracionMinutos * 60000;
+  const margen = Math.max(0, margenPreparacionMinutos) * 60000;
+  if (!(duracion > 0)) return [];
+  if (jornada.inicio.getTime() >= jornada.fin.getTime()) return [];
+
+  const fusionados = fusionarIntervalos(ocupados);
+  const libres: Intervalo[] = [];
+  const ahoraMs = ahora.getTime();
+  // Las horas exactas se ofrecen en minutos enteros. Si el día ya empezó, el
+  // primer inicio posible deja el margen de preparación tras «ahora» para que
+  // el barbero pueda prepararse y el cliente tenga tiempo de confirmar.
+  const ahoraMinuto = Math.ceil(ahoraMs / 60000) * 60000;
+  const primerInicio =
+    ahoraMs < jornada.inicio.getTime() ? jornada.inicio.getTime() : ahoraMinuto + margen;
+  let cursor = Math.max(jornada.inicio.getTime(), primerInicio);
+  const finJornada = jornada.fin.getTime();
+
+  let guardas = 0;
+  while (cursor + duracion <= finJornada && guardas < 2000) {
+    guardas++;
+    const fin = cursor + duracion;
+    const choque = fusionados.find(
+      (ocupado) => cursor < ocupado.fin.getTime() && fin > ocupado.inicio.getTime(),
+    );
+    if (choque) {
+      const siguiente = choque.fin.getTime();
+      cursor = siguiente > cursor ? siguiente : cursor + 60000;
+      continue;
+    }
+    if (cursor > ahoraMs) {
+      libres.push({ inicio: new Date(cursor), fin: new Date(fin) });
+    }
+    cursor = fin + margen;
+  }
+
+  return libres;
+}
+
 export interface SolicitudDeAlternativas {
   jornada: Intervalo;
   ocupados: readonly Intervalo[];

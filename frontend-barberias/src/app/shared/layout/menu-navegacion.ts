@@ -112,6 +112,7 @@ export const DEFINICIONES_MENU: readonly DefinicionNav[] = [
 
   // BARBERO · Mi operación
   { grupo: 'Mi operación', ruta: '/admin/agenda', etiqueta: 'Mi agenda', icono: 'pi pi-calendar', roles: BARBERO },
+  { grupo: 'Mi operación', ruta: '/admin/propuestas-horario', etiqueta: 'Propuestas de clientes', icono: 'pi pi-inbox', roles: BARBERO },
   { grupo: 'Mi operación', ruta: '/barbero/servicios', etiqueta: 'Mis servicios', icono: 'pi pi-briefcase', roles: BARBERO },
   { grupo: 'Mi operación', ruta: '/barbero/horarios', etiqueta: 'Mis horarios', icono: 'pi pi-clock', roles: BARBERO },
   { grupo: 'Mi operación', ruta: '/barbero/antecedentes', etiqueta: 'Antecedentes', icono: 'pi pi-flag', roles: BARBERO },

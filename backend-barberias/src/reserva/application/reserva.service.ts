@@ -30,6 +30,7 @@ import {
   type MotivoRechazo,
 } from './dto/rechazar-reserva.dto.js';
 import { ReprogramarReservaDto } from './dto/reprogramar-reserva.dto.js';
+import { PropuestaHorarioExcepcionalDto } from './dto/propuesta-horario-excepcional.dto.js';
 import { AsignarBarberoDto } from './dto/asignar-barbero.dto.js';
 import {
   CancelacionEspecialDto,
@@ -70,6 +71,7 @@ import {
   horaRelojHHMM,
 } from '../../shared/time/tiempo.service.js';
 import { DisponibilidadService } from '../../agenda/application/disponibilidad.service.js';
+import { ColaService } from './cola.service.js';
 import { NotificacionService } from '../../notificacion/application/notificacion.service.js';
 import type { UsuarioAutenticado } from '../../iam/domain/jwt.interface.js';
 import {
@@ -231,6 +233,8 @@ export class ReservaService {
     // construyen el servicio sin el módulo sigan funcionando: sin bus no se
     // publica nada y el flujo de reservas no cambia.
     @Optional() private readonly eventEmitter?: EventEmitter2,
+    // Plan «reserva en cola y hora exacta»: recalcular la cola al cancelar.
+    @Optional() private readonly colaService?: ColaService,
   ) {}
 
   /**
@@ -691,7 +695,7 @@ export class ReservaService {
       );
     }
 
-    if (!esHibrido && dto.tipo !== 'GRUPAL' && (dto.serviciosIds?.length ?? 0) === 0) {
+    if (!esHibrido && dto.tipo !== 'GRUPAL' && (dto.serviciosIds?.length ?? 0) === 0 && !dto.comboId) {
       throw errorDeSolicitud(
         'SERVICIOS_REQUERIDOS',
         'Debe indicar al menos un servicio del catálogo de la sede o del catálogo de un barbero.',
@@ -867,9 +871,36 @@ export class ReservaService {
       //    E4-01: en la reserva grupal el catálogo se resuelve POR PARTICIPANTE y
       //    el bloque sale de Σ duraciones + UN margen (D42/§5.4); el `horaFin` de
       //    la petición es solo la ventana del cliente, nunca el bloque (D44).
+      let comboCargado: any = null;
+      let idsComboServicios: string[] = [];
+      if (dto.comboId) {
+        comboCargado = await tx.combo.findUnique({
+          where: { id: dto.comboId },
+          include: { comboItemsAsParent: { include: { servicio: true } } },
+        });
+        if (
+          !comboCargado ||
+          comboCargado.barberiaId !== barberiaId ||
+          comboCargado.estado !== 'ACTIVO'
+        ) {
+          throw errorDeSolicitud(
+            'COMBO_FUERA_DE_BARBERIA',
+            'El combo no existe, no pertenece a esta barbería o está inactivo.',
+          );
+        }
+        idsComboServicios = (comboCargado.comboItemsAsParent ?? [])
+          .map((i: any) => i.servicioId)
+          .filter((x: any) => !!x);
+        if (idsComboServicios.length === 0) {
+          throw errorDeSolicitud('COMBO_SIN_SERVICIOS', 'El combo no tiene servicios incluidos.');
+        }
+      }
+
       const idsSolicitados = esGrupal
         ? [...new Set(participantesGrupales.flatMap((p) => p.servicios))]
-        : (dto.serviciosIds ?? []);
+        : dto.comboId
+          ? idsComboServicios
+          : (dto.serviciosIds ?? []);
 
       const serviciosCatalogo = esHibrido
         ? []
@@ -941,12 +972,16 @@ export class ReservaService {
         ? bloqueGrupal.duracionServicios
         : esHibrido
           ? serviciosHibridos.reduce((acc, s) => acc + s.duracionMinutos, 0)
-          : serviciosCatalogo.reduce((acc, s) => acc + s.duracionEstimada, 0);
+          : dto.comboId
+            ? Number(comboCargado.duracionPropia)
+            : serviciosCatalogo.reduce((acc, s) => acc + s.duracionEstimada, 0);
       const precioTotalCatalogo = bloqueGrupal
         ? bloqueGrupal.precioTotal
         : esHibrido
           ? serviciosHibridos.reduce((acc, s) => acc + Number(s.precio), 0)
-          : serviciosCatalogo.reduce((acc, s) => acc + Number(s.precio), 0);
+          : dto.comboId
+            ? Number(comboCargado.precioEspecial)
+            : serviciosCatalogo.reduce((acc, s) => acc + Number(s.precio), 0);
       if (duracionSolicitada < duracionTotalServicios) {
         throw new BadRequestException(
           `La duración solicitada (${duracionSolicitada} min) es insuficiente para los servicios seleccionados (mínimo ${duracionTotalServicios} min)`,
@@ -980,6 +1015,7 @@ export class ReservaService {
         duracionTotal: duracionParaDisponibilidad,
         margenRequerido: margenFinal,
         barberoId: dto.barberoId ?? undefined,
+        encadenado: true,
       }, tx);
 
       // E2-04/H36: el bloque solicitado se compone como INSTANTE en la zona de la
@@ -991,7 +1027,7 @@ export class ReservaService {
       // aparte en `margen_grupal_historico`), de modo que la agenda sigue
       // ocupando `Σ + un margen` y nunca un margen por participante.
       const horaFinServicios =
-        esGrupal || esHibrido
+        esGrupal || esHibrido || !!dto.comboId
           ? new Date(inicio.getTime() + duracionTotalServicios * 60000)
           : fin;
 
@@ -1000,9 +1036,53 @@ export class ReservaService {
 
       const finConMargen = new Date(finCita.getTime() + margenFinal * 60000);
 
-      const isAvailable = disponibilidades.some(slot =>
-        inicioCita >= slot.inicio && finConMargen <= slot.fin
+      // Plan «hora exacta»: los huecos son inicios REALES encadenados y el
+      // margen de preparación ya va entre un hueco y el siguiente. El bloque
+      // pedido tiene que empezar en ese inicio y caber dentro del servicio.
+      let isAvailable = disponibilidades.some(slot =>
+        inicioCita.getTime() >= slot.inicio.getTime() &&
+        inicioCita.getTime() < slot.fin.getTime() &&
+        finCita.getTime() <= slot.fin.getTime()
       );
+
+      // Plan «hora exacta»: la rejilla encadenada se proyecta desde «ahora» y
+      // cambia de minuto a minuto, así que la hora elegida puede no estar en la
+      // proyección del instante de confirmar aunque el bloque siga libre. Se
+      // valida contra la agenda real (sin solapes y antes del cierre).
+      if (
+        !isAvailable &&
+        typeof this.disponibilidadService.estaBloqueExactoLibre === 'function'
+      ) {
+        isAvailable = await this.disponibilidadService.estaBloqueExactoLibre(
+          {
+            barberiaId,
+            fecha,
+            inicio: inicioCita,
+            fin: finCita,
+            barberoId: dto.barberoId ?? undefined,
+            margenCierreMinutos: margenFinal,
+          },
+          tx,
+        );
+      }
+
+      // Walk-In: el staff teclea la hora real de llegada (p. ej. 15:15), que no
+      // tiene por qué caer en la rejilla de 30 minutos de la disponibilidad.
+      // Si el bloque exacto cabe en la jornada y no solapa nada, se acepta.
+      // La comprobación es la misma fuente de datos y usa el reloj del servidor.
+      if (
+        !isAvailable &&
+        opciones.operadorDeSede &&
+        typeof this.disponibilidadService.estaBloqueLibre === 'function'
+      ) {
+        isAvailable = await this.disponibilidadService.estaBloqueLibre({
+          barberiaId,
+          fecha,
+          inicio: inicioCita,
+          fin: finConMargen,
+          barberoId: dto.barberoId ?? undefined,
+        }, tx);
+      }
 
       if (!isAvailable) {
         // D40/§6: el conflicto de agenda es un error de negocio y viaja con su
@@ -1387,6 +1467,72 @@ export class ReservaService {
     }
   }
 
+  /**
+   * Avisa a los ADMIN_BARBERIA de la sede y al barbero asignado de que acaba
+   * de entrar una propuesta de cita excepcional. Best-effort.
+   */
+  private async avisarPropuestaExcepcional(
+    propuestaId: string,
+    barberiaId: string,
+    creadorId: string,
+  ): Promise<void> {
+    if (!this.notificacionService) return;
+    try {
+      const propuesta = await this.prisma.propuestaHorario.findUnique({
+        where: { id: propuestaId },
+        include: { reserva: { select: { barberoId: true } } },
+      });
+      if (!propuesta) return;
+
+      const [cliente, admins] = await Promise.all([
+        this.prisma.usuario.findUnique({
+          where: { id: creadorId },
+          select: { nombreCompleto: true },
+        }),
+        this.prisma.usuarioRol.findMany({
+          where: {
+            barberiaId,
+            estado: 'ACTIVO',
+            rol: { nombre: ROL_ADMIN_BARBERIA },
+          },
+          select: { usuarioId: true },
+          distinct: ['usuarioId'],
+        }),
+      ]);
+
+      const destinatarios = new Set<string>(admins.map((a) => a.usuarioId));
+      const payload = (propuesta.payload as any) ?? {};
+      const barberoId = propuesta.reserva?.barberoId ?? payload.barberoId ?? null;
+      if (barberoId) destinatarios.add(barberoId);
+      if (destinatarios.size === 0) return;
+
+      const nombreCliente = cliente?.nombreCompleto?.trim() || 'Un cliente';
+      const contenido = `Nueva propuesta de cita de ${nombreCliente} para el ${this.fechaISO(
+        propuesta.fechaCita,
+      )} a las ${this.horaHHMM(propuesta.horaInicio)}.`;
+
+      for (const usuarioId of destinatarios) {
+        this.notificacionService
+          .enviarNotificacion({
+            usuarioId,
+            tipo: 'PROPUESTA_CITA',
+            contenido,
+          })
+          .catch((err: Error) =>
+            this.logger.warn(
+              `No se pudo avisar de la propuesta ${propuestaId} a ${usuarioId}: ${err.message}`,
+            ),
+          );
+      }
+    } catch (error) {
+      this.logger.warn(
+        `No se pudo preparar el aviso de la propuesta ${propuestaId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
+
   async obtenerDetalleReserva(barberiaId: string, reservaId: string, user: UsuarioAutenticado) {
     const reserva = await this.prisma.reserva.findFirst({
       where: { id: reservaId, barberiaId },
@@ -1562,7 +1708,7 @@ export class ReservaService {
         },
       });
 
-      // Punto 5.1A: Eliminar físicamente cualquier nota temporal asociada a la cita cancelada/no-presentada.      // Las notas temporales (compartido: false) se destruyen cuando la reserva llega a NO_PRESENTADO.      // Fase 3 · con `tx`, no `this.prisma`: fuera de la transacción este DELETE
+      // Punto 5.1A: Eliminar físicamente cualquier nota temporal asociada a la cita cancelada/no-presentada.      // Las notas temporales (compartido: false) se destruyen cuando la reserva llega a NO_PRESENTADO.      // Fase 3 · con `tx`, no `this.prisma`: fuera de la transacción este DELETE
       // se confirmaba solo, así que un rollback posterior devolvía la reserva a
       // CONFIRMADA con las notas temporales ya destruidas.
       await tx.antecedente.deleteMany({
@@ -1724,6 +1870,16 @@ export class ReservaService {
       return {
         id: r.id,
         estado: r.estado,
+        modalidad: r.modalidad ?? 'HORA_EXACTA',
+        ordenCola: r.ordenCola ?? null,
+        atencionIniciadaAt: r.atencionIniciadaAt?.toISOString?.() ?? null,
+        atencionTerminadaAt: r.atencionTerminadaAt?.toISOString?.() ?? null,
+        margenGrupalHistorico: r.margenGrupalHistorico ?? 0,
+        duracionMinutos:
+          r.horaFin instanceof Date && r.horaInicio instanceof Date
+            ? Math.max(0, Math.round((r.horaFin.getTime() - r.horaInicio.getTime()) / 60000))
+            : 0,
+        horaFin: r.horaFin instanceof Date ? horaRelojHHMM(r.horaFin) : null,
         fechaHoraInicio: `${fechaPart}T${horaPart}:00`,
         precioTotalHist: Number(r.totalPagar),
         esWalkIn: Boolean(nombreInvitado),
@@ -1805,6 +1961,22 @@ export class ReservaService {
       take,
     });
 
+    // 30 dic 2026 · «Mis citas» necesita saber si la reserva ya tiene una
+    // propuesta viva: la reserva sigue PENDIENTE/CONFIRMADA, pero ofrecer otra
+    // vez "Proponer cambio" llevaba a un 409 PROPUESTA_PENDIENTE.
+    const propuestasVivas =
+      reservas.length === 0
+        ? []
+        : await this.prisma.propuestaHorario.findMany({
+            where: {
+              reservaId: { in: reservas.map((r) => r.id) },
+              estado: ESTADOS_PROPUESTA.PENDIENTE,
+              expiraAt: { gt: this.tiempo.ahora() },
+            },
+            select: { reservaId: true },
+          });
+    const conPropuesta = new Set(propuestasVivas.map((p) => p.reservaId));
+
     return reservas.map((r) => {
       const fechaPart = r.fechaCita instanceof Date ? fechaCalendarioISO(r.fechaCita) : '';
       const horaPart = r.horaInicio instanceof Date ? horaRelojHHMM(r.horaInicio) : '00:00';
@@ -1812,6 +1984,9 @@ export class ReservaService {
       return {
         id: r.id,
         estado: r.estado,
+        modalidad: r.modalidad ?? 'HORA_EXACTA',
+        ordenCola: r.ordenCola ?? null,
+        propuestaPendiente: conPropuesta.has(r.id),
         fechaHoraInicio: `${fechaPart}T${horaPart}:00`,
         precioTotalHist: Number(r.totalPagar),
         barberiaNombre: r.barberia?.nombre || 'Barbería',
@@ -2623,6 +2798,25 @@ export class ReservaService {
       await this.avisarHuecoLiberado(barberiaId, bloqueLiberado, reservaId);
     }
 
+    // Plan «reserva en cola y hora exacta»: si se libera una cita (en cola o de
+    // hora exacta), la cola del barbero se recalcula y se avisa a los clientes
+    // cuya hora estimada cambió. Las citas de hora exacta no se mueven.
+    if (reserva.barberoId && this.colaService) {
+      try {
+        await this.colaService.recalcularCola(
+          barberiaId,
+          reserva.barberoId,
+          fechaCalendarioISO(reserva.fechaCita),
+        );
+      } catch (error) {
+        this.logger.warn(
+          `No se pudo recalcular la cola tras cancelar ${reservaId}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
+    }
+
     const destinatario = esStaff ? reserva.clienteId : user.id;
     if (this.notificacionService && destinatario) {
       const contenido = esStaff
@@ -2864,6 +3058,187 @@ export class ReservaService {
     });
   }
 
+  async proponerHorarioExcepcionalExistente(
+    barberiaId: string,
+    reservaId: string,
+    dto: PropuestaHorarioExcepcionalDto,
+    user: UsuarioAutenticado,
+  ) {
+    // import type at runtime not needed; DTO imported
+    const creada = await withSerializableTransaction(this.prisma, async (tx) => {
+      await this.bloquearSedeParaEscritura(tx, barberiaId);
+
+      const actual = await tx.reserva.findFirst({ where: { id: reservaId, barberiaId } });
+      if (!actual) throw new NotFoundException('Reserva no encontrada');
+      if (actual.clienteId !== user.id) {
+        throw errorDePermiso('RESERVA_AJENA', 'Solo puedes proponer un horario para tus propias reservas.');
+      }
+      if (!ESTADOS_REPROGRAMABLES.includes(actual.estado as any)) {
+        throw errorDeConflicto('ESTADO_INVALIDO', `Solo se puede proponer un horario para una reserva vigente (estado actual: ${actual.estado}).`);
+      }
+
+      const viva = await tx.propuestaHorario.findFirst({
+        where: { reservaId, estado: ESTADOS_PROPUESTA.PENDIENTE, expiraAt: { gt: this.tiempo.ahora() } },
+      });
+      if (viva) {
+        throw errorDeConflicto('PROPUESTA_PENDIENTE', 'Ya tienes una propuesta de horario esperando respuesta.');
+      }
+
+      const { inicio, fin } = validateTimeRange(dto.horaInicio, dto.horaFin);
+      const fecha = this.tiempo.fechaDeCalendario(dto.fecha);
+      const duracionSolicitada = (fin.getTime() - inicio.getTime()) / 60000;
+
+      const serviciosCongelados = await tx.participanteServicio.findMany({
+        where: { participante: { reservaId: actual.id } },
+        select: { duracionHistorica: true },
+      });
+      const duracionMinima = serviciosCongelados.reduce((acc: number, s: any) => acc + s.duracionHistorica, 0);
+      if (duracionSolicitada < duracionMinima) {
+        throw new BadRequestException(`La duración solicitada (${duracionSolicitada} min) es insuficiente para los servicios de la reserva (mínimo ${duracionMinima} min)`);
+      }
+
+      const tz = await this.zonaDeSede(barberiaId, tx);
+      const inicioCita = this.tiempo.aInstante(dto.fecha, dto.horaInicio, tz);
+      if (inicioCita.getTime() < this.tiempo.ahora().getTime()) {
+        throw reglaDeNegocio('HORARIO_PASADO', 'No se puede proponer un horario que ya pasó.');
+      }
+
+      this.exigirHorizonteDeSede(dto.fecha, (await tx.configuracionBarberia.findUnique({ where: { barberiaId } }))?.horizonteReservaDias, tz, 'agendar');
+
+      const expiraAt = new Date(this.tiempo.ahora().getTime() + VENTANA_PROPUESTA_HORARIO_MIN * 60000);
+      const creada = await tx.propuestaHorario.create({
+        data: {
+          barberiaId,
+          reservaId,
+          fechaCita: this.tiempo.fechaDeCalendario(dto.fecha),
+          horaInicio: inicio,
+          horaFin: fin,
+          tipo: TIPOS_PROPUESTA.EXCEPCIONAL,
+          estado: ESTADOS_PROPUESTA.PENDIENTE,
+          expiraAt,
+          creadoPor: user.id,
+          nota: dto.nota?.trim() || null,
+        },
+      });
+
+      await this.auditoriaService.registrarEvento(
+        { usuarioId: user.id, accion: 'RESERVA_PROPUESTA_HORARIO_EXCEPCIONAL', entidad: 'Reserva', entidadId: reservaId, contexto: { barberiaId, propuestaId: creada.id, excepcional: true } },
+        tx,
+      );
+
+      return creada;
+    });
+    if (this.notificacionService) {
+      void this.avisarPropuestaExcepcional(creada.id, barberiaId, user.id);
+    }
+    return creada;
+  }
+
+  async proponerHorarioExcepcionalNuevo(
+    barberiaId: string,
+    dto: PropuestaHorarioExcepcionalDto,
+    user: UsuarioAutenticado,
+  ) {
+    const creada = await withSerializableTransaction(this.prisma, async (tx) => {
+      await this.bloquearSedeParaEscritura(tx, barberiaId);
+
+      await exigirSedeActiva(tx, barberiaId);
+      const config = await tx.configuracionBarberia.findUnique({ where: { barberiaId } });
+      if (!config) throw new NotFoundException('Configuración de barbería no encontrada');
+      if (!config.nuevasReservasActivas) throw reglaDeNegocio('RESERVAS_PAUSADAS', 'La barbería no está aceptando nuevas reservas actualmente.');
+
+      const esGrupal = false;
+      const esHibrido = (dto.serviciosBarberoIds?.length ?? 0) > 0;
+      if (esHibrido && (dto.serviciosIds?.length ?? 0) > 0) {
+        throw errorDeSolicitud('CATALOGO_AMBIGUO', 'Una reserva no puede mezclar servicios del catálogo de la sede con servicios propios de un barbero.');
+      }
+      if (!esHibrido && !dto.comboId && (dto.serviciosIds?.length ?? 0) === 0) {
+        throw errorDeSolicitud('SERVICIOS_REQUERIDOS', 'Debe indicar al menos un servicio del catálogo de la sede o del catálogo de un barbero.');
+      }
+      if (esHibrido && !dto.barberoId) {
+        throw errorDeSolicitud('BARBERO_REQUERIDO', 'Los servicios propios pertenecen a un barbero: hay que indicar cuál los realiza.');
+      }
+
+      // vinculo cliente
+      const vinculo = await tx.clienteBarberia.findUnique({ where: { uk_cliente_barberia: { usuarioId: user.id, barberiaId } } });
+      if (!vinculo) throw errorDePermiso('NO_VINCULADO', 'No estás vinculado a esta barbería.');
+      if (vinculo.estaRestringido) throw errorDePermiso('CLIENTE_RESTRINGIDO', vinculo.motivoRestriccion ?? 'Superaste el límite de inasistencias en esta barbería.');
+
+      const tz = await this.zonaDeSede(barberiaId, tx);
+      this.exigirHorizonteDeSede(dto.fecha, config.horizonteReservaDias, tz, 'reservar');
+
+      const { inicio, fin } = validateTimeRange(dto.horaInicio, dto.horaFin);
+      const duracionSolicitada = (fin.getTime() - inicio.getTime()) / 60000;
+      const inicioCita = this.tiempo.aInstante(dto.fecha, dto.horaInicio, tz);
+      if (inicioCita.getTime() < this.tiempo.ahora().getTime()) {
+        throw reglaDeNegocio('HORARIO_PASADO', 'No se puede proponer un horario que ya pasó.');
+      }
+
+      // validate services exist (basic)
+      if (dto.comboId) {
+        const combo = await tx.combo.findUnique({ where: { id: dto.comboId }, include: { comboItemsAsParent: true } });
+        if (!combo || combo.barberiaId !== barberiaId || combo.estado !== 'ACTIVO') {
+          throw errorDeSolicitud('COMBO_FUERA_DE_BARBERIA', 'El combo no existe, no pertenece a esta barbería o está inactivo.');
+        }
+      }
+      if (!esHibrido && !dto.comboId && (dto.serviciosIds?.length ?? 0) > 0) {
+        const count = await tx.servicio.count({ where: { id: { in: dto.serviciosIds }, barberiaId, estado: 'ACTIVO' } });
+        if (count !== dto.serviciosIds!.length) {
+          throw errorDeSolicitud('SERVICIO_FUERA_DE_BARBERIA', 'Uno o más servicios seleccionados no existen, no pertenecen a esta barbería o están inactivos.');
+        }
+      }
+      if (esHibrido && (dto.serviciosBarberoIds?.length ?? 0) > 0) {
+        const count = await tx.servicioBarbero.count({ where: { id: { in: dto.serviciosBarberoIds }, barberoId: dto.barberoId as string, barberiaId, activo: true } });
+        if (count !== dto.serviciosBarberoIds!.length) {
+          throw errorDeSolicitud('SERVICIO_FUERA_DE_BARBERIA', 'Uno o más servicios del barbero no existen, no pertenecen a su catálogo en esta sede o están inactivos.');
+        }
+      }
+
+      // no pending exceptional proposal by same client
+      const viva = await tx.propuestaHorario.findFirst({
+        where: { barberiaId, creadoPor: user.id, tipo: TIPOS_PROPUESTA.EXCEPCIONAL, reservaId: null, estado: ESTADOS_PROPUESTA.PENDIENTE, expiraAt: { gt: this.tiempo.ahora() } },
+      });
+      if (viva) {
+        throw errorDeConflicto('PROPUESTA_PENDIENTE', 'Ya tienes una propuesta de horario esperando respuesta.');
+      }
+
+      const expiraAt = new Date(this.tiempo.ahora().getTime() + VENTANA_PROPUESTA_HORARIO_MIN * 60000);
+      const creada = await tx.propuestaHorario.create({
+        data: {
+          barberiaId,
+          reservaId: null,
+          fechaCita: this.tiempo.fechaDeCalendario(dto.fecha),
+          horaInicio: inicio,
+          horaFin: fin,
+          tipo: TIPOS_PROPUESTA.EXCEPCIONAL,
+          estado: ESTADOS_PROPUESTA.PENDIENTE,
+          expiraAt,
+          creadoPor: user.id,
+          nota: dto.nota?.trim() || null,
+          payload: {
+            serviciosIds: dto.serviciosIds ?? [],
+            serviciosBarberoIds: dto.serviciosBarberoIds ?? [],
+            comboId: dto.comboId ?? null,
+            barberoId: dto.barberoId ?? null,
+            nombreInvitado: dto.nombreInvitado ?? null,
+            duracionSolicitada,
+          },
+        },
+      });
+
+      await this.auditoriaService.registrarEvento(
+        { usuarioId: user.id, accion: 'RESERVA_PROPUESTA_HORARIO_EXCEPCIONAL_NUEVA', entidad: 'PropuestaHorario', entidadId: creada.id, contexto: { barberiaId, excepcional: true, nueva: true } },
+        tx,
+      );
+
+      return creada;
+    });
+    if (this.notificacionService) {
+      void this.avisarPropuestaExcepcional(creada.id, barberiaId, user.id);
+    }
+    return creada;
+  }
+
   /**
    * E3-08/D18 · la sede acepta la propuesta de horario: mueve la cita y marca la
    * propuesta `ACEPTADA`, todo bajo el lock de la sede.
@@ -2994,6 +3369,269 @@ export class ReservaService {
     return reserva;
   }
 
+  async aceptarPropuestaExcepcional(
+    barberiaId: string,
+    propuestaId: string,
+    user: UsuarioAutenticado,
+  ) {
+    const resultado = await withSerializableTransaction(this.prisma, async (tx) => {
+      await this.bloquearSedeParaEscritura(tx, barberiaId);
+
+      const propuesta = await tx.propuestaHorario.findFirst({ where: { id: propuestaId } });
+      if (!propuesta) throw new NotFoundException('Propuesta no encontrada');
+
+      const esDeEstaSede =
+        propuesta.barberiaId === barberiaId ||
+        (propuesta.reservaId
+          ? (await tx.reserva.findFirst({ where: { id: propuesta.reservaId, barberiaId } })) !== null
+          : false);
+      if (!esDeEstaSede) throw new NotFoundException('Propuesta no encontrada');
+
+      if (propuesta.estado !== ESTADOS_PROPUESTA.PENDIENTE) {
+        throw errorDeConflicto('ESTADO_INVALIDO', 'La propuesta ya fue resuelta.');
+      }
+      if (propuesta.expiraAt && propuesta.expiraAt.getTime() <= this.tiempo.ahora().getTime()) {
+        await tx.propuestaHorario.update({ where: { id: propuesta.id }, data: { estado: ESTADOS_PROPUESTA.EXPIRADA } });
+        throw errorDeConflicto('PROPUESTA_EXPIRADA', 'La propuesta de horario venció.');
+      }
+
+      const tz = await this.zonaDeSede(barberiaId, tx);
+      const config = await tx.configuracionBarberia.findUnique({ where: { barberiaId } });
+      if (!config) throw new NotFoundException('Configuración de barbería no encontrada');
+
+      const fechaIso = this.fechaISO(propuesta.fechaCita);
+      const inicioCita = this.tiempo.aInstante(fechaIso, this.horaHHMM(propuesta.horaInicio), tz);
+      const finCita = this.tiempo.aInstante(fechaIso, this.horaHHMM(propuesta.horaFin), tz);
+
+      let margenFinal = config.margenGrupalMinutos ?? 10;
+      let barberoId: string | null = null;
+      let reservaActual: any = null;
+
+      if (propuesta.reservaId) {
+        reservaActual = await tx.reserva.findFirst({ where: { id: propuesta.reservaId, barberiaId } });
+        if (!reservaActual) throw new NotFoundException('Reserva no encontrada');
+        margenFinal = reservaActual.margenGrupalHistorico ?? margenFinal;
+        barberoId = reservaActual.barberoId;
+      } else {
+        const payload = (propuesta.payload as any) ?? {};
+        barberoId = payload.barberoId ?? null;
+      }
+
+      const finConMargen = new Date(finCita.getTime() + margenFinal * 60000);
+      const bloqueLibre = await this.disponibilidadService.estaBloqueLibre(
+        {
+          barberiaId,
+          fecha: propuesta.fechaCita,
+          inicio: inicioCita,
+          fin: finConMargen,
+          barberoId: barberoId ?? undefined,
+          excluirReservaId: propuesta.reservaId ?? undefined,
+        },
+        tx,
+      );
+      if (!bloqueLibre) {
+        throw errorDeConflicto(
+          'CONFLICTO_HORARIO',
+          'El horario propuesto ya no está disponible: otra reserva, un bloqueo o el cierre de la sede ocupan ese hueco.',
+        );
+      }
+
+      let reservaCreadaOMovida: any = null;
+
+      if (propuesta.reservaId && reservaActual) {
+        reservaCreadaOMovida = await tx.reserva.update({
+          where: { id: propuesta.reservaId },
+          data: {
+            fechaCita: propuesta.fechaCita,
+            horaInicio: propuesta.horaInicio,
+            horaFin: propuesta.horaFin,
+          },
+        });
+      } else {
+        // crear cita nueva desde payload
+        const payload = (propuesta.payload as any) ?? {};
+        const serviciosIds = payload.serviciosIds ?? [];
+        const serviciosBarberoIds = payload.serviciosBarberoIds ?? [];
+        const comboId = payload.comboId ?? null;
+        const esHibrido = serviciosBarberoIds.length > 0;
+
+        let duracionTotalServicios = (finCita.getTime() - inicioCita.getTime()) / 60000;
+        let precioTotalCatalogo = 0;
+        let idsSolicitados: string[] = [];
+
+        if (comboId) {
+          const combo = await tx.combo.findUnique({ where: { id: comboId }, include: { comboItemsAsParent: { include: { servicio: true } } } });
+          if (!combo || combo.barberiaId !== barberiaId || combo.estado !== 'ACTIVO') {
+            throw errorDeSolicitud('COMBO_FUERA_DE_BARBERIA', 'El combo no existe, no pertenece a esta barbería o está inactivo.');
+          }
+          idsSolicitados = (combo.comboItemsAsParent ?? []).map((i: any) => i.servicioId).filter(Boolean);
+          duracionTotalServicios = Number(combo.duracionPropia);
+          precioTotalCatalogo = Number(combo.precioEspecial);
+        } else if (esHibrido) {
+          const serviciosHibridos = await tx.servicioBarbero.findMany({ where: { id: { in: serviciosBarberoIds }, barberoId: barberoId as string, barberiaId, activo: true } });
+          if (serviciosHibridos.length !== serviciosBarberoIds.length) {
+            throw errorDeSolicitud('SERVICIO_FUERA_DE_BARBERIA', 'Uno o más servicios del barbero no existen, no pertenecen a su catálogo en esta sede o están inactivos.');
+          }
+          duracionTotalServicios = serviciosHibridos.reduce((acc: number, s: any) => acc + s.duracionMinutos, 0);
+          precioTotalCatalogo = serviciosHibridos.reduce((acc: number, s: any) => acc + Number(s.precio), 0);
+        } else {
+          const serviciosCatalogo = await tx.servicio.findMany({ where: { id: { in: serviciosIds }, barberiaId, estado: 'ACTIVO' } });
+          if (serviciosCatalogo.length !== serviciosIds.length) {
+            throw errorDeSolicitud('SERVICIO_FUERA_DE_BARBERIA', 'Uno o más servicios seleccionados no existen, no pertenecen a esta barbería o están inactivos.');
+          }
+          duracionTotalServicios = serviciosCatalogo.reduce((acc: number, s: any) => acc + s.duracionEstimada, 0);
+          precioTotalCatalogo = serviciosCatalogo.reduce((acc: number, s: any) => acc + Number(s.precio), 0);
+          idsSolicitados = serviciosIds;
+        }
+
+        const reserva = await tx.reserva.create({
+          data: {
+            barberiaId,
+            clienteId: propuesta.creadoPor,
+            barberoId,
+            tipoReserva: 'INDIVIDUAL',
+            fechaCita: propuesta.fechaCita,
+            horaInicio: propuesta.horaInicio,
+            horaFin: propuesta.horaFin,
+            margenGrupalHistorico: margenFinal,
+            totalPagar: precioTotalCatalogo,
+            estado: ESTADOS.CONFIRMADA,
+            modoConfirmacion: 'AUTOMATICA',
+            expiraAt: null,
+          },
+        });
+
+        if (comboId) {
+          // participantes desde combo items: need service names; create one participant per? Keep simple: one participant with services
+        }
+
+        // create participants for catalog services
+        if (!comboId) {
+          const ids = esHibrido ? serviciosBarberoIds : serviciosIds;
+          // create a single participant for simplicity
+          const participante = await tx.participanteReserva.create({ data: { reservaId: reserva.id, esAdultoResponsable: true, nombreParticipante: 'Cliente' } });
+          if (esHibrido) {
+            const serviciosHibridos = await tx.servicioBarbero.findMany({ where: { id: { in: serviciosBarberoIds }, barberoId: barberoId as string, barberiaId, activo: true } });
+            await tx.participanteServicio.createMany({ data: serviciosHibridos.map((s: any) => ({ participanteId: participante.id, servicioBarberoId: s.id, precioHistorico: Number(s.precio), duracionHistorica: s.duracionMinutos, margenHistorico: 0 })) });
+          } else {
+            const serviciosCatalogo = await tx.servicio.findMany({ where: { id: { in: serviciosIds }, barberiaId, estado: 'ACTIVO' } });
+            await tx.participanteServicio.createMany({ data: serviciosCatalogo.map((s: any) => ({ participanteId: participante.id, servicioId: s.id, precioHistorico: Number(s.precio), duracionHistorica: s.duracionEstimada, margenHistorico: 0 })) });
+          }
+        } else {
+          const combo = await tx.combo.findUnique({ where: { id: comboId }, include: { comboItemsAsParent: { include: { servicio: true } } } });
+          const participante = await tx.participanteReserva.create({ data: { reservaId: reserva.id, esAdultoResponsable: true, nombreParticipante: 'Cliente' } });
+          const items = combo?.comboItemsAsParent ?? [];
+          await tx.participanteServicio.createMany({ data: items.map((i: any) => ({ participanteId: participante.id, servicioId: i.servicioId, precioHistorico: Number(i.servicio?.precio ?? 0), duracionHistorica: i.servicio?.duracionEstimada ?? 0, margenHistorico: 0 })) });
+        }
+
+        reservaCreadaOMovida = reserva;
+      }
+
+      await tx.propuestaHorario.update({ where: { id: propuesta.id }, data: { estado: ESTADOS_PROPUESTA.ACEPTADA } });
+
+      await this.auditoriaService.registrarEvento(
+        { usuarioId: user.id, accion: 'RESERVA_PROPUESTA_EXCEPCIONAL_ACEPTADA', entidad: 'Reserva', entidadId: reservaCreadaOMovida?.id ?? propuesta.reservaId ?? propuesta.id, contexto: { barberiaId, propuestaId: propuesta.id, excepcional: true } },
+        tx,
+      );
+
+      return { ok: true, reservaId: reservaCreadaOMovida?.id ?? propuesta.reservaId, creadorId: propuesta.creadoPor, fechaCita: propuesta.fechaCita, horaInicio: propuesta.horaInicio };
+    });
+
+    if (this.notificacionService && resultado.creadorId) {
+      this.notificacionService
+        .enviarNotificacion({
+          usuarioId: resultado.creadorId,
+          tipo: 'RESERVA_CONFIRMADA',
+          contenido: `Tu propuesta de cita para el ${this.fechaISO(resultado.fechaCita)} a las ${this.horaHHMM(resultado.horaInicio)} fue aceptada y la cita quedó confirmada.`,
+        })
+        .catch((err) =>
+          this.logger.warn(`No se pudo notificar la aceptación de la propuesta: ${err.message}`),
+        );
+    }
+
+    return { ok: resultado.ok, reservaId: resultado.reservaId };
+  }
+
+  async rechazarPropuestaExcepcional(barberiaId: string, propuestaId: string, user: UsuarioAutenticado) {
+    const resultado = await withSerializableTransaction(this.prisma, async (tx) => {
+      await this.bloquearSedeParaEscritura(tx, barberiaId);
+      const propuesta = await tx.propuestaHorario.findFirst({ where: { id: propuestaId } });
+      if (!propuesta) throw new NotFoundException('Propuesta no encontrada');
+      const esDeEstaSede = propuesta.barberiaId === barberiaId || (propuesta.reservaId ? (await tx.reserva.findFirst({ where: { id: propuesta.reservaId, barberiaId } })) !== null : false);
+      if (!esDeEstaSede) throw new NotFoundException('Propuesta no encontrada');
+      if (propuesta.estado !== ESTADOS_PROPUESTA.PENDIENTE) {
+        throw errorDeConflicto('ESTADO_INVALIDO', 'La propuesta ya fue resuelta.');
+      }
+      await tx.propuestaHorario.update({ where: { id: propuesta.id }, data: { estado: ESTADOS_PROPUESTA.RECHAZADA } });
+      await this.auditoriaService.registrarEvento(
+        { usuarioId: user.id, accion: 'RESERVA_PROPUESTA_EXCEPCIONAL_RECHAZADA', entidad: 'PropuestaHorario', entidadId: propuesta.id, contexto: { barberiaId, excepcional: true } },
+        tx,
+      );
+      return { ok: true, creadorId: propuesta.creadoPor, fechaCita: propuesta.fechaCita, horaInicio: propuesta.horaInicio };
+    });
+
+    if (this.notificacionService && resultado.creadorId) {
+      this.notificacionService
+        .enviarNotificacion({
+          usuarioId: resultado.creadorId,
+          tipo: 'RESERVA_RECHAZADA',
+          contenido: `Tu propuesta de cita para el ${this.fechaISO(resultado.fechaCita)} a las ${this.horaHHMM(resultado.horaInicio)} fue rechazada.`,
+        })
+        .catch((err) =>
+          this.logger.warn(`No se pudo notificar el rechazo de la propuesta: ${err.message}`),
+        );
+    }
+
+    return { ok: resultado.ok };
+  }
+
+  async retirarPropuestaExcepcional(barberiaId: string, propuestaId: string, user: UsuarioAutenticado) {
+    const propuesta = await this.prisma.propuestaHorario.findFirst({ where: { id: propuestaId } });
+    if (!propuesta || propuesta.creadoPor !== user.id) throw new NotFoundException('Propuesta no encontrada');
+    if (propuesta.estado !== ESTADOS_PROPUESTA.PENDIENTE) throw errorDeConflicto('ESTADO_INVALIDO', 'La propuesta ya fue resuelta.');
+    // barberia check
+    if (propuesta.barberiaId && propuesta.barberiaId !== barberiaId) throw new NotFoundException('Propuesta no encontrada');
+    if (!propuesta.barberiaId && propuesta.reservaId) {
+      const r = await this.prisma.reserva.findFirst({ where: { id: propuesta.reservaId, barberiaId } });
+      if (!r) throw new NotFoundException('Propuesta no encontrada');
+    }
+    await this.prisma.propuestaHorario.update({ where: { id: propuesta.id }, data: { estado: ESTADOS_PROPUESTA.RECHAZADA } });
+    return { ok: true };
+  }
+
+  private async haySolapeEnAgenda(
+    tx: any,
+    barberiaId: string,
+    fecha: Date,
+    inicioNuevo: Date,
+    finNuevoConMargen: Date,
+    barberoId: string | null,
+    excluirReservaId?: string,
+  ): Promise<boolean> {
+    const terminales = [ESTADOS.RECHAZADA, ESTADOS.EXPIRADA, ESTADOS.NO_PRESENTADO, ESTADOS.CANCELADA, ESTADOS.COMPLETADA];
+    const reservas = await tx.reserva.findMany({ where: { barberiaId, fechaCita: fecha, estado: { notIn: terminales } } });
+    for (const r of reservas) {
+      if (excluirReservaId && r.id === excluirReservaId) continue;
+      if (barberoId && r.barberoId && r.barberoId !== barberoId) continue;
+      if (barberoId && !r.barberoId) {
+        // sede-level reservation occupies sede; still conflict for same barbero? If no barbero assigned, it blocks all? Keep conflict to be safe.
+      }
+      const rInicio = this.tiempo.aInstante(this.fechaISO(r.fechaCita), this.horaHHMM(r.horaInicio), await this.zonaDeSede(barberiaId, tx));
+      const rFinBase = this.tiempo.aInstante(this.fechaISO(r.fechaCita), this.horaHHMM(r.horaFin), await this.zonaDeSede(barberiaId, tx));
+      const rFin = new Date(rFinBase.getTime() + (r.margenGrupalHistorico ?? 10) * 60000);
+      if (inicioNuevo < rFin && finNuevoConMargen > rInicio) return true;
+    }
+    // bloqueos
+    const bloqueos = await tx.bloqueosAgenda.findMany({ where: { barberiaId, fecha } });
+    for (const b of bloqueos) {
+      if (barberoId && b.barberoId && b.barberoId !== barberoId) continue;
+      const bInicio = this.tiempo.aInstante(this.fechaISO(b.fecha), this.horaHHMM(b.horaInicio), await this.zonaDeSede(barberiaId, tx));
+      const bFin = this.tiempo.aInstante(this.fechaISO(b.fecha), this.horaHHMM(b.horaFin), await this.zonaDeSede(barberiaId, tx));
+      if (inicioNuevo < bFin && finNuevoConMargen > bInicio) return true;
+    }
+    return false;
+  }
+
   /**
    * E3-08/D18 · la sede rechaza la propuesta de horario. No mueve la cita ni
    * cambia el estado de la reserva: solo cierra la propuesta.
@@ -3077,7 +3715,7 @@ export class ReservaService {
     const propuestas = await this.prisma.propuestaHorario.findMany({
       where: {
         estado: ESTADOS_PROPUESTA.PENDIENTE,
-        reserva: { is: { barberiaId } },
+        OR: [{ reserva: { is: { barberiaId } } }, { barberiaId }],
       },
       include: {
         creador: {
@@ -3096,6 +3734,7 @@ export class ReservaService {
             barbero: {
               select: { id: true, nombreCompleto: true },
             },
+            totalPagar: true,
           },
         },
       },
@@ -3104,48 +3743,127 @@ export class ReservaService {
 
     const ahora = this.tiempo.ahora().getTime();
 
-    return propuestas.map((p) => {
-      const expirada = !!p.expiraAt && p.expiraAt.getTime() <= ahora;
+    const esSoloBarbero =
+      rolesEnBarberia.some((r) => r.nombre === ROL_BARBERO) &&
+      !rolesEnBarberia.some(
+        (r) => r.nombre === ROL_ADMIN_BARBERIA || r.nombre === ROL_ADMINISTRADOR,
+      );
 
-      return {
-        id: p.id,
-        reservaId: p.reservaId,
-        tipo: p.tipo,
-        estado: p.estado,
-        motivo: MOTIVO_PROPUESTA[p.tipo] ?? 'Cambio de horario propuesto por el cliente',
-        fechaPropuesta: fechaCalendarioISO(p.fechaCita),
-        horaInicioPropuesta: horaRelojHHMM(p.horaInicio),
-        horaFinPropuesta: horaRelojHHMM(p.horaFin),
-        expiraAt: p.expiraAt ? p.expiraAt.toISOString() : null,
-        expirada,
-        creadoAt: p.creadoAt ? p.creadoAt.toISOString() : null,
-        solicitante: {
-          id: p.creador.id,
-          nombre: p.creador.nombreCompleto,
-        },
-        reserva: {
-          id: p.reserva.id,
-          estado: p.reserva.estado,
-          fechaActual: fechaCalendarioISO(p.reserva.fechaCita),
-          horaInicioActual: horaRelojHHMM(p.reserva.horaInicio),
-          horaFinActual: horaRelojHHMM(p.reserva.horaFin),
-          cliente: p.reserva.cliente
-            ? {
-                id: p.reserva.cliente.id,
-                nombre: p.reserva.cliente.nombreCompleto,
-                correo: p.reserva.cliente.correo,
-                telefono: p.reserva.cliente.telefono,
+    const propuestasVisibles = esSoloBarbero
+      ? propuestas.filter((p) => {
+          if (p.reserva) return p.reserva.barbero?.id === user.id;
+          const payload = (p.payload as any) ?? {};
+          return payload.barberoId === user.id;
+        })
+      : propuestas;
+
+    const filas = await Promise.all(
+      propuestasVisibles.map(async (p) => {
+        const expirada = !!p.expiraAt && p.expiraAt.getTime() <= ahora;
+        const excepcional = p.tipo === TIPOS_PROPUESTA.EXCEPCIONAL;
+        const duracionMinutos = Math.round((p.horaFin.getTime() - p.horaInicio.getTime()) / 60000);
+
+        // Servicios para solicitudes excepcionales (nuevas o para una cita existente).
+        let servicios: string[] = [];
+        let precioEstimado: number | null = null;
+        let barberoNuevo: { id: string; nombre: string } | null = null;
+        if (excepcional) {
+          if (!p.reservaId && p.payload) {
+            const payload = p.payload as any;
+            if (payload.comboId) {
+              const combo = await this.prisma.combo.findUnique({ where: { id: payload.comboId }, select: { nombre: true, precioEspecial: true } });
+              if (combo) {
+                servicios = [combo.nombre];
+                precioEstimado = Number(combo.precioEspecial);
               }
-            : null,
-          barbero: p.reserva.barbero
+            } else if (Array.isArray(payload.serviciosIds) && payload.serviciosIds.length) {
+              const rows = await this.prisma.servicio.findMany({ where: { id: { in: payload.serviciosIds } }, select: { nombre: true, precio: true } });
+              servicios = rows.map((r) => r.nombre);
+              precioEstimado = rows.reduce((acc, r) => acc + Number(r.precio), 0);
+            } else if (Array.isArray(payload.serviciosBarberoIds) && payload.serviciosBarberoIds.length) {
+              const rows = await this.prisma.servicioBarbero.findMany({ where: { id: { in: payload.serviciosBarberoIds } }, select: { nombrePersonalizado: true, precio: true } });
+              servicios = rows.map((r) => r.nombrePersonalizado);
+              precioEstimado = rows.reduce((acc, r) => acc + Number(r.precio), 0);
+            }
+            if (payload.barberoId) {
+              const b = await this.prisma.usuario.findUnique({ where: { id: payload.barberoId }, select: { id: true, nombreCompleto: true } });
+              if (b) barberoNuevo = { id: b.id, nombre: b.nombreCompleto };
+            }
+          } else if (p.reservaId) {
+            const participantes = await this.prisma.participanteServicio.findMany({
+              where: { participante: { reservaId: p.reservaId } },
+              select: { servicio: { select: { nombre: true } }, servicioBarbero: { select: { nombrePersonalizado: true } } },
+            });
+            servicios = participantes
+              .map((ps) => ps.servicio?.nombre ?? ps.servicioBarbero?.nombrePersonalizado)
+              .filter((n): n is string => !!n);
+            precioEstimado = p.reserva ? Number(p.reserva.totalPagar) : null;
+          }
+        }
+
+        return {
+          id: p.id,
+          reservaId: p.reservaId,
+          tipo: p.tipo,
+          estado: p.estado,
+          motivo: excepcional ? (p.nota || 'Solicitud de horario excepcional') : (MOTIVO_PROPUESTA[p.tipo] ?? 'Cambio de horario propuesto por el cliente'),
+          fechaPropuesta: fechaCalendarioISO(p.fechaCita),
+          horaInicioPropuesta: horaRelojHHMM(p.horaInicio),
+          horaFinPropuesta: horaRelojHHMM(p.horaFin),
+          expiraAt: p.expiraAt ? p.expiraAt.toISOString() : null,
+          expirada,
+          creadoAt: p.creadoAt ? p.creadoAt.toISOString() : null,
+          excepcional,
+          esNueva: !p.reservaId,
+          nota: p.nota,
+          duracionMinutos,
+          servicios,
+          precioEstimado,
+          solicitante: {
+            id: p.creador.id,
+            nombre: p.creador.nombreCompleto,
+          },
+          reserva: p.reserva
             ? {
-                id: p.reserva.barbero.id,
-                nombre: p.reserva.barbero.nombreCompleto,
+                id: p.reserva.id,
+                estado: p.reserva.estado,
+                fechaActual: fechaCalendarioISO(p.reserva.fechaCita),
+                horaInicioActual: horaRelojHHMM(p.reserva.horaInicio),
+                horaFinActual: horaRelojHHMM(p.reserva.horaFin),
+                cliente: p.reserva.cliente
+                  ? {
+                      id: p.reserva.cliente.id,
+                      nombre: p.reserva.cliente.nombreCompleto,
+                      correo: p.reserva.cliente.correo,
+                      telefono: p.reserva.cliente.telefono,
+                    }
+                  : null,
+                barbero: p.reserva.barbero
+                  ? {
+                      id: p.reserva.barbero.id,
+                      nombre: p.reserva.barbero.nombreCompleto,
+                    }
+                  : null,
               }
-            : null,
-        },
-      };
-    });
+            : {
+                id: null,
+                estado: 'NUEVA',
+                fechaActual: null,
+                horaInicioActual: null,
+                horaFinActual: null,
+                cliente: {
+                  id: p.creador.id,
+                  nombre: p.creador.nombreCompleto,
+                  correo: p.creador.correo,
+                  telefono: p.creador.telefono,
+                },
+                barbero: barberoNuevo,
+              },
+        };
+      }),
+    );
+
+    return filas;
   }
 
   /**

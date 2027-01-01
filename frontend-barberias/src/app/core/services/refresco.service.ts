@@ -97,13 +97,31 @@ export class RefrescoService {
         }
         if (revision === this.ultimaRevision) return;
 
-        // Hay cambios. Si el usuario está escribiendo o hay un diálogo abierto,
-        // no se interrumpe: se reintenta en la próxima pasada.
-        if (this.usuarioOcupado()) return;
+        // Hay cambios. Si el usuario está escribiendo, hay un diálogo abierto o
+        // está en un flujo con estado local (el asistente de reserva, que puede
+        // estar confirmando o eligiendo horario), no se interrumpe: se reintenta
+        // en la próxima pasada.
+        if (this.usuarioOcupado() || this.enFlujoLocal()) return;
 
         this.ultimaRevision = revision;
         this.recargarPantalla();
       });
+  }
+
+  /**
+   * Rutas con estado local que se perdería al reactivar el componente desde
+   * cero: el asistente de reserva (paso elegido, servicios marcados, horario y
+   * la tarjeta de éxito con los botones de siguiente paso). Reutilizar la ruta
+   * ahí borraba la confirmación de la cita a los pocos segundos de crearla.
+   */
+  private enFlujoLocal(): boolean {
+    const url = this.router.url.split('?')[0].split('#')[0];
+    return (
+      url === '/reservas/nueva' ||
+      url.startsWith('/reservas/nueva/') ||
+      url === '/reservar' ||
+      url.startsWith('/reservar/')
+    );
   }
 
   private usuarioOcupado(): boolean {

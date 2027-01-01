@@ -2,6 +2,7 @@ import { Component, DestroyRef, OnInit, computed, inject, resource, signal } fro
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { mensajeDeError } from '../../core/utils/error-message';
+import { fechaLocalISO } from '../../core/utils/fecha-local.util';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
@@ -11,7 +12,7 @@ import {
   type Turno,
 } from '../../core/models/turno.model';
 import { FormsModule } from '@angular/forms';
-import { ReservasService } from '../../core/services/reservas.service';
+import { ReservasService, type ColaBarbero } from '../../core/services/reservas.service';
 import { PersonalService, Personal } from '../../core/services/personal.service';
 import { ServiciosService, type Servicio } from '../../core/services/servicios.service';
 import {
@@ -57,6 +58,12 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
             </div>
             <h2 class="text-3xl font-display font-bold text-white">Consola de <span class="text-amber-400">Agenda</span></h2>
             <p class="text-sm text-zinc-400">Vista multi-columna de barberos para {{ tenantService.nombreBarberiaActiva() }}</p>
+            @if (esAdminPlataforma()) {
+              <p class="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                <i class="pi pi-lock text-[11px]" aria-hidden="true"></i>
+                <span>Modo lectura · administrador de plataforma</span>
+              </p>
+            }
           </div>
           
           <div class="flex flex-wrap items-center gap-3">
@@ -276,6 +283,88 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                 </span>
                 </div>
               </div>
+
+              <!-- Plan «reserva en cola y hora exacta»: entrada Cola por barbero -->
+              @if (!esAdminPlataforma()) {
+                @if (colaDeBarbero(barbero.id); as cola) {
+                  <div class="mb-4 rounded-2xl border border-white/10 bg-zinc-900/60 p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="text-xs font-bold uppercase tracking-wider text-amber-300">Cola</p>
+                      <span class="text-[11px] text-zinc-300">
+                        {{ cola.pausada ? 'En pausa' : 'Activa' }}@if (cola.retrasoMinutos > 0) { · +{{ cola.retrasoMinutos }} min }
+                      </span>
+                    </div>
+                    @for (item of cola.items; track item.id) {
+                      <div class="rounded-xl bg-zinc-950/70 border border-white/5 p-2.5 space-y-2">
+                        <div class="flex items-start justify-between gap-2 text-xs">
+                          <span class="font-bold text-white">#{{ item.ordenCola }} · {{ item.clienteNombre }}</span>
+                          <span class="text-amber-300 font-bold whitespace-nowrap">≈ {{ item.horaInicio }} · {{ item.duracionMinutos }} min</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                          @if (!item.atencionIniciadaAt && !item.atencionTerminadaAt) {
+                            <button
+                              type="button"
+                              (click)="accionCola(item.id, 'start')"
+                              [disabled]="procesandoId() === item.id"
+                              class="rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-zinc-950 gold-gradient-bg disabled:opacity-50"
+                            >
+                              Empezar
+                            </button>
+                          }
+                          @if (item.atencionIniciadaAt && !item.atencionTerminadaAt) {
+                            <button
+                              type="button"
+                              (click)="accionCola(item.id, 'finish')"
+                              [disabled]="procesandoId() === item.id"
+                              class="rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-zinc-950 gold-gradient-bg disabled:opacity-50"
+                            >
+                              Terminar
+                            </button>
+                          }
+                          @if (!item.atencionTerminadaAt) {
+                            <button
+                              type="button"
+                              (click)="pasarAExacta(item.id)"
+                              [disabled]="procesandoId() === item.id"
+                              class="rounded-lg px-2.5 py-1.5 text-[11px] font-bold border border-amber-500/40 bg-amber-500/10 text-amber-200 disabled:opacity-50"
+                            >
+                              A hora exacta
+                            </button>
+                          }
+                        </div>
+                      </div>
+                    } @empty {
+                      <p class="text-xs text-zinc-400">Sin personas en cola.</p>
+                    }
+                    <div class="flex flex-wrap gap-2 pt-1 border-t border-white/5">
+                      <button
+                        type="button"
+                        (click)="retrasoCola(barbero.id, 5)"
+                        [disabled]="procesandoId() === 'delay-' + barbero.id"
+                        class="rounded-lg px-2.5 py-1.5 text-[11px] font-bold border border-white/10 bg-white/5 text-zinc-200 hover:bg-white/10 disabled:opacity-50"
+                      >
+                        Retraso +5 min
+                      </button>
+                      <button
+                        type="button"
+                        (click)="retrasoCola(barbero.id, 10)"
+                        [disabled]="procesandoId() === 'delay-' + barbero.id"
+                        class="rounded-lg px-2.5 py-1.5 text-[11px] font-bold border border-white/10 bg-white/5 text-zinc-200 hover:bg-white/10 disabled:opacity-50"
+                      >
+                        Retraso +10 min
+                      </button>
+                      <button
+                        type="button"
+                        (click)="pausarCola(barbero.id, !cola.pausada)"
+                        [disabled]="procesandoId() === 'pause-' + barbero.id"
+                        class="rounded-lg px-2.5 py-1.5 text-[11px] font-bold border border-white/10 bg-white/5 text-zinc-200 hover:bg-white/10 disabled:opacity-50"
+                      >
+                        {{ cola.pausada ? 'Reanudar cola' : 'Pausar cola' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              }
               
               <!-- Contenedor de Turnos: en móvil la página hace el scroll, sin doble scroll anidado -->
               <div class="space-y-4 flex-1 overflow-visible sm:overflow-y-auto sm:pr-2 custom-scrollbar">
@@ -295,6 +384,11 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                               [ngClass]="claseEstadoTurno(turno.estado)">
                           {{ etiquetaEstado(turno.estado) }}
                         </span>
+                        @if (turno.modalidad === 'COLA') {
+                          <span class="text-[9px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            En cola
+                          </span>
+                        }
                       </div>
                       <div class="text-sm font-bold text-white">
                         {{ turno.precioTotalHist | currency:'USD':'symbol':'1.0-0' }}
@@ -326,6 +420,9 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                             {{ detalle.nombreServicioHist }} ({{ detalle.duracionMinutosHist }}m)
                           </span>
                         }
+                        <span class="text-[11px] text-zinc-400">
+                          Duración {{ turno.duracionMinutos ?? 0 }} min · Margen {{ turno.margenGrupalHistorico ?? 0 }} min
+                        </span>
                       </div>
                     </div>
 
@@ -353,7 +450,7 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                         cita, la caja se quedaba sin ninguna entrada al cobro. El
                         botón sigue al estado que el backend acepta.
                       -->
-                      @if (turno.estado === 'CONFIRMADA') {
+                      @if (turno.estado === 'CONFIRMADA' && !esAdminPlataforma()) {
                         <button
                           type="button"
                           (click)="iniciarCobro(turno)"
@@ -421,7 +518,11 @@ import { puedeAbrirFichaDeCliente } from './agenda-ficha';
                     </div>
                     <p class="text-sm font-semibold text-zinc-200">Sin citas para este filtro</p>
                     <p class="text-xs text-zinc-400">
-                      Prueba con otro estado o registra una cita presencial (Walk-In).
+                      @if (esAdminPlataforma()) {
+                        Prueba con otro estado o elige otra fecha.
+                      } @else {
+                        Prueba con otro estado o registra una cita presencial (Walk-In).
+                      }
                     </p>
                     @if (puedeGestionarSede() && !esSoloBarbero()) {
                       <button
@@ -644,7 +745,7 @@ export class AdminAgendaComponent implements OnInit {
    * cancelación de la anterior si el usuario cambia de día rápido) las gestiona
    * el recurso.
    */
-  readonly fechaFiltro = signal(new Date().toISOString().split('T')[0]);
+  readonly fechaFiltro = signal(fechaLocalISO());
 
   async ngOnInit(): Promise<void> {
     // Al abrir la agenda se carga el día de la próxima reserva pendiente, si la
@@ -666,6 +767,33 @@ export class AdminAgendaComponent implements OnInit {
    * de que responda. Con el subscribe manual las respuestas podían llegar en
    * desorden y dejar pintado un día que ya no era el elegido.
    */
+  /** Plan «reserva en cola y hora exacta» · cola del día por barbero. */
+  private readonly colaResource = resource({
+    params: () => ({
+      fecha: this.fechaFiltro(),
+      barberiaId: this.tenantService.barberiaActivaId(),
+      aviso: this.avisos.avisoTick(),
+    }),
+    loader: ({ params }) =>
+      params.barberiaId && params.fecha && typeof this.reservasService.obtenerCola === 'function'
+        ? firstValueFrom(this.reservasService.obtenerCola(params.fecha)).catch(() => [] as ColaBarbero[])
+        : Promise.resolve([] as ColaBarbero[]),
+  });
+
+  readonly cola = computed<ColaBarbero[]>(() => this.colaResource.value() ?? []);
+
+  colaDeBarbero(barberoId: string): ColaBarbero {
+    return (
+      this.cola().find((c) => c.barberoId === barberoId) ?? {
+        barberoId,
+        barberoNombre: '',
+        pausada: false,
+        retrasoMinutos: 0,
+        items: [],
+      }
+    );
+  }
+
   private readonly agendaResource = resource({
     params: () => ({
       fecha: this.fechaFiltro(),
@@ -860,7 +988,9 @@ export class AdminAgendaComponent implements OnInit {
   /** Aceptar y cancelar son decisiones de la SEDE (D02), no del barbero. */
   puedeGestionarSede = computed(() => {
     const roles = this.authService.authState().user?.roles ?? [];
-    return roles.includes('ADMIN_BARBERIA') || roles.includes('ADMINISTRADOR');
+    // 23 dic 2026 · el ADMINISTRADOR global sin rol de sede supervisa la agenda
+    // en solo lectura; confirmar, reasignar, cancelar y Walk-In son de la sede.
+    return roles.includes('ADMIN_BARBERIA');
   });
 
   // E1-05 · D02: el no presentado (`POST /reservas/:id/inasistencia` desde
@@ -869,7 +999,8 @@ export class AdminAgendaComponent implements OnInit {
   // walk-in, que sí puede).
   puedeMarcarInasistencia = computed(() => {
     const roles = this.authService.authState().user?.roles ?? [];
-    return !roles.includes('BARBERO') || roles.includes('ADMIN_BARBERIA') || roles.includes('ADMINISTRADOR');
+    if (this.esAdminPlataforma()) return false;
+    return !roles.includes('BARBERO') || roles.includes('ADMIN_BARBERIA');
   });
 
   /**
@@ -897,11 +1028,11 @@ export class AdminAgendaComponent implements OnInit {
   cambiarDia(delta: number) {
     const d = new Date(this.fechaFiltro() + 'T12:00:00');
     d.setDate(d.getDate() + delta);
-    this.fechaFiltro.set(d.toISOString().split('T')[0]);
+    this.fechaFiltro.set(fechaLocalISO(d));
   }
 
   irAHoy() {
-    this.fechaFiltro.set(new Date().toISOString().split('T')[0]);
+    this.fechaFiltro.set(fechaLocalISO());
   }
 
   /**
@@ -913,6 +1044,77 @@ export class AdminAgendaComponent implements OnInit {
     this.errorAccion.set(null);
     this.agendaResource.reload();
     this.equipoResource.reload();
+    this.colaResource.reload();
+  }
+
+  accionCola(id: string, accion: 'start' | 'finish' | 'to-exact'): void {
+    this.procesandoId.set(id);
+    this.errorAccion.set(null);
+    this.reservasService
+      .accionCola(id, accion)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.procesandoId.set(null);
+          this.mensajeAccion.set(
+            accion === 'start'
+              ? 'Atención iniciada. La cola sigue su curso.'
+              : accion === 'finish'
+                ? 'Atención terminada. Cola recalculada.'
+                : 'Cita pasada a hora exacta.',
+          );
+          setTimeout(() => this.mensajeAccion.set(null), 4000);
+          this.recargar();
+        },
+        error: (err) => {
+          this.procesandoId.set(null);
+          this.errorAccion.set(mensajeDeError(err, 'No se pudo actualizar la cola.'));
+        },
+      });
+  }
+
+  retrasoCola(barberoId: string, minutos: number): void {
+    this.procesandoId.set('delay-' + barberoId);
+    this.errorAccion.set(null);
+    this.reservasService
+      .retrasoCola(barberoId, minutos, this.fechaFiltro())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.procesandoId.set(null);
+          this.mensajeAccion.set(`Retraso de ${minutos} min aplicado. Cola recalculada.`);
+          setTimeout(() => this.mensajeAccion.set(null), 4000);
+          this.recargar();
+        },
+        error: (err) => {
+          this.procesandoId.set(null);
+          this.errorAccion.set(mensajeDeError(err, 'No se pudo aplicar el retraso.'));
+        },
+      });
+  }
+
+  pausarCola(barberoId: string, pausada: boolean): void {
+    this.procesandoId.set('pause-' + barberoId);
+    this.errorAccion.set(null);
+    this.reservasService
+      .pausarCola(barberoId, pausada, this.fechaFiltro())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.procesandoId.set(null);
+          this.mensajeAccion.set(pausada ? 'Cola pausada.' : 'Cola reanudada.');
+          setTimeout(() => this.mensajeAccion.set(null), 4000);
+          this.recargar();
+        },
+        error: (err) => {
+          this.procesandoId.set(null);
+          this.errorAccion.set(mensajeDeError(err, 'No se pudo cambiar la pausa de la cola.'));
+        },
+      });
+  }
+
+  pasarAExacta(id: string): void {
+    this.accionCola(id, 'to-exact');
   }
 
   /** `PROPUESTA_PENDIENTE` también espera una decisión de la sede. */

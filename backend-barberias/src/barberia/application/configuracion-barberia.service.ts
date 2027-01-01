@@ -65,6 +65,7 @@ export class ConfiguracionBarberiaService {
       horizonteReservaDias: config.horizonteReservaDias,
       nuevasReservasActivas: config.nuevasReservasActivas,
       margenGrupalMinutos: config.margenGrupalMinutos,
+      margenPreparacionMinutos: config.margenPreparacionMinutos ?? 5,
       permiteCancelacionEspecial: config.permiteCancelacionEspecial,
       oportunidadesEspacioActivas: config.oportunidadesEspacioActivas ?? false,
       motivoPausa: config.motivoPausa,
@@ -173,6 +174,12 @@ export class ConfiguracionBarberiaService {
         });
       }
 
+      if (dto.margenPreparacionMinutos !== undefined && dto.margenPreparacionMinutos < 0) {
+        throw reglaDeNegocio('VALIDACION', 'margen_preparacion_minutos debe ser >= 0.', {
+          campo: 'margen_preparacion_minutos',
+        });
+      }
+
       const ahoraTz = this.tiempo.ahora();
 
       let nuevoMotivoPausa = config.motivoPausa ?? null;
@@ -228,6 +235,8 @@ export class ConfiguracionBarberiaService {
               ? dto.nuevasReservasActivas
               : config.nuevasReservasActivas,
           margenGrupalMinutos: dto.margenGrupalMinutos ?? config.margenGrupalMinutos,
+          margenPreparacionMinutos:
+            dto.margenPreparacionMinutos ?? config.margenPreparacionMinutos ?? 5,
           permiteCancelacionEspecial:
             dto.permiteCancelacionEspecial !== undefined
               ? dto.permiteCancelacionEspecial

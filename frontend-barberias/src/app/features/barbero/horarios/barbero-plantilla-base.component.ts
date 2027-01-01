@@ -21,6 +21,7 @@ import { TenantService } from '../../../core/services/tenant.service';
 import { AuthService } from '../../../auth/auth.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/modal-shell/modal-shell.component';
+import { fechaLocalISO } from '../../../core/utils/fecha-local.util';
 
 type TipoExcepcion = 'CERRADA' | 'HORARIO_ESPECIAL';
 
@@ -763,7 +764,7 @@ export class BarberoPlantillaBaseComponent implements OnInit {
   }
 
   private hoy(): string {
-    return new Date().toISOString().slice(0, 10);
+    return fechaLocalISO();
   }
 
   private barberiaActivaId(): string | null {

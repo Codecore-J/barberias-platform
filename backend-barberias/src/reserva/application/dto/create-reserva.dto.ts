@@ -62,7 +62,9 @@ export class CreateReservaDto {
    */
   @ValidateIf(
     (o: CreateReservaDto) =>
-      o.tipo !== 'GRUPAL' && !(o.serviciosBarberoIds && o.serviciosBarberoIds.length > 0),
+      o.tipo !== 'GRUPAL' &&
+      !(o.serviciosBarberoIds && o.serviciosBarberoIds.length > 0) &&
+      !o.comboId,
   )
   @IsArray()
   @ArrayNotEmpty({ message: 'Debe incluir al menos un servicio en la reserva' })
@@ -95,6 +97,15 @@ export class CreateReservaDto {
   @IsOptional()
   @IsUUID('4')
   barberoId?: string;
+
+  /**
+   * V3 · combo reservado por el cliente. Cuando se envía, el backend resuelve
+   * los servicios incluidos, el precio y la duración desde el combo; el cliente
+   * no los decide.
+   */
+  @IsOptional()
+  @IsUUID('4')
+  comboId?: string;
 
   @IsOptional()
   @IsString()

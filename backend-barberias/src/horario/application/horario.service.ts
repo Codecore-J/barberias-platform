@@ -294,6 +294,7 @@ export class HorarioService {
         horaFin: null,
         horaInicioDescanso: null,
         horaFinDescanso: null,
+        margenPreparacionMinutos: dia.margenPreparacionMinutos ?? null,
       };
     }
 
@@ -337,6 +338,7 @@ export class HorarioService {
       horaFin: fin,
       horaInicioDescanso: descansoInicio,
       horaFinDescanso: descansoFin,
+      margenPreparacionMinutos: dia.margenPreparacionMinutos ?? null,
     };
   }
 
@@ -348,6 +350,7 @@ export class HorarioService {
       horaFin: Date | null;
       horaInicioDescanso: Date | null;
       horaFinDescanso: Date | null;
+      margenPreparacionMinutos?: number | null;
     },
   ): DiaHorarioBarberoResponse {
     // Las horas de un `TIME` llegan como `1970-01-01T08:00:00.000Z`; la etiqueta
@@ -361,6 +364,7 @@ export class HorarioService {
       horaFin: etiqueta(fila?.horaFin),
       horaInicioDescanso: etiqueta(fila?.horaInicioDescanso),
       horaFinDescanso: etiqueta(fila?.horaFinDescanso),
+      margenPreparacionMinutos: fila?.margenPreparacionMinutos ?? null,
     };
   }
 

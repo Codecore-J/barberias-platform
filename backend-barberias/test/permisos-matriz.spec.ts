@@ -410,6 +410,11 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // dueño y su bandeja de resolución (aceptar/rechazar) vuelve a ser de la SEDE.
   'POST /shops/:shopId/appointments/:id/special-cancellation': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
   'POST /shops/:shopId/appointments/:id/propose-time': [ROL_CLIENTE],
+  'POST /shops/:shopId/appointments/exceptional-proposals': [ROL_CLIENTE],
+  'POST /shops/:shopId/appointments/:id/propose-exceptional-time': [ROL_CLIENTE],
+  'POST /shops/:shopId/appointments/proposals/:proposalId/exceptional/accept': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
+  'POST /shops/:shopId/appointments/proposals/:proposalId/exceptional/reject': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
+  'POST /shops/:shopId/appointments/proposals/:proposalId/withdraw': [ROL_CLIENTE],
   'POST /shops/:shopId/appointments/:id/proposed-time/accept': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
   'POST /shops/:shopId/appointments/:id/proposed-time/reject': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
   // H-03: bandeja de propuestas de horario pendientes de la sede. Misma política
@@ -421,6 +426,15 @@ const POLITICA_DECLARADA: Record<string, Rol[]> = {
   // agenda con `agenda.propia.ver`; `obtenerAgendaDiaria` recorta la respuesta a
   // SU columna (T-18) y el ADMINISTRADOR global deja de entrar.
   'GET /shops/:shopId/appointments/day': [ROL_ADMIN_BARBERIA, ROL_BARBERO, ROL_ADMINISTRADOR],
+  // Plan «reserva en cola y hora exacta» (31 dic 2026).
+  'GET /shops/:shopId/appointments/queue/estimate': [ROL_CLIENTE, ROL_BARBERO, ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
+  'POST /shops/:shopId/appointments/queue/': [ROL_CLIENTE],
+  'GET /shops/:shopId/appointments/queue/': [ROL_BARBERO, ROL_ADMIN_BARBERIA, ROL_ADMINISTRADOR],
+  'POST /shops/:shopId/appointments/queue/delay': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
+  'POST /shops/:shopId/appointments/queue/pause': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
+  'POST /shops/:shopId/appointments/queue/:id/start': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
+  'POST /shops/:shopId/appointments/queue/:id/finish': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
+  'POST /shops/:shopId/appointments/queue/:id/to-exact': [ROL_BARBERO, ROL_ADMIN_BARBERIA],
   // D16 (Especificación §2/§3.1): el catálogo lo opera el personal de la sede.
   // Las escrituras son del BARBERO y del ADMIN_BARBERIA (en V1 suele ser el
   // único responsable/operador). El ADMINISTRADOR global queda FUERA de la
@@ -889,7 +903,7 @@ describe('Matriz de permisos rol × ruta (E1-05)', () => {
     // KPI de la bandeja en su propia ruta: 140 × 4 = 560.
     // El aviso de reservas suma el contador de pendientes, el push (clave,
     // suscribir y desuscribir) y la firma de sincronización: 152 × 4 = 608.
-    expect(evaluaciones).toBe(608);
+    expect(evaluaciones).toBe(660);
 
     const resumen =
       desviaciones.length > 40

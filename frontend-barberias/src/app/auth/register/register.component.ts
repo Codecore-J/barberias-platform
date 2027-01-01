@@ -185,7 +185,14 @@ export class RegisterComponent {
   }
 
   onSubmit() {
-    if (this.registerForm.valid) {
+    if (this.registerForm.invalid) {
+      // Sin marcar los campos como tocados, pulsar «Crear cuenta» con datos
+      // incompletos no mostraba ningún aviso y la pantalla parecía trabada.
+      this.registerForm.markAllAsTouched();
+      this.authService.limpiarError();
+      return;
+    }
+    {
       const formVal = this.registerForm.value;
       const data: RegisterDto = {
         nombreCompleto: formVal.nombreCompleto!,
