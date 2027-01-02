@@ -1047,7 +1047,7 @@ export class ReservaWizardComponent implements OnInit {
   }
 
   consultarEstimacionCola() {
-    const barberoId = this.modoHibrido() ? this.barberoSeleccionadoId() : null;
+    const barberoId = this.barberoSeleccionadoId();
     const duracion = this.duracionTotal();
     if (!barberoId || !this.fechaSeleccionada || duracion === 0) {
       this.estimacionCola.set({
@@ -1093,7 +1093,7 @@ export class ReservaWizardComponent implements OnInit {
     this.slotSeleccionado.set(null);
     // En el flujo híbrido los huecos son los del barbero elegido: mostrar los de
     // la sede entera llevaría al cliente a un 409 al confirmar.
-    const barberoId = this.modoHibrido() ? (this.barberoSeleccionadoId() ?? undefined) : undefined;
+    const barberoId = this.barberoSeleccionadoId() ?? undefined;
 
     this.reservasService
       .obtenerDisponibilidadDetalle(this.fechaSeleccionada, this.duracionTotal(), barberoId)
@@ -1193,7 +1193,7 @@ export class ReservaWizardComponent implements OnInit {
    */
   confirmarReserva() {
     if (this.modoCola()) {
-      const barberoId = this.modoHibrido() ? this.barberoSeleccionadoId() : null;
+      const barberoId = this.barberoSeleccionadoId();
       const estimacion = this.estimacionCola();
       if (!barberoId || !estimacion?.disponible) return;
       const baseCola: any = {

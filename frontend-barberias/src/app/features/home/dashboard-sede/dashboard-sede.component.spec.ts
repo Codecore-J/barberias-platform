@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { of, Subject } from 'rxjs';
 import { DashboardSedeComponent } from './dashboard-sede.component';
+import { fechaLocalISO } from '../../../core/utils/fecha-local.util';
 import { TenantService } from '../../../core/services/tenant.service';
 import { ReservasService } from '../../../core/services/reservas.service';
 import { PagosService } from '../../../core/services/pagos.service';
@@ -69,8 +70,8 @@ describe('DashboardSedeComponent (T-15)', () => {
     pagos = {
       obtenerHistorial: vi.fn(() =>
         of([
-          { id: 'p1', estadoPago: 'PAGADA', monto: 350, registradoAt: new Date().toISOString() },
-          { id: 'p2', estadoPago: 'ANULADO', monto: 999, registradoAt: new Date().toISOString() },
+          { id: 'p1', estadoPago: 'PAGADA', monto: 350, registradoAt: `${fechaLocalISO()}T12:00:00.000Z` },
+          { id: 'p2', estadoPago: 'ANULADO', monto: 999, registradoAt: `${fechaLocalISO()}T12:00:00.000Z` },
         ]),
       ),
     };
